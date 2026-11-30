@@ -3,7 +3,103 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const { sql, poolPromise } = require('./db');
 
+// ADD: MariaDB connection for Receiver
+const mariaPool = require('./mariaDB');
+
 const router = express.Router();
+
+
+// ======================================
+// RECEIVER LOGIN (MARIADB)
+// ======================================
+
+async function receiverLogin(username, password, res) {
+
+    // 1. Find receiver by username
+    const [receivers] = await mariaPool.query(
+        `SELECT
+            ReceiverID,
+            ReceiverName,
+            Email,
+            ReceiverPhone,
+            ReceiverCategory,
+            AccountStatus,
+            Password
+        FROM Receiver
+        WHERE ReceiverName = ?`,
+        [username.trim()]
+    );
+
+    // 2. Check whether receiver exists
+    if (receivers.length !== 1) {
+
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid username or password.'
+        });
+
+    }
+
+    const receiver = receivers[0];
+
+    // 3. Check account status
+    const accountStatus = String(receiver.AccountStatus || '')
+        .trim()
+        .toLowerCase();
+
+    if (accountStatus !== 'active') {
+
+        return res.status(403).json({
+            success: false,
+            message: 'Your account is inactive.'
+        });
+
+    }
+
+    // 4. Verify receiver password
+    const passwordMatch = await bcrypt.compare(
+        password,
+        receiver.Password
+    );
+
+    if (!passwordMatch) {
+
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid username or password.'
+        });
+
+    }
+
+    // 5. Successful receiver login
+    return res.status(200).json({
+
+        success: true,
+
+        message: 'Login successful!',
+
+        user: {
+
+            receiverID: receiver.ReceiverID,
+
+            fullName: receiver.ReceiverName,
+
+            username: receiver.ReceiverName,
+
+            email: receiver.Email,
+
+            phoneNumber: receiver.ReceiverPhone,
+
+            role: 'receiver',
+
+            accountType: receiver.ReceiverCategory
+
+        }
+
+    });
+
+}
+
 
 // ======================================
 // ADMIN / HUB STAFF / BRANCH STAFF LOGIN
@@ -55,10 +151,12 @@ router.post('/login', async (req, res) => {
         // 4. Check whether username exists
         if (result.recordset.length === 0) {
 
-            return res.status(401).json({
-                success: false,
-                message: 'Invalid username or password.'
-            });
+            // ADD: If not staff, check Receiver in MariaDB
+            return await receiverLogin(
+                username,
+                password,
+                res
+            );
 
         }
 
@@ -162,6 +260,256 @@ router.post('/login', async (req, res) => {
 
 });
 
+
+
+// ======================================
+// RECEIVER REGISTRATION (MARIADB)
+// ======================================
+
+router.post('/register', async (req, res) => {
+
+    try {
+
+        const {
+            receiverName,
+            email,
+            ReceiverPhone,
+            receiverCategory,
+            organizationRegNo,
+            password
+        } = req.body;
+
+
+        // 1. CHECK REQUIRED FIELDS
+
+        if (
+            typeof receiverName !== 'string' ||
+            typeof email !== 'string' ||
+            typeof ReceiverPhone !== 'string' ||
+            typeof password !== 'string' ||
+            !receiverName.trim() ||
+            !email.trim() ||
+            !ReceiverPhone.trim() ||
+            !receiverCategory ||
+            !password
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Please fill in all required fields.'
+            });
+
+        }
+
+
+        // 2. VALIDATE INPUT
+
+        if (
+            receiverName.trim().length > 50 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            !/^[0-9+\-()\s]{7,20}$/.test(ReceiverPhone.trim())
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter a valid name, email and phone number.'
+            });
+
+        }
+
+
+        // 3. CHECK PASSWORD LENGTH
+
+        if (
+            password.length < 8 ||
+            Buffer.byteLength(password, 'utf8') > 72
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters and no more than 72 bytes.'
+            });
+
+        }
+
+
+        // 4. ALLOWED RECEIVER CATEGORIES
+
+        const allowedCategories = [
+            'B40_Individual',
+            'Mushroom_Cultivator',
+            'NGO',
+            'Organic_Gardener',
+            'Skincare_Producer',
+            'Other'
+        ];
+
+        if (!allowedCategories.includes(receiverCategory)) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid receiver category.'
+            });
+
+        }
+
+
+        // 5. OPTIONAL ORGANIZATION REGISTRATION NUMBER
+
+        if (
+            organizationRegNo != null &&
+            (
+                typeof organizationRegNo !== 'string' ||
+                organizationRegNo.trim().length > 50
+            )
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid organization registration number.'
+            });
+
+        }
+
+
+        // 6. CHECK EXISTING RECEIVER NAME OR EMAIL
+
+        const [existingReceivers] = await mariaPool.query(
+
+            `SELECT ReceiverID
+             FROM Receiver
+             WHERE ReceiverName = ?
+             OR Email = ?`,
+
+            [
+                receiverName.trim(),
+                email.trim().toLowerCase()
+            ]
+
+        );
+
+        if (existingReceivers.length > 0) {
+
+            return res.status(409).json({
+                success: false,
+                message: 'Receiver name or email already exists.'
+            });
+
+        }
+
+
+        // 7. CHECK EXISTING STAFF USERNAME
+
+        const staffPool = await poolPromise;
+
+        const existingStaff = await staffPool.request()
+
+            .input(
+                'Username',
+                sql.VarChar(50),
+                receiverName.trim()
+            )
+
+            .query(`
+                SELECT StaffID
+                FROM dbo.Staff
+                WHERE Username = @Username
+            `);
+
+        if (existingStaff.recordset.length > 0) {
+
+            return res.status(409).json({
+                success: false,
+                message: 'This username is already taken.'
+            });
+
+        }
+
+
+        // 8. HASH PASSWORD
+
+        const hashedPassword = await bcrypt.hash(
+            password,
+            10
+        );
+
+
+        // 9. INSERT RECEIVER INTO MARIADB
+
+        const [result] = await mariaPool.query(
+
+            `INSERT INTO Receiver (
+
+                ReceiverName,
+                Email,
+                ReceiverPhone,
+                ReceiverCategory,
+                OrganizationRegNo,
+                AccountStatus,
+                CreatedAt,
+                Password
+
+            ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?)`,
+
+            [
+
+                receiverName.trim(),
+
+                email.trim().toLowerCase(),
+
+                ReceiverPhone.trim(),
+
+                receiverCategory,
+
+                organizationRegNo?.trim() || null,
+
+                'Active',
+
+                hashedPassword
+
+            ]
+
+        );
+
+
+        // 10. SUCCESSFUL REGISTRATION
+
+        return res.status(201).json({
+
+            success: true,
+
+            message: 'Receiver registered successfully.',
+
+            receiverID: result.insertId
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.error('Receiver registration error:', err);
+
+        if (err.code === 'ER_DUP_ENTRY') {
+
+            return res.status(409).json({
+                success: false,
+                message: 'Receiver name or email already exists.'
+            });
+
+        }
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: 'Internal server error.'
+
+        });
+
+    }
+
+});
 
 // Export router
 module.exports = router;

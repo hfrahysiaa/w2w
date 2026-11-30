@@ -465,7 +465,11 @@
                             window.location.href =
                                 '/branch/branch-dashboard.html';
 
-                        } else {
+                        } else if (role === 'receiver') {
+
+                            window.location.href =
+                                '/receiver/receiver-dashboard.html';}
+                          else {
 
                             showMessage(
                                 'Your account role is not recognised: ' + role,

@@ -1,8 +1,8 @@
-
 const express = require('express');
 const router = express.Router();
 
 const { sql, poolPromise } = require('../../../db');
+const mariaDB = require('../../../mariaDB');
 
 const multer = require('multer');
 const path = require('path');
@@ -70,26 +70,118 @@ function convertDate(value) {
 }
 
 // ===================================
-// GET ALL FOOD LISTINGS
+// SYNCHRONISATION FUNCTION
+// SQL Server -> MariaDB
 // ===================================
 
-router.get('/', async (req, res) => {
+async function syncFoodListingToMariaDB(foodId = null) {
     try {
         const pool = await poolPromise;
+        const request = pool.request();
 
-        const result = await pool.request().query(`
+        let query = `
+            SELECT 
+                FoodID, FoodName, FoodCategory, Quantity, 
+                FoodSafetyTag, AllergenInfo, FoodPhoto, 
+                PreparationDateTime, ExpiryDateTime, LastPickupTime, 
+                FoodStatus, QualityID, StaffID
+            FROM Surplus_Food_Listing
+        `;
+
+        // Sync a single record if FoodID is passed, otherwise sync all
+        if (foodId) {
+            query += ` WHERE FoodID = @FoodID`;
+            request.input('FoodID', sql.Int, foodId);
+        }
+
+        const result = await request.query(query);
+        const rows = result.recordset;
+
+        if (!rows || rows.length === 0) return;
+
+        const upsertSql = `
+            INSERT INTO Surplus_Food_Listing (
+                FoodID, FoodName, FoodCategory, Quantity,
+                FoodSafetyTag, AllergenInfo, FoodPhoto,
+                PreparationDateTime, ExpiryDateTime, LastPickupTime,
+                FoodStatus, QualityID, StaffID
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                FoodName = VALUES(FoodName),
+                FoodCategory = VALUES(FoodCategory),
+                Quantity = VALUES(Quantity),
+                FoodSafetyTag = VALUES(FoodSafetyTag),
+                AllergenInfo = VALUES(AllergenInfo),
+                FoodPhoto = VALUES(FoodPhoto),
+                PreparationDateTime = VALUES(PreparationDateTime),
+                ExpiryDateTime = VALUES(ExpiryDateTime),
+                LastPickupTime = VALUES(LastPickupTime),
+                FoodStatus = VALUES(FoodStatus),
+                QualityID = VALUES(QualityID),
+                StaffID = VALUES(StaffID)
+        `;
+
+        for (const row of rows) {
+            await mariaDB.query(upsertSql, [
+                row.FoodID,
+                row.FoodName,
+                row.FoodCategory,
+                row.Quantity,
+                row.FoodSafetyTag,
+                row.AllergenInfo,
+                row.FoodPhoto,
+                row.PreparationDateTime,
+                row.ExpiryDateTime,
+                row.LastPickupTime,
+                row.FoodStatus,
+                row.QualityID,
+                row.StaffID
+            ]);
+        }
+    } catch (err) {
+        console.error('Sync SQL Server -> MariaDB failed:', err);
+        throw err;
+    }
+}
+
+// Manual trigger route to force a full sync if needed
+router.post('/sync', async (req, res) => {
+    try {
+        await syncFoodListingToMariaDB();
+        res.json({
+            success: true,
+            message: 'All food listings synced to MariaDB.'
+        });
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: 'Synchronisation failed.',
+            error: err.message
+        });
+    }
+});
+
+// ===================================
+// YOU: CUSTOMER FOOD LISTING (MariaDB)
+// ===================================
+
+// GET: Display all available food listings from MariaDB
+router.get('/', async (req, res) => {
+    try {
+        const [rows] = await mariaDB.query(`
             SELECT *
             FROM Surplus_Food_Listing
+            WHERE Quantity > 0 AND FoodStatus = 'Available'
             ORDER BY FoodID DESC
         `);
 
         res.json({
             success: true,
-            data: result.recordset
+            data: rows
         });
 
     } catch (err) {
-        console.error('Error retrieving food:', err);
+        console.error('Error retrieving food from MariaDB:', err);
 
         res.status(500).json({
             success: false,
@@ -98,23 +190,24 @@ router.get('/', async (req, res) => {
     }
 });
 
-// ===================================
-// GET FOOD BY ID
-// ===================================
-
+// GET: Display food details by ID from MariaDB
 router.get('/:id', async (req, res) => {
     try {
-        const pool = await poolPromise;
+        const foodId = Number(req.params.id);
 
-        const result = await pool.request()
-            .input('FoodID', sql.Int, Number(req.params.id))
-            .query(`
-                SELECT *
-                FROM Surplus_Food_Listing
-                WHERE FoodID = @FoodID
-            `);
+        if (!Number.isInteger(foodId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid Food ID'
+            });
+        }
 
-        if (result.recordset.length === 0) {
+        const [rows] = await mariaDB.query(
+            `SELECT * FROM Surplus_Food_Listing WHERE FoodID = ?`,
+            [foodId]
+        );
+
+        if (rows.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: 'Food listing not found'
@@ -123,11 +216,11 @@ router.get('/:id', async (req, res) => {
 
         res.json({
             success: true,
-            data: result.recordset[0]
+            data: rows[0]
         });
 
     } catch (err) {
-        console.error('Error retrieving food:', err);
+        console.error('Error retrieving food from MariaDB:', err);
 
         res.status(500).json({
             success: false,
@@ -137,7 +230,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // ===================================
-// POST NEW FOOD LISTING
+// GROUPMATE: POST NEW FOOD LISTING (SQL Server)
 // ===================================
 
 router.post(
@@ -170,7 +263,6 @@ router.post(
             } = req.body;
 
             // Check required fields
-
             if (!FoodName || !FoodCategory || !QualityID || !StaffID) {
                 return res.status(400).json({
                     success: false,
@@ -179,7 +271,6 @@ router.post(
             }
 
             // Check uploaded image
-
             if (!req.file) {
                 return res.status(400).json({
                     success: false,
@@ -200,7 +291,6 @@ router.post(
             const pool = await poolPromise;
 
             // Check duplicate QualityID
-
             const duplicate = await pool.request()
                 .input('QualityID', sql.Int, qualityID)
                 .query(`
@@ -217,7 +307,6 @@ router.post(
             }
 
             // Verify Quality Check record
-
             const quality = await pool.request()
                 .input('QualityID', sql.Int, qualityID)
                 .query(`
@@ -235,24 +324,22 @@ router.post(
 
             const check = quality.recordset[0];
 
-          // Allow Passed and Partially Passed records
+            // Allow Passed and Partially Passed records
+            const qualityStatus = String(check.QualityStatus)
+                .trim()
+                .toLowerCase();
 
-const qualityStatus = String(check.QualityStatus)
-    .trim()
-    .toLowerCase();
-
-if (
-    qualityStatus !== 'passed' &&
-    qualityStatus !== 'partially passed'
-) {
-    return res.status(400).json({
-        success: false,
-        message: 'Only Passed or Partially Passed records can be posted.'
-    });
-}
+            if (
+                qualityStatus !== 'passed' &&
+                qualityStatus !== 'partially passed'
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Only Passed or Partially Passed records can be posted.'
+                });
+            }
 
             // Check quantity
-
             if (Number(check.QuantityPassed) <= 0) {
                 return res.status(400).json({
                     success: false,
@@ -261,11 +348,9 @@ if (
             }
 
             // Verify food details
-
             if (
                 String(check.ItemName).trim().toLowerCase() !==
                     String(FoodName).trim().toLowerCase() ||
-
                 String(check.Category).trim().toLowerCase() !==
                     String(FoodCategory).trim().toLowerCase()
             ) {
@@ -276,7 +361,6 @@ if (
             }
 
             // Convert dates
-
             const preparationDate = convertDate(PreparationDateTime);
             const expiryDate = convertDate(ExpiryDateTime);
             const pickupDate = convertDate(LastPickupTime);
@@ -304,61 +388,21 @@ if (
             }
 
             // Save image path
-
             const foodPhoto = '/uploads/' + req.file.filename;
 
             // Insert into SQL Server
-
             const result = await pool.request()
-
                 .input('FoodName', sql.VarChar(255), FoodName)
                 .input('FoodCategory', sql.VarChar(100), FoodCategory)
-
-                .input(
-                    'Quantity',
-                    sql.Decimal(10, 2),
-                    check.QuantityPassed
-                )
-
-                .input(
-                    'FoodSafetyTag',
-                    sql.VarChar(100),
-                    FoodSafetyTag || null
-                )
-
-                .input(
-                    'AllergenInfo',
-                    sql.VarChar(500),
-                    AllergenInfo || null
-                )
-
-                .input(
-                    'FoodPhoto',
-                    sql.VarChar(500),
-                    foodPhoto
-                )
-
-                .input(
-                    'PreparationDateTime',
-                    sql.DateTime,
-                    preparationDate
-                )
-
-                .input(
-                    'ExpiryDateTime',
-                    sql.DateTime,
-                    expiryDate
-                )
-
-                .input(
-                    'LastPickupTime',
-                    sql.DateTime,
-                    pickupDate
-                )
-
+                .input('Quantity', sql.Decimal(10, 2), check.QuantityPassed)
+                .input('FoodSafetyTag', sql.VarChar(100), FoodSafetyTag || null)
+                .input('AllergenInfo', sql.VarChar(500), AllergenInfo || null)
+                .input('FoodPhoto', sql.VarChar(500), foodPhoto)
+                .input('PreparationDateTime', sql.DateTime, preparationDate)
+                .input('ExpiryDateTime', sql.DateTime, expiryDate)
+                .input('LastPickupTime', sql.DateTime, pickupDate)
                 .input('QualityID', sql.Int, qualityID)
                 .input('StaffID', sql.Int, staffID)
-
                 .query(`
                     INSERT INTO Surplus_Food_Listing (
                         FoodName,
@@ -374,9 +418,7 @@ if (
                         QualityID,
                         StaffID
                     )
-
                     OUTPUT INSERTED.*
-
                     VALUES (
                         @FoodName,
                         @FoodCategory,
@@ -393,10 +435,15 @@ if (
                     )
                 `);
 
+            const insertedFood = result.recordset[0];
+
+            // Sync newly created food listing to MariaDB
+            await syncFoodListingToMariaDB(insertedFood.FoodID);
+
             res.status(201).json({
                 success: true,
                 message: 'Food listing created successfully!',
-                data: result.recordset[0]
+                data: insertedFood
             });
 
         } catch (err) {
@@ -409,5 +456,155 @@ if (
         }
     }
 );
+
+// ===================================
+// YOU: CART MANAGEMENT (SQL Server)
+// ===================================
+
+// POST: Add food to cart (SQL Server stock reservation)
+router.post('/cart/add', async (req, res) => {
+    const foodId = Number(req.body.foodId);
+    const qty = parseFloat(req.body.claimQty);
+
+    if (!Number.isInteger(foodId) || isNaN(qty) || qty <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid Food ID or quantity.'
+        });
+    }
+
+    const pool = await poolPromise;
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        // 1. Lock row and check available stock in SQL Server
+        const checkReq = new sql.Request(transaction);
+        checkReq.input('FoodID', sql.Int, foodId);
+        const stockResult = await checkReq.query(`
+            SELECT Quantity, FoodStatus 
+            FROM Surplus_Food_Listing WITH (UPDLOCK, ROWLOCK)
+            WHERE FoodID = @FoodID
+        `);
+
+        if (stockResult.recordset.length === 0) {
+            await transaction.rollback();
+            return res.status(404).json({
+                success: false,
+                message: 'Food listing not found.'
+            });
+        }
+
+        const currentStock = parseFloat(stockResult.recordset[0].Quantity);
+        if (currentStock < qty) {
+            await transaction.rollback();
+            return res.status(400).json({
+                success: false,
+                message: `Only ${currentStock} items left in stock.`
+            });
+        }
+
+        // 2. Deduct stock and update status if stock reaches 0
+        const newStock = Number((currentStock - qty).toFixed(2));
+        const newStatus = newStock === 0 ? 'Claimed' : 'Available';
+
+        const updateReq = new sql.Request(transaction);
+        updateReq.input('FoodID', sql.Int, foodId);
+        updateReq.input('NewStock', sql.Decimal(10, 2), newStock);
+        updateReq.input('NewStatus', sql.VarChar(20), newStatus);
+
+        await updateReq.query(`
+            UPDATE Surplus_Food_Listing
+            SET Quantity = @NewStock, FoodStatus = @NewStatus
+            WHERE FoodID = @FoodID
+        `);
+
+        await transaction.commit();
+
+        // 3. Sync updated stock immediately to MariaDB
+        await syncFoodListingToMariaDB(foodId);
+
+        res.json({
+            success: true,
+            message: 'Stock reserved and added to cart.',
+            remainingStock: newStock
+        });
+
+    } catch (err) {
+        if (!transaction._aborted) {
+            await transaction.rollback();
+        }
+        console.error('SQL Server cart reservation error:', err);
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to reserve stock.'
+        });
+    }
+});
+
+// DELETE: Remove food from cart (SQL Server stock release)
+router.delete('/cart/remove', async (req, res) => {
+    const foodId = Number(req.body.foodId);
+    const qty = parseFloat(req.body.releaseQty);
+
+    if (!Number.isInteger(foodId) || isNaN(qty) || qty <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid Food ID or quantity.'
+        });
+    }
+
+    const pool = await poolPromise;
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        const updateReq = new sql.Request(transaction);
+        updateReq.input('FoodID', sql.Int, foodId);
+        updateReq.input('ReleaseQty', sql.Decimal(10, 2), qty);
+
+        const result = await updateReq.query(`
+            UPDATE Surplus_Food_Listing
+            SET 
+                Quantity = Quantity + @ReleaseQty,
+                FoodStatus = 'Available'
+            OUTPUT INSERTED.Quantity
+            WHERE FoodID = @FoodID
+        `);
+
+        if (result.recordset.length === 0) {
+            await transaction.rollback();
+            return res.status(404).json({
+                success: false,
+                message: 'Food listing not found.'
+            });
+        }
+
+        await transaction.commit();
+
+        // Sync restored stock immediately to MariaDB
+        await syncFoodListingToMariaDB(foodId);
+
+        res.json({
+            success: true,
+            message: 'Stock released back to listing.',
+            updatedStock: result.recordset[0].Quantity
+        });
+
+    } catch (err) {
+        if (!transaction._aborted) {
+            await transaction.rollback();
+        }
+        console.error('SQL Server stock release error:', err);
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to release stock.'
+        });
+    }
+});
 
 module.exports = router;
