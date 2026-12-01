@@ -1,10 +1,9 @@
 
 const sql = require('mssql');
-<<<<<<< HEAD
+
 require('dotenv').config();
-=======
+
 //require('dotenv').config();
->>>>>>> origin/main
 
 const config = {
     user: process.env.DB_USER,
