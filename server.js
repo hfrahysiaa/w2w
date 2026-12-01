@@ -5,8 +5,12 @@ const path = require('path');
 
 const { poolPromise } = require('./db');
 const authRoutes = require('./auth');
-const qualityCheckRoutes = require('./Quality_Check');
-const foodListingRoutes = require('./Food_Listing');
+
+/*const qualityCheckRoutes = require('./Quality_Check');*/
+const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
+
+/*const foodListingRoutes = require('./Food_Listing');*/
+const foodListingRoutes = require('./pages/api/hub/Food_Listing');
 
 const app = express();
 const PORT = 3000;

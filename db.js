@@ -38,7 +38,7 @@ const poolPromise = new sql.ConnectionPool(config)
     })
     .catch(err => {
         console.error('Database connection failed:', err);
-        throw err;
+        //throw err;
     });
 
 module.exports = { sql, poolPromise };
