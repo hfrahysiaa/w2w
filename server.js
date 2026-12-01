@@ -7,6 +7,9 @@ const { poolPromise } = require('./db');
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
+// Module 5 - Waste Tracking and Analytics
+const trackingRoutes = require('./pages/api/admin/tracking');
+const analyticsRoutes = require('./pages/api/admin/analytics');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,6 +25,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/auth', authRoutes);
 app.use('/api/quality-check', qualityCheckRoutes);
 app.use('/api/food-listing', foodListingRoutes);
+app.use('/api/module5/tracking', trackingRoutes);
+app.use('/api/module5/analytics', analyticsRoutes);
 
 // Test Database Connection (SQL Server)
 app.get('/api/test-db', async (req, res) => {
