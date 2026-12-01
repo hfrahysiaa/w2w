@@ -1,206 +1,22 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Admin Dashboard | Waste2Worth</title>
+    <title>Admin Dashboard | Waste2Worth</title>
 
-<link rel="stylesheet" href="/assets/style.css">
-
-<style>
-
-/* ADMIN DASHBOARD */
-
-.admin-profile {
-    background: var(--sage);
-    padding: 13px;
-    border-radius: 10px;
-    margin: 27px 0 23px;
-    font-size: 13px;
-}
-
-.admin-profile small {
-    display: block;
-    color: var(--muted);
-    margin-top: 4px;
-}
-
-.main {
-    min-width: 0;
-}
-
-.dashboard-heading {
-    margin-bottom: 25px;
-}
-
-.dashboard-heading p {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 8px;
-}
-
-.admin-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 25px 0;
-}
-
-.admin-stat {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 20px;
-    min-width: 0;
-}
-
-.admin-stat p {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.admin-stat h2 {
-    font-family: Georgia, serif;
-    color: var(--green);
-    font-size: 29px;
-    margin: 0 0 5px;
-}
-
-.admin-stat small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.admin-section {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 22px;
-    margin-bottom: 20px;
-}
-
-.admin-section h2 {
-    margin-bottom: 8px;
-}
-
-.section-description {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 18px;
-}
-
-.admin-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.admin-table {
-    width: 100%;
-    min-width: 650px;
-    border-collapse: collapse;
-}
-
-.admin-table th,
-.admin-table td {
-    padding: 13px 11px;
-    border-bottom: 1px solid #edf0eb;
-    text-align: left;
-    font-size: 12px;
-}
-
-.admin-table th {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.report-status {
-    display: inline-block;
-    background: #e7f5ed;
-    color: #287653;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.tracking-status {
-    display: inline-block;
-    background: #fff3d9;
-    color: #a87920;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.quick-link {
-    display: block;
-    padding: 18px;
-    background: #f5f8f3;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--green);
-}
-
-.quick-link:hover {
-    background: var(--sage);
-}
-
-.quick-link strong {
-    display: block;
-    margin-bottom: 7px;
-    font-size: 14px;
-}
-
-.quick-link small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.dashboard-note {
-    background: #edf7f0;
-    border-left: 3px solid #6bc5aa;
-    padding: 13px;
-    border-radius: 6px;
-    font-size: 12px;
-    margin-bottom: 20px;
-    line-height: 1.6;
-}
-
-@media(max-width:850px) {
-    .admin-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media(max-width:600px) {
-    .admin-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .quick-links {
-        grid-template-columns: 1fr;
-    }
-}
-
-</style>
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/admin/module5.css">
 </head>
 
 <body>
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
-
+    <!-- Sidebar -->
     <aside class="sidebar">
 
         <div class="logo">
@@ -208,8 +24,8 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="admin-profile">
-            <b id="adminName">Administrator</b>
+        <div class="profile">
+            <b id="adminName">Hub Branch Admin</b>
             <small>Admin Workspace</small>
         </div>
 
@@ -227,9 +43,11 @@
             📍 <span>Tracking Report</span>
         </a>
 
-        <div class="nav-label" style="margin-top:20px;">
-            ACCOUNT
-        </div>
+        <a class="nav-btn" href="/admin/environmental-impact.html">
+            🌳 <span>Environmental Impact</span>
+        </a>
+
+        <div class="nav-label">ACCOUNT</div>
 
         <a class="nav-btn logout" href="#" id="logoutBtn">
             ↪ <span>Logout</span>
@@ -238,117 +56,154 @@
     </aside>
 
 
-    <!-- MAIN CONTENT -->
-
+    <!-- Main Content -->
     <main class="main">
-
-        <!-- TOPBAR -->
 
         <div class="topbar">
 
             <div>
-                <b>Waste2Worth Management</b><br>
-                <small>Administrator Workspace</small>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Hub Branch Admin Workspace</small>
             </div>
 
-            <span class="tag">DEMO MODE</span>
+            <span class="pill green">LIVE DATABASE DATA</span>
 
         </div>
 
 
-        <!-- PAGE HEADING -->
+        <!-- Page Heading -->
+        <div class="page-heading">
 
-        <div class="dashboard-heading">
+            <div>
+                <h1>Admin Dashboard</h1>
 
-            <h1>Admin Dashboard</h1>
-
-            <p>
-                Monitor Waste2Worth reports, food waste and pickup activities.
-            </p>
-
-        </div>
-
-
-        <div class="dashboard-note">
-            <b>Demo Dashboard:</b>
-            All figures displayed on this page are sample data for
-            demonstration purposes. Database integration will be added later.
-        </div>
-
-
-        <!-- SUMMARY CARDS -->
-
-        <div class="admin-stats">
-
-            <div class="admin-stat">
-                <p>Total Analytics Reports</p>
-                <h2 id="totalReports">0</h2>
-                <small>Generated reports</small>
-            </div>
-
-            <div class="admin-stat">
-                <p>Total Coffee Waste</p>
-                <h2 id="totalCoffee">0 kg</h2>
-                <small>Coffee waste collected</small>
-            </div>
-
-            <div class="admin-stat">
-                <p>Total Surplus Food</p>
-                <h2 id="totalSurplus">0 kg</h2>
-                <small>Surplus food recorded</small>
-            </div>
-
-            <div class="admin-stat">
-                <p>Successful Pickups</p>
-                <h2 id="successfulPickups">0</h2>
-                <small>Successfully completed</small>
-            </div>
-
-            <div class="admin-stat">
-                <p>Failed Pickups</p>
-                <h2 id="failedPickups">0</h2>
-                <small>Unsuccessful pickups</small>
-            </div>
-
-            <div class="admin-stat">
-                <p>Estimated Carbon Savings</p>
-                <h2 id="carbonSavings">0 kg</h2>
-                <small>Estimated environmental savings</small>
+                <p>
+                    Monitor waste diversion, collection outcomes
+                    and environmental performance.
+                </p>
             </div>
 
         </div>
 
 
-        <!-- QUICK ACCESS -->
+        <!-- Information Notice -->
+        <div class="notice">
 
-        <section class="admin-section">
+            <b>Module 5 Overview:</b>
 
-            <h2>Quick Access</h2>
+            Tracking records are retrieved automatically from
+            confirmed pickup outcomes. Analytics reports are
+            generated manually by the Hub Branch Admin.
+            Dashboard figures are retrieved from the Module 5
+            PostgreSQL database.
 
-            <p class="section-description">
-                Access report management and tracking information.
-            </p>
+        </div>
 
-            <div class="quick-links">
 
-                <a href="/admin/analytics-report.html"
-                   class="quick-link">
+        <!-- Summary Statistics -->
+        <div class="stats">
+
+            <div class="stat">
+                <p class="stat-label">Total Analytics Reports</p>
+                <h2 class="stat-value" id="totalReports">—</h2>
+                <small class="stat-note">Saved reports</small>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">Coffee Waste Diverted</p>
+                <h2 class="stat-value" id="totalCoffee">—</h2>
+                <small class="stat-note">Successfully diverted</small>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">Surplus Food Diverted</p>
+                <h2 class="stat-value" id="totalFood">—</h2>
+                <small class="stat-note">Successfully diverted</small>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">Successful Pickups</p>
+                <h2 class="stat-value" id="successful">—</h2>
+                <small class="stat-note">Diverted outcomes</small>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">Failed Pickups</p>
+                <h2 class="stat-value" id="failed">—</h2>
+                <small class="stat-note">Not diverted outcomes</small>
+            </div>
+
+            <div class="stat">
+                <p class="stat-label">Estimated Carbon Savings</p>
+                <h2 class="stat-value" id="carbon">—</h2>
+                <small class="stat-note">kg CO₂e</small>
+            </div>
+
+        </div>
+
+
+        <!-- Quick Access -->
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Quick Access</h2>
+
+                    <p class="panel-desc">
+                        Open the main Module 5 functions.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="quick-grid">
+
+                <a class="quick-link" href="/admin/analytics-report.html">
 
                     <strong>📊 Analytics Report</strong>
 
                     <small>
-                        Generate and view analytics reports.
+                        Choose a reporting period and manually
+                        generate a report.
                     </small>
 
                 </a>
 
-                <a href="/admin/tracking-report.html"
-                   class="quick-link">
+
+                <a class="quick-link" href="/admin/tracking-report.html">
 
                     <strong>📍 Tracking Report</strong>
 
                     <small>
-                        Monitor pickup tracking and carbon savings.
+                        Review automatically recorded pickup
+                        and diversion outcomes.
+                    </small>
+
+                </a>
+
+
+                <a class="quick-link" href="/admin/environmental-impact.html">
+
+                    <strong>🌳 Environmental Impact</strong>
+
+                    <small>
+                        Explore waste diversion and estimated
+                        environmental benefits.
+                    </small>
+
+                </a>
+
+
+                <a class="quick-link" href="/admin/analytics-report.html#generate">
+
+                    <strong>＋ Generate a Report</strong>
+
+                    <small>
+                        Start a new analytics report for
+                        a selected period.
                     </small>
 
                 </a>
@@ -358,19 +213,30 @@
         </section>
 
 
-        <!-- RECENT ANALYTICS REPORTS -->
+        <!-- Recent Analytics Reports -->
+        <section class="panel">
 
-        <section class="admin-section">
+            <div class="panel-head">
 
-            <h2>Recent Analytics Reports</h2>
+                <div>
+                    <h2>Recent Analytics Reports</h2>
 
-            <p class="section-description">
-                Latest reports generated in Waste2Worth.
-            </p>
+                    <p class="panel-desc">
+                        Reports previously generated and saved
+                        by the Hub Branch Admin.
+                    </p>
+                </div>
 
-            <div class="admin-table-wrap">
+                <a class="btn secondary" href="/admin/analytics-report.html">
+                    View all
+                </a>
 
-                <table class="admin-table">
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
 
                     <thead>
                         <tr>
@@ -383,7 +249,15 @@
                         </tr>
                     </thead>
 
-                    <tbody id="analyticsTable"></tbody>
+                    <tbody id="analyticsTable">
+
+                        <tr>
+                            <td colspan="6" class="empty">
+                                Loading analytics reports...
+                            </td>
+                        </tr>
+
+                    </tbody>
 
                 </table>
 
@@ -392,19 +266,30 @@
         </section>
 
 
-        <!-- RECENT TRACKING RECORDS -->
+        <!-- Recent Tracking Records -->
+        <section class="panel">
 
-        <section class="admin-section">
+            <div class="panel-head">
 
-            <h2>Recent Tracking Records</h2>
+                <div>
+                    <h2>Recent Tracking Records</h2>
 
-            <p class="section-description">
-                Overview of pickup tracking activities.
-            </p>
+                    <p class="panel-desc">
+                        Tracking entries are created automatically
+                        after a pickup outcome is confirmed.
+                    </p>
+                </div>
 
-            <div class="admin-table-wrap">
+                <a class="btn secondary" href="/admin/tracking-report.html">
+                    View all
+                </a>
 
-                <table class="admin-table">
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
 
                     <thead>
                         <tr>
@@ -418,7 +303,15 @@
                         </tr>
                     </thead>
 
-                    <tbody id="trackingTable"></tbody>
+                    <tbody id="trackingTable">
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Loading tracking records...
+                            </td>
+                        </tr>
+
+                    </tbody>
 
                 </table>
 
@@ -427,8 +320,8 @@
         </section>
 
 
-        <p class="subtitle">
-            Waste2Worth Administration System
+        <p class="footer-note">
+            Waste2Worth · Module 5: Waste Tracking and Analytics
         </p>
 
     </main>
@@ -439,228 +332,322 @@
 <script>
 
 // ======================================
-// ADMIN SESSION
+// USER INFORMATION
 // ======================================
 
-let currentUser = {};
+const user = (() => {
 
-try {
-    currentUser = JSON.parse(
-        sessionStorage.getItem('w2wUser')
-    ) || {};
-} catch (error) {
-    currentUser = {};
-}
+    try {
+        return JSON.parse(sessionStorage.getItem('w2wUser')) || {};
+    } catch (error) {
+        return {};
+    }
+
+})();
 
 document.getElementById('adminName').textContent =
-    currentUser.fullName || 'Demo Administrator';
+    user.fullName || 'Hub Branch Admin';
 
 
 // ======================================
-// DUMMY ANALYTICS_REPORT DATA
-// Based on ERD
+// FORMAT NUMBERS
 // ======================================
 
-const analyticsReports = [
+function formatNumber(value) {
 
-    {
-        ReportID: 1,
-        ReportType: 'Monthly Report',
-        PeriodStartDate: '2026-10-01',
-        PeriodEndDate: '2026-10-31',
-        TotalCoffeeWaste: 50,
-        TotalSurplusFood: 120,
-        SuccessfulPickupCount: 25,
-        FailedPickupCount: 2,
-        GeneratedAt: '2026-11-01',
-        StaffID: 999
-    },
-
-    {
-        ReportID: 2,
-        ReportType: 'Monthly Report',
-        PeriodStartDate: '2026-11-01',
-        PeriodEndDate: '2026-11-30',
-        TotalCoffeeWaste: 75,
-        TotalSurplusFood: 230,
-        SuccessfulPickupCount: 61,
-        FailedPickupCount: 2,
-        GeneratedAt: '2026-11-23',
-        StaffID: 999
-    }
-
-];
-
-
-// ======================================
-// DUMMY TRACKING_REPORT DATA
-// Based on ERD
-// ======================================
-
-const trackingReports = [
-
-    {
-        TrackingID: 1,
-        Type: 'Food',
-        ActualQuantity: 20,
-        TrackingDateTime: '2026-11-20 10:30',
-        DiversionStatus: 'Successful',
-        EstimatedCarbonSavings: 12,
-        PickupID: 101
-    },
-
-    {
-        TrackingID: 2,
-        Type: 'Coffee',
-        ActualQuantity: 10,
-        TrackingDateTime: '2026-11-21 11:00',
-        DiversionStatus: 'Successful',
-        EstimatedCarbonSavings: 8,
-        PickupID: 102
-    },
-
-    {
-        TrackingID: 3,
-        Type: 'Food',
-        ActualQuantity: 15,
-        TrackingDateTime: '2026-11-22 14:00',
-        DiversionStatus: 'Pending',
-        EstimatedCarbonSavings: 5,
-        PickupID: 103
-    }
-
-];
-
-
-// ======================================
-// CALCULATE DASHBOARD SUMMARY
-// ======================================
-
-function loadDashboard() {
-
-    const totalCoffee = analyticsReports.reduce(
-        (sum, report) => sum + report.TotalCoffeeWaste,
-        0
-    );
-
-    const totalSurplus = analyticsReports.reduce(
-        (sum, report) => sum + report.TotalSurplusFood,
-        0
-    );
-
-    const successfulPickups = analyticsReports.reduce(
-        (sum, report) => sum + report.SuccessfulPickupCount,
-        0
-    );
-
-    const failedPickups = analyticsReports.reduce(
-        (sum, report) => sum + report.FailedPickupCount,
-        0
-    );
-
-    const carbonSavings = trackingReports.reduce(
-        (sum, report) => sum + report.EstimatedCarbonSavings,
-        0
-    );
-
-    document.getElementById('totalReports').textContent =
-        analyticsReports.length;
-
-    document.getElementById('totalCoffee').textContent =
-        totalCoffee + ' kg';
-
-    document.getElementById('totalSurplus').textContent =
-        totalSurplus + ' kg';
-
-    document.getElementById('successfulPickups').textContent =
-        successfulPickups;
-
-    document.getElementById('failedPickups').textContent =
-        failedPickups;
-
-    document.getElementById('carbonSavings').textContent =
-        carbonSavings + ' kg';
+    return Number(value || 0).toFixed(2);
 
 }
 
 
 // ======================================
-// DISPLAY ANALYTICS REPORTS
+// FORMAT DATE
 // ======================================
 
-function renderAnalyticsReports() {
+function formatDate(value) {
 
-    const table = document.getElementById('analyticsTable');
+    if (!value) return '-';
 
-    table.innerHTML = analyticsReports.map(report => `
+    const date = new Date(value);
 
-        <tr>
-
-            <td>#AR${report.ReportID}</td>
-
-            <td>${report.ReportType}</td>
-
-            <td>
-                ${report.PeriodStartDate}
-                <br>
-                to ${report.PeriodEndDate}
-            </td>
-
-            <td>${report.TotalCoffeeWaste} kg</td>
-
-            <td>${report.TotalSurplusFood} kg</td>
-
-            <td>${report.GeneratedAt}</td>
-
-        </tr>
-
-    `).join('');
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(date);
 
 }
 
 
 // ======================================
-// DISPLAY TRACKING REPORTS
+// FORMAT DATE RANGE
 // ======================================
 
-function renderTrackingReports() {
+function formatPeriod(start, end) {
 
-    const table = document.getElementById('trackingTable');
+    return formatDate(start) + ' to ' + formatDate(end);
 
-    table.innerHTML = trackingReports.map(record => {
+}
 
-        const statusClass =
-            record.DiversionStatus === 'Successful'
-                ? 'report-status'
-                : 'tracking-status';
 
-        return `
+// ======================================
+// LOAD DASHBOARD DATA
+// ======================================
 
+async function loadDashboard() {
+
+    try {
+
+        // Retrieve both API responses
+        const [trackingResponse, analyticsResponse] =
+            await Promise.all([
+
+                fetch('/api/module5/tracking'),
+
+                fetch('/api/module5/analytics')
+
+            ]);
+
+
+        const trackingResult = await trackingResponse.json();
+
+        const analyticsResult = await analyticsResponse.json();
+
+
+        // Validate responses
+        if (!trackingResponse.ok || !trackingResult.success) {
+
+            throw new Error('Unable to load tracking records.');
+
+        }
+
+        if (!analyticsResponse.ok || !analyticsResult.success) {
+
+            throw new Error('Unable to load analytics reports.');
+
+        }
+
+
+        // Get actual database records
+        const trackingRecords = trackingResult.data || [];
+
+        const analyticsReports = analyticsResult.reports || [];
+
+
+        // ======================================
+        // CALCULATE DASHBOARD SUMMARY
+        // ======================================
+
+        const divertedRecords = trackingRecords.filter(
+            record => record.diversion_status === 'Diverted'
+        );
+
+        const successfulCount = divertedRecords.length;
+
+        const failedCount = trackingRecords.filter(
+            record => record.diversion_status === 'Not Diverted'
+        ).length;
+
+
+        const totalCoffee = divertedRecords
+            .filter(record => record.type === 'Coffee Waste')
+            .reduce(
+                (total, record) =>
+                    total + Number(record.actual_quantity || 0),
+                0
+            );
+
+
+        const totalFood = divertedRecords
+            .filter(record => record.type === 'Surplus Food')
+            .reduce(
+                (total, record) =>
+                    total + Number(record.actual_quantity || 0),
+                0
+            );
+
+
+        const totalCarbon = divertedRecords.reduce(
+            (total, record) =>
+                total + Number(record.estimated_carbon_savings || 0),
+            0
+        );
+
+
+        // ======================================
+        // DISPLAY SUMMARY STATISTICS
+        // ======================================
+
+        document.getElementById('totalReports').textContent =
+            analyticsReports.length;
+
+        document.getElementById('totalCoffee').textContent =
+            formatNumber(totalCoffee) + ' kg';
+
+        document.getElementById('totalFood').textContent =
+            formatNumber(totalFood) + ' kg';
+
+        document.getElementById('successful').textContent =
+            successfulCount;
+
+        document.getElementById('failed').textContent =
+            failedCount;
+
+        document.getElementById('carbon').textContent =
+            formatNumber(totalCarbon) + ' kg';
+
+
+        // ======================================
+        // RECENT ANALYTICS REPORTS
+        // ======================================
+
+        const analyticsTable =
+            document.getElementById('analyticsTable');
+
+        analyticsTable.innerHTML = '';
+
+        if (analyticsReports.length === 0) {
+
+            analyticsTable.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty">
+                        No reports have been generated.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            analyticsReports.slice(0, 5).forEach(report => {
+
+                const row = document.createElement('tr');
+
+                const values = [
+
+                    '#AR' + report.report_id,
+
+                    report.report_type,
+
+                    formatPeriod(
+                        report.period_start_date,
+                        report.period_end_date
+                    ),
+
+                    formatNumber(report.total_coffee_waste) + ' kg',
+
+                    formatNumber(report.total_surplus_food) + ' kg',
+
+                    formatDate(report.generated_at)
+
+                ];
+
+                values.forEach(value => {
+
+                    const cell = document.createElement('td');
+
+                    cell.textContent = value;
+
+                    row.appendChild(cell);
+
+                });
+
+                analyticsTable.appendChild(row);
+
+            });
+
+        }
+
+
+        // ======================================
+        // RECENT TRACKING RECORDS
+        // ======================================
+
+        const trackingTable =
+            document.getElementById('trackingTable');
+
+        trackingTable.innerHTML = '';
+
+        if (trackingRecords.length === 0) {
+
+            trackingTable.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        No tracking records are available.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            trackingRecords.slice(0, 5).forEach(record => {
+
+                const row = document.createElement('tr');
+
+                const values = [
+
+                    '#TRK' + record.tracking_id,
+
+                    record.pickup_id,
+
+                    record.type,
+
+                    formatNumber(record.actual_quantity) + ' kg',
+
+                    formatDate(record.tracking_date_time),
+
+                    record.diversion_status,
+
+                    formatNumber(record.estimated_carbon_savings) +
+                        ' kg CO₂e'
+
+                ];
+
+                values.forEach(value => {
+
+                    const cell = document.createElement('td');
+
+                    cell.textContent = value;
+
+                    row.appendChild(cell);
+
+                });
+
+                trackingTable.appendChild(row);
+
+            });
+
+        }
+
+
+    } catch (error) {
+
+        console.error('Dashboard error:', error);
+
+        document.getElementById('totalReports').textContent = '—';
+        document.getElementById('totalCoffee').textContent = '—';
+        document.getElementById('totalFood').textContent = '—';
+        document.getElementById('successful').textContent = '—';
+        document.getElementById('failed').textContent = '—';
+        document.getElementById('carbon').textContent = '—';
+
+        document.getElementById('analyticsTable').innerHTML = `
             <tr>
-
-                <td>#TRK${record.TrackingID}</td>
-
-                <td>#${record.PickupID}</td>
-
-                <td>${record.Type}</td>
-
-                <td>${record.ActualQuantity} kg</td>
-
-                <td>${record.TrackingDateTime}</td>
-
-                <td>
-                    <span class="${statusClass}">
-                        ${record.DiversionStatus}
-                    </span>
+                <td colspan="6" class="empty">
+                    Unable to load analytics reports.
                 </td>
-
-                <td>${record.EstimatedCarbonSavings} kg</td>
-
             </tr>
-
         `;
 
-    }).join('');
+        document.getElementById('trackingTable').innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Unable to load tracking records.
+                </td>
+            </tr>
+        `;
+
+    }
 
 }
 
@@ -669,16 +656,15 @@ function renderTrackingReports() {
 // LOGOUT
 // ======================================
 
-document.getElementById('logoutBtn')
-    .addEventListener('click', function(event) {
+document.getElementById('logoutBtn').addEventListener('click', (event) => {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        sessionStorage.removeItem('w2wUser');
+    sessionStorage.removeItem('w2wUser');
 
-        window.location.href = '/login.html';
+    location.href = '/login.html';
 
-    });
+});
 
 
 // ======================================
@@ -686,10 +672,6 @@ document.getElementById('logoutBtn')
 // ======================================
 
 loadDashboard();
-
-renderAnalyticsReports();
-
-renderTrackingReports();
 
 </script>
 

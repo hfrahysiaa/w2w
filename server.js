@@ -1,14 +1,22 @@
-
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
+const { poolPromise } = require('./db');
+
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
+<<<<<<< HEAD
+=======
+// Module 5 - Waste Tracking and Analytics
+const trackingRoutes = require('./pages/api/admin/tracking');
+const analyticsRoutes = require('./pages/api/admin/analytics');
+>>>>>>> origin/main
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
@@ -17,11 +25,40 @@ app.use(express.json());
 // Frontend
 app.use(express.static(path.join(__dirname, 'public')));
 
+<<<<<<< HEAD
 // API Routes
+=======
+// Routes
+>>>>>>> origin/main
 app.use('/api/auth', authRoutes);
 app.use('/api/quality-check', qualityCheckRoutes);
 app.use('/api/food-listing', foodListingRoutes);
+app.use('/api/module5/tracking', trackingRoutes);
+app.use('/api/module5/analytics', analyticsRoutes);
 
+<<<<<<< HEAD
+=======
+// Test Database Connection (SQL Server)
+app.get('/api/test-db', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query('SELECT DB_NAME() AS DatabaseName');
+
+        res.json({
+            success: true,
+            message: 'Database connected successfully!',
+            database: result.recordset[0].DatabaseName
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed'
+        });
+    }
+});
+
+>>>>>>> origin/main
 // Start Server
 app.listen(PORT, () => {
     console.log(`Waste2Worth server running at http://localhost:${PORT}`);

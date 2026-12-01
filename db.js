@@ -1,6 +1,10 @@
 
 const sql = require('mssql');
+<<<<<<< HEAD
 require('dotenv').config();
+=======
+//require('dotenv').config();
+>>>>>>> origin/main
 
 const config = {
     user: process.env.DB_USER,
@@ -39,7 +43,7 @@ const poolPromise = new sql.ConnectionPool(config)
     })
     .catch(err => {
         console.error('Database connection failed:', err);
-        throw err;
+        //throw err;
     });
 
 module.exports = { sql, poolPromise };
