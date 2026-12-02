@@ -1,11 +1,12 @@
 const mysql = require('mysql2/promise');
+require('dotenv').config();
 
-const db = mysql.createPool({
+const pool = mysql.createPool({
     host: process.env.MARIADB_HOST,
+    port: Number(process.env.MARIADB_PORT),
     user: process.env.MARIADB_USER,
     password: process.env.MARIADB_PASSWORD,
-    database: process.env.MARIADB_DATABASE,
-    port: Number(process.env.MARIADB_PORT || 3306)
+    database: process.env.MARIADB_DATABASE
 });
 
-module.exports = db;
+module.exports = pool;

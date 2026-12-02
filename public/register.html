@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | Waste2Worth</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #F7F8F3;
+            color: #18382D;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            height: 80px;
+            padding: 0 7%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #18382D;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            background: #079B70;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .logo h2 {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .back-btn {
+            color: #075B46;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 45px 20px;
+        }
+
+        .register-container {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            padding: 40px;
+            border-radius: 22px;
+            border: 1px solid #E5ECE6;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.05);
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading .icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #075B46;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #788B80;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #B42318;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #DDE6DF;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            color: #18382D;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #079B70;
+            box-shadow: 0 0 0 3px rgba(7,155,112,0.08);
+        }
+
+        .form-group small {
+            display: block;
+            color: #788B80;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        #organizationGroup {
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #079B70;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .submit-btn:hover {
+            background: #075B46;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            display: none;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .status-message.error {
+            display: block;
+            background: #FFF0F0;
+            color: #B42318;
+        }
+
+        .status-message.success {
+            display: block;
+            background: #EAF7EF;
+            color: #167044;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 23px;
+            color: #788B80;
+            font-size: 12px;
+        }
+
+        .login-link a {
+            color: #079B70;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #788B80;
+            font-size: 11px;
+        }
+
+        @media (max-width: 500px) {
+
+            .register-container {
+                padding: 28px 22px;
+            }
+
+            .heading h1 {
+                font-size: 27px;
+            }
+
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .logo h2 {
+                font-size: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+
+        <a href="/" class="logo">
+
+            <div class="logo-icon">🌱</div>
+
+            <h2>Waste2Worth</h2>
+
+        </a>
+
+        <a href="/login.html" class="back-btn">
+            ← Back to Login
+        </a>
+
+    </header>
+
+
+    <!-- REGISTRATION FORM -->
+
+    <main class="main">
+
+        <div class="register-container">
+
+            <div class="heading">
+
+                <div class="icon">🌱</div>
+
+                <h1>Create Account</h1>
+
+                <p>
+                    Join Waste2Worth as a Receiver
+                    and help us reduce food waste.
+                </p>
+
+            </div>
+
+            <div id="statusMessage"
+                 class="status-message"
+                 role="status">
+            </div>
+
+            <form id="registerForm">
+
+
+                <!-- RECEIVER NAME -->
+
+                <div class="form-group">
+
+                    <label for="receiverName">
+                        Receiver Name / Username
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="receiverName"
+                        placeholder="Enter your name"
+                        autocomplete="username"
+                        maxlength="50"
+                        required
+                    >
+
+                    <small>
+                        This name will be used as your login username.
+                    </small>
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Address
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PHONE NUMBER -->
+
+                <div class="form-group">
+
+                    <label for="ReceiverPhone">
+                        Phone Number
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="ReceiverPhone"
+                        placeholder="e.g. 0123456789"
+                        autocomplete="tel"
+                        maxlength="20"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- RECEIVER CATEGORY -->
+
+                <div class="form-group">
+
+                    <label for="receiverCategory">
+                        Receiver Category
+                        <span class="required">*</span>
+                    </label>
+
+                    <select id="receiverCategory" required>
+
+                        <option value="">
+                            Select receiver category
+                        </option>
+
+                        <option value="B40_Individual">
+                            Individual
+                        </option>
+
+                        <option value="Mushroom_Cultivator">
+                            Mushroom Cultivator
+                        </option>
+
+                        <option value="NGO">
+                            NGO
+                        </option>
+
+                        <option value="Organic_Gardener">
+                            Organic Gardener/Composter
+                        </option>
+
+                        <option value="Skincare_Producer">
+                            Skincare Producer
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- ORGANIZATION REGISTRATION NUMBER -->
+
+                <div class="form-group"
+                     id="organizationGroup">
+
+                    <label for="organizationRegNo">
+                        Organization Registration Number (Optional)
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="organizationRegNo"
+                        placeholder="Enter registration number, if applicable"
+                        maxlength="50"
+                    >
+
+                        <small>
+                            Leave this field empty if you are not part
+                            of a registered organization.
+                        </small>
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+
+                    <small>
+                        Password must contain at least 8 characters.
+                    </small>
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="confirmPassword">
+                        Confirm Password
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm your password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- REGISTER BUTTON -->
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="registerButton">
+
+                    Create Account
+
+                </button>
+
+            </form>
+
+
+            <!-- LOGIN LINK -->
+
+            <div class="login-link">
+
+                Already have an account?
+
+                <a href="/login.html">
+                    Log in here
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        © 2026 Waste2Worth. Turning Waste Into Worth, Together.
+
+    </footer>
+
+
+   
+<script>
+
+    // DISPLAY STATUS MESSAGE
+
+    function showMessage(message, type) {
+
+        const status =
+            document.getElementById('statusMessage');
+
+        status.textContent = message;
+
+        status.className = 'status-message ' + type;
+
+    }
+
+
+    // RECEIVER REGISTRATION
+
+    document.getElementById('registerForm')
+        .addEventListener('submit', async function(event) {
+
+            event.preventDefault();
+
+            const receiverName =
+                document.getElementById('receiverName').value.trim();
+
+            const email =
+                document.getElementById('email').value.trim();
+
+            const ReceiverPhone =
+                document.getElementById('ReceiverPhone').value.trim();
+
+            const receiverCategory =
+                document.getElementById('receiverCategory').value;
+
+            // OPTIONAL ORGANIZATION REGISTRATION NUMBER
+
+            const organizationRegNo =
+                document.getElementById('organizationRegNo').value.trim()
+                || null;
+
+            const password =
+                document.getElementById('password').value;
+
+            const confirmPassword =
+                document.getElementById('confirmPassword').value;
+
+            const registerButton =
+                document.getElementById('registerButton');
+
+
+            // CHECK REQUIRED INPUT
+
+            if (
+                !receiverName ||
+                !email ||
+                !ReceiverPhone ||
+                !receiverCategory ||
+                !password ||
+                !confirmPassword
+            ) {
+
+                showMessage(
+                    'Please fill in all required fields.',
+                    'error'
+                );
+
+                return;
+
+            }
+
+
+            // CHECK PASSWORD LENGTH
+
+            if (password.length < 8) {
+
+                showMessage(
+                    'Password must contain at least 8 characters.',
+                    'error'
+                );
+
+                return;
+
+            }
+
+
+            // CHECK CONFIRM PASSWORD
+
+            if (password !== confirmPassword) {
+
+                showMessage(
+                    'Passwords do not match.',
+                    'error'
+                );
+
+                return;
+
+            }
+
+
+            try {
+
+                registerButton.disabled = true;
+
+                registerButton.textContent =
+                    'Creating Account...';
+
+
+                // SEND DATA TO BACKEND
+
+                const response = await fetch('/api/auth/register', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+
+                        receiverName: receiverName,
+
+                        email: email,
+
+                        ReceiverPhone: ReceiverPhone,
+
+                        receiverCategory: receiverCategory,
+
+                        organizationRegNo: organizationRegNo,
+
+                        password: password
+
+                    })
+
+                });
+
+
+                const result = await response.json();
+
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+                        result.message || 'Registration failed.'
+                    );
+
+                }
+
+
+                showMessage(
+                    'Registration successful! Redirecting to login...',
+                    'success'
+                );
+
+
+                // REDIRECT TO LOGIN PAGE
+
+                setTimeout(() => {
+
+                    window.location.href = '/login.html';
+
+                }, 1500);
+
+
+            } catch (error) {
+
+                showMessage(error.message, 'error');
+
+                registerButton.disabled = false;
+
+                registerButton.textContent = 'Create Account';
+
+            }
+
+        });
+
+</script>
+
+
+</body>
+</html>

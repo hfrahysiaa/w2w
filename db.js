@@ -1,26 +1,20 @@
 
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
+
 require('dotenv').config();
 
+//require('dotenv').config();
+
 const config = {
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
     server: process.env.DB_SERVER,
-    port: Number(process.env.DB_PORT),
+    port: Number(process.env.DB_PORT || 1433),
     database: process.env.DB_NAME,
 
     options: {
-        trustedConnection: true,
-        trustServerCertificate: true,
-        encrypt: false
-    },
-
-    beforeConnect: (conn) => {
-
-        conn.conn_str = conn.conn_str.replace(
-            /Driver=[^;]+/i,
-            'Driver={ODBC Driver 17 for SQL Server}'
-        );
-
-        console.log('Using:', conn.conn_str);
+        encrypt: false,
+        trustServerCertificate: true
     },
 
     pool: {
@@ -30,6 +24,16 @@ const config = {
     }
 };
 
+// Check environment variables
+if (
+    !config.user ||
+    !config.password ||
+    !config.server ||
+    !config.database
+) {
+    throw new Error('Missing SQL Server settings in .env');
+}
+
 const poolPromise = new sql.ConnectionPool(config)
     .connect()
     .then(pool => {
@@ -38,7 +42,7 @@ const poolPromise = new sql.ConnectionPool(config)
     })
     .catch(err => {
         console.error('Database connection failed:', err);
-        throw err;
+        //throw err;
     });
 
 module.exports = { sql, poolPromise };
