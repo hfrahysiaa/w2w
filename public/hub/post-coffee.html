@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Post Coffee Waste | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+
+        .readonly-field {
+            background: #F1F5F2 !important;
+            color: #52665B;
+            cursor: not-allowed;
+        }
+
+        .message-success {
+            color: #167044;
+            font-weight: 600;
+        }
+
+        .message-error {
+            color: #B42318;
+            font-weight: 600;
+        }
+
+        .small-note {
+            color: #788B80;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .required-note {
+            color: #B42318;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <div class="profile">
+
+            <b id="sidebarName">Hub Staff</b>
+
+            <small id="sidebarRole">
+                Hub Staff Workspace
+            </small>
+
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-food.html">
+            ➕ <span>Post Surplus Food</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/food-listings.html">
+            📦 <span>Surplus Listings</span>
+        </a>
+
+        <a class="nav-btn active" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee Waste</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/coffee-listings.html">
+            ☕ <span>Coffee Waste Listings</span>
+        </a>
+
+        <a class="nav-btn logout" href="/" onclick="logout()">
+            ↪ <span>Back to Homepage</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+
+                <b>Waste2Worth Management</b><br>
+
+                <small>Hub Staff Workspace</small>
+
+            </div>
+
+            <span class="tag">LIVE DATABASE</span>
+
+        </div>
+
+
+        <h1>Post Coffee Waste</h1>
+
+        <p class="subtitle">
+            Publish coffee waste that has passed quality inspection.
+        </p>
+
+
+        <div class="notice">
+
+            Select an eligible coffee waste Quality Check record first.
+            The approved weight will automatically follow the inspection
+            record.
+
+        </div>
+
+
+        <div class="panel">
+
+            <h2>New Coffee Waste Listing</h2>
+
+            <form id="postForm">
+
+                <div class="grid">
+
+                    <!-- QUALITY CHECK -->
+
+                    <div class="field">
+
+                        <label for="qualityID">
+                            Quality Check Record *
+                        </label>
+
+                        <select id="qualityID" required>
+
+                            <option value="">
+                                Loading quality records...
+                            </option>
+
+                        </select>
+
+                        <small class="small-note">
+                            Only eligible coffee waste inspections are shown.
+                        </small>
+
+                    </div>
+
+
+                    <!-- COFFEE WEIGHT -->
+
+                    <div class="field">
+
+                        <label for="weightKG">
+                            Approved Weight (KG) *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="weightKG"
+                            min="0.01"
+                            step="0.01"
+                            class="readonly-field"
+                            readonly
+                            required
+                        >
+
+                        <small class="small-note">
+                            Automatically retrieved from Quality Check.
+                        </small>
+
+                    </div>
+
+
+                    <!-- PREPARATION DATE -->
+
+                    <div class="field">
+
+                        <label for="preparationDateTime">
+                            Preparation Date & Time *
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            id="preparationDateTime"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- EXPIRY DATE -->
+
+                    <div class="field">
+
+                        <label for="expiryDateTime">
+                            Expiry Date & Time *
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            id="expiryDateTime"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- TARGET CATEGORY -->
+
+                    <div class="field">
+
+                        <label for="targetCategory">
+                            Target Category *
+                        </label>
+
+                        <select id="targetCategory" required>
+
+                            <option value="">
+                                Select Target Category
+                            </option>
+
+                            <option value="Gardening">
+                                Gardening
+                            </option>
+
+                            <option value="Composting">
+                                Composting
+                            </option>
+
+                        </select>
+
+                        <small class="small-note">
+                            Intended purpose of the coffee waste.
+                        </small>
+
+                    </div>
+
+
+                    <!-- COFFEE STATUS -->
+
+                    <div class="field">
+
+                        <label for="coffeeStatus">
+                            Coffee Status
+                        </label>
+
+                        <input
+                            type="text"
+                            id="coffeeStatus"
+                            value="Available"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                        <small class="small-note">
+                            New listings will be marked as Available.
+                        </small>
+
+                    </div>
+
+
+                    <!-- STAFF ID -->
+
+                    <div class="field">
+
+                        <label for="staffID">
+                            Staff ID *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="staffID"
+                            class="readonly-field"
+                            readonly
+                            required
+                        >
+
+                        <small class="small-note">
+                            Automatically assigned from your login session.
+                        </small>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="btn"
+                        id="publishButton"
+                        disabled
+                    >
+
+                        Publish Coffee Listing
+
+                    </button>
+
+
+                    <button
+                        type="reset"
+                        class="btn btn-light"
+                    >
+
+                        Clear Form
+
+                    </button>
+
+
+                    <a
+                        href="/hub/coffee-listings.html"
+                        class="btn btn-light"
+                    >
+
+                        View Coffee Listings
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <p id="message" class="subtitle" aria-live="polite"></p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ======================================
+// ELEMENTS
+// ======================================
+
+const form = document.getElementById('postForm');
+
+const qualitySelect = document.getElementById('qualityID');
+
+const message = document.getElementById('message');
+
+const publishButton = document.getElementById('publishButton');
+
+let qualityRecords = [];
+
+let currentUser = null;
+
+
+// ======================================
+// CURRENT LOGGED-IN USER
+// ======================================
+
+try {
+
+    currentUser = JSON.parse(
+        sessionStorage.getItem('w2wUser') || 'null'
+    );
+
+} catch (error) {
+
+    currentUser = null;
+
+}
+
+
+// ======================================
+// DISPLAY MESSAGE
+// ======================================
+
+function showMessage(text, type) {
+
+    message.textContent = text;
+
+    message.className =
+        type === 'success'
+            ? 'subtitle message-success'
+            : 'subtitle message-error';
+
+}
+
+
+// ======================================
+// CHECK STAFF SESSION
+// ======================================
+
+function checkSession() {
+
+    if (!currentUser || !currentUser.staffID) {
+
+        showMessage(
+            'Please log in as Hub Staff before publishing.',
+            'error'
+        );
+
+        return false;
+
+    }
+
+    const role = String(currentUser.role || '')
+        .trim()
+        .toLowerCase();
+
+    const allowedRoles = [
+        'hubstaff',
+        'hub staff',
+        'admin'
+    ];
+
+    if (!allowedRoles.includes(role)) {
+
+        showMessage(
+            'You are not authorised to publish coffee waste.',
+            'error'
+        );
+
+        return false;
+
+    }
+
+    document.getElementById('staffID').value =
+        currentUser.staffID;
+
+    document.getElementById('sidebarName').textContent =
+        currentUser.fullName || 'Hub Staff';
+
+    document.getElementById('sidebarRole').textContent =
+        currentUser.role || 'Hub Staff Workspace';
+
+    return true;
+
+}
+
+
+// ======================================
+// FORMAT LOCAL DATE
+// ======================================
+
+function formatLocalDate(value) {
+
+    if (!value) return '';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return '';
+
+    const localDate = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000
+    );
+
+    return localDate.toISOString().slice(0, 16);
+
+}
+
+
+// ======================================
+// LOAD QUALITY CHECK RECORDS
+// ======================================
+
+async function loadQualityRecords() {
+
+    publishButton.disabled = true;
+
+    qualityRecords = [];
+
+    document.getElementById('weightKG').value = '';
+
+    try {
+
+        qualitySelect.innerHTML =
+            '<option value="">Loading quality records...</option>';
+
+        const response = await fetch('/api/quality-check');
+
+        if (!response.ok) {
+
+            throw new Error(
+                'Unable to retrieve Quality Check records.'
+            );
+
+        }
+
+        const result = await response.json();
+
+        const records = Array.isArray(result)
+            ? result
+            : (result.data || result.recordset || []);
+
+        if (!Array.isArray(records)) {
+
+            throw new Error('Invalid Quality Check response.');
+
+        }
+
+
+        // FILTER ELIGIBLE COFFEE RECORDS
+
+        qualityRecords = records.filter(item => {
+
+            const status = String(item.QualityStatus || '')
+                .trim()
+                .toLowerCase();
+
+            const category = String(item.Category || '')
+                .trim()
+                .toLowerCase();
+
+            const approvedStatuses = [
+                'passed',
+                'partially passed',
+                'approved'
+            ];
+
+            const coffeeCategories = [
+                'coffee',
+                'coffee waste',
+                'coffee grounds',
+                'used coffee grounds'
+            ];
+
+            return (
+
+                coffeeCategories.includes(category) &&
+
+                Number(item.QuantityPassed) > 0 &&
+
+                approvedStatuses.includes(status)
+
+            );
+
+        });
+
+
+        qualitySelect.innerHTML =
+            '<option value="">Select Quality Check</option>';
+
+
+        qualityRecords.forEach(item => {
+
+            const option = document.createElement('option');
+
+            option.value = item.QualityID;
+
+            option.textContent =
+                `#QC${item.QualityID} - ${item.ItemName || 'Coffee Waste'} (${item.QuantityPassed} passed)`;
+
+            qualitySelect.appendChild(option);
+
+        });
+
+
+        if (qualityRecords.length === 0) {
+
+            qualitySelect.innerHTML =
+                '<option value="">No eligible coffee records found</option>';
+
+            showMessage(
+                'No approved coffee waste inspections are available.',
+                'error'
+            );
+
+        } else {
+
+            message.textContent = '';
+
+        }
+
+    } catch (error) {
+
+        qualitySelect.innerHTML =
+            '<option value="">Unable to load quality records</option>';
+
+        showMessage(error.message, 'error');
+
+    }
+
+}
+
+
+// ======================================
+// AUTO-FILL COFFEE INFORMATION
+// ======================================
+
+qualitySelect.addEventListener('change', function() {
+
+    const selectedID = Number(this.value);
+
+    const selectedRecord = qualityRecords.find(item =>
+
+        Number(item.QualityID) === selectedID
+
+    );
+
+    document.getElementById('weightKG').value =
+        selectedRecord ? selectedRecord.QuantityPassed : '';
+
+    document.getElementById('preparationDateTime').value =
+        selectedRecord
+            ? formatLocalDate(selectedRecord.PreparationDateTime)
+            : '';
+
+    publishButton.disabled =
+        !selectedRecord || !checkSession();
+
+});
+
+
+// ======================================
+// RESET FORM
+// ======================================
+
+form.addEventListener('reset', function() {
+
+    setTimeout(() => {
+
+        document.getElementById('staffID').value =
+            currentUser?.staffID || '';
+
+        document.getElementById('coffeeStatus').value =
+            'Available';
+
+        document.getElementById('weightKG').value = '';
+
+        publishButton.disabled = true;
+
+        message.textContent = '';
+
+    }, 0);
+
+});
+
+
+// ======================================
+// PUBLISH COFFEE LISTING
+// ======================================
+
+form.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+
+    if (!checkSession()) return;
+
+
+    const selectedID = Number(qualitySelect.value);
+
+    const selectedRecord = qualityRecords.find(item =>
+
+        Number(item.QualityID) === selectedID
+
+    );
+
+
+    if (!selectedRecord) {
+
+        showMessage(
+            'Please select an eligible Quality Check record.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    const weight = Number(
+        document.getElementById('weightKG').value
+    );
+
+    const preparation =
+        document.getElementById('preparationDateTime').value;
+
+    const expiry =
+        document.getElementById('expiryDateTime').value;
+
+    const targetCategory =
+        document.getElementById('targetCategory').value;
+
+
+    // VALIDATE WEIGHT
+
+    if (
+        !Number.isFinite(weight) ||
+        weight <= 0 ||
+        weight > Number(selectedRecord.QuantityPassed)
+    ) {
+
+        showMessage(
+            'Coffee weight must be within the approved quantity.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    // VALIDATE DATES
+
+    if (!preparation || !expiry) {
+
+        showMessage(
+            'Please enter preparation and expiry dates.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    if (new Date(expiry) <= new Date(preparation)) {
+
+        showMessage(
+            'Expiry date must be later than preparation date.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    if (new Date(expiry) <= new Date()) {
+
+        showMessage(
+            'Expiry date must be in the future.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    if (!targetCategory) {
+
+        showMessage(
+            'Please select a target category.',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    // PREPARE POSTGRESQL DATA
+
+    const coffeeData = {
+
+        weight_kg: weight,
+
+        preparationdatetime:
+            new Date(preparation).toISOString(),
+
+        expirydatetime:
+            new Date(expiry).toISOString(),
+
+        coffeestatus: 'Available',
+
+        targetcategory: targetCategory,
+
+        qualityid: Number(selectedRecord.QualityID),
+
+        staffid: Number(currentUser.staffID)
+
+    };
+
+
+    // SEND DATA TO BACKEND API
+
+    try {
+
+        publishButton.disabled = true;
+
+        publishButton.textContent = 'Publishing...';
+
+        message.textContent = 'Publishing coffee waste listing...';
+
+
+        const response = await fetch('/api/hub/coffee-listing', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify(coffeeData)
+
+        });
+
+
+        const result = await response.json().catch(() => ({}));
+
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                result.message ||
+                result.error ||
+                'Unable to publish coffee listing.'
+
+            );
+
+        }
+
+
+        showMessage(
+            'Coffee waste listing published successfully!',
+            'success'
+        );
+
+
+        window.location.href =
+            '/hub/coffee-listings.html';
+
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    } finally {
+
+        publishButton.disabled = false;
+
+        publishButton.textContent =
+            'Publish Coffee Listing';
+
+    }
+
+});
+
+
+// ======================================
+// LOGOUT
+// ======================================
+
+function logout() {
+
+    sessionStorage.removeItem('w2wUser');
+
+}
+
+
+// ======================================
+// INITIAL LOAD
+// ======================================
+
+if (checkSession()) {
+
+    loadQualityRecords();
+
+} else {
+
+    qualitySelect.innerHTML =
+        '<option value="">Hub Staff login required</option>';
+
+    qualitySelect.disabled = true;
+
+    publishButton.disabled = true;
+
+}
+
+</script>
+
+</body>
+
+</html>

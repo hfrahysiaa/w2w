@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Waste Listings | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+        .item-name {
+            font-weight: 600;
+            color: #174f3e;
+        }
+
+        .item-type {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #edf5ed;
+            color: #27664d;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #829087;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <div class="profile">
+            <b>Hub Staff</b>
+            <small>Hub Staff Workspace</small>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-food.html">
+            ➕ <span>Post Surplus Item</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/food-listings.html">
+            📦 <span>Surplus Listings</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee Waste</span>
+        </a>
+
+        <a class="nav-btn active" href="/hub/coffee-listings.html">
+            ☕ <span>Coffee Waste Listings</span>
+        </a>
+
+        <a class="nav-btn logout" href="/">
+            ↪ <span>Back to Homepage</span>
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Hub Staff Workspace</small>
+            </div>
+
+            <span class="tag">LIVE DATABASE</span>
+
+        </div>
+
+        <h1>Coffee Waste Listings</h1>
+
+        <p class="subtitle">
+            View and manage coffee waste listings published by your hub.
+        </p>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="stats">
+
+            <div class="card">
+                <div class="stat-title">Total Listings</div>
+                <div class="stat-number" id="totalListings">0</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-title">Available</div>
+                <div class="stat-number" id="availableListings">0</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-title">Reserved</div>
+                <div class="stat-number" id="reservedListings">0</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-title">Collected</div>
+                <div class="stat-number" id="collectedListings">0</div>
+            </div>
+
+        </div>
+
+        <!-- COFFEE WASTE LISTING PANEL -->
+
+        <div class="panel">
+
+            <h2>All Coffee Waste Listings</h2>
+
+            <p class="subtitle">
+                View coffee waste records stored in the PostgreSQL database.
+            </p>
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label for="searchItem">Search Coffee Waste</label>
+
+                    <input
+                        type="text"
+                        id="searchItem"
+                        placeholder="Search by Coffee ID or category..."
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="statusFilter">Filter Status</label>
+
+                    <select id="statusFilter">
+
+                        <option value="">All Statuses</option>
+                        <option value="Available">Available</option>
+                        <option value="Reserved">Reserved</option>
+                        <option value="Collected">Collected</option>
+                        <option value="Expired">Expired</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="actions">
+
+                <button
+                    class="btn btn-light"
+                    onclick="loadListings()"
+                >
+                    ↻ Refresh Listings
+                </button>
+
+                <a href="/hub/post-coffee.html" class="btn">
+                    + Post Coffee Waste
+                </a>
+
+            </div>
+
+            <br>
+
+            <!-- LISTING TABLE -->
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Coffee ID</th>
+                            <th>Weight (KG)</th>
+                            <th>Preparation Date</th>
+                            <th>Expiry Date</th>
+                            <th>Target Category</th>
+                            <th>Quality ID</th>
+                            <th>Staff ID</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="listingRecords">
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                Loading coffee waste listings...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="message" class="subtitle"></p>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+let allListings = [];
+
+// ===================================
+// ESCAPE HTML
+// ===================================
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+
+    })[char]);
+
+}
+
+// ===================================
+// FORMAT DATE
+// ===================================
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return '—';
+
+    return date.toLocaleString('en-MY');
+
+}
+
+// ===================================
+// FORMAT WEIGHT
+// ===================================
+
+function formatWeight(value) {
+
+    if (value === null || value === undefined || value === '') {
+        return '—';
+    }
+
+    const weight = Number(value);
+
+    if (!Number.isFinite(weight)) return '—';
+
+    return weight.toFixed(2) + ' kg';
+
+}
+
+// ===================================
+// STATUS BADGE
+// ===================================
+
+function statusBadge(status) {
+
+    let css = 'status-yellow';
+
+    if (status === 'Available') {
+        css = 'status-green';
+    }
+
+    if (status === 'Reserved') {
+        css = 'status-yellow';
+    }
+
+    if (status === 'Collected') {
+        css = 'status-green';
+    }
+
+    if (status === 'Expired') {
+        css = 'status-red';
+    }
+
+    return `
+        <span class="status ${css}">
+            ${escapeHTML(status || 'Unknown')}
+        </span>
+    `;
+
+}
+
+// ===================================
+// UPDATE SUMMARY CARDS
+// ===================================
+
+function updateSummary() {
+
+    document.getElementById('totalListings').textContent =
+        allListings.length;
+
+    document.getElementById('availableListings').textContent =
+        allListings.filter(item =>
+            item.coffeestatus === 'Available'
+        ).length;
+
+    document.getElementById('reservedListings').textContent =
+        allListings.filter(item =>
+            item.coffeestatus === 'Reserved'
+        ).length;
+
+    document.getElementById('collectedListings').textContent =
+        allListings.filter(item =>
+            item.coffeestatus === 'Collected'
+        ).length;
+
+}
+
+// ===================================
+// LOAD DATA FROM POSTGRESQL API
+// ===================================
+
+async function loadListings() {
+
+    const message = document.getElementById('message');
+
+    message.textContent = 'Loading coffee waste listings...';
+
+    try {
+
+        const response = await fetch('/api/hub/coffee-listing');
+
+        if (!response.ok) {
+
+            throw new Error('Unable to retrieve coffee waste listings.');
+
+        }
+
+        const result = await response.json();
+
+        allListings = Array.isArray(result)
+            ? result
+            : result.data;
+
+        if (!Array.isArray(allListings)) {
+            throw new Error('Invalid API response.');
+        }
+
+        updateSummary();
+
+        renderListings();
+
+        message.textContent = '';
+
+    } catch (error) {
+
+        console.error(error);
+
+        allListings = [];
+
+        updateSummary();
+
+        message.textContent = error.message;
+
+        document.getElementById('listingRecords').innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    Unable to load coffee waste listings.
+                    Please check your server and database connection.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+// ===================================
+// SEARCH AND FILTER
+// ===================================
+
+function renderListings() {
+
+    const keyword = document
+        .getElementById('searchItem')
+        .value
+        .trim()
+        .toLowerCase();
+
+    const status = document
+        .getElementById('statusFilter')
+        .value;
+
+    const filtered = allListings.filter(item => {
+
+        const matchesID = String(item.coffeeid ?? '')
+            .toLowerCase()
+            .includes(keyword.replace(/^#/, ''));
+
+        const matchesCategory = String(item.targetcategory ?? '')
+            .toLowerCase()
+            .includes(keyword);
+
+        const matchesStatus =
+            !status || item.coffeestatus === status;
+
+        return (matchesID || matchesCategory) && matchesStatus;
+
+    });
+
+    // DISPLAY COFFEE WASTE LISTINGS
+
+    document.getElementById('listingRecords').innerHTML =
+
+        filtered.map(item => `
+
+            <tr>
+
+                <td>
+                    <span class="item-name">
+                        #${escapeHTML(item.coffeeid)}
+                    </span>
+                </td>
+
+                <td>
+                    ${formatWeight(item.weight_kg)}
+                </td>
+
+                <td>
+                    ${formatDate(item.preparationdatetime)}
+                </td>
+
+                <td>
+                    ${formatDate(item.expirydatetime)}
+                </td>
+
+                <td>
+                    <span class="item-type">
+                        ${escapeHTML(item.targetcategory)}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHTML(item.qualityid)}
+                </td>
+
+                <td>
+                    ${escapeHTML(item.staffid)}
+                </td>
+
+                <td>
+                    ${statusBadge(item.coffeestatus)}
+                </td>
+
+            </tr>
+
+        `).join('') ||
+
+        `
+            <tr>
+                <td colspan="8" class="empty">
+                    No coffee waste listings found.
+                </td>
+            </tr>
+        `;
+
+}
+
+// ===================================
+// EVENT LISTENERS
+// ===================================
+
+document
+    .getElementById('searchItem')
+    .addEventListener('input', renderListings);
+
+document
+    .getElementById('statusFilter')
+    .addEventListener('change', renderListings);
+
+// ===================================
+// INITIAL LOAD
+// ===================================
+
+loadListings();
+
+</script>
+
+</body>
+</html>
