@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Pickup | Waste2Worth</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .pickup-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+        .pickup-card { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+        .pickup-card img { width:150px; height:150px; border:1px solid var(--border); border-radius:10px; padding:6px; background:white; }
+        .pickup-info { flex:1; min-width:170px; }
+        .pickup-info h3 { color:var(--green); margin:0 0 6px; font-size:17px; }
+        .pickup-info p { margin:4px 0; font-size:12px; color:var(--muted); }
+        .code { font-family:monospace; font-size:20px; letter-spacing:3px; color:var(--green); font-weight:bold; margin:8px 0; }
+        @media(max-width:850px){ .pickup-grid{ grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Waste2Worth</h2>
+        <p class="sidebar-subtitle">Receiver Portal</p>
+        <nav>
+            <a href="../receiver/receiver-dashboard.html">Dashboard</a>
+            <a href="../receiver/available-food.html">Available Food</a>
+            <a href="../receiver/my-claims.html">My Claims</a>
+            <a href="book-pickup.html">Book Pickup</a>
+            <a class="active" href="my-pickup.html">My Pickup</a>
+            <a href="../index.html">Back to Home</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1>My Pickup</h1>
+                <p>Show the QR code or the code below to staff when you collect.</p>
+            </div>
+            <span class="badge" id="userBadge">Receiver</span>
+        </div>
+
+        <section class="stats-grid">
+            <div class="card stat-card"><p>Scheduled</p><h2 id="scheduledCount">0</h2></div>
+            <div class="card stat-card"><p>Completed</p><h2 id="completedCount">0</h2></div>
+            <div class="card stat-card"><p>Missed or cancelled</p><h2 id="missedCount">0</h2></div>
+        </section>
+
+        <div class="pickup-grid" id="pickupList"><p class="empty">Loading...</p></div>
+
+        <div class="button-group">
+            <a class="btn-primary" href="book-pickup.html">Book another pickup</a>
+        </div>
+    </main>
+</div>
+
+<script>
+    const API = '/api/pickup';
+
+    const user = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (!user || String(user.role).toLowerCase() !== 'receiver') {
+        window.location.href = '../login.html';
+    }
+    document.getElementById('userBadge').textContent = user.fullName || 'Receiver';
+
+    const STATUS_CLASS = {
+        SCHEDULED: 'status-yellow', COMPLETED: 'status-green',
+        MISSED: 'status-red', CANCELLED: 'status-red', EXPIRED: 'status-red'
+    };
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function formatWhen(iso) {
+        return new Date(iso).toLocaleString('en-GB', {
+            weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    async function load() {
+        const list = document.getElementById('pickupList');
+        try {
+            const res = await fetch(`${API}/my/${encodeURIComponent(user.receiverID)}`);
+            const json = await res.json();
+            if (!json.success) throw new Error();
+            const rows = json.data;
+
+            document.getElementById('scheduledCount').textContent =
+                rows.filter(r => r.pickup_status === 'SCHEDULED').length;
+            document.getElementById('completedCount').textContent =
+                rows.filter(r => r.pickup_status === 'COMPLETED').length;
+            document.getElementById('missedCount').textContent =
+                rows.filter(r => ['MISSED', 'CANCELLED', 'EXPIRED'].includes(r.pickup_status)).length;
+
+            list.innerHTML = '';
+            if (rows.length === 0) {
+                list.appendChild(el('p', 'empty', 'You have no pickups yet. Book one from your claims.'));
+                return;
+            }
+
+            rows.forEach(r => {
+                const card = el('div', 'card pickup-card');
+
+                const img = document.createElement('img');
+                img.src = r.qr_image;
+                img.alt = 'QR code for pickup ' + r.pickup_id;
+
+                const info = el('div', 'pickup-info');
+                info.appendChild(el('h3', '', r.item_name));
+                info.appendChild(el('p', '', `${r.claimed_quantity} ${r.unit || ''}`.trim()));
+                info.appendChild(el('p', '', formatWhen(r.scheduled_pickup_time)));
+                info.appendChild(el('p', '', r.branch_name || ''));
+                info.appendChild(el('div', 'code', r.verification_code));
+                info.appendChild(el('span', 'status ' + (STATUS_CLASS[r.pickup_status] || 'status-yellow'), r.pickup_status));
+
+                card.append(img, info);
+                list.appendChild(card);
+            });
+        } catch (e) {
+            list.innerHTML = '';
+            list.appendChild(el('p', 'empty', 'Could not load your pickups. Check that the pickup server is running.'));
+        }
+    }
+
+    load();
+</script>
+</body>
+</html>

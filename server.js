@@ -8,6 +8,8 @@ const { poolPromise } = require('./db');
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
+// Module 4 - Pickup and Collection
+const pickupRoutes = require('./pages/api/pickup/pickup');
 
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
@@ -33,6 +35,7 @@ app.use('/api/quality-check', qualityCheckRoutes);
 app.use('/api/food-listing', foodListingRoutes);
 app.use('/api/module5/tracking', trackingRoutes);
 app.use('/api/module5/analytics', analyticsRoutes);
+app.use('/api/pickup', pickupRoutes);
 
 
 

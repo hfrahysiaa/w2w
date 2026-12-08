@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verify Pickup | Waste2Worth</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <style>
+        .msg { display:none; padding:12px; border-radius:8px; font-size:12px; margin-bottom:15px; }
+        .msg.error { display:block; background:#fdebea; color:#b64b45; }
+        .msg.success { display:block; background:#e7f5ed; color:#287653; }
+        .code-row { display:flex; gap:10px; flex-wrap:wrap; }
+        .code-row input { flex:1; min-width:200px; font-family:monospace; letter-spacing:2px; text-transform:uppercase; }
+        #reader { max-width:340px; margin-top:14px; }
+        .detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; margin-bottom:18px; }
+        .detail small { display:block; color:var(--muted); font-size:11px; margin-bottom:3px; }
+        .detail b { font-size:14px; color:var(--text); }
+        .hidden { display:none; }
+        @media(max-width:600px){ .detail{ grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Waste2Worth<small>GIVING WASTE A PURPOSE</small></div>
+        <div class="profile"><b id="adminName">Admin</b><small>Pickup Workspace</small></div>
+
+        <div class="nav-label">MAIN MENU</div>
+        <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+        <a class="nav-btn" href="/pickup/pickup-dashboard.html">📦 <span>Pickup Management</span></a>
+        <a class="nav-btn active" href="/pickup/verify-pickup.html">✅ <span>Verify Pickup</span></a>
+        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+
+        <div class="nav-label">ACCOUNT</div>
+        <a class="nav-btn logout" href="#" id="logoutBtn">↪ <span>Logout</span></a>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Pickup and Collection Workspace</small>
+            </div>
+            <span class="tag">LIVE DATABASE DATA</span>
+        </div>
+
+        <h1>Verify Pickup</h1>
+        <p class="subtitle">Scan the receiver's QR code or type the 6-character code.</p>
+
+        <div id="message" class="msg"></div>
+
+        <section class="panel">
+            <h2>1. Find the pickup</h2>
+            <div class="code-row">
+                <input id="codeInput" type="text" placeholder="e.g. A7K9P2" maxlength="40" autocomplete="off">
+                <button class="btn" id="checkBtn">Check code</button>
+                <button class="btn btn-light" id="scanBtn">Scan QR</button>
+            </div>
+            <div id="reader"></div>
+        </section>
+
+        <section class="panel hidden" id="resultPanel">
+            <h2>2. Confirm the collection</h2>
+            <div class="detail" id="detail"></div>
+
+            <form id="completeForm">
+                <div class="grid">
+                    <div class="field"><label for="weight">Weight collected (kg)</label>
+                        <input id="weight" type="number" min="0.01" step="0.01" required></div>
+                    <div class="field"><label for="collector">Collector name</label>
+                        <input id="collector" type="text" maxlength="100"></div>
+                </div>
+                <div class="field"><label for="remarks">Remarks (optional)</label>
+                    <textarea id="remarks" maxlength="500"></textarea></div>
+                <p class="demo-notice">The weight is sent to the Tracking report to calculate waste diverted and carbon savings.</p>
+                <div class="actions"><button class="btn" id="completeBtn" type="submit">Confirm pickup complete</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const API = '/api/pickup';
+
+    const user = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
+    const role = String((user && user.role) || '').toLowerCase();
+    if (!user || !['admin', 'branchstaff'].includes(role)) location.href = '/login.html';
+    document.getElementById('adminName').textContent = (user && user.fullName) || 'Admin';
+
+    let current = null;
+    let scanner = null;
+
+    function showMessage(text, type) {
+        const box = document.getElementById('message');
+        box.textContent = text;
+        box.className = 'msg ' + type;
+    }
+
+    function formatWhen(iso) {
+        if (!iso) return '-';
+        return new Date(iso).toLocaleString('en-GB', {
+            weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    function renderDetail(p) {
+        const box = document.getElementById('detail');
+        box.innerHTML = '';
+        const fields = [
+            ['Pickup', '#PK' + p.pickup_id],
+            ['Status', p.pickup_status],
+            ['Receiver', p.receiver_name],
+            ['Item', p.item_name],
+            ['Claimed quantity', `${p.claimed_quantity} ${p.unit || ''}`.trim()],
+            ['Waste type', p.waste_type],
+            ['Booked slot', formatWhen(p.scheduled_pickup_time)],
+            ['Branch', p.branch_name || '-']
+        ];
+        fields.forEach(([label, value]) => {
+            const item = document.createElement('div');
+            const small = document.createElement('small'); small.textContent = label;
+            const b = document.createElement('b'); b.textContent = value;
+            item.append(small, b);
+            box.appendChild(item);
+        });
+    }
+
+    async function lookup(text) {
+        const value = String(text || '').trim();
+        if (!value) return showMessage('Enter or scan a pickup code.', 'error');
+        try {
+            const res = await fetch(`${API}/verify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: value })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Verification failed.');
+
+            current = json.data;
+            document.getElementById('codeInput').value = current.verification_code;
+            renderDetail(current);
+            document.getElementById('resultPanel').classList.remove('hidden');
+            document.getElementById('collector').value = current.receiver_name || '';
+
+            const waiting = current.pickup_status === 'SCHEDULED';
+            document.getElementById('completeBtn').disabled = !waiting;
+            if (waiting) showMessage('Code verified. Weigh the item and confirm below.', 'success');
+            else showMessage(`This pickup is already ${current.pickup_status}. It cannot be collected again.`, 'error');
+        } catch (e) {
+            current = null;
+            document.getElementById('resultPanel').classList.add('hidden');
+            showMessage(e.message, 'error');
+        }
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', () =>
+        lookup(document.getElementById('codeInput').value));
+    document.getElementById('codeInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter') lookup(event.target.value);
+    });
+
+    // Camera scanner (needs HTTPS or localhost; use manual code otherwise)
+    async function stopScanner() {
+        if (scanner) {
+            try { await scanner.stop(); } catch (e) {}
+            scanner = null;
+        }
+        document.getElementById('scanBtn').textContent = 'Scan QR';
+    }
+
+    document.getElementById('scanBtn').addEventListener('click', async () => {
+        if (scanner) return stopScanner();
+        if (typeof Html5Qrcode === 'undefined') {
+            return showMessage('The scanner could not load. Type the code instead.', 'error');
+        }
+        try {
+            scanner = new Html5Qrcode('reader');
+            document.getElementById('scanBtn').textContent = 'Stop scanning';
+            await scanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: 220 },
+                async text => { await stopScanner(); lookup(text); }
+            );
+        } catch (e) {
+            scanner = null;
+            document.getElementById('scanBtn').textContent = 'Scan QR';
+            showMessage('Camera unavailable here. Type the code instead.', 'error');
+        }
+    });
+
+    document.getElementById('completeForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!current) return;
+        const btn = document.getElementById('completeBtn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+            const res = await fetch(`${API}/complete/${current.pickup_id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    weight_kg: document.getElementById('weight').value,
+                    collector_name: document.getElementById('collector').value,
+                    remarks: document.getElementById('remarks').value,
+                    staff_id: user.staffID
+                })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to complete the pickup.');
+
+            const tracking = json.tracking;
+            if (tracking && tracking.sent) {
+                showMessage('Pickup completed and recorded in the Tracking report.', 'success');
+            } else {
+                showMessage('Pickup completed, but Tracking was not updated: ' +
+                    (tracking ? tracking.message : 'no response') +
+                    ' Tell the Module 5 owner before the demo.', 'error');
+            }
+            document.getElementById('resultPanel').classList.add('hidden');
+            document.getElementById('completeForm').reset();
+            document.getElementById('codeInput').value = '';
+            current = null;
+        } catch (e) {
+            showMessage(e.message, 'error');
+        }
+        btn.disabled = false; btn.textContent = 'Confirm pickup complete';
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', event => {
+        event.preventDefault();
+        sessionStorage.removeItem('w2wUser');
+        location.href = '/login.html';
+    });
+
+    // Open straight from the dashboard: verify-pickup.html?code=A7K9P2
+    const preset = new URLSearchParams(location.search).get('code');
+    if (preset) lookup(preset);
+</script>
+</body>
+</html>

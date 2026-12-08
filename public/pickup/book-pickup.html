@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Pickup | Waste2Worth</title>
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .slot-list { display:grid; gap:10px; margin-top:12px; }
+        .slot { display:flex; justify-content:space-between; align-items:center; gap:12px;
+                border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:white; }
+        .slot input { width:auto; margin:0 12px 0 0; }
+        .slot label { flex:1; margin:0; cursor:pointer; font-size:13px; font-weight:normal; }
+        .slot strong { display:block; color:var(--green); font-size:14px; }
+        .slot small { color:var(--muted); }
+        .slot.full { opacity:.55; }
+        .slot.selected { border-color:var(--green); background:var(--sage); }
+        .message { padding:12px; border-radius:8px; font-size:12px; margin-bottom:15px; display:none; }
+        .message.error { display:block; background:#fdebea; color:#b64b45; }
+        .message.success { display:block; background:#e7f5ed; color:#287653; }
+        #claimSelect { width:100%; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Waste2Worth</h2>
+        <p class="sidebar-subtitle">Receiver Portal</p>
+        <nav>
+            <a href="../receiver/receiver-dashboard.html">Dashboard</a>
+            <a href="../receiver/available-food.html">Available Food</a>
+            <a href="../receiver/my-claims.html">My Claims</a>
+            <a class="active" href="book-pickup.html">Book Pickup</a>
+            <a href="my-pickup.html">My Pickup</a>
+            <a href="../index.html">Back to Home</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1>Book Pickup</h1>
+                <p>Choose a claimed item and a time to collect it.</p>
+            </div>
+            <span class="badge" id="userBadge">Receiver</span>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <section class="card">
+            <h2>1. Select your claim</h2>
+            <select id="claimSelect"></select>
+            <p class="demo-notice" id="claimHint"></p>
+        </section>
+
+        <section class="card">
+            <h2>2. Choose a time slot</h2>
+            <div class="slot-list" id="slotList"><p class="empty">Loading slots...</p></div>
+            <div class="button-group">
+                <button class="btn-primary" id="bookBtn" disabled>Book pickup</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = '/api/pickup';
+    const CLAIMS_KEY = 'w2wDemoClaims';
+
+    // Only receivers may open this page
+    const user = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (!user || String(user.role).toLowerCase() !== 'receiver') {
+        window.location.href = '../login.html';
+    }
+    document.getElementById('userBadge').textContent = user.fullName || 'Receiver';
+
+    let claims = JSON.parse(localStorage.getItem(CLAIMS_KEY) || '[]');
+    let selectedSlot = null;
+
+    function showMessage(text, type) {
+        const box = document.getElementById('message');
+        box.textContent = text;
+        box.className = 'message ' + type;
+    }
+
+    function formatRange(start, end) {
+        const s = new Date(start), e = new Date(end);
+        const day = s.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        const t = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        return `${day}, ${t(s)} - ${t(e)}`;
+    }
+
+    // Give each demo claim a stable numeric ID (the demo claims have none)
+    function ensureClaimIds() {
+        let changed = false;
+        claims.forEach((c, i) => {
+            if (!c.pickupClaimId) { c.pickupClaimId = Date.now() + i; changed = true; }
+        });
+        if (changed) localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims));
+    }
+
+    function loadClaims() {
+        ensureClaimIds();
+        const select = document.getElementById('claimSelect');
+        const hint = document.getElementById('claimHint');
+        const open = claims.filter(c => c.status === 'Pending' && !c.pickupId);
+
+        select.innerHTML = '';
+        if (open.length === 0) {
+            select.innerHTML = '<option value="">No claims waiting for pickup</option>';
+            hint.textContent = 'Claim an item from Available Food first.';
+            return;
+        }
+        open.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.pickupClaimId;
+            opt.textContent = `${c.name} (${c.quantity})`;
+            select.appendChild(opt);
+        });
+        hint.textContent = 'Demo Mode: claims are read from this browser.';
+    }
+
+    async function loadSlots() {
+        const list = document.getElementById('slotList');
+        try {
+            const res = await fetch(`${API}/slots`);
+            const json = await res.json();
+            if (!json.success) throw new Error();
+            list.innerHTML = '';
+            if (json.data.length === 0) {
+                list.innerHTML = '<p class="empty">No pickup slots are open right now. Please check again later.</p>';
+                return;
+            }
+            json.data.forEach(slot => {
+                const full = slot.seats_left <= 0;
+                const row = document.createElement('div');
+                row.className = 'slot' + (full ? ' full' : '');
+
+                const radio = document.createElement('input');
+                radio.type = 'radio'; radio.name = 'slot'; radio.id = 'slot' + slot.slot_id;
+                radio.disabled = full;
+                radio.addEventListener('change', () => {
+                    selectedSlot = slot.slot_id;
+                    document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+                    row.classList.add('selected');
+                    document.getElementById('bookBtn').disabled = false;
+                });
+
+                const label = document.createElement('label');
+                label.htmlFor = radio.id;
+                const strong = document.createElement('strong');
+                strong.textContent = formatRange(slot.slot_start, slot.slot_end);
+                const small = document.createElement('small');
+                small.textContent = slot.branch_name;
+                label.append(strong, small);
+
+                const status = document.createElement('span');
+                status.className = 'status ' + (full ? 'status-red' : 'status-green');
+                status.textContent = full ? 'Full' : `${slot.seats_left} left`;
+
+                row.append(radio, label, status);
+                list.appendChild(row);
+            });
+        } catch (e) {
+            list.innerHTML = '<p class="empty">Could not load slots. Check that the pickup server is running.</p>';
+        }
+    }
+
+    document.getElementById('bookBtn').addEventListener('click', async () => {
+        const claimId = document.getElementById('claimSelect').value;
+        const claim = claims.find(c => String(c.pickupClaimId) === claimId);
+        if (!claim) return showMessage('Select a claim first.', 'error');
+        if (!selectedSlot) return showMessage('Select a time slot.', 'error');
+
+        // "10 packs" -> 10 and "packs"
+        const match = String(claim.quantity).match(/^\s*([\d.]+)\s*(.*)$/);
+        const body = {
+            claim_id: Number(claim.pickupClaimId),
+            receiver_id: user.receiverID,
+            receiver_name: user.fullName,
+            item_name: claim.name,
+            waste_type: claim.category === 'Food' ? 'Surplus Food' : 'Coffee Waste',
+            claimed_quantity: match ? Number(match[1]) : 1,
+            unit: match ? match[2] : '',
+            slot_id: selectedSlot
+        };
+
+        const btn = document.getElementById('bookBtn');
+        btn.disabled = true; btn.textContent = 'Booking...';
+        try {
+            const res = await fetch(`${API}/book`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Booking failed.');
+
+            claim.pickupId = json.data.pickup_id;
+            localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims));
+            showMessage('Pickup booked. Opening your QR code...', 'success');
+            setTimeout(() => window.location.href = 'my-pickup.html', 900);
+        } catch (e) {
+            showMessage(e.message, 'error');
+            btn.disabled = false; btn.textContent = 'Book pickup';
+            loadSlots();
+        }
+    });
+
+    loadClaims();
+    loadSlots();
+</script>
+</body>
+</html>
