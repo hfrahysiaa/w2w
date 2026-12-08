@@ -13,7 +13,7 @@ const router = express.Router();
 // RECEIVER LOGIN (MARIADB)
 // ======================================
 
-async function receiverLogin(username, password, res) {
+async function receiverLogin(username, password, req, res) {
 
     // 1. Find receiver by username
     const [receivers] = await mariaPool.query(
@@ -72,6 +72,30 @@ async function receiverLogin(username, password, res) {
     }
 
     // 5. Successful receiver login
+    // Regenerate session after successful login
+await new Promise((resolve, reject) => {
+    req.session.regenerate(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
+
+// Store authenticated receiver
+req.session.user = {
+    receiverID: receiver.ReceiverID,
+    fullName: receiver.ReceiverName,
+    role: 'receiver',
+    accountType: receiver.ReceiverCategory
+};
+
+// Save session before returning response
+await new Promise((resolve, reject) => {
+    req.session.save(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
+
     return res.status(200).json({
 
         success: true,
@@ -155,6 +179,7 @@ router.post('/login', async (req, res) => {
             return await receiverLogin(
                 username,
                 password,
+                req,
                 res
             );
 
@@ -215,7 +240,12 @@ router.post('/login', async (req, res) => {
             });
 
         }
-
+            await new Promise((resolve, reject) => {
+                req.session.regenerate(error => {
+                    if (error) return reject(error);
+                    resolve();
+                });
+            });
 
         // 9. Successful login
         return res.status(200).json({
@@ -508,6 +538,32 @@ router.post('/register', async (req, res) => {
         });
 
     }
+
+});
+
+// ======================================
+// LOGOUT
+// ======================================
+
+router.post('/logout', (req, res) => {
+
+    req.session.destroy(error => {
+
+        if (error) {
+            return res.status(500).json({
+                success: false,
+                message: 'Logout failed.'
+            });
+        }
+
+        res.clearCookie('w2w.sid');
+
+        return res.json({
+            success: true,
+            message: 'Logout successful.'
+        });
+
+    });
 
 });
 

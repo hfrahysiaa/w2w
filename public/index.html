@@ -867,10 +867,14 @@ function goRegister() {
 
 
 // ===============================
-// FOOD DATA
+// ATA
 // ===============================
 
 let allFood = [];
+let allCoffee = [];
+let activeCategory = "All";
+let coffeeLoadFailed = false;
+let foodLoadFailed = false;
 
 
 // ===============================
@@ -879,43 +883,62 @@ let allFood = [];
 
 async function loadFood() {
 
-    const grid = document.getElementById("foodGrid");
+    const results = await Promise.allSettled([
 
-    try {
+        fetch("/api/food-listing")
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error("Food API failed");
+                }
+                return response.json();
+            }),
 
-        const response = await fetch("/api/food-listing");
+        fetch("/api/coffee-listing")
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error("Coffee API failed");
+                }
+                return response.json();
+            })
 
-        if (!response.ok) {
-            throw new Error("Failed to retrieve food listings.");
-        }
+    ]);
 
-        const result = await response.json();
+    const foodResult = results[0];
+    const coffeeResult = results[1];
 
-        if (!result.success) {
-            throw new Error("Food listing request failed.");
-        }
+    foodLoadFailed = true;
+    coffeeLoadFailed = true;
 
-        allFood = result.data || [];
+    // Surplus food
 
-        displayFood(allFood);
+    if (
+        foodResult.status === "fulfilled" &&
+        foodResult.value.success &&
+        Array.isArray(foodResult.value.data)
+    ) {
+
+        allFood = foodResult.value.data;
+        foodLoadFailed = false;
 
     }
 
-    catch (error) {
+    // Coffee waste
 
-        console.error("Food Listing Error:", error);
+    if (
+        coffeeResult.status === "fulfilled" &&
+        coffeeResult.value.success &&
+        Array.isArray(coffeeResult.value.data)
+    ) {
 
-        grid.innerHTML = `
-            <div class="message">
-
-                <h3>Unable to Load Listings</h3>
-
-                Please check your backend server and API connection.
-
-            </div>
-        `;
+        allCoffee = coffeeResult.value.data;
+        coffeeLoadFailed = false;
 
     }
+
+    console.log("Surplus food:", allFood);
+    console.log("Coffee waste:", allCoffee);
+
+    renderListings();
 
 }
 
@@ -1061,7 +1084,126 @@ function displayFood(foodList) {
 
 }
 
+function displayCoffee(coffeeList, append = false) {
 
+    const grid = document.getElementById("foodGrid");
+
+    if (!append) {
+        grid.innerHTML = "";
+    }
+
+    coffeeList.forEach(coffee => {
+
+        const card = document.createElement("div");
+
+        card.className = "food-card";
+
+        const isExpired =
+            coffee.ExpiryStatus === "Expired";
+
+        const expiry = coffee.expirydatetime
+            ? new Date(coffee.expirydatetime)
+                .toLocaleString("en-MY", {
+                    timeZone: "Asia/Kuala_Lumpur"
+                })
+            : "Not specified";
+
+        const statusColor = isExpired
+            ? "#B7791F"
+            : "#079B70";
+
+        const purposes = isExpired
+            ? "Composting, Organic Gardening, Other"
+            : "Mushroom Cultivation, Skincare Production, Composting, Organic Gardening, Other";
+
+        card.innerHTML = `
+
+            <div class="food-image">
+
+                <span class="placeholder">☕</span>
+
+                <span class="verified"
+                    style="background:${statusColor}">
+
+                    ${isExpired ? "Expired" : "Non-Expired"}
+
+                </span>
+
+                <span class="category">
+                    Coffee Waste
+                </span>
+
+            </div>
+
+            <div class="food-details">
+
+                <div class="food-top">
+
+                    <h3>Used Coffee Grounds</h3>
+
+                    <span class="quantity">
+                        ${escapeHTML(coffee.weight_kg)} kg
+                    </span>
+
+                </div>
+
+                <p class="food-description">
+
+                    Give used coffee grounds a second life
+                    through suitable recovery activities.
+
+                </p>
+
+                <div class="info-row">
+
+                    <span>Batch ID</span>
+
+                    <strong>
+                        #${escapeHTML(coffee.coffeeid)}
+                    </strong>
+
+                </div>
+
+                <div class="info-row">
+
+                    <span>Expiry Date</span>
+
+                    <strong>
+                        ${escapeHTML(expiry)}
+                    </strong>
+
+                </div>
+
+                <div class="info-row">
+
+                    <span>Potential Purposes</span>
+
+                    <strong>
+                        ${escapeHTML(purposes)}
+                    </strong>
+
+                </div>
+
+                <p class="food-description">
+                    Subject to suitability approval.
+                </p>
+
+                <button class="claim-btn"
+                    onclick="claimCoffee()">
+
+                    ♡ &nbsp; Claim Coffee Waste
+
+                </button>
+
+            </div>
+
+        `;
+
+        grid.appendChild(card);
+
+    });
+
+}
 // ===============================
 // FILTER LISTINGS
 // ===============================
@@ -1073,45 +1215,78 @@ function filterFood(category, button) {
 
     button.classList.add("active");
 
+    activeCategory = category;
 
-    if (category === "All") {
+    renderListings();
+
+}
+
+
+function renderListings() {
+
+    const grid = document.getElementById("foodGrid");
+
+    grid.innerHTML = "";
+
+    const showFood =
+        activeCategory === "All" ||
+        activeCategory === "Food";
+
+    const showCoffee =
+        activeCategory === "All" ||
+        activeCategory === "Coffee Waste";
+
+    if (showFood && allFood.length > 0) {
 
         displayFood(allFood);
 
     }
 
-    else if (category === "Food") {
+    if (showCoffee && allCoffee.length > 0) {
 
-        const filtered = allFood.filter(food =>
-            food.FoodCategory?.toLowerCase() === "food"
-        );
-
-        displayFood(filtered);
+        displayCoffee(allCoffee, true);
 
     }
 
-    else if (category === "Coffee Waste") {
+    if (showFood && foodLoadFailed) {
 
-        // Coffee waste has its own listing module.
-        // Connect its API after the database structure is ready.
-
-        document.getElementById("foodGrid").innerHTML = `
-
+        grid.insertAdjacentHTML("beforeend", `
             <div class="message">
-
-                <h3>Give Coffee Grounds a Second Life ☕</h3>
-
-                Coffee waste listings will appear here
-                once the Coffee Waste module is connected.
-
+                Surplus food is temporarily unavailable.
             </div>
+        `);
 
+    }
+
+    if (showCoffee && coffeeLoadFailed) {
+
+        grid.insertAdjacentHTML("beforeend", `
+            <div class="message">
+                Coffee waste is temporarily unavailable.
+            </div>
+        `);
+
+    }
+
+    if (grid.children.length === 0) {
+
+        grid.innerHTML = `
+            <div class="message">
+                <h3>No Listings Available Yet 🌱</h3>
+                Please check back later.
+            </div>
         `;
 
     }
 
 }
 
+function claimCoffee() {
+
+    window.location.href =
+        "/receiver/receiver-dashboard.html";
+
+}
 
 // ===============================
 // CLAIM ITEM

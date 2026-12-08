@@ -4,95 +4,1796 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Receiver Dashboard | Waste2Worth</title>
-    <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            background: #f3f6f2;
+            color: #263b32;
+        }
+
+        /* ==============================
+           SIDEBAR
+        ============================== */
+
+        aside {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 225px;
+            background: #164b3b;
+            color: white;
+            padding: 28px 20px;
+        }
+
+        aside h2 {
+            margin: 0;
+        }
+
+        aside p {
+            color: #c0d8cb;
+            margin: 4px 0 32px;
+        }
+
+        aside a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 6px 0;
+        }
+
+        aside a.active,
+        aside a:hover {
+            background: #ffffff20;
+        }
+
+        /* ==============================
+           MAIN CONTENT
+        ============================== */
+
+        main {
+            margin-left: 225px;
+            padding: 32px;
+            max-width: 1500px;
+        }
+
+        h1, h2, h3, p {
+            margin: 0 0 10px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 21px;
+        }
+
+        h3 {
+            font-size: 19px;
+        }
+
+        .muted, small {
+            color: #62766a;
+        }
+
+        .panel, .item {
+            background: white;
+            border: 1px solid #dce5dd;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ==============================
+           DAILY CLAIM ALLOWANCE
+        ============================== */
+
+        .allowance {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .allowance strong {
+            display: block;
+            font-size: 28px;
+            color: #176047;
+        }
+
+        .track {
+            height: 10px;
+            background: #e5eee7;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        #progress {
+            height: 100%;
+            background: #388568;
+            width: 0;
+        }
+
+        /* ==============================
+           SEARCH AND FILTER
+        ============================== */
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        input, select {
+            font: inherit;
+            padding: 10px;
+            border: 1px solid #bdcfc2;
+            border-radius: 8px;
+            background: white;
+            max-width: 100%;
+        }
+
+        #search {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            background: #176047;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .filter {
+            background: white;
+            color: #176047;
+            border: 1px solid #c8d8ce;
+        }
+
+        .filter[aria-pressed="true"] {
+            background: #176047;
+            color: white;
+        }
+
+        /* ==============================
+           FOOD AND COFFEE CARDS
+        ============================== */
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .item {
+            margin: 0;
+        }
+
+        .item-head {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .photo {
+            width: 88px;
+            height: 88px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #e6eee7;
+        }
+
+        .batch {
+            border-top: 1px solid #e1e9e2;
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .batch p {
+            margin: 5px 0;
+        }
+
+        .batch button {
+            margin-top: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e1f2e5;
+            color: #20613b;
+        }
+
+        .expired {
+            background: #fff0d7;
+            color: #94570c;
+        }
+
+        .coffee {
+            background: #eee3d7;
+            color: #744b2d;
+        }
+
+        .notice {
+            padding: 12px;
+            background: #fff3dc;
+            color: #784d13;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .error {
+            color: #a12626;
+        }
+
+        /* ==============================
+           CLAIM POPUP
+        ============================== */
+
+        dialog {
+            border: 1px solid #dce5dd;
+            border-radius: 14px;
+            padding: 24px;
+            width: min(460px, 92vw);
+            color: #263b32;
+        }
+
+        dialog::backdrop {
+            background: #0006;
+        }
+
+        dialog label {
+            display: block;
+            margin: 12px 0 5px;
+        }
+
+        dialog input:not([type="checkbox"]),
+        dialog select {
+            width: 100%;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .secondary {
+            background: #e5eee7;
+            color: #164b3b;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* ==============================
+           RESPONSIVE DESIGN
+        ============================== */
+
+        @media (max-width: 700px) {
+
+            aside {
+                position: static;
+                width: auto;
+                padding: 16px;
+            }
+
+            aside p {
+                margin-bottom: 8px;
+            }
+
+            aside nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            aside a {
+                margin: 0;
+            }
+
+            main {
+                margin: 0;
+                padding: 18px;
+            }
+
+            .allowance {
+                gap: 8px;
+            }
+
+            .allowance strong {
+                font-size: 23px;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h2>Waste2Worth</h2>
-            <p class="sidebar-subtitle">Receiver Portal</p>
 
-            <nav>
-                <a class="active" href="receiver-dashboard.html">Dashboard</a>
-                <a href="available-food.html">Available Food</a>
-                <a href="my-claims.html">My Claims</a>
-                <a href="../index.html">Back to Home</a>
-            </nav>
-        </aside>
+    <!-- ==============================
+         SIDEBAR
+    ============================== -->
 
-       <main class="main">
-            <div class="topbar">
+    <aside>
+
+        <h2>Waste2Worth</h2>
+        <p>Receiver Portal</p>
+
+        <nav>
+
+            <a class="active"
+               href="receiver-dashboard.html">
+                Dashboard
+            </a>
+
+            <a href="my-claims.html">
+                My Claims
+            </a>
+
+            <a href="/login.html">
+                Login Page
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==============================
+         MAIN DASHBOARD
+    ============================== -->
+
+    <main>
+
+        <h1 id="welcome">
+            Welcome, Receiver!
+        </h1>
+
+        <p class="muted" id="category"></p>
+
+        <p>
+            Find surplus food and coffee waste
+            for collection.
+        </p>
+
+
+        <!-- DAILY FOOD ALLOWANCE -->
+
+        <section class="panel"
+                 aria-label="Daily food allowance">
+
+            <h2>Daily Food Allowance</h2>
+
+            <div class="allowance">
+
                 <div>
-                    <h1>Receiver Dashboard</h1>
-                    <p>Welcome to the Waste2Worth Receiver Portal.</p>
+                    Daily Limit
+                    <strong id="limit">—</strong>
                 </div>
-                <span class="badge">Demo Mode</span>
+
+                <div>
+                    Claimed Today
+                    <strong id="used">—</strong>
+                </div>
+
+                <div>
+                    Remaining
+                    <strong id="remaining">—</strong>
+                </div>
+
             </div>
 
-            <section class="card">
-                <h2>Welcome, Charity Organisation!</h2>
-                <p>
-                    Browse available surplus food and claim food items
-                    for your organisation.
-                </p>
-            </section>
+            <div class="track"
+                 role="progressbar"
+                 aria-label="Daily allowance used"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="0">
 
-            <section class="stats-grid">
-                <div class="card stat-card">
-                    <p>Available Food</p>
-                    <h2>12</h2>
-                </div>
+                <div id="progress"></div>
 
-                <div class="card stat-card">
-                    <p>My Claims</p>
-                    <h2 id="claimCount">0</h2>
-                </div>
+            </div>
 
-                <div class="card stat-card">
-                    <p>Completed Claims</p>
-                    <h2>3</h2>
-                </div>
-            </section>
-
-            <section class="card">
-                <h2>Quick Actions</h2>
-                <p>Explore the available features below.</p>
-
-                <div class="button-group">
-                    <a class="btn btn-primary" href="available-food.html">
-                        Browse Available Food
-                    </a>
-
-                    <a class="btn btn-secondary" href="my-claims.html">
-                        View My Claims
-                    </a>
-                </div>
-            </section>
-
-            <section class="card">
-                <h2>About Waste2Worth</h2>
-                <p>
-                    Waste2Worth connects surplus food providers with
-                    charity organisations to reduce food waste and
-                    support communities in need.
-                </p>
-            </section>
-
-            <p class="demo-notice">
-                Demo Mode: This page uses sample data. Claims made in
-                this receiver portal are for demonstration only and
-                are not real reservations.
+            <p id="allowanceMessage">
+                Loading allowance...
             </p>
-        </main>
-    </div>
+
+            <small>
+                The daily allowance applies to non-expired
+                food only. Expired food and coffee waste
+                do not use this allowance.
+                Resets daily at midnight (Malaysia time).
+            </small>
+
+        </section>
+
+
+        <!-- AVAILABLE ITEMS -->
+
+        <h2>Available Items</h2>
+
+        <input
+            id="search"
+            type="search"
+            placeholder="Search food or coffee waste..."
+            aria-label="Search available items"
+        >
+
+
+        <!-- FILTER BUTTONS -->
+
+        <div class="toolbar" id="filters">
+
+            <button
+                class="filter"
+                data-filter="all"
+                aria-pressed="true">
+                All Items
+            </button>
+
+            <button
+                class="filter"
+                data-filter="fresh"
+                aria-pressed="false">
+                Non-Expired Food
+            </button>
+
+            <button
+                class="filter"
+                data-filter="expired"
+                aria-pressed="false">
+                Expired Food
+            </button>
+
+            <button
+                class="filter"
+                data-filter="coffee"
+                aria-pressed="false">
+                Coffee Waste
+            </button>
+
+        </div>
+
+
+        <!-- LOADING AND ERROR MESSAGE -->
+
+        <p id="status" role="status">
+            Loading available items...
+        </p>
+
+        <p id="coffeeWarning"
+           class="notice"
+           hidden>
+
+            Coffee waste is temporarily unavailable.
+            You can still browse food.
+
+        </p>
+
+
+        <!-- FOOD AND COFFEE LISTINGS -->
+
+        <div id="items" class="grid"></div>
+
+    </main>
+
+
+    <!-- ==============================
+         CLAIM POPUP
+    ============================== -->
+
+    <dialog id="claimDialog">
+
+        <form id="claimForm">
+
+            <h2 id="claimTitle">
+                Claim Item
+            </h2>
+
+            <p id="claimDetails"></p>
+
+            <p id="claimWarning"
+               class="notice"
+               hidden>
+            </p>
+
+
+            <label for="quantity">
+                Quantity
+            </label>
+
+            <input
+                id="quantity"
+                type="number"
+                required
+                min="1"
+                step="1"
+            >
+
+
+            <label for="purpose">
+                Claim Purpose
+            </label>
+
+            <select id="purpose" required></select>
+
+
+  <label id="ackLabel" hidden>
+
+    <input type="checkbox" id="ack">
+
+    I understand the restrictions on expired
+    waste and agree to use it only for
+    suitable and permitted recovery purposes.
+
+</label>
+
+            <p id="claimMessage" role="status"></p>
+
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="secondary"
+                    id="closeDialog">
+                    Cancel
+                </button>
+
+                <button type="submit" id="confirmClaim">
+                Confirm Claim
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==============================
+         JAVASCRIPT
+    ============================== -->
 
     <script>
-        const claims = JSON.parse(
-            localStorage.getItem('w2wDemoClaims') || '[]'
+
+        'use strict';
+
+        const $ = id => document.getElementById(id);
+
+        let dashboard = null;
+        let filter = 'all';
+        let selected = null;
+
+
+        // ======================================
+        // CREATE HTML ELEMENT SAFELY
+        // ======================================
+
+        function node(tag, text, cls) {
+
+            const el = document.createElement(tag);
+
+            if (text !== undefined) {
+                el.textContent = text;
+            }
+
+            if (cls) {
+                el.className = cls;
+            }
+
+            return el;
+        }
+
+
+        // ======================================
+        // FORMAT DATE AND TIME
+        // ======================================
+
+        function date(value) {
+
+            if (!value) {
+                return 'Not specified';
+            }
+
+            const d = new Date(value);
+
+            return Number.isNaN(d.getTime())
+                ? String(value)
+                : d.toLocaleString('en-MY', {
+
+                    timeZone: 'Asia/Kuala_Lumpur',
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+
+                });
+        }
+
+
+        // ======================================
+        // CONVERT VALUE TO NUMBER
+        // ======================================
+
+        function num(value) {
+
+            return Number(value) || 0;
+
+        }
+
+
+        // ======================================
+        // GET FOOD IMAGE
+        // ======================================
+
+        function photo(value) {
+
+            const name = String(value || '')
+                .split(/[\\/]/)
+                .pop();
+
+            if (!/\.(jpg|jpeg|png|webp)$/i.test(name)) {
+
+                return null;
+
+            }
+
+            const img = node('img');
+
+            img.className = 'photo';
+
+            img.alt = 'Food listing photo';
+
+            img.src = '/uploads/' +
+                encodeURIComponent(name);
+
+            img.onerror = () => img.remove();
+
+            return img;
+        }
+
+
+        // ======================================
+        // CALCULATE MAXIMUM CLAIM QUANTITY
+        // ======================================
+
+        function maxQuantity(item) {
+
+            // Coffee waste has no daily food quota
+
+            if (item.type === 'coffee') {
+
+                return num(item.weight_kg);
+
+            }
+
+
+            // Expired food has no daily food quota
+
+            if (item.ExpiryStatus === 'Expired') {
+
+                return num(item.Quantity);
+
+            }
+
+
+            // Non-expired food has daily claim limit
+
+            return Math.min(
+
+                num(item.Quantity),
+
+                num(dashboard.remainingClaimLimit)
+
+            );
+        }
+
+        function getCoffeePurposes(expiryStatus) {
+
+    if (expiryStatus === 'Expired') {
+
+        return [
+            'Composting',
+            'Organic Gardening',
+            'Other'
+        ];
+
+    }
+
+    if (expiryStatus === 'Non-Expired') {
+
+        return [
+            'Mushroom Cultivation',
+            'Skincare Production',
+            'Composting',
+            'Organic Gardening',
+            'Other'
+        ];
+
+    }
+
+    return [];
+}
+
+
+        // ======================================
+        // CREATE CLAIM BUTTON
+        // ======================================
+
+        function addClaim(parent, item, label) {
+
+            const button = node('button', label);
+
+            button.disabled = maxQuantity(item) <= 0;
+
+            button.onclick = () => openClaim(item);
+
+            parent.append(button);
+
+        }
+
+
+        // ======================================
+        // CREATE GROUPED FOOD CARD
+        // ======================================
+
+        function foodCard(group) {
+
+            const card = node(
+                'article',
+                undefined,
+                'item'
+            );
+
+            const first = group[0];
+
+            const head = node(
+                'div',
+                undefined,
+                'item-head'
+            );
+
+
+            // Food image
+
+            const img = photo(first.FoodPhoto);
+
+            if (img) {
+
+                head.append(img);
+
+            }
+
+
+            // Food name and category
+
+            const info = node('div');
+
+            info.append(
+
+                node(
+                    'h3',
+                    first.FoodName || 'Surplus Food'
+                ),
+
+                node(
+                    'small',
+                    `${first.FoodCategory || 'Food'} ·
+                    ${group.length} batch(es)`
+                )
+
+            );
+
+            head.append(info);
+
+            card.append(head);
+
+
+            // Display individual food batches
+
+            for (const food of group) {
+
+                const expired =
+                    food.ExpiryStatus === 'Expired';
+
+                const batch = node(
+                    'section',
+                    undefined,
+                    'batch'
+                );
+
+
+                // Expiry status
+
+                batch.append(
+
+                    node(
+                        'span',
+                        expired
+                            ? 'Expired'
+                            : 'Non-Expired',
+
+                        'badge' +
+                        (expired ? ' expired' : '')
+                    ),
+
+
+                    // Food ID and available quantity
+
+                    node(
+                        'p',
+                        `Batch #${food.FoodID} ·
+                        ${num(food.Quantity)} units available`
+                    ),
+
+
+                    // Expiry date
+
+                    node(
+                        'p',
+                        `Expiry: ${date(food.ExpiryDateTime)}`
+                    ),
+
+
+                    // Last pickup time
+
+                    node(
+                        'p',
+                        `Last pickup: ${date(food.LastPickupTime)}`
+                    ),
+
+
+                    // Food safety information
+
+                    node(
+                        'p',
+                        `Safety: ${
+                            food.FoodSafetyTag ||
+                            'Not specified'
+                        }`
+                    ),
+
+
+                    // Allergen information
+
+                    node(
+                        'p',
+                        `Allergens: ${
+                            food.AllergenInfo ||
+                            'Not specified'
+                        }`
+                    )
+
+                );
+
+
+                // Claim allowance message
+
+                batch.append(
+
+                    node(
+
+                        'small',
+
+                        expired
+
+                            ? 'Recovery only — suitability approval required.'
+
+                            : `You can claim up to
+                               ${maxQuantity(food)} units today.`
+
+                    )
+
+                );
+
+                batch.append(node('div'));
+
+
+                // Claim button
+
+                addClaim(
+                    batch,
+                    food,
+                    'Claim Food'
+                );
+
+                card.append(batch);
+
+            }
+
+            return card;
+        }
+
+
+        // ======================================
+        // CREATE COFFEE WASTE CARD
+        // ======================================
+
+        function coffeeCard(coffee) {
+
+            const card = node(
+                'article',
+                undefined,
+                'item'
+            );
+
+            card.append(
+
+                node(
+                    'span',
+                    'Coffee Waste',
+                    'badge coffee'
+                ),
+
+                node(
+                    'h3',
+                    'Used Coffee Grounds'
+                ),
+
+                node(
+                    'p',
+                    `Batch #${coffee.coffeeid} ·
+                    ${num(coffee.weight_kg)} kg available`
+                ),
+
+                node(
+                    'p',
+                    `Expiry: ${date(coffee.expirydatetime)}`
+                ),
+
+                node(
+                    'small',
+                    'Does not affect your daily food allowance.'
+                ),
+
+                node('div')
+
+            );
+
+
+            addClaim(
+                card,
+                coffee,
+                'Claim Coffee'
+            );
+
+            return card;
+        }
+
+
+        // ======================================
+        // DISPLAY FOOD AND COFFEE LISTINGS
+        // ======================================
+
+        function render() {
+
+            if (!dashboard) {
+                return;
+            }
+
+            const root = $('items');
+
+            root.replaceChildren();
+
+            const searchValue = $('search')
+                .value
+                .trim()
+                .toLowerCase();
+
+            const groups = new Map();
+
+
+            // ==================================
+            // FILTER AND GROUP FOOD
+            // ==================================
+
+            if (filter !== 'coffee') {
+
+                for (const food of dashboard.foodListings) {
+
+                    const expired =
+                        food.ExpiryStatus === 'Expired';
+
+
+                    // Filter expired and non-expired
+
+                    if (
+                        (filter === 'fresh' && expired) ||
+                        (filter === 'expired' && !expired)
+                    ) {
+
+                        continue;
+
+                    }
+
+
+                    // Search food name or category
+
+                    const searchable =
+                        `${food.FoodName} ${food.FoodCategory}`
+                        .toLowerCase();
+
+                    if (!searchable.includes(searchValue)) {
+
+                        continue;
+
+                    }
+
+
+                    // Group matching food products
+                    // Keep individual FoodIDs and batches
+
+                    const key = JSON.stringify([
+
+                        food.FoodName,
+                        food.FoodCategory,
+                        food.AllergenInfo,
+                        food.FoodSafetyTag
+
+                    ]);
+
+                    if (!groups.has(key)) {
+
+                        groups.set(key, []);
+
+                    }
+
+                    groups.get(key).push({
+
+                        ...food,
+
+                        type: 'food'
+
+                    });
+
+                }
+
+
+                // Display grouped food cards
+
+                for (const group of groups.values()) {
+
+                    root.append(foodCard(group));
+
+                }
+
+            }
+
+
+            // ==================================
+            // DISPLAY COFFEE WASTE
+            // ==================================
+
+            if (
+                filter === 'all' ||
+                filter === 'coffee'
+            ) {
+
+                for (
+                    const coffee of dashboard.coffeeListings
+                ) {
+
+                    const searchable =
+    `used coffee grounds coffee waste
+    ${coffee.ExpiryStatus}`
+    .toLowerCase();
+
+                    if (searchable.includes(searchValue)) {
+
+                        root.append(
+
+                            coffeeCard({
+
+                                ...coffee,
+
+                                type: 'coffee'
+
+                            })
+
+                        );
+
+                    }
+
+                }
+
+            }
+
+
+            // Empty listings message
+
+            $('status').textContent =
+                root.children.length
+
+                    ? ''
+
+                    : 'No matching available items.';
+
+        }
+
+
+        // ======================================
+        // OPEN CLAIM POPUP
+        // ======================================
+
+        function openClaim(item) {
+
+            selected = item;
+
+            const coffee = item.type === 'coffee';
+
+            const expired =
+    item.ExpiryStatus === 'Expired';
+
+            const max = maxQuantity(item);
+
+
+            if (max <= 0) {
+
+                return;
+
+            }
+
+
+            // Popup title
+
+            $('claimTitle').textContent = coffee
+
+                ? 'Claim Coffee Waste'
+
+                : `Claim ${item.FoodName}`;
+
+
+            // Maximum quantity
+
+            $('claimDetails').textContent =
+                `Maximum: ${max} ${coffee ? 'kg' : 'units'}`;
+
+
+            // Coffee supports decimal kilograms
+
+            $('quantity').min = coffee
+                ? '0.01'
+                : '1';
+
+            $('quantity').step = coffee
+                ? '0.01'
+                : '1';
+
+            $('quantity').max = String(max);
+
+            $('quantity').value = String(
+
+                Math.min(
+                    coffee ? 0.5 : 1,
+                    max
+                )
+
+            );
+
+
+            // ==================================
+            // CLAIM PURPOSE OPTIONS
+            // ==================================
+
+            
+$('purpose').replaceChildren();
+
+let purposes;
+
+// COFFEE WASTE
+if (coffee) {
+
+    if (expired) {
+
+        // Expired coffee waste
+        purposes = [
+            'Composting',
+            'Organic Gardening',
+            'Other'
+        ];
+
+    } else if (item.ExpiryStatus === 'Non-Expired') {
+
+        // Non-expired coffee waste
+        purposes = [
+            'Mushroom Cultivation',
+            'Skincare Production',
+            'Composting',
+            'Organic Gardening',
+            'Other'
+        ];
+
+    } else {
+
+        // Unknown expiry status
+        purposes = [];
+
+    }
+
+// EXPIRED SURPLUS FOOD
+} else if (expired) {
+
+    purposes = [
+        'Animal Feed',
+        'Composting',
+        'Other Recovery'
+    ];
+
+// NON-EXPIRED SURPLUS FOOD
+} else {
+
+    purposes = [
+        'Human Consumption',
+        'Animal Feed',
+        'Composting',
+        'Other Recovery'
+    ];
+
+}
+
+
+            $('purpose').append(
+
+                new Option(
+                    'Select purpose',
+                    ''
+                )
+
+            );
+
+
+            for (const purpose of purposes) {
+
+                $('purpose').append(
+
+                    new Option(
+                        purpose,
+                        purpose
+                    )
+
+                );
+
+            }
+
+
+            // Expired food acknowledgement
+
+            $('ackLabel').hidden = !expired;
+
+            $('ack').required = expired;
+
+            $('ack').checked = false;
+
+
+            // Expired food warning
+
+// Expired waste warning
+
+$('claimWarning').hidden = !expired;
+
+$('claimWarning').textContent = expired
+
+    ? coffee
+
+        ? 'Expired coffee waste cannot be used for skincare production or mushroom cultivation.'
+
+        : 'I understand that expired food is not for human consumption and agree to use it only for permitted recovery purposes.'
+
+    : '';
+
+
+            $('claimMessage').textContent = '';
+
+            $('claimDialog').showModal();
+
+        }
+
+
+        // ======================================
+        // VALIDATE CLAIM QUANTITY
+        // ======================================
+
+        
+$('claimForm').addEventListener(
+    'submit',
+
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!selected) {
+            return;
+        }
+
+        const quantity = Number(
+            $('quantity').value
         );
 
-        document.getElementById('claimCount').textContent = claims.length;
+        const purpose = $('purpose').value;
+
+        const isCoffee =
+            selected.type === 'coffee';
+
+        const isExpired =
+            selected.ExpiryStatus === 'Expired';
+
+
+        // Validate quantity
+
+        if (
+            !Number.isFinite(quantity) ||
+            quantity <= 0 ||
+            quantity > maxQuantity(selected) ||
+            (!isCoffee && !Number.isInteger(quantity))
+        ) {
+
+            $('claimMessage').textContent =
+                'Invalid claim quantity.';
+
+            return;
+        }
+
+
+        // Validate claim purpose
+
+        if (!purpose) {
+
+            $('claimMessage').textContent =
+                'Please select a claim purpose.';
+
+            return;
+        }
+
+
+        // Expired food acknowledgement
+
+        if (isExpired && !$('ack').checked) {
+
+            $('claimMessage').textContent =
+                'Please confirm the expired waste acknowledgement.';
+
+            return;
+        }
+
+
+        // Prepare claim data
+
+        const claimData = {
+
+            WasteType: isCoffee
+                ? 'Coffee_Waste'
+                : 'Surplus_Food',
+
+            FoodID: isCoffee
+                ? null
+                : selected.FoodID,
+
+            ListingID: isCoffee
+                ? selected.coffeeid
+                : null,
+
+            ClaimedQuantity: quantity,
+
+            ClaimPurpose: purpose,
+
+            RecoveryAcknowledged:
+                $('ack').checked
+
+        };
+
+
+        // Disable button while processing
+
+        $('confirmClaim').disabled = true;
+
+        $('confirmClaim').textContent =
+            'Processing...';
+
+        $('claimMessage').textContent = '';
+
+
+        try {
+
+            const response = await fetch(
+
+                '/api/receiver/claims',
+
+                {
+                    method: 'POST',
+
+                    credentials: 'same-origin',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(claimData)
+                }
+
+            );
+
+
+            if (response.status === 401) {
+
+                window.location.href = '/login.html';
+
+                return;
+            }
+
+
+            const result = await response.json();
+
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+
+                    result.message ||
+                    'Failed to create claim.'
+
+                );
+
+            }
+
+
+            // Close popup
+
+            $('claimDialog').close();
+
+
+            // Success message
+
+            alert('Claim created successfully!');
+
+
+            // Redirect to My Claims
+
+            window.location.href =
+                'my-claims.html';
+
+
+        } catch (error) {
+
+            $('claimMessage').textContent =
+                error.message;
+
+            console.error(
+                'Claim submission error:',
+                error
+            );
+
+
+        } finally {
+
+            $('confirmClaim').disabled = false;
+
+            $('confirmClaim').textContent =
+                'Confirm Claim';
+
+        }
+
+    }
+);
+
+
+
+        // ======================================
+        // CLOSE CLAIM POPUP
+        // ======================================
+
+        $('closeDialog').onclick = function () {
+
+            $('claimDialog').close();
+
+        };
+
+
+        // ======================================
+        // SEARCH EVENT
+        // ======================================
+
+        $('search').oninput = render;
+
+
+        // ======================================
+        // FILTER BUTTON EVENT
+        // ======================================
+
+        $('filters').addEventListener(
+
+            'click',
+
+            function (event) {
+
+                const button = event.target.closest(
+                    'button[data-filter]'
+                );
+
+                if (!button) {
+
+                    return;
+
+                }
+
+                filter = button.dataset.filter;
+
+
+                for (
+                    const btn of $('filters')
+                        .querySelectorAll('button')
+                ) {
+
+                    btn.setAttribute(
+
+                        'aria-pressed',
+
+                        String(btn === button)
+
+                    );
+
+                }
+
+                render();
+
+            }
+
+        );
+
+
+        // ======================================
+        // LOAD DASHBOARD FROM BACKEND API
+        // ======================================
+
+        async function loadDashboard() {
+
+            try {
+
+                const response = await fetch(
+
+                    '/api/receiver/dashboard',
+
+                    {
+
+                        credentials: 'same-origin',
+
+                        cache: 'no-store'
+
+                    }
+
+                );
+
+
+                // Redirect if receiver not logged in
+
+                if (response.status === 401) {
+
+                    window.location.href = '/login.html';
+
+                    return;
+
+                }
+
+
+                // Check API response format
+
+                if (!response.headers
+                    .get('content-type')
+                    ?.includes('application/json')) {
+
+                    const errorText = await response.text();
+
+                    console.error('Claim API error:', errorText);
+
+                    throw new Error(
+                        `Claim API returned HTTP ${response.status}. Check server.js and claim.js routes.`
+                    );
+                }
+
+
+                const data = await response.json();
+
+                if (!response.headers
+    .get('content-type')
+    ?.includes('application/json')) {
+
+    const errorText = await response.text();
+
+    console.error('Claim API error:', errorText);
+
+    throw new Error(
+        `Claim API returned HTTP ${response.status}. Check server.js and claim.js routes.`
+    );
+}
+
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+
+                        data.message ||
+                        'Unable to load dashboard.'
+
+                    );
+
+                }
+
+
+                // Verify food and coffee arrays
+
+                if (
+
+                    !Array.isArray(data.foodListings) ||
+
+                    !Array.isArray(data.coffeeListings)
+
+                ) {
+
+                    throw new Error(
+
+                        'Update Receiver_Dashboard.js to return foodListings and coffeeListings.'
+
+                    );
+
+                }
+
+
+                dashboard = data;
+
+
+                // ==================================
+                // DISPLAY RECEIVER INFORMATION
+                // ==================================
+
+                $('welcome').textContent =
+
+                    `Welcome, ${
+                        data.receiver?.ReceiverName ||
+                        'Receiver'
+                    }!`;
+
+
+                $('category').textContent =
+
+                    `Receiver category: ${
+                        data.receiver?.ReceiverCategory ||
+                        'Not specified'
+                    }`;
+
+
+                // ==================================
+                // DISPLAY DAILY CLAIM ALLOWANCE
+                // ==================================
+
+                const limit = num(
+                    data.dailyClaimLimit
+                );
+
+                const used = num(
+                    data.usedClaimLimit
+                );
+
+                const remaining = num(
+                    data.remainingClaimLimit
+                );
+
+
+                $('limit').textContent = limit;
+
+                $('used').textContent = used;
+
+                $('remaining').textContent = remaining;
+
+
+                // Progress bar calculation
+
+                const percent = limit > 0
+
+                    ? Math.min(
+
+                        100,
+
+                        Math.max(
+                            0,
+                            used / limit * 100
+                        )
+
+                    )
+
+                    : 0;
+
+
+                $('progress').style.width =
+                    percent + '%';
+
+
+                $('progress')
+                    .parentElement
+                    .setAttribute(
+
+                        'aria-valuenow',
+
+                        String(Math.round(percent))
+
+                    );
+
+
+                $('allowanceMessage').textContent =
+
+                    `You can claim ${remaining}
+                    more non-expired food units today.`;
+
+
+                // ==================================
+                // CHECK POSTGRESQL CONNECTION
+                // ==================================
+
+                $('coffeeWarning').hidden =
+
+                    data.integrations?.coffee === true;
+
+
+                // Display all available items
+
+                render();
+
+
+            } catch (error) {
+
+                $('status').textContent = error.message;
+
+                $('status').className = 'error';
+
+                $('allowanceMessage').textContent =
+                    'Allowance unavailable.';
+
+                console.error(
+
+                    'Dashboard error:',
+
+                    error
+
+                );
+
+            }
+
+        }
+
+
+        // ======================================
+        // START DASHBOARD
+        // ======================================
+
+        loadDashboard();
+
     </script>
+
 </body>
 </html>
