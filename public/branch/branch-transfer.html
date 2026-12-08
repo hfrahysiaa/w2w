@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Branch Transfer | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+
+        .readonly-field {
+            background: #F1F5F2 !important;
+            color: #52665B;
+            cursor: not-allowed;
+        }
+
+        .section-title {
+            color: #155746;
+            margin-top: 25px;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .batch-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .batch-table th,
+        .batch-table td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #E4E9E5;
+            font-size: 13px;
+        }
+
+        .batch-table th {
+            color: #788B80;
+        }
+
+        .remove-btn {
+            background: #FDECEC;
+            color: #B42318;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .batch-summary {
+            margin-top: 20px;
+            padding: 16px;
+            background: #EAF4EE;
+            border-radius: 8px;
+            color: #155746;
+        }
+
+        .message-success {
+            color: #167044;
+            font-weight: 600;
+        }
+
+        .message-error {
+            color: #B42318;
+            font-weight: 600;
+        }
+
+        .small-note {
+            color: #788B80;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <div class="profile">
+
+            <b id="sidebarName">Branch Staff</b>
+
+            <small id="sidebarRole">
+                Branch Staff Workspace
+            </small>
+
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn"
+           href="/branch/branch-dashboard.html">
+
+            🏠 <span>Dashboard</span>
+
+        </a>
+
+        <a class="nav-btn active"
+           href="/branch/branch-transfer.html">
+
+            🚚 <span>Branch Transfer</span>
+
+        </a>
+
+        <a class="nav-btn logout"
+           href="/"
+           onclick="logout()">
+
+            ↪ <span>Back to Homepage</span>
+
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+
+                <b>Waste2Worth Management</b><br>
+
+                <small>Branch Staff Workspace</small>
+
+            </div>
+
+            <span class="tag">BRANCH TRANSFER</span>
+
+        </div>
+
+        <h1>Create Branch Transfer</h1>
+
+        <p class="subtitle">
+
+            Send surplus food and coffee waste batches
+            to Hub Durian Tunggal.
+
+        </p>
+
+        <div class="notice">
+
+            A single transfer can contain multiple batches.
+            Add all items before submitting the transfer
+            to the hub.
+
+        </div>
+
+
+        <!-- TRANSFER INFORMATION -->
+
+        <div class="panel">
+
+            <h2>Transfer Information</h2>
+
+            <div class="grid">
+
+                <div class="field">
+
+                    <label>Transfer ID</label>
+
+                    <input type="text"
+                           value="Automatically generated"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="branchName">
+                        Source Branch
+                    </label>
+
+                    <input type="text"
+                           id="branchName"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label>Destination</label>
+
+                    <input type="text"
+                           value="Hub Durian Tunggal"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="staffID">
+                        Staff ID
+                    </label>
+
+                    <input type="text"
+                           id="staffID"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="sentDateTime">
+                        Transfer Date & Time
+                    </label>
+
+                    <input type="text"
+                           id="sentDateTime"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label>Transfer Status</label>
+
+                    <input type="text"
+                           value="Sent (upon submission)"
+                           class="readonly-field"
+                           readonly>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADD BATCH -->
+
+        <div class="panel">
+
+            <h2>Add Batch Information</h2>
+
+            <p class="subtitle">
+
+                Enter the details of each batch
+                included in this transfer.
+
+            </p>
+
+            <form id="batchForm">
+
+                <div class="grid">
+
+                    <!-- ITEM NAME -->
+
+                    <div class="field">
+
+                        <label for="itemName">
+                            Item Name *
+                        </label>
+
+                        <input type="text"
+                               id="itemName"
+                               maxlength="100"
+                               placeholder="e.g. Used Coffee Grounds"
+                               required>
+
+                    </div>
+
+
+                    <!-- ITEM TYPE -->
+
+                    <div class="field">
+
+                        <label for="itemType">
+                            Item Type *
+                        </label>
+
+                        <select id="itemType" required>
+
+                            <option value="">
+                                Select Item Type
+                            </option>
+
+                            <option value="Surplus Food">
+                                Surplus Food
+                            </option>
+
+                            <option value="Coffee Waste">
+                                Coffee Waste
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- QUANTITY -->
+
+                    <div class="field">
+
+                        <label for="quantity">
+                            Quantity Sent *
+                        </label>
+
+                        <input type="number"
+                               id="quantity"
+                               min="0.01"
+                               max="99999999.99"
+                               step="0.01"
+                               placeholder="Enter quantity"
+                               required>
+
+                    </div>
+
+
+                    <!-- UNIT -->
+
+                    <div class="field">
+
+                        <label for="unit">
+                            Unit *
+                        </label>
+
+                        <select id="unit" required>
+
+                            <option value="">
+                                Select Unit
+                            </option>
+
+                            <option value="KG">
+                                KG (Kilograms)
+                            </option>
+
+                            <option value="PCS">
+                                PCS (Pieces)
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- PREPARATION DATE -->
+
+                    <div class="field">
+
+                        <label for="preparationDateTime">
+                            Preparation Date & Time *
+                        </label>
+
+                        <input type="datetime-local"
+                               id="preparationDateTime"
+                               required>
+
+                    </div>
+
+
+                    <!-- EXPIRY DATE -->
+
+                    <div class="field">
+
+                        <label for="expiryDateTime">
+                            Expiry Date & Time *
+                        </label>
+
+                        <input type="datetime-local"
+                               id="expiryDateTime"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="actions">
+
+                    <button type="submit" class="btn">
+
+                        + Add Batch
+
+                    </button>
+
+                    <button type="reset"
+                            class="btn btn-light">
+
+                        Clear Batch Form
+
+                    </button>
+
+                </div>
+
+                <p id="batchMessage"
+                   aria-live="polite"></p>
+
+            </form>
+
+        </div>
+
+
+        <!-- BATCH SUMMARY -->
+
+        <div class="panel">
+
+            <h2>Transfer Batch Summary</h2>
+
+            <p class="subtitle">
+
+                Review all batches before submitting
+                your transfer.
+
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="batch-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>No.</th>
+
+                            <th>Item Name</th>
+
+                            <th>Item Type</th>
+
+                            <th>Quantity</th>
+
+                            <th>Preparation Date</th>
+
+                            <th>Expiry Date</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="batchTable">
+
+                        <tr>
+
+                            <td colspan="7">
+                                No batches added yet.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- TOTAL SUMMARY -->
+
+            <div class="batch-summary">
+
+                <strong>
+                    Total Batches:
+                    <span id="totalBatches">0</span>
+                </strong>
+
+                <br><br>
+
+                Total Coffee Waste:
+
+                <strong id="totalCoffee">
+                    0.00 KG
+                </strong>
+
+                <br><br>
+
+                Total Surplus Food:
+
+                <strong id="totalFood">
+                    0 PCS / 0.00 KG
+                </strong>
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="actions">
+
+                <button type="button"
+                        class="btn btn-light"
+                        id="clearAllButton"
+                        onclick="clearAllBatches()">
+
+                    Clear All Batches
+
+                </button>
+
+                <button type="button"
+                        class="btn"
+                        id="submitButton"
+                        onclick="submitTransfer()"
+                        disabled>
+
+                    Submit Transfer
+
+                </button>
+
+            </div>
+
+            <p id="transferMessage"
+               aria-live="polite"></p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ======================================
+// API CONFIGURATION
+// ======================================
+
+const API = '/api/branch/transfer';
+
+const $ = id => document.getElementById(id);
+
+let batches = [];
+
+let currentUser = null;
+
+let branchID = '';
+
+let busy = false;
+
+
+// ======================================
+// BRANCH INFORMATION
+// ======================================
+
+const branches = {
+
+    '01': 'Hub Durian Tunggal',
+
+    '02': 'Ayer Keroh',
+
+    '03': 'Merlimau',
+
+    '04': 'Jasin'
+
+};
+
+
+// ======================================
+// CURRENT LOGGED-IN USER
+// ======================================
+
+try {
+
+    currentUser = JSON.parse(
+
+        sessionStorage.getItem('w2wUser') || 'null'
+
+    );
+
+} catch (error) {
+
+    currentUser = null;
+
+}
+
+
+// ======================================
+// DISPLAY MESSAGE
+// ======================================
+
+function showMessage(id, text, type = 'error') {
+
+    const element = $(id);
+
+    element.textContent = text;
+
+    element.className = 'message-' + type;
+
+}
+
+
+// ======================================
+// CHECK STAFF SESSION
+// ======================================
+
+function checkSession() {
+
+    const staffID = Number(
+
+        currentUser?.staffID ??
+
+        currentUser?.StaffID
+
+    );
+
+    const role = String(
+
+        currentUser?.role ??
+
+        currentUser?.Role ??
+
+        ''
+
+    ).trim().toLowerCase().replace(/\s+/g, '');
+
+    if (
+
+        !Number.isInteger(staffID) ||
+
+        staffID <= 0 ||
+
+        role !== 'branchstaff'
+
+    ) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'Please log in as Branch Staff.'
+
+        );
+
+        return false;
+
+    }
+
+    const rawBranchID =
+
+        currentUser.branchID ??
+
+        currentUser.branchid ??
+
+        currentUser.BranchID ??
+
+        currentUser.branchId ??
+
+        '';
+
+    branchID = String(rawBranchID).padStart(2, '0');
+
+    if (
+
+        !branches[branchID] ||
+
+        branchID === '01'
+
+    ) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'No valid source branch is assigned to this staff account.'
+
+        );
+
+        return false;
+
+    }
+
+    $('sidebarName').textContent =
+
+        currentUser.fullName ||
+
+        currentUser.FullName ||
+
+        'Branch Staff';
+
+    $('sidebarRole').textContent =
+
+        'Branch Staff Workspace';
+
+    $('staffID').value = staffID;
+
+    $('branchName').value = branches[branchID];
+
+    return true;
+
+}
+
+
+// ======================================
+// DISPLAY CURRENT DATE
+// ======================================
+
+function updateDateTime() {
+
+    $('sentDateTime').value =
+
+        new Date().toLocaleString('en-MY', {
+
+            timeZone: 'Asia/Kuala_Lumpur'
+
+        });
+
+}
+
+updateDateTime();
+
+setInterval(updateDateTime, 1000);
+
+
+// ======================================
+// AUTOMATIC UNIT SELECTION
+// ======================================
+
+$('itemType').addEventListener('change', function() {
+
+    const unit = $('unit');
+
+    if (this.value === 'Coffee Waste') {
+
+        unit.value = 'KG';
+
+        unit.disabled = true;
+
+    } else if (this.value === 'Surplus Food') {
+
+        unit.disabled = false;
+
+        unit.value = 'PCS';
+
+    } else {
+
+        unit.disabled = false;
+
+        unit.value = '';
+
+    }
+
+});
+
+$('batchForm').addEventListener('reset', function() {
+
+    $('unit').disabled = false;
+
+    $('batchMessage').textContent = '';
+
+});
+
+
+// ======================================
+// MALAYSIAN LOCAL DATE PARSING
+// ======================================
+
+function malaysiaDate(value) {
+
+    return new Date(value + ':00+08:00');
+
+}
+
+function formatDate(value) {
+
+    return malaysiaDate(value).toLocaleString('en-MY', {
+
+        timeZone: 'Asia/Kuala_Lumpur'
+
+    });
+
+}
+
+
+// ======================================
+// ADD BATCH
+// ======================================
+
+$('batchForm').addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    if (busy) return;
+
+    const itemName = $('itemName').value.trim();
+
+    const itemType = $('itemType').value;
+
+    const quantity = Number($('quantity').value);
+
+    const unit = $('unit').value;
+
+    const preparation = $('preparationDateTime').value;
+
+    const expiry = $('expiryDateTime').value;
+
+
+    // VALIDATE ITEM INFORMATION
+
+    if (
+
+        !itemName ||
+
+        !['Coffee Waste', 'Surplus Food'].includes(itemType) ||
+
+        !['KG', 'PCS'].includes(unit) ||
+
+        !Number.isFinite(quantity) ||
+
+        quantity <= 0 ||
+
+        quantity > 99999999.99 ||
+
+        !preparation ||
+
+        !expiry
+
+    ) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Please complete all batch information.'
+
+        );
+
+        return;
+
+    }
+
+
+    // VALIDATE COFFEE UNIT
+
+    if (itemType === 'Coffee Waste' && unit !== 'KG') {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Coffee waste must be measured in KG.'
+
+        );
+
+        return;
+
+    }
+
+
+    // VALIDATE PIECE QUANTITY
+
+    if (unit === 'PCS' && !Number.isInteger(quantity)) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Quantity in PCS must be a whole number.'
+
+        );
+
+        return;
+
+    }
+
+
+    // VALIDATE DATES
+
+    const preparationDate = malaysiaDate(preparation);
+
+    const expiryDate = malaysiaDate(expiry);
+
+    if (
+
+        Number.isNaN(preparationDate.getTime()) ||
+
+        Number.isNaN(expiryDate.getTime())
+
+    ) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Invalid preparation or expiry date.'
+
+        );
+
+        return;
+
+    }
+
+    if (preparationDate > new Date()) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Preparation date cannot be in the future.'
+
+        );
+
+        return;
+
+    }
+
+    if (expiryDate <= preparationDate) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Expiry date must be later than preparation date.'
+
+        );
+
+        return;
+
+    }
+
+    if (expiryDate <= new Date()) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Expired items cannot be transferred.'
+
+        );
+
+        return;
+
+    }
+
+
+    // ADD BATCH TO TEMPORARY ARRAY
+
+    batches.push({
+
+        itemname: itemName,
+
+        itemtype: itemType,
+
+        quantitysent: quantity,
+
+        unit: unit,
+
+        preparationdatetime: preparation,
+
+        expirydatetime: expiry
+
+    });
+
+
+    // UPDATE DISPLAY
+
+    renderBatches();
+
+    $('batchForm').reset();
+
+    showMessage(
+
+        'batchMessage',
+
+        'Batch added successfully!',
+
+        'success'
+
+    );
+
+});
+
+
+// ======================================
+// DISPLAY BATCH TABLE
+// ======================================
+
+function renderBatches() {
+
+    const table = $('batchTable');
+
+    table.replaceChildren();
+
+    if (batches.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+
+        cell.textContent = 'No batches added yet.';
+
+    }
+
+    batches.forEach((batch, index) => {
+
+        const row = table.insertRow();
+
+        const values = [
+
+            index + 1,
+
+            batch.itemname,
+
+            batch.itemtype,
+
+            `${batch.quantitysent} ${batch.unit}`,
+
+            formatDate(batch.preparationdatetime),
+
+            formatDate(batch.expirydatetime)
+
+        ];
+
+        values.forEach(value => {
+
+            row.insertCell().textContent = value;
+
+        });
+
+        const actionCell = row.insertCell();
+
+        const button = document.createElement('button');
+
+        button.type = 'button';
+
+        button.className = 'remove-btn';
+
+        button.textContent = 'Remove';
+
+        button.disabled = busy;
+
+        button.addEventListener('click', () => {
+
+            removeBatch(index);
+
+        });
+
+        actionCell.appendChild(button);
+
+    });
+
+    updateSummary();
+
+}
+
+
+// ======================================
+// REMOVE BATCH
+// ======================================
+
+function removeBatch(index) {
+
+    if (busy) return;
+
+    batches.splice(index, 1);
+
+    renderBatches();
+
+}
+
+
+// ======================================
+// CLEAR ALL BATCHES
+// ======================================
+
+function clearAllBatches() {
+
+    if (busy || batches.length === 0) return;
+
+    if (!confirm('Remove all added batches?')) {
+
+        return;
+
+    }
+
+    batches = [];
+
+    renderBatches();
+
+    $('transferMessage').textContent = '';
+
+}
+
+
+// ======================================
+// UPDATE BATCH SUMMARY
+// ======================================
+
+function updateSummary() {
+
+    let coffeeKG = 0;
+
+    let foodPCS = 0;
+
+    let foodKG = 0;
+
+    batches.forEach(batch => {
+
+        if (batch.itemtype === 'Coffee Waste') {
+
+            coffeeKG += batch.quantitysent;
+
+        } else if (batch.unit === 'PCS') {
+
+            foodPCS += batch.quantitysent;
+
+        } else if (batch.unit === 'KG') {
+
+            foodKG += batch.quantitysent;
+
+        }
+
+    });
+
+    $('totalBatches').textContent = batches.length;
+
+    $('totalCoffee').textContent =
+
+        `${coffeeKG.toFixed(2)} KG`;
+
+    $('totalFood').textContent =
+
+        `${foodPCS} PCS / ${foodKG.toFixed(2)} KG`;
+
+    $('submitButton').disabled =
+
+        busy ||
+
+        batches.length === 0 ||
+
+        !checkSession();
+
+}
+
+
+// ======================================
+// SUBMIT TRANSFER
+// ======================================
+
+async function submitTransfer() {
+
+    if (busy || !checkSession()) return;
+
+    if (batches.length === 0) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'Please add at least one batch.'
+
+        );
+
+        return;
+
+    }
+
+    const expiredBatch = batches.some(batch =>
+
+        malaysiaDate(batch.expirydatetime) <= new Date()
+
+    );
+
+    if (expiredBatch) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'Remove expired batches before submitting.'
+
+        );
+
+        return;
+
+    }
+
+    if (!confirm('Submit this transfer to Hub Durian Tunggal?')) {
+
+        return;
+
+    }
+
+    const transferData = {
+
+        branchid: branchID,
+
+        staffid: Number($('staffID').value),
+
+        batches: batches
+
+    };
+
+    busy = true;
+
+    $('submitButton').disabled = true;
+
+    $('clearAllButton').disabled = true;
+
+    $('submitButton').textContent = 'Submitting...';
+
+    renderBatches();
+
+    try {
+
+        const response = await fetch(API, {
+
+            method: 'POST',
+
+            headers: {
+
+                'Content-Type': 'application/json'
+
+            },
+
+            body: JSON.stringify(transferData)
+
+        });
+
+        const result = await response.json()
+
+            .catch(() => null);
+
+        if (!response.ok || !result) {
+
+            throw new Error(
+
+                result?.message ||
+
+                `Transfer API request failed (HTTP ${response.status}).`
+
+            );
+
+        }
+
+        if (result.success !== true) {
+
+            throw new Error(
+
+                result.message ||
+
+                'Transfer submission was not confirmed.'
+
+            );
+
+        }
+
+        const transferID =
+
+            result.transfer_id ??
+
+            result.transferid ??
+
+            result.data?.transfer_id ??
+
+            '';
+
+        batches = [];
+
+        renderBatches();
+
+        showMessage(
+
+            'transferMessage',
+
+            `Transfer ${transferID} submitted successfully!`,
+
+            'success'
+
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+
+            'transferMessage',
+
+            error.message
+
+        );
+
+    } finally {
+
+        busy = false;
+
+        $('clearAllButton').disabled = false;
+
+        $('submitButton').textContent = 'Submit Transfer';
+
+        renderBatches();
+
+    }
+
+}
+
+
+// ======================================
+// LOGOUT
+// ======================================
+
+function logout() {
+
+    sessionStorage.removeItem('w2wUser');
+
+}
+
+
+// ======================================
+// INITIAL PAGE LOAD
+// ======================================
+
+checkSession();
+
+renderBatches();
+
+</script>
+
+</body>
+
+</html>
