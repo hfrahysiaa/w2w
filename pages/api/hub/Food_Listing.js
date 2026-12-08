@@ -608,3 +608,6 @@ router.delete('/cart/remove', async (req, res) => {
 });
 
 module.exports = router;
+
+module.exports.syncFoodListingToMariaDB =
+    syncFoodListingToMariaDB;

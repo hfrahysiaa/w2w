@@ -1,0 +1,1442 @@
+
+const express = require('express');
+const router = express.Router();
+
+// Database connections
+const maria = require('../../../mariaDB');
+const coffee = require('../../../coffeeDB');
+const { sql, poolPromise } = require('../../../db');
+
+const {
+    syncFoodListingToMariaDB
+} = require('../hub/Food_Listing');
+
+
+// ======================================
+// HELPER FUNCTIONS
+// ======================================
+
+function fail(message, status = 400) {
+    const error = new Error(message);
+    error.status = status;
+    throw error;
+}
+
+function isActive(receiver) {
+    return receiver &&
+        String(receiver.AccountStatus)
+            .trim()
+            .toLowerCase() === 'active';
+}
+
+function normalizePurpose(value) {
+    return String(value || '')
+        .trim()
+        .replace(/\s+/g, '_');
+}
+
+async function safeRollback(action) {
+    try {
+        await action();
+    } catch (error) {
+        console.error('Rollback error:', error);
+    }
+}
+
+
+// ======================================
+// RECEIVER AUTHENTICATION
+// ======================================
+
+router.use((req, res, next) => {
+
+    const user = req.session?.user;
+
+    if (
+        !user ||
+        user.role !== 'receiver' ||
+        !user.receiverID
+    ) {
+        return res.status(401).json({
+            success: false,
+            message: 'Please login as a receiver.'
+        });
+    }
+
+    next();
+
+});
+
+
+// ======================================
+// GET ALL RECEIVER CLAIMS
+// ======================================
+
+router.get('/', async (req, res) => {
+
+    try {
+
+        const receiverID = req.session.user.receiverID;
+
+        const [receivers] = await maria.query(`
+            SELECT ReceiverName, AccountStatus
+            FROM Receiver
+            WHERE ReceiverID = ?
+        `, [receiverID]);
+
+        if (!isActive(receivers[0])) {
+            fail('Receiver account unavailable.', 403);
+        }
+
+        // Get claims from MariaDB
+
+        const [rows] = await maria.query(`
+            SELECT
+                c.ClaimID,
+                c.ListingID,
+                c.FoodID,
+                c.WasteType,
+                c.ClaimedQuantity,
+                c.ClaimStatus,
+                c.ClaimTimestamp,
+                c.ClaimPurpose,
+                c.FoodExpiryStatusAtClaim,
+
+                f.FoodName,
+                f.ExpiryDateTime,
+                f.LastPickupTime
+
+            FROM Claim c
+
+            LEFT JOIN Surplus_Food_Listing f
+                ON c.FoodID = f.FoodID
+
+            WHERE c.ReceiverID = ?
+
+            ORDER BY c.ClaimID DESC
+        `, [receiverID]);
+
+        // Get coffee waste listing IDs
+
+        const ids = [
+            ...new Set(
+                rows
+                    .filter(r =>
+                        r.WasteType === 'Coffee_Waste' &&
+                        r.ListingID != null
+                    )
+                    .map(r => Number(r.ListingID))
+            )
+        ];
+
+        let coffeeConnected = true;
+        let coffeeMap = new Map();
+
+        // Get coffee details from PostgreSQL
+
+        if (ids.length > 0) {
+
+            try {
+
+                const result = await coffee.query(`
+                    SELECT
+                        coffeeid,
+                        expirydatetime
+
+                    FROM public.coffee_waste_listing
+
+                    WHERE coffeeid = ANY($1::int[])
+                `, [ids]);
+
+                coffeeMap = new Map(
+                    result.rows.map(row => [
+                        Number(row.coffeeid),
+                        row
+                    ])
+                );
+
+            } catch (error) {
+
+                coffeeConnected = false;
+
+                console.error(
+                    'Coffee lookup error:',
+                    error.message
+                );
+
+            }
+
+        }
+
+        // Combine claim details
+
+        const data = rows.map(row => ({
+
+            ...row,
+
+            ItemName:
+                row.WasteType === 'Coffee_Waste'
+                    ? 'Used Coffee Grounds'
+                    : row.FoodName || `Food #${row.FoodID}`,
+
+            ExpiryDateTime:
+                row.WasteType === 'Coffee_Waste'
+                    ? (
+                        coffeeMap.get(Number(row.ListingID))
+                            ?.expirydatetime ?? null
+                    )
+                    : row.ExpiryDateTime
+
+        }));
+
+        return res.json({
+            success: true,
+            receiverName: receivers[0].ReceiverName,
+            data,
+            coffeeConnected
+        });
+
+    } catch (error) {
+
+        console.error('Get claims error:', error);
+
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.status
+                ? error.message
+                : 'Unable to load claims.'
+        });
+
+    }
+
+});
+
+
+// ======================================
+// POST: CREATE NEW CLAIM
+// ======================================
+
+router.post('/', async (req, res) => {
+
+    console.log('Claim request:', req.body);
+
+    const wasteType = req.body?.WasteType;
+
+    if (wasteType === 'Surplus_Food') {
+        return createSurplusFoodClaim(req, res);
+    }
+
+    if (wasteType === 'Coffee_Waste') {
+        return createCoffeeWasteClaim(req, res);
+    }
+
+    return res.status(400).json({
+        success: false,
+        message: 'Invalid waste type.'
+    });
+
+});
+
+
+// ======================================
+// CREATE SURPLUS FOOD CLAIM
+// SQL SERVER + MARIADB
+// ======================================
+
+async function createSurplusFoodClaim(req, res) {
+
+    const receiverID = req.session.user.receiverID;
+
+    const {
+        FoodID,
+        ClaimedQuantity,
+        ClaimPurpose,
+        RecoveryAcknowledged
+    } = req.body;
+
+    const foodID = Number(FoodID);
+    const quantity = Number(ClaimedQuantity);
+    const purpose = normalizePurpose(ClaimPurpose);
+
+    // Validate food ID and quantity
+
+    if (
+        !Number.isInteger(foodID) ||
+        foodID <= 0 ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0 ||
+        quantity > 99999999
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid food ID or claim quantity.'
+        });
+    }
+
+    let mariaConn;
+    let sqlTransaction;
+
+    let mariaStarted = false;
+    let sqlStarted = false;
+    let commitAttempted = false;
+
+    let claimID;
+
+    try {
+
+        // 1. Connect to databases
+
+        mariaConn = await maria.getConnection();
+
+        const pool = await poolPromise;
+
+        sqlTransaction = new sql.Transaction(pool);
+
+        await mariaConn.beginTransaction();
+        mariaStarted = true;
+
+        // 2. Check receiver account
+
+        const [receivers] = await mariaConn.query(`
+            SELECT
+                ReceiverID,
+                ReceiverCategory,
+                AccountStatus
+
+            FROM Receiver
+
+            WHERE ReceiverID = ?
+
+            FOR UPDATE
+        `, [receiverID]);
+
+        if (!isActive(receivers[0])) {
+            fail('Receiver account unavailable.', 403);
+        }
+
+        const receiver = receivers[0];
+
+        // 3. Start SQL Server transaction
+
+        await sqlTransaction.begin();
+        sqlStarted = true;
+
+        // 4. Check food listing
+
+        const foodResult =
+            await new sql.Request(sqlTransaction)
+
+                .input('FoodID', sql.Int, foodID)
+
+                .query(`
+                    SELECT
+                        FoodID,
+                        FoodName,
+                        Quantity,
+                        FoodStatus,
+                        ExpiryDateTime,
+                        LastPickupTime,
+
+                        CASE
+                            WHEN ExpiryDateTime <= GETUTCDATE()
+                            THEN 1
+                            ELSE 0
+                        END AS IsExpired,
+
+                        CASE
+                            WHEN LastPickupTime <= GETUTCDATE()
+                            THEN 1
+                            ELSE 0
+                        END AS PickupClosed
+
+                    FROM dbo.Surplus_Food_Listing
+                    WITH (UPDLOCK, ROWLOCK)
+
+                    WHERE FoodID = @FoodID
+                `);
+
+        if (foodResult.recordset.length === 0) {
+            fail('Food listing not found.', 404);
+        }
+
+        const item = foodResult.recordset[0];
+
+        if (!item.ExpiryDateTime) {
+            fail('Food expiry date is not configured.', 409);
+        }
+
+        const availableStock = Number(item.Quantity);
+
+        const isExpired = Number(item.IsExpired) === 1;
+
+        const foodStatus = String(item.FoodStatus)
+            .trim()
+            .toLowerCase();
+
+        // 5. Check food availability
+
+        const validStatus =
+            foodStatus === 'available' ||
+            (isExpired && foodStatus === 'expired');
+
+        if (!validStatus) {
+            fail('This food is no longer available.', 409);
+        }
+
+        if (quantity > availableStock) {
+            fail(
+                `Only ${availableStock} units are available.`,
+                409
+            );
+        }
+
+        // 6. Validate claim purpose
+
+        const allowedPurposes = isExpired
+            ? [
+                'Animal_Feed',
+                'Composting',
+                'Other'
+            ]
+            : [
+                'Human_Consumption',
+                'Animal_Feed',
+                'Composting',
+                'Other'
+            ];
+
+        if (!allowedPurposes.includes(purpose)) {
+            fail('This claim purpose is not allowed.');
+        }
+
+        // 7. Expired food acknowledgement
+        // No individual hub approval required
+
+        if (
+            isExpired &&
+            RecoveryAcknowledged !== true
+        ) {
+            fail(
+                'Please acknowledge the expired food restrictions.'
+            );
+        }
+
+        // 8. Check collection deadline
+        // Non-expired food only
+
+        if (
+            !isExpired &&
+            (
+                !item.LastPickupTime ||
+                Number(item.PickupClosed) === 1
+            )
+        ) {
+            fail(
+                'The collection deadline has passed or is not configured.',
+                409
+            );
+        }
+
+        // 9. Check daily claim limit
+        // Non-expired food only
+
+        let remainingClaimLimit = null;
+
+        if (!isExpired) {
+
+            const [limits] = await mariaConn.query(`
+                SELECT DailyClaimLimit
+
+                FROM Receiver_Claim_Limit
+
+                WHERE ReceiverCategory = ?
+            `, [receiver.ReceiverCategory]);
+
+            if (limits.length === 0) {
+                fail(
+                    'Receiver claim limit is not configured.',
+                    409
+                );
+            }
+
+            const dailyClaimLimit = Number(
+                limits[0].DailyClaimLimit
+            );
+
+            const [usedResult] = await mariaConn.query(`
+                SELECT
+                    COALESCE(SUM(ClaimedQuantity), 0)
+                    AS UsedQuantity
+
+                FROM Claim
+
+                WHERE ReceiverID = ?
+
+                AND WasteType = 'Surplus_Food'
+
+                AND FoodExpiryStatusAtClaim = 'Non_Expired'
+
+                AND ClaimStatus IN (
+                    'Reserved',
+                    'Completed'
+                )
+
+                AND ClaimTimestamp >= CURDATE()
+
+                AND ClaimTimestamp <
+                    CURDATE() + INTERVAL 1 DAY
+            `, [receiverID]);
+
+            const usedClaimLimit = Number(
+                usedResult[0].UsedQuantity
+            );
+
+            remainingClaimLimit = Math.max(
+                0,
+                dailyClaimLimit - usedClaimLimit
+            );
+
+            if (quantity > remainingClaimLimit) {
+
+                fail(
+                    `You can only claim ${remainingClaimLimit} more units today.`,
+                    409
+                );
+
+            }
+
+            remainingClaimLimit -= quantity;
+
+        }
+
+        // 10. Deduct food stock in SQL Server
+
+        const updateResult =
+            await new sql.Request(sqlTransaction)
+
+                .input('FoodID', sql.Int, foodID)
+
+                .input(
+                    'Quantity',
+                    sql.Decimal(10, 2),
+                    quantity
+                )
+
+                .query(`
+                    UPDATE dbo.Surplus_Food_Listing
+
+                    SET Quantity = Quantity - @Quantity
+
+                    OUTPUT INSERTED.Quantity
+
+                    WHERE FoodID = @FoodID
+
+                    AND Quantity >= @Quantity
+                `);
+
+        if (updateResult.recordset.length !== 1) {
+            fail('Insufficient food stock.', 409);
+        }
+
+        const remainingStock = Number(
+            updateResult.recordset[0].Quantity
+        );
+
+        // 11. Insert claim into MariaDB
+
+        const expiryStatus = isExpired
+            ? 'Expired'
+            : 'Non_Expired';
+
+        const [claimResult] = await mariaConn.query(`
+            INSERT INTO Claim (
+
+                ReceiverID,
+                ListingID,
+                FoodID,
+                WasteType,
+                ClaimedQuantity,
+                ClaimStatus,
+                ClaimTimestamp,
+                ClaimPurpose,
+                FoodExpiryStatusAtClaim
+
+            )
+
+            VALUES (
+                ?,
+                NULL,
+                ?,
+                'Surplus_Food',
+                ?,
+                'Reserved',
+                NOW(),
+                ?,
+                ?
+            )
+        `, [
+            receiverID,
+            foodID,
+            quantity,
+            purpose,
+            expiryStatus
+        ]);
+
+        claimID = claimResult.insertId;
+
+        // 12. Commit database transactions
+
+        commitAttempted = true;
+
+        await sqlTransaction.commit();
+        sqlStarted = false;
+
+        await mariaConn.commit();
+        mariaStarted = false;
+
+        // Release before synchronisation
+
+        mariaConn.release();
+        mariaConn = null;
+
+        // 13. Synchronise SQL Server to MariaDB
+
+        let syncSuccess = true;
+
+        try {
+
+            await syncFoodListingToMariaDB(foodID);
+
+        } catch (error) {
+
+            syncSuccess = false;
+
+            console.error(
+                'Food synchronisation error:',
+                error
+            );
+
+        }
+
+        console.log(
+            'Surplus food claim created:',
+            claimID
+        );
+
+        // 14. Return successful response
+
+        return res.status(201).json({
+
+            success: true,
+
+            message: syncSuccess
+                ? 'Surplus food claimed successfully!'
+                : 'Claim created. Stock synchronisation is pending.',
+
+            claimID,
+
+            remainingStock,
+
+            remainingClaimLimit,
+
+            claimStatus: 'Reserved',
+
+            syncSuccess
+
+        });
+
+    } catch (error) {
+
+        if (sqlStarted && sqlTransaction) {
+            await safeRollback(
+                () => sqlTransaction.rollback()
+            );
+        }
+
+        if (mariaStarted && mariaConn) {
+            await safeRollback(
+                () => mariaConn.rollback()
+            );
+        }
+
+        console.error('Surplus food claim error:', error);
+
+        if (commitAttempted) {
+
+            console.error(
+                'RECONCILIATION REQUIRED:',
+                { claimID, receiverID, foodID, quantity }
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    'Reservation requires verification. Please do not submit again.'
+            });
+
+        }
+
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.status
+                ? error.message
+                : 'Failed to create surplus food claim.'
+        });
+
+    } finally {
+
+        if (mariaConn) {
+            mariaConn.release();
+        }
+
+    }
+
+}
+
+
+// ======================================
+// CREATE COFFEE WASTE CLAIM
+// POSTGRESQL + MARIADB
+// ======================================
+
+async function createCoffeeWasteClaim(req, res) {
+
+    const receiverID = req.session.user.receiverID;
+
+    const {
+        ListingID,
+        ClaimedQuantity,
+        ClaimPurpose,
+        RecoveryAcknowledged
+    } = req.body;
+
+    const listingID = Number(ListingID);
+    const quantity = Number(ClaimedQuantity);
+    const purpose = normalizePurpose(ClaimPurpose);
+
+    // Validate listing ID and quantity
+
+    if (
+        !Number.isInteger(listingID) ||
+        listingID <= 0 ||
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        quantity > 99999999.99 ||
+        Math.abs(
+            quantity * 100 - Math.round(quantity * 100)
+        ) > 0.000001
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid listing ID or claim quantity.'
+        });
+    }
+
+    let mariaConn;
+    let coffeeConn;
+
+    let mariaStarted = false;
+    let coffeeStarted = false;
+    let commitAttempted = false;
+
+    let claimID;
+
+    try {
+
+        // 1. Connect to databases
+
+        mariaConn = await maria.getConnection();
+console.log('CANCEL COFFEE: Connecting to PostgreSQL...');
+
+coffeeConn = await coffee.connect();
+
+console.log('CANCEL COFFEE: PostgreSQL connected.');
+
+await coffeeConn.query('BEGIN');
+
+coffeeStarted = true;
+
+console.log('CANCEL COFFEE: Transaction started.');
+
+console.log('CANCEL COFFEE: Listing ID:', listingID);
+
+console.log('CANCEL COFFEE: Restoring stock...');
+
+        // 2. Check receiver account
+
+        const [receivers] = await mariaConn.query(`
+            SELECT
+                ReceiverID,
+                AccountStatus
+
+            FROM Receiver
+
+            WHERE ReceiverID = ?
+
+            FOR UPDATE
+        `, [receiverID]);
+
+        if (!isActive(receivers[0])) {
+            fail('Receiver account unavailable.', 403);
+        }
+
+        // 3. Start PostgreSQL transaction
+
+        await coffeeConn.query('BEGIN');
+        coffeeStarted = true;
+
+        // 4. Check coffee waste listing
+
+        const coffeeResult = await coffeeConn.query(`
+            SELECT
+                coffeeid,
+                weight_kg,
+                expirydatetime,
+                coffeestatus,
+
+                expirydatetime <=
+                    (
+                        CURRENT_TIMESTAMP
+                        AT TIME ZONE 'Asia/Kuala_Lumpur'
+                    )
+                    AS is_expired
+
+            FROM public.coffee_waste_listing
+
+            WHERE coffeeid = $1
+
+            FOR UPDATE
+        `, [listingID]);
+
+        if (coffeeResult.rows.length === 0) {
+            fail('Coffee waste listing not found.', 404);
+        }
+
+        const item = coffeeResult.rows[0];
+
+        if (!item.expirydatetime) {
+            fail('Coffee waste expiry date is not configured.', 409);
+        }
+
+        const availableStock = Number(item.weight_kg);
+
+        const isExpired = item.is_expired === true;
+
+        const coffeeStatus = String(item.coffeestatus)
+            .trim()
+            .toLowerCase();
+
+        // 5. Check availability
+
+        const validStatus =
+            coffeeStatus === 'available' ||
+            (isExpired && coffeeStatus === 'expired');
+
+        if (!validStatus) {
+            fail(
+                'This coffee waste is no longer available.',
+                409
+            );
+        }
+
+        if (quantity > availableStock) {
+            fail(
+                `Only ${availableStock} kg is available.`,
+                409
+            );
+        }
+
+        // 6. Validate claim purpose
+
+        const allowedPurposes = isExpired
+            ? [
+                'Composting',
+                'Organic_Gardening',
+                'Other'
+            ]
+            : [
+                'Mushroom_Cultivation',
+                'Skincare_Production',
+                'Composting',
+                'Organic_Gardening',
+                'Other'
+            ];
+
+        if (!allowedPurposes.includes(purpose)) {
+            fail('This claim purpose is not allowed.');
+        }
+
+        // 7. Expired coffee waste acknowledgement
+
+        if (
+            isExpired &&
+            RecoveryAcknowledged !== true
+        ) {
+            fail(
+                'Please acknowledge the expired waste restrictions.'
+            );
+        }
+
+        // 8. Deduct coffee stock in PostgreSQL
+
+        const updatedCoffee = await coffeeConn.query(`
+            UPDATE public.coffee_waste_listing
+
+            SET weight_kg = weight_kg - $1
+
+            WHERE coffeeid = $2
+
+            AND weight_kg >= $1
+
+            RETURNING weight_kg
+        `, [
+            quantity,
+            listingID
+        ]);
+
+        if (updatedCoffee.rowCount !== 1) {
+            fail('Insufficient coffee waste stock.', 409);
+        }
+
+        const remainingStock = Number(
+            updatedCoffee.rows[0].weight_kg
+        );
+
+        // 9. Insert claim into MariaDB
+
+        const expiryStatus = isExpired
+            ? 'Expired'
+            : 'Non_Expired';
+
+        const [claimResult] = await mariaConn.query(`
+            INSERT INTO Claim (
+
+                ReceiverID,
+                ListingID,
+                FoodID,
+                WasteType,
+                ClaimedQuantity,
+                ClaimStatus,
+                ClaimTimestamp,
+                ClaimPurpose,
+                FoodExpiryStatusAtClaim
+
+            )
+
+            VALUES (
+                ?,
+                ?,
+                NULL,
+                'Coffee_Waste',
+                ?,
+                'Reserved',
+                NOW(),
+                ?,
+                ?
+            )
+        `, [
+            receiverID,
+            listingID,
+            quantity,
+            purpose,
+            expiryStatus
+        ]);
+
+        claimID = claimResult.insertId;
+
+        // 10. Commit transactions
+
+        commitAttempted = true;
+
+        await coffeeConn.query('COMMIT');
+        coffeeStarted = false;
+
+        await mariaConn.commit();
+        mariaStarted = false;
+
+        console.log(
+            'Coffee waste claim created:',
+            claimID
+        );
+
+        return res.status(201).json({
+            success: true,
+            message: 'Coffee waste claimed successfully!',
+            claimID,
+            remainingStock,
+            claimStatus: 'Reserved'
+        });
+
+    } catch (error) {
+
+        if (coffeeStarted && coffeeConn) {
+            await safeRollback(
+                () => coffeeConn.query('ROLLBACK')
+            );
+        }
+
+        if (mariaStarted && mariaConn) {
+            await safeRollback(
+                () => mariaConn.rollback()
+            );
+        }
+
+        console.error('Coffee waste claim error:', error);
+
+        if (commitAttempted) {
+
+            console.error(
+                'RECONCILIATION REQUIRED:',
+                { claimID, receiverID, listingID, quantity }
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    'Reservation requires verification. Please do not submit again.'
+            });
+
+        }
+
+        return res.status(error.status || 500).json({
+            success: false,
+            message: error.status
+                ? error.message
+                : 'Failed to create coffee waste claim.'
+        });
+
+    } finally {
+
+        if (mariaConn) {
+            mariaConn.release();
+        }
+
+        if (coffeeConn) {
+            coffeeConn.release();
+        }
+
+    }
+
+}
+
+
+// ======================================
+// PATCH: CANCEL CLAIM
+// ======================================
+
+router.patch('/:claimID/cancel', async (req, res) => {
+
+    const receiverID = req.session.user.receiverID;
+
+    const claimID = Number(req.params.claimID);
+
+    if (
+        !Number.isSafeInteger(claimID) ||
+        claimID <= 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid claim ID.'
+        });
+    }
+
+    let mariaConn;
+    let coffeeConn;
+    let sqlTransaction;
+
+    let mariaStarted = false;
+    let coffeeStarted = false;
+    let sqlStarted = false;
+    let commitAttempted = false;
+
+    let stockRestored = false;
+    let foodID = null;
+
+    try {
+
+        // 1. Connect to MariaDB
+
+        mariaConn = await maria.getConnection();
+
+        await mariaConn.beginTransaction();
+        mariaStarted = true;
+
+        // 2. Check receiver account
+
+        const [receivers] = await mariaConn.query(`
+            SELECT AccountStatus
+
+            FROM Receiver
+
+            WHERE ReceiverID = ?
+
+            FOR UPDATE
+        `, [receiverID]);
+
+        if (!isActive(receivers[0])) {
+            fail('Receiver account unavailable.', 403);
+        }
+
+        // 3. Get and lock claim
+
+        const [claims] = await mariaConn.query(`
+            SELECT
+                ClaimID,
+                ReceiverID,
+                FoodID,
+                ListingID,
+                WasteType,
+                ClaimedQuantity,
+                ClaimStatus
+
+            FROM Claim
+
+            WHERE ClaimID = ?
+
+            AND ReceiverID = ?
+
+            FOR UPDATE
+        `, [
+            claimID,
+            receiverID
+        ]);
+
+        if (claims.length === 0) {
+            fail('Claim not found.', 404);
+        }
+
+        const claim = claims[0];
+
+        // 4. Only reserved claims can be cancelled
+
+        if (claim.ClaimStatus !== 'Reserved') {
+            fail(
+                'Only reserved claims can be cancelled.',
+                409
+            );
+        }
+
+        const quantity = Number(claim.ClaimedQuantity);
+
+        if (
+            !Number.isFinite(quantity) ||
+            quantity <= 0
+        ) {
+            fail('Invalid stored claim quantity.', 409);
+        }
+
+        // ======================================
+        // 5. CANCEL SURPLUS FOOD CLAIM
+        // ======================================
+
+        if (claim.WasteType === 'Surplus_Food') {
+
+            foodID = Number(claim.FoodID);
+
+            if (
+                !Number.isInteger(foodID) ||
+                foodID <= 0 ||
+                !Number.isInteger(quantity)
+            ) {
+                fail('Invalid food claim.', 409);
+            }
+
+            const pool = await poolPromise;
+
+            sqlTransaction = new sql.Transaction(pool);
+
+            await sqlTransaction.begin();
+            sqlStarted = true;
+
+            // Return quantity to eligible food listing
+
+            const result =
+                await new sql.Request(sqlTransaction)
+
+                    .input('FoodID', sql.Int, foodID)
+
+                    .input(
+                        'Quantity',
+                        sql.Decimal(10, 2),
+                        quantity
+                    )
+
+                    .query(`
+                        UPDATE dbo.Surplus_Food_Listing
+
+                        SET Quantity = Quantity + @Quantity
+
+                        OUTPUT INSERTED.Quantity
+
+                        WHERE FoodID = @FoodID
+
+                        AND ExpiryDateTime IS NOT NULL
+
+                        AND (
+                            LOWER(FoodStatus) = 'available'
+
+                            OR (
+                                LOWER(FoodStatus) = 'expired'
+
+                                AND ExpiryDateTime <= GETUTCDATE()
+                            )
+                        )
+
+                        AND (
+                            ExpiryDateTime <= GETUTCDATE()
+
+                            OR LastPickupTime > GETUTCDATE()
+                        )
+                    `);
+
+            stockRestored =
+                result.recordset.length === 1;
+
+        }
+
+        // ======================================
+        // 6. CANCEL COFFEE WASTE CLAIM
+        // ======================================
+
+        else if (claim.WasteType === 'Coffee_Waste') {
+
+            const listingID = Number(claim.ListingID);
+
+            if (
+                !Number.isInteger(listingID) ||
+                listingID <= 0
+            ) {
+                fail('Invalid coffee waste claim.', 409);
+            }
+
+            coffeeConn = await coffee.connect();
+
+            await coffeeConn.query('BEGIN');
+            coffeeStarted = true;
+
+            // Return weight to eligible coffee listing
+
+            const result = await coffeeConn.query(`
+                UPDATE public.coffee_waste_listing
+
+                SET weight_kg = weight_kg + $1
+
+                WHERE coffeeid = $2
+
+                AND expirydatetime IS NOT NULL
+
+                AND (
+                    LOWER(coffeestatus) = 'available'
+
+                    OR (
+                        LOWER(coffeestatus) = 'expired'
+
+                        AND expirydatetime <= (
+                            CURRENT_TIMESTAMP
+                            AT TIME ZONE 'Asia/Kuala_Lumpur'
+                        )
+                    )
+                )
+
+                RETURNING weight_kg
+            `, [
+                quantity,
+                listingID
+            ]);
+
+            stockRestored = result.rowCount === 1;
+
+        }
+
+        else {
+
+            fail('Invalid waste type.');
+
+        }
+
+        // ======================================
+        // 7. UPDATE CLAIM STATUS IN MARIADB
+        // ======================================
+
+        const [updatedClaim] = await mariaConn.query(`
+            UPDATE Claim
+
+            SET ClaimStatus = 'Cancelled'
+
+            WHERE ClaimID = ?
+
+            AND ReceiverID = ?
+
+            AND ClaimStatus = 'Reserved'
+        `, [
+            claimID,
+            receiverID
+        ]);
+
+        if (updatedClaim.affectedRows !== 1) {
+            fail('Claim status has changed.', 409);
+        }
+
+        // ======================================
+        // 8. COMMIT DATABASE TRANSACTIONS
+        // ======================================
+
+        commitAttempted = true;
+
+        if (sqlStarted) {
+
+            await sqlTransaction.commit();
+
+            sqlStarted = false;
+
+        }
+
+        if (coffeeStarted) {
+
+            await coffeeConn.query('COMMIT');
+
+            coffeeStarted = false;
+
+        }
+
+        await mariaConn.commit();
+        mariaStarted = false;
+
+        mariaConn.release();
+        mariaConn = null;
+
+        // ======================================
+        // 9. SYNCHRONISE FOOD STOCK
+        // ======================================
+
+        let syncSuccess = true;
+
+        if (foodID && stockRestored) {
+
+            try {
+
+                await syncFoodListingToMariaDB(foodID);
+
+            } catch (error) {
+
+                syncSuccess = false;
+
+                console.error(
+                    'Cancellation sync error:',
+                    error
+                );
+
+            }
+
+        }
+
+        // ======================================
+        // 10. RETURN SUCCESS RESPONSE
+        // ======================================
+
+        console.log('Claim cancelled:', claimID);
+
+        let message;
+
+        if (!stockRestored) {
+
+            message =
+                'Claim cancelled. Stock was not returned because the listing is unavailable. Please inform the hub.';
+
+        } else if (!syncSuccess) {
+
+            message =
+                'Claim cancelled. Stock synchronisation is pending.';
+
+        } else {
+
+            message =
+                'Claim cancelled successfully. Stock returned.';
+
+        }
+
+        return res.json({
+
+            success: true,
+
+            message,
+
+            claimID,
+
+            claimStatus: 'Cancelled',
+
+            stockRestored,
+
+            syncSuccess
+
+        });
+
+    } catch (error) {
+
+        // Rollback open transactions
+
+        if (sqlStarted && sqlTransaction) {
+            await safeRollback(
+                () => sqlTransaction.rollback()
+            );
+        }
+
+        if (coffeeStarted && coffeeConn) {
+            await safeRollback(
+                () => coffeeConn.query('ROLLBACK')
+            );
+        }
+
+        if (mariaStarted && mariaConn) {
+            await safeRollback(
+                () => mariaConn.rollback()
+            );
+        }
+
+        console.error('Cancel claim error:', error);
+
+        if (commitAttempted) {
+
+            console.error(
+                'CANCELLATION RECONCILIATION REQUIRED:',
+                { claimID, receiverID }
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    'Cancellation requires verification. Please do not retry. Contact the hub.'
+            });
+
+        }
+
+        return res.status(error.status || 500).json({
+
+            success: false,
+
+            message: error.status
+                ? error.message
+                : 'Unable to cancel claim.'
+
+        });
+
+    } finally {
+
+        if (mariaConn) {
+            mariaConn.release();
+        }
+
+        if (coffeeConn) {
+            coffeeConn.release();
+        }
+
+    }
+
+});
+
+
+// ======================================
+// EXPORT ROUTER
+// ======================================
+
+module.exports = router;
