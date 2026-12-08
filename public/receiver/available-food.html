@@ -3,181 +3,881 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Available Food | Waste2Worth</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Available Items | Waste2Worth</title>
+
     <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid #d5e3da;
+            border-radius: 8px;
+            background: #fff;
+            color: #155746;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn.active {
+            background: #155746;
+            color: white;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .food-card {
+            background: white;
+            border: 1px solid #e0e5df;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .food-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #e8eee7;
+        }
+
+        .food-content {
+            padding: 20px;
+            flex: 1;
+        }
+
+        .food-content h2 {
+            margin: 12px 0;
+            color: #155746;
+        }
+
+        .food-content p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .expiry-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .non-expired {
+            background: #e4f3e8;
+            color: #237044;
+        }
+
+        .expired {
+            background: #fff0d5;
+            color: #a66b16;
+        }
+
+        .warning-box {
+            background: #fff5df;
+            color: #946016;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        .claim-button {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .empty-message {
+            grid-column: 1 / -1;
+            padding: 35px;
+            text-align: center;
+            color: #718078;
+        }
+
+        #errorMessage {
+            color: #c62828;
+            margin: 15px 0;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 8px 0 18px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .modal-content input[type="checkbox"] {
+            width: auto;
+            margin: 5px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h2>Waste2Worth</h2>
-            <p class="sidebar-subtitle">Receiver Portal</p>
 
-            <nav>
-                <a href="receiver-dashboard.html">Dashboard</a>
-                <a class="active" href="available-food.html">Available Food</a>
-                <a href="my-claims.html">My Claims</a>
-                <a href="../index.html">Back to Home</a>
-            </nav>
-        </aside>
+<div class="layout">
 
-        <main class="main-content">
-            <div class="topbar">
-                <div>
-                    <h1>Available Food</h1>
-                    <p>Browse surplus food available for collection.</p>
-                </div>
-                <span class="badge">Demo Mode</span>
+    <aside class="sidebar">
+
+        <h2>Waste2Worth</h2>
+
+        <p class="sidebar-subtitle">
+            Receiver Portal
+        </p>
+
+        <nav>
+            <a href="receiver-dashboard.html">
+                Dashboard
+            </a>
+
+            <a class="active"
+               href="available-food.html">
+                Available Items
+            </a>
+
+            <a href="my-claims.html">
+                My Claims
+            </a>
+
+            <a href="../index.html">
+                Back to Home
+            </a>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Available Items</h1>
+
+                <p>
+                    Browse surplus food for consumption
+                    or alternative waste recovery.
+                </p>
+            </div>
+        </div>
+
+        <section class="card">
+
+            <label for="searchFood">
+                Search Food
+            </label>
+
+            <input
+                type="text"
+                id="searchFood"
+                placeholder="Search by food name..."
+            >
+
+            <div class="filter-buttons">
+
+                <button
+                    class="filter-btn active"
+                    data-filter="All">
+                    All Food
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-filter="Non-Expired">
+                    Non-Expired
+                </button>
+
+                <button
+                    class="filter-btn"
+                    data-filter="Expired">
+                    Expired
+                </button>
+
             </div>
 
-            <section class="card">
-                <label for="searchFood">Search Food</label>
+        </section>
+
+        <p id="errorMessage" role="alert"></p>
+
+        <section>
+
+            <h2>Food Listings</h2>
+
+            <div id="foodGrid" class="food-grid">
+
+                <p class="empty-message">
+                    Loading food listings...
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- CLAIM MODAL -->
+
+<div class="modal-overlay" id="claimModal">
+
+    <div class="modal-content">
+
+        <h2 id="modalFoodName">
+            Claim Food
+        </h2>
+
+        <p id="modalStock"></p>
+
+        <div class="warning-box"
+             id="expiredWarning"
+             hidden>
+
+            This food has expired and is not intended
+            for human consumption. Animal feed and other
+            recovery uses require suitability approval.
+
+        </div>
+
+        <label for="claimQuantity">
+            Quantity
+        </label>
+
+        <input
+            type="number"
+            id="claimQuantity"
+            min="1"
+            step="1"
+            value="1"
+        >
+
+        <label for="claimPurpose">
+            Purpose of Claim
+        </label>
+
+        <select id="claimPurpose"></select>
+
+        <div id="acknowledgementSection" hidden>
+
+            <label>
+
                 <input
-                    type="text"
-                    id="searchFood"
-                    placeholder="Search by food name..."
+                    type="checkbox"
+                    id="expiredAcknowledgement"
                 >
 
-                <label for="categoryFilter">Food Category</label>
-                <select id="categoryFilter">
-                    <option value="">All Categories</option>
-                    <option value="Food">Food</option>
-                    <option value="Coffee">Coffee</option>
-                </select>
-            </section>
+                I understand that this food is expired
+                and must not be used for human consumption.
 
-            <section class="card">
-                <h2>Food Listings</h2>
+            </label>
 
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Food Name</th>
-                                <th>Category</th>
-                                <th>Quantity</th>
-                                <th>Expiry Date</th>
-                                <th>Last Pickup</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="foodTable"></tbody>
-                    </table>
-                </div>
-            </section>
+        </div>
 
-            <p class="demo-notice">
-                Demo Mode: Food information is sample data. Claiming an
-                item here does not reserve real food.
-            </p>
-        </main>
+        <div class="modal-actions">
+
+            <button
+                class="btn btn-secondary"
+                id="closeModal">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-primary"
+                id="confirmClaim">
+
+                Preview Claim
+
+            </button>
+
+        </div>
+
     </div>
 
-    <script>
-        const sampleFoods = [
-            {
-                id: 1,
-                name: 'Chicken Rice',
-                category: 'Food',
-                quantity: '10 packs',
-                expiry: '2026-11-23 18:00',
-                pickup: '2026-11-23 17:00'
-            },
-            {
-                id: 2,
-                name: 'Fresh Bread',
-                category: 'Food',
-                quantity: '15 packs',
-                expiry: '2026-11-23 20:00',
-                pickup: '2026-11-23 19:00'
-            },
-            {
-                id: 3,
-                name: 'Coffee Grounds',
-                category: 'Coffee',
-                quantity: '5 kg',
-                expiry: '2026-11-24 12:00',
-                pickup: '2026-11-24 11:00'
-            }
-        ];
+</div>
 
-        const searchInput = document.getElementById('searchFood');
-        const categoryFilter = document.getElementById('categoryFilter');
-        const foodTable = document.getElementById('foodTable');
 
-        function renderFoods() {
-            const search = searchInput.value.toLowerCase();
-            const category = categoryFilter.value;
+<script>
 
-            const foods = sampleFoods.filter(food => {
-                return food.name.toLowerCase().includes(search) &&
-                    (category === '' || food.category === category);
-            });
+    let foods = [];
 
-            foodTable.innerHTML = '';
+    let currentFilter = 'All';
 
-            if (foods.length === 0) {
-                foodTable.innerHTML = `
-                    <tr>
-                        <td colspan="6">No food items found.</td>
-                    </tr>
-                `;
-                return;
-            }
+    let selectedFood = null;
 
-            foods.forEach(food => {
-                const row = document.createElement('tr');
+    const foodGrid =
+        document.getElementById('foodGrid');
 
-                row.innerHTML = `
-                    <td>${food.name}</td>
-                    <td>${food.category}</td>
-                    <td>${food.quantity}</td>
-                    <td>${food.expiry}</td>
-                    <td>${food.pickup}</td>
-                    <td>
-                        <button class="btn btn-primary"
-                            onclick="claimFood(${food.id})">
-                            Claim Food
-                        </button>
-                    </td>
-                `;
+    const searchInput =
+        document.getElementById('searchFood');
 
-                foodTable.appendChild(row);
-            });
-        }
+    const errorMessage =
+        document.getElementById('errorMessage');
 
-        function claimFood(foodID) {
-            const food = sampleFoods.find(item => item.id === foodID);
 
-            if (!food) return;
+    // =====================================
+    // ESCAPE DATABASE TEXT
+    // =====================================
 
-            const claims = JSON.parse(
-                localStorage.getItem('w2wDemoClaims') || '[]'
+    function escapeHTML(value) {
+
+        return String(value ?? '').replace(
+            /[&<>"']/g,
+            character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]
+        );
+
+    }
+
+
+    // =====================================
+    // LOAD FOOD FROM DATABASE API
+    // =====================================
+
+    async function loadFoods() {
+
+        try {
+
+            errorMessage.textContent = '';
+
+            const response = await fetch(
+                '/api/receiver/food',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
             );
 
-            if (claims.some(item => item.id === foodID)) {
-                alert('You have already claimed this food item.');
-                return;
+            const contentType =
+                response.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+
+                throw new Error(
+                    'Food API did not return JSON. ' +
+                    'Please check your server.js route.'
+                );
+
             }
 
-            claims.push({
-                ...food,
-                claimDate: new Date().toLocaleString(),
-                status: 'Pending'
-            });
+            const data = await response.json();
 
-            localStorage.setItem(
-                'w2wDemoClaims',
-                JSON.stringify(claims)
-            );
+            if (!response.ok || !data.success) {
 
-            alert('Demo claim submitted successfully!');
+                throw new Error(
+                    data.message ||
+                    'Failed to load food listings.'
+                );
+
+            }
+
+            if (!Array.isArray(data.foods)) {
+
+                throw new Error(
+                    'Invalid food data received.'
+                );
+
+            }
+
+            foods = data.foods;
+
+            console.log('Food records:', foods);
+
+            renderFoods();
+
+        } catch (error) {
+
+            console.error(error);
+
+            errorMessage.textContent = error.message;
+
+            foodGrid.innerHTML = `
+                <p class="empty-message">
+                    Unable to load food listings.
+                </p>
+            `;
+
         }
 
-        searchInput.addEventListener('input', renderFoods);
-        categoryFilter.addEventListener('change', renderFoods);
+    }
 
-        renderFoods();
-    </script>
+
+    // =====================================
+    // FORMAT DATE
+    // =====================================
+
+    function formatDate(value) {
+
+        if (!value) return '-';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString('en-MY', {
+
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Asia/Kuala_Lumpur'
+
+        });
+
+    }
+
+
+    // =====================================
+    // FOOD IMAGE
+    // =====================================
+
+    function getImagePath(photo) {
+
+        if (!photo) return '';
+
+        const value = String(photo)
+            .replace(/\\/g, '/');
+
+        const filename = value.split('/').pop();
+
+        if (!/\.(jpg|jpeg|png|webp)$/i.test(filename)) {
+            return '';
+        }
+
+        return '/uploads/' +
+            encodeURIComponent(filename);
+
+    }
+
+
+    // =====================================
+    // DISPLAY FOOD CARDS
+    // =====================================
+
+    function renderFoods() {
+
+        const search =
+            searchInput.value.trim().toLowerCase();
+
+        const filteredFoods = foods.filter(food => {
+
+            const matchesSearch =
+                String(food.FoodName || '')
+                    .toLowerCase()
+                    .includes(search);
+
+            const matchesFilter =
+                currentFilter === 'All' ||
+                food.ExpiryStatus === currentFilter;
+
+            return matchesSearch && matchesFilter;
+
+        });
+
+        foodGrid.innerHTML = '';
+
+        if (filteredFoods.length === 0) {
+
+            foodGrid.innerHTML = `
+                <p class="empty-message">
+                    No food items found.
+                </p>
+            `;
+
+            return;
+
+        }
+
+        filteredFoods.forEach(food => {
+
+            const isExpired =
+                food.ExpiryStatus === 'Expired';
+
+            const card =
+                document.createElement('article');
+
+            card.className = 'food-card';
+
+            card.innerHTML = `
+
+                <div class="food-content">
+
+                    <span class="expiry-badge
+                        ${isExpired
+                            ? 'expired'
+                            : 'non-expired'}">
+
+                        ${isExpired
+                            ? 'Expired'
+                            : 'Non-Expired'}
+
+                    </span>
+
+                    <h2>
+                        ${escapeHTML(food.FoodName)}
+                    </h2>
+
+                    <p>
+                        <strong>Category:</strong>
+                        ${escapeHTML(food.FoodCategory || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Available Quantity:</strong>
+                        ${escapeHTML(food.Quantity)} units
+                    </p>
+
+                    <p>
+                        <strong>Food Safety:</strong>
+                        ${escapeHTML(food.FoodSafetyTag || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Allergen:</strong>
+                        ${escapeHTML(food.AllergenInfo || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Expiry:</strong>
+                        ${escapeHTML(
+                            formatDate(food.ExpiryDateTime)
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Last Pickup:</strong>
+                        ${escapeHTML(
+                            formatDate(food.LastPickupTime)
+                        )}
+                    </p>
+
+                    ${isExpired ? `
+
+                        <div class="warning-box">
+
+                            Not for human consumption.
+                            Potential waste recovery only.
+
+                        </div>
+
+                    ` : ''}
+
+                    <button class="
+                        btn btn-primary claim-button">
+
+                        Claim Food
+
+                    </button>
+
+                </div>
+
+            `;
+
+            const imagePath =
+                getImagePath(food.FoodPhoto);
+
+            if (imagePath) {
+
+                const image =
+                    document.createElement('img');
+
+                image.src = imagePath;
+
+                image.alt = food.FoodName || 'Food';
+
+                image.className = 'food-image';
+
+                image.addEventListener('error', () => {
+                    image.remove();
+                });
+
+                card.prepend(image);
+
+            }
+
+            card.querySelector('.claim-button')
+                .addEventListener('click', () => {
+                    openClaimModal(food);
+                });
+
+            foodGrid.appendChild(card);
+
+        });
+
+    }
+
+
+    // =====================================
+    // OPEN CLAIM MODAL
+    // =====================================
+
+    function openClaimModal(food) {
+
+        selectedFood = food;
+
+        const isExpired =
+            food.ExpiryStatus === 'Expired';
+
+        document.getElementById(
+            'modalFoodName'
+        ).textContent = 'Claim ' + food.FoodName;
+
+        document.getElementById(
+            'modalStock'
+        ).textContent =
+            'Available quantity: ' + food.Quantity;
+
+        const quantityInput =
+            document.getElementById('claimQuantity');
+
+        quantityInput.value = 1;
+
+        quantityInput.max = food.Quantity;
+
+        document.getElementById(
+            'expiredWarning'
+        ).hidden = !isExpired;
+
+        document.getElementById(
+            'acknowledgementSection'
+        ).hidden = !isExpired;
+
+        document.getElementById(
+            'expiredAcknowledgement'
+        ).checked = false;
+
+        const purpose =
+            document.getElementById('claimPurpose');
+
+        purpose.innerHTML = `
+
+            <option value="">
+                Select purpose
+            </option>
+
+            ${!isExpired ? `
+
+                <option value="Human_Consumption">
+                    Human Consumption
+                </option>
+
+            ` : ''}
+
+            <option value="Animal_Feed">
+                Animal Feed (Approval Required)
+            </option>
+
+            <option value="Composting">
+                Composting
+            </option>
+
+            <option value="Other">
+                Other Waste Recovery
+            </option>
+
+        `;
+
+        document.getElementById(
+            'claimModal'
+        ).style.display = 'flex';
+
+    }
+
+
+    // =====================================
+    // CLOSE CLAIM MODAL
+    // =====================================
+
+    function closeClaimModal() {
+
+        document.getElementById(
+            'claimModal'
+        ).style.display = 'none';
+
+        selectedFood = null;
+
+    }
+
+
+    // =====================================
+    // PREVIEW CLAIM
+    // Actual database claim API comes later
+    // =====================================
+
+    function previewClaim() {
+
+        if (!selectedFood) return;
+
+        const quantity = Number(
+            document.getElementById(
+                'claimQuantity'
+            ).value
+        );
+
+        const purpose =
+            document.getElementById(
+                'claimPurpose'
+            ).value;
+
+        const acknowledged =
+            document.getElementById(
+                'expiredAcknowledgement'
+            ).checked;
+
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > Number(selectedFood.Quantity)
+        ) {
+
+            alert('Please enter a valid quantity.');
+
+            return;
+
+        }
+
+        if (!purpose) {
+
+            alert('Please select a claim purpose.');
+
+            return;
+
+        }
+
+        if (
+            selectedFood.ExpiryStatus === 'Expired' &&
+            !acknowledged
+        ) {
+
+            alert(
+                'Please acknowledge the expired food warning.'
+            );
+
+            return;
+
+        }
+
+        alert(
+
+            'Claim Preview\n\n' +
+
+            'Food: ' + selectedFood.FoodName + '\n' +
+
+            'Quantity: ' + quantity + '\n' +
+
+            'Purpose: ' +
+                purpose.replace(/_/g, ' ') + '\n\n' +
+
+            'No reservation has been created yet.'
+
+        );
+
+        closeClaimModal();
+
+    }
+
+
+    // =====================================
+    // FILTER EVENTS
+    // =====================================
+
+    document.querySelectorAll('.filter-btn')
+        .forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                document.querySelectorAll('.filter-btn')
+                    .forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                button.classList.add('active');
+
+                currentFilter = button.dataset.filter;
+
+                renderFoods();
+
+            });
+
+        });
+
+    searchInput.addEventListener(
+        'input',
+        renderFoods
+    );
+
+    document.getElementById('closeModal')
+        .addEventListener('click', closeClaimModal);
+
+    document.getElementById('confirmClaim')
+        .addEventListener('click', previewClaim);
+
+
+    // INITIAL LOAD
+
+    loadFoods();
+
+</script>
+
 </body>
 </html>

@@ -1,122 +1,1618 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>My Claims | Waste2Worth</title>
-    <link rel="stylesheet" href="../assets/style.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            background: #f3f6f2;
+            color: #263b32;
+        }
+
+        /* ==============================
+           SIDEBAR
+        ============================== */
+
+        aside {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 225px;
+            background: #164b3b;
+            color: white;
+            padding: 28px 20px;
+        }
+
+        aside h2 {
+            margin: 0;
+        }
+
+        aside p {
+            color: #c0d8cb;
+            margin: 4px 0 32px;
+        }
+
+        aside a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 6px 0;
+        }
+
+        aside a.active,
+        aside a:hover {
+            background: #ffffff20;
+        }
+
+        /* ==============================
+           MAIN CONTENT
+        ============================== */
+
+        main {
+            margin-left: 225px;
+            padding: 32px;
+            max-width: 1500px;
+        }
+
+        h1, h2, h3, p {
+            margin: 0 0 10px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        .muted {
+            color: #62766a;
+        }
+
+        /* ==============================
+           SUMMARY CARDS
+        ============================== */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #dce5dd;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .summary-card p {
+            color: #62766a;
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 30px;
+            color: #176047;
+        }
+
+        /* ==============================
+           SEARCH AND FILTER
+        ============================== */
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        input, select {
+            font: inherit;
+            padding: 12px;
+            border: 1px solid #bdcfc2;
+            border-radius: 8px;
+            background: white;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            background: #176047;
+            color: white;
+        }
+
+        button:hover:not(:disabled) {
+            background: #124b37;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ==============================
+           CLAIM CARDS
+        ============================== */
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .claim-card {
+            background: white;
+            border: 1px solid #dce5dd;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .claim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .claim-id {
+            color: #62766a;
+            font-size: 13px;
+        }
+
+        .claim-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .details {
+            border-top: 1px solid #e1e9e2;
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .details p {
+            margin: 8px 0;
+        }
+
+        /* ==============================
+           STATUS BADGES
+        ============================== */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e5eee7;
+            color: #263b32;
+        }
+
+        .reserved {
+            background: #fff0d7;
+            color: #94570c;
+        }
+
+        .completed {
+            background: #e1f2e5;
+            color: #20613b;
+        }
+
+        .cancelled {
+            background: #fbe4e4;
+            color: #a12626;
+        }
+
+        .expired {
+            background: #fff0d7;
+            color: #94570c;
+        }
+
+        .fresh {
+            background: #e1f2e5;
+            color: #20613b;
+        }
+
+        .coffee {
+            background: #eee3d7;
+            color: #744b2d;
+        }
+
+        /* ==============================
+           ACTION BUTTONS
+        ============================== */
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cancel-button {
+            background: white;
+            color: #b83232;
+            border: 1px solid #b83232;
+        }
+
+        .cancel-button:hover:not(:disabled) {
+            background: #fbe4e4;
+        }
+
+        .qr-button {
+            background: #e5eee7;
+            color: #164b3b;
+        }
+
+        /* ==============================
+           NOTICE AND ERROR
+        ============================== */
+
+        .notice {
+            padding: 14px;
+            background: #fff3dc;
+            color: #784d13;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+
+        .error {
+            color: #a12626;
+        }
+
+        .success-message {
+            background: #e1f2e5;
+            color: #20613b;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            border-radius: 14px;
+            border: 1px solid #dce5dd;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        /* ==============================
+           CANCELLATION MODAL
+        ============================== */
+
+        dialog {
+            width: min(450px, calc(100% - 32px));
+            border: none;
+            border-radius: 16px;
+            padding: 28px;
+            color: #263b32;
+            box-shadow: 0 15px 50px #00000025;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .keep-button {
+            background: #e5eee7;
+            color: #164b3b;
+        }
+
+        .keep-button:hover:not(:disabled) {
+            background: #d5e5d9;
+        }
+
+        .confirm-cancel {
+            background: #b83232;
+            color: white;
+        }
+
+        .confirm-cancel:hover:not(:disabled) {
+            background: #952626;
+        }
+
+        #cancelError {
+            color: #a12626;
+            margin-top: 12px;
+        }
+
+        /* ==============================
+           RESPONSIVE DESIGN
+        ============================== */
+
+        @media (max-width: 900px) {
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            aside {
+                position: static;
+                width: auto;
+                padding: 16px;
+            }
+
+            aside p {
+                margin-bottom: 8px;
+            }
+
+            aside nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            main {
+                margin: 0;
+                padding: 18px;
+            }
+
+            .summary {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 14px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
 </head>
+
 <body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h2>Waste2Worth</h2>
-            <p class="sidebar-subtitle">Receiver Portal</p>
 
-            <nav>
-                <a href="receiver-dashboard.html">Dashboard</a>
-                <a href="available-food.html">Available Food</a>
-                <a class="active" href="my-claims.html">My Claims</a>
-                <a href="../index.html">Back to Home</a>
-            </nav>
-        </aside>
+    <!-- ==============================
+         SIDEBAR
+    ============================== -->
 
-        <main class="main-content">
-            <div class="topbar">
-                <div>
-                    <h1>My Claims</h1>
-                    <p>View the food items you have claimed.</p>
-                </div>
-                <span class="badge">Demo Mode</span>
+    <aside>
+
+        <h2>Waste2Worth</h2>
+
+        <p>Receiver Portal</p>
+
+        <nav>
+
+            <a href="receiver-dashboard.html">
+                Dashboard
+            </a>
+
+            <a class="active" href="my-claims.html">
+                My Claims
+            </a>
+
+            <a href="/login.html">
+                Login Page
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==============================
+         MAIN CONTENT
+    ============================== -->
+
+    <main>
+
+        <h1>My Claims</h1>
+
+        <p id="welcome" class="muted"></p>
+
+        <p>
+            View and manage your reserved surplus food
+            and coffee waste.
+        </p>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="summary">
+
+            <div class="summary-card">
+
+                <p>Total Claims</p>
+
+                <strong id="totalClaims">—</strong>
+
             </div>
 
-            <section class="stats-grid">
-                <div class="card stat-card">
-                    <p>Total Claims</p>
-                    <h2 id="totalClaims">0</h2>
-                </div>
+            <div class="summary-card">
 
-                <div class="card stat-card">
-                    <p>Pending</p>
-                    <h2 id="pendingClaims">0</h2>
-                </div>
-            </section>
+                <p>Reserved</p>
 
-            <section class="card">
-                <h2>Claim History</h2>
+                <strong id="reservedClaims">—</strong>
 
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Food Name</th>
-                                <th>Category</th>
-                                <th>Quantity</th>
-                                <th>Claim Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="claimsTable"></tbody>
-                    </table>
-                </div>
-            </section>
+            </div>
 
-            <p class="demo-notice">
-                Demo Mode: Claim records are saved in this browser only.
-                They are not stored in the Waste2Worth database.
-            </p>
-        </main>
-    </div>
+            <div class="summary-card">
+
+                <p>Completed</p>
+
+                <strong id="completedClaims">—</strong>
+
+            </div>
+
+            <div class="summary-card">
+
+                <p>Cancelled</p>
+
+                <strong id="cancelledClaims">—</strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="toolbar">
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Search item name or Claim ID..."
+                aria-label="Search claims"
+            >
+
+            <select id="statusFilter"
+                    aria-label="Claim status">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option value="Reserved">
+                    Reserved
+                </option>
+
+                <option value="Completed">
+                    Completed
+                </option>
+
+                <option value="Cancelled">
+                    Cancelled
+                </option>
+
+            </select>
+
+            <select id="typeFilter"
+                    aria-label="Waste type">
+
+                <option value="all">
+                    All Waste Types
+                </option>
+
+                <option value="Surplus_Food">
+                    Surplus Food
+                </option>
+
+                <option value="Coffee_Waste">
+                    Coffee Waste
+                </option>
+
+            </select>
+
+            <button id="refresh">
+                Refresh
+            </button>
+
+        </div>
+
+
+        <!-- SUCCESS MESSAGE -->
+
+        <div
+            id="successMessage"
+            class="success-message"
+            role="status"
+            hidden
+        ></div>
+
+
+        <!-- DEVELOPMENT NOTICE -->
+
+        <div class="notice">
+
+            Pickup scheduling and QR code functions
+            are not connected yet.
+
+            You can cancel your reserved claims.
+
+        </div>
+
+
+        <!-- CLAIM LIST -->
+
+        <p id="status" role="status">
+            Loading your claims...
+        </p>
+
+        <div id="claimsContainer" class="grid"></div>
+
+    </main>
+
+
+    <!-- ==============================
+         CANCELLATION CONFIRMATION MODAL
+    ============================== -->
+
+    <dialog id="cancelModal"
+            aria-labelledby="cancelTitle">
+
+        <h2 id="cancelTitle">Cancel Claim?</h2>
+
+        <p>
+            Are you sure you want to cancel this claim?
+        </p>
+
+        <p id="cancelItem"></p>
+
+        <p class="muted">
+            If the listing is still eligible, the reserved
+            quantity will be returned to the available stock.
+        </p>
+
+        <p class="muted">
+            This action cannot be undone.
+        </p>
+
+        <p id="cancelError" role="alert"></p>
+
+        <div class="modal-actions">
+
+            <button
+                id="keepClaim"
+                class="keep-button"
+            >
+                Keep Claim
+            </button>
+
+            <button
+                id="confirmCancel"
+                class="confirm-cancel"
+            >
+                Confirm Cancel
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ==============================
+         JAVASCRIPT
+    ============================== -->
 
     <script>
-        function loadClaims() {
-            const claims = JSON.parse(
-                localStorage.getItem('w2wDemoClaims') || '[]'
-            );
 
-            const table = document.getElementById('claimsTable');
+        'use strict';
 
-            document.getElementById('totalClaims').textContent =
+        const $ = id => document.getElementById(id);
+
+        const API = '/api/receiver/claims';
+
+        let claims = [];
+
+        let selectedClaim = null;
+
+        let cancellationInProgress = false;
+
+        let cancellationUncertain = false;
+
+
+        // ======================================
+        // CREATE HTML ELEMENT SAFELY
+        // ======================================
+
+        function node(tag, text, className) {
+
+            const element = document.createElement(tag);
+
+            if (text !== undefined) {
+                element.textContent = text;
+            }
+
+            if (className) {
+                element.className = className;
+            }
+
+            return element;
+
+        }
+
+
+        // ======================================
+        // FORMAT DATE AND TIME
+        // ======================================
+
+        function formatDate(value) {
+
+            if (!value) {
+                return 'Not available';
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return 'Not available';
+            }
+
+            return date.toLocaleString('en-MY', {
+
+                timeZone: 'Asia/Kuala_Lumpur',
+
+                dateStyle: 'medium',
+
+                timeStyle: 'short'
+
+            });
+
+        }
+
+
+        // ======================================
+        // FORMAT TEXT
+        // ======================================
+
+        function formatText(value) {
+
+            return String(value || 'Unknown')
+                .replace(/_/g, ' ');
+
+        }
+
+
+        // ======================================
+        // CHECK CURRENT EXPIRY STATUS
+        // ======================================
+
+        function getExpiryStatus(value) {
+
+            if (!value) {
+                return 'Unknown';
+            }
+
+            const expiry = new Date(value).getTime();
+
+            if (Number.isNaN(expiry)) {
+                return 'Unknown';
+            }
+
+            return expiry <= Date.now()
+                ? 'Expired'
+                : 'Non-Expired';
+
+        }
+
+
+        // ======================================
+        // UPDATE CLAIM SUMMARY
+        // ======================================
+
+        function updateSummary() {
+
+            $('totalClaims').textContent =
                 claims.length;
 
-            document.getElementById('pendingClaims').textContent =
-                claims.filter(claim => claim.status === 'Pending').length;
+            $('reservedClaims').textContent =
+                claims.filter(claim =>
+                    claim.ClaimStatus === 'Reserved'
+                ).length;
 
-            table.innerHTML = '';
+            $('completedClaims').textContent =
+                claims.filter(claim =>
+                    claim.ClaimStatus === 'Completed'
+                ).length;
 
-            if (claims.length === 0) {
-                table.innerHTML = `
-                    <tr>
-                        <td colspan="5">
-                            You have not claimed any food items yet.
-                        </td>
-                    </tr>
-                `;
+            $('cancelledClaims').textContent =
+                claims.filter(claim =>
+                    claim.ClaimStatus === 'Cancelled'
+                ).length;
+
+        }
+
+
+        // ======================================
+        // CREATE CLAIM CARD
+        // ======================================
+
+        function createClaimCard(claim) {
+
+            const isCoffee =
+                claim.WasteType === 'Coffee_Waste';
+
+            const card = node(
+                'article',
+                undefined,
+                'claim-card'
+            );
+
+            // Claim header
+
+            const header = node(
+                'div',
+                undefined,
+                'claim-header'
+            );
+
+            const claimID = node(
+                'span',
+                `Claim #${claim.ClaimID}`,
+                'claim-id'
+            );
+
+            const status = node(
+                'span',
+                claim.ClaimStatus || 'Unknown',
+                'badge ' +
+                String(claim.ClaimStatus || '')
+                    .toLowerCase()
+            );
+
+            header.append(claimID, status);
+
+            card.append(header);
+
+
+            // Item name
+
+            const itemName = claim.ItemName ||
+
+                (
+                    isCoffee
+                        ? 'Used Coffee Grounds'
+                        : `Food #${claim.FoodID}`
+                );
+
+            card.append(
+                node('h3', itemName)
+            );
+
+
+            // Waste type
+
+            card.append(
+
+                node(
+                    'span',
+
+                    isCoffee
+                        ? 'Coffee Waste'
+                        : 'Surplus Food',
+
+                    isCoffee
+                        ? 'badge coffee'
+                        : 'badge fresh'
+                )
+
+            );
+
+
+            // Claim details
+
+            const details = node(
+                'div',
+                undefined,
+                'details'
+            );
+
+            details.append(
+
+                node(
+                    'p',
+
+                    isCoffee
+                        ? `Listing ID: ${claim.ListingID}`
+                        : `Food ID: ${claim.FoodID}`
+                ),
+
+                node(
+                    'p',
+
+                    `Claimed Quantity: ${
+                        claim.ClaimedQuantity
+                    } ${isCoffee ? 'kg' : 'units'}`
+                ),
+
+                node(
+                    'p',
+
+                    `Claim Purpose: ${
+                        formatText(claim.ClaimPurpose)
+                    }`
+                ),
+
+                node(
+                    'p',
+
+                    `Claim Date: ${
+                        formatDate(claim.ClaimTimestamp)
+                    }`
+                ),
+
+                node(
+                    'p',
+
+                    `Expiry Date: ${
+                        formatDate(claim.ExpiryDateTime)
+                    }`
+                )
+
+            );
+
+
+            // Current expiry status
+
+            const expiryStatus = getExpiryStatus(
+                claim.ExpiryDateTime
+            );
+
+            details.append(
+
+                node(
+                    'span',
+
+                    expiryStatus,
+
+                    'badge ' +
+
+                    (
+                        expiryStatus === 'Expired'
+                            ? 'expired'
+                            : expiryStatus === 'Non-Expired'
+                                ? 'fresh'
+                                : ''
+                    )
+                )
+
+            );
+
+
+            // Expiry status when claimed
+
+            details.append(
+
+                node(
+                    'p',
+
+                    `Expiry Status at Claim: ${
+                        formatText(
+                            claim.FoodExpiryStatusAtClaim
+                        )
+                    }`
+                )
+
+            );
+
+
+            // Last pickup time for surplus food
+
+            if (!isCoffee) {
+
+                details.append(
+
+                    node(
+                        'p',
+
+                        `Last Pickup Time: ${
+                            formatDate(claim.LastPickupTime)
+                        }`
+                    )
+
+                );
+
+            }
+
+            card.append(details);
+
+
+            // ==================================
+            // EXPIRED ITEM WARNING
+            // ==================================
+
+            if (
+                expiryStatus === 'Expired' &&
+                claim.ClaimStatus === 'Reserved'
+            ) {
+
+                const warning = isCoffee
+
+                    ? 'Expired coffee waste is for suitable recovery purposes only.'
+
+                    : 'This food has expired. Not for human consumption. Only use for suitable recovery purposes.';
+
+                card.append(
+
+                    node(
+                        'p',
+                        warning,
+                        'notice'
+                    )
+
+                );
+
+            }
+
+
+            // ==================================
+            // RESERVED CLAIM ACTIONS
+            // ==================================
+
+            if (claim.ClaimStatus === 'Reserved') {
+
+                const actions = node(
+                    'div',
+                    undefined,
+                    'actions'
+                );
+
+
+                // Schedule pickup button
+
+                const pickupButton = node(
+                    'button',
+                    'Schedule Pickup'
+                );
+
+                pickupButton.disabled = true;
+
+                pickupButton.title =
+                    'Oracle pickup integration pending';
+
+
+                // QR code button
+
+                const qrButton = node(
+                    'button',
+                    'View QR Code',
+                    'qr-button'
+                );
+
+                qrButton.disabled = true;
+
+                qrButton.title =
+                    'QR code integration pending';
+
+
+                // Cancel claim button
+
+                const cancelButton = node(
+                    'button',
+                    'Cancel Claim',
+                    'cancel-button'
+                );
+
+                cancelButton.disabled =
+                    cancellationInProgress ||
+                    cancellationUncertain;
+
+                cancelButton.addEventListener(
+                    'click',
+                    () => openCancelModal(claim)
+                );
+
+                actions.append(
+                    pickupButton,
+                    qrButton,
+                    cancelButton
+                );
+
+                card.append(actions);
+
+            }
+
+
+            // ==================================
+            // CANCELLED CLAIM MESSAGE
+            // ==================================
+
+            if (claim.ClaimStatus === 'Cancelled') {
+
+                card.append(
+
+                    node(
+                        'p',
+                        'This claim has been cancelled.',
+                        'muted'
+                    )
+
+                );
+
+            }
+
+            return card;
+
+        }
+
+
+        // ======================================
+        // DISPLAY AND FILTER CLAIMS
+        // ======================================
+
+        function renderClaims() {
+
+            const container = $('claimsContainer');
+
+            container.replaceChildren();
+
+            const search = $('search')
+                .value
+                .trim()
+                .toLowerCase();
+
+            const statusFilter =
+                $('statusFilter').value;
+
+            const typeFilter =
+                $('typeFilter').value;
+
+            const filteredClaims = claims.filter(claim => {
+
+                const searchable = `
+
+                    ${claim.ClaimID}
+
+                    ${claim.ItemName || ''}
+
+                    ${claim.FoodName || ''}
+
+                    ${claim.FoodID || ''}
+
+                    ${claim.ListingID || ''}
+
+                    ${claim.WasteType || ''}
+
+                `.toLowerCase();
+
+                const matchSearch =
+                    searchable.includes(search);
+
+                const matchStatus =
+                    statusFilter === 'all' ||
+                    claim.ClaimStatus === statusFilter;
+
+                const matchType =
+                    typeFilter === 'all' ||
+                    claim.WasteType === typeFilter;
+
+                return (
+                    matchSearch &&
+                    matchStatus &&
+                    matchType
+                );
+
+            });
+
+
+            // Empty claim list
+
+            if (filteredClaims.length === 0) {
+
+                const empty = node(
+                    'div',
+                    undefined,
+                    'empty'
+                );
+
+                empty.append(
+
+                    node(
+                        'h3',
+                        'No claims found'
+                    ),
+
+                    node(
+                        'p',
+
+                        claims.length === 0
+
+                            ? 'You have not claimed any items yet.'
+
+                            : 'No claims match your search or filter.',
+
+                        'muted'
+                    )
+
+                );
+
+                const browseButton = node(
+                    'button',
+                    'Browse Available Items'
+                );
+
+                browseButton.onclick = () => {
+
+                    window.location.href =
+                        'receiver-dashboard.html';
+
+                };
+
+                empty.append(browseButton);
+
+                container.append(empty);
+
+                return;
+
+            }
+
+
+            // Display claim cards
+
+            for (const claim of filteredClaims) {
+
+                container.append(
+                    createClaimCard(claim)
+                );
+
+            }
+
+        }
+
+
+        // ======================================
+        // LOAD CLAIMS FROM BACKEND
+        // ======================================
+
+        async function loadClaims() {
+
+            $('status').textContent =
+                'Loading your claims...';
+
+            $('status').className = '';
+
+            $('refresh').disabled = true;
+
+            try {
+
+                const response = await fetch(API, {
+
+                    method: 'GET',
+
+                    credentials: 'same-origin',
+
+                    cache: 'no-store'
+
+                });
+
+
+                // Check login session
+
+                if (response.status === 401) {
+
+                    window.location.href = '/login.html';
+
+                    return;
+
+                }
+
+
+                // Check response format
+
+                if (
+                    !response.headers
+                        .get('content-type')
+                        ?.includes('application/json')
+                ) {
+
+                    throw new Error(
+                        'Claims API did not return JSON. Check your server.js routes.'
+                    );
+
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+
+                        result.message ||
+
+                        'Unable to retrieve claims.'
+
+                    );
+
+                }
+
+                if (!Array.isArray(result.data)) {
+
+                    throw new Error(
+                        'Invalid claim data received.'
+                    );
+
+                }
+
+
+                // Store claim data
+
+                claims = result.data;
+
+                $('welcome').textContent =
+
+                    `Receiver: ${
+                        result.receiverName || 'Receiver'
+                    }`;
+
+
+                // Update interface
+
+                updateSummary();
+
+                renderClaims();
+
+                $('status').textContent =
+
+                    result.coffeeConnected === false
+
+                        ? 'Coffee waste details are temporarily unavailable.'
+
+                        : '';
+
+            } catch (error) {
+
+                console.error(
+                    'Load claims error:',
+                    error
+                );
+
+                claims = [];
+
+                $('claimsContainer').replaceChildren();
+
+                $('totalClaims').textContent = '—';
+
+                $('reservedClaims').textContent = '—';
+
+                $('completedClaims').textContent = '—';
+
+                $('cancelledClaims').textContent = '—';
+
+                $('welcome').textContent = '';
+
+                $('status').textContent = error.message;
+
+                $('status').className = 'error';
+
+            } finally {
+
+                $('refresh').disabled = false;
+
+            }
+
+        }
+
+
+        // ======================================
+        // OPEN CANCELLATION MODAL
+        // ======================================
+
+        function openCancelModal(claim) {
+
+            if (
+                cancellationInProgress ||
+                cancellationUncertain ||
+                claim.ClaimStatus !== 'Reserved'
+            ) {
                 return;
             }
 
-            claims.forEach(claim => {
-                const row = document.createElement('tr');
+            selectedClaim = claim;
 
-                const cells = [
-                    claim.name,
-                    claim.category,
-                    claim.quantity,
-                    claim.claimDate,
-                    claim.status
-                ];
+            const unit =
+                claim.WasteType === 'Coffee_Waste'
+                    ? 'kg'
+                    : 'units';
 
-                cells.forEach(value => {
-                    const cell = document.createElement('td');
-                    cell.textContent = value || '-';
-                    row.appendChild(cell);
-                });
+            $('cancelItem').textContent =
 
-                table.appendChild(row);
-            });
+                `${claim.ItemName || 'Item'} — ` +
+
+                `${claim.ClaimedQuantity} ${unit}`;
+
+            $('cancelError').textContent = '';
+
+            $('confirmCancel').disabled = false;
+
+            $('confirmCancel').textContent =
+                'Confirm Cancel';
+
+            $('keepClaim').disabled = false;
+
+            $('cancelModal').showModal();
+
         }
 
+
+        // ======================================
+        // CLOSE CANCELLATION MODAL
+        // ======================================
+
+        function closeCancelModal() {
+
+            if (cancellationInProgress) {
+                return;
+            }
+
+            selectedClaim = null;
+
+            $('cancelModal').close();
+
+        }
+
+
+        // ======================================
+        // CANCEL CLAIM API
+        // ======================================
+
+        async function cancelClaim() {
+
+            if (
+                !selectedClaim ||
+                cancellationInProgress ||
+                cancellationUncertain
+            ) {
+                return;
+            }
+
+            const claimID = selectedClaim.ClaimID;
+
+            cancellationInProgress = true;
+
+            $('confirmCancel').disabled = true;
+
+            $('keepClaim').disabled = true;
+
+            $('confirmCancel').textContent =
+                'Cancelling...';
+
+            $('cancelError').textContent = '';
+
+            $('successMessage').hidden = true;
+
+            let response;
+
+            try {
+
+                response = await fetch(
+                    `${API}/${claimID}/cancel`,
+                    {
+                        method: 'PATCH',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+
+
+                // Check login session
+
+                if (response.status === 401) {
+
+                    window.location.href = '/login.html';
+
+                    return;
+
+                }
+
+
+                // Check JSON response
+
+                if (
+                    !response.headers
+                        .get('content-type')
+                        ?.includes('application/json')
+                ) {
+
+                    cancellationUncertain = true;
+
+                    throw new Error(
+                        'Unexpected server response. Verify the claim before trying again.'
+                    );
+
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    if (response.status >= 500) {
+                        cancellationUncertain = true;
+                    }
+
+                    throw new Error(
+
+                        result.message ||
+
+                        'Unable to cancel claim.'
+
+                    );
+
+                }
+
+
+                // Cancellation successful
+
+                cancellationInProgress = false;
+
+                selectedClaim = null;
+
+                $('cancelModal').close();
+
+                $('successMessage').textContent =
+
+                    result.message ||
+
+                    'Claim cancelled successfully!';
+
+                $('successMessage').className =
+
+                    result.stockRestored === false ||
+                    result.syncSuccess === false
+
+                        ? 'notice'
+
+                        : 'success-message';
+
+                $('successMessage').hidden = false;
+
+
+                // Reload claim list
+
+                await loadClaims();
+
+            } catch (error) {
+
+                console.error(
+                    'Cancellation error:',
+                    error
+                );
+
+                if (!response || response.ok) {
+                    cancellationUncertain = true;
+                }
+
+                $('cancelError').textContent =
+
+                    cancellationUncertain
+
+                        ? error.message +
+                          ' Please verify the database before retrying.'
+
+                        : error.message;
+
+            } finally {
+
+                cancellationInProgress = false;
+
+                $('confirmCancel').disabled =
+                    cancellationUncertain;
+
+                $('confirmCancel').textContent =
+                    'Confirm Cancel';
+
+                $('keepClaim').disabled = false;
+
+                renderClaims();
+
+            }
+
+        }
+
+
+        // ======================================
+        // SEARCH AND FILTER EVENTS
+        // ======================================
+
+        $('search').addEventListener(
+            'input',
+            renderClaims
+        );
+
+        $('statusFilter').addEventListener(
+            'change',
+            renderClaims
+        );
+
+        $('typeFilter').addEventListener(
+            'change',
+            renderClaims
+        );
+
+        $('refresh').addEventListener(
+            'click',
+            loadClaims
+        );
+
+
+        // ======================================
+        // CANCELLATION EVENTS
+        // ======================================
+
+        $('keepClaim').addEventListener(
+            'click',
+            closeCancelModal
+        );
+
+        $('confirmCancel').addEventListener(
+            'click',
+            cancelClaim
+        );
+
+        $('cancelModal').addEventListener(
+            'cancel',
+            event => {
+
+                if (cancellationInProgress) {
+
+                    event.preventDefault();
+
+                } else {
+
+                    selectedClaim = null;
+
+                }
+
+            }
+        );
+
+
+        // ======================================
+        // START MY CLAIMS PAGE
+        // ======================================
+
         loadClaims();
+
     </script>
+
 </body>
+
 </html>
