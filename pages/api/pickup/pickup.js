@@ -12,6 +12,9 @@ const FMT = `'YYYY-MM-DD"T"HH24:MI:SS'`;
 const TRACKING_URL = process.env.TRACKING_API_URL || '';
 
 // kg CO2e per kg. NILAI ANGGARAN: sahkan dengan pemilik modul 5 dan tukar dalam .env
+// Had berat munasabah (kg). Tracking menyimpan NUMERIC(10,2), jadi nilai besar akan ditolak.
+const MAX_WEIGHT_KG = 10000;
+
 const CARBON_FACTOR = {
     'Coffee Waste': Number(process.env.CARBON_FACTOR_COFFEE ?? 0.3),
     'Surplus Food': Number(process.env.CARBON_FACTOR_FOOD ?? 2.5)
@@ -125,7 +128,7 @@ async function sendToTracking({ pickupId, wasteType, quantity, diverted }) {
                 actual_quantity: quantity,
                 diversion_status: diverted ? 'Diverted' : 'Not Diverted',
                 estimated_carbon_savings: diverted
-                    ? Math.round(quantity * CARBON_FACTOR[wasteType] * 1000) / 1000
+                    ? Math.round(quantity * CARBON_FACTOR[wasteType] * 100) / 100
                     : 0
             })
         });
@@ -537,6 +540,12 @@ router.patch('/complete/:id', async (req, res) => {
 
         if (!Number.isFinite(weight) || weight <= 0) {
             return res.status(400).json({ success: false, message: 'Enter the weight collected in kg.' });
+        }
+        if (weight > MAX_WEIGHT_KG) {
+            return res.status(400).json({
+                success: false,
+                message: `The weight looks too large. Enter a value of ${MAX_WEIGHT_KG} kg or less.`
+            });
         }
 
         const update = await execute(

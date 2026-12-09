@@ -3,10 +3,10 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 const pool = new Pool({
-    host: 'localhost',
-    port: 5432,
-    database: 'waste_tracking',
-    user: 'postgres',
+    host: process.env.PG_HOST || 'localhost',
+    port: Number(process.env.PG_PORT) || 5432,
+    database: process.env.PG_DATABASE || 'waste_tracking',
+    user: process.env.PG_USER || 'postgres',
     password: process.env.PG_PASSWORD
 });
 
