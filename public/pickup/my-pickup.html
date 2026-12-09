@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Pickup | Waste2Worth</title>
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #f3f6f2; color: #263b32; }
+
+        aside { position: fixed; inset: 0 auto 0 0; width: 225px; background: #164b3b; color: white; padding: 28px 20px; }
+        aside h2 { margin: 0; }
+        aside p { color: #c0d8cb; margin: 4px 0 32px; }
+        aside a { display: block; color: white; text-decoration: none; padding: 12px; border-radius: 8px; margin: 6px 0; }
+        aside a.active, aside a:hover { background: #ffffff20; }
+
+        main { margin-left: 225px; padding: 32px; max-width: 1500px; }
+        h1, h2, h3, p { margin: 0 0 10px; }
+        h1 { font-size: 28px; }
+        .muted { color: #62766a; }
+
+        .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+        .summary-card { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; }
+        .summary-card p { color: #62766a; }
+        .summary-card strong { display: block; font-size: 30px; color: #176047; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+        .pickup-card { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .pickup-card img { width: 150px; height: 150px; border: 1px solid #dce5dd; border-radius: 10px; padding: 6px; background: white; }
+        .pickup-info { flex: 1; min-width: 170px; }
+        .pickup-info h3 { font-size: 20px; margin-bottom: 8px; }
+        .pickup-info p { margin: 4px 0; color: #62766a; }
+        .code { font-family: monospace; font-size: 22px; letter-spacing: 3px; color: #176047; font-weight: bold; margin: 10px 0; }
+
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; background: #e5eee7; color: #263b32; }
+        .scheduled { background: #fff0d7; color: #94570c; }
+        .completed { background: #e1f2e5; color: #20613b; }
+        .cancelled, .missed, .expired { background: #fbe4e4; color: #a12626; }
+
+        button, .button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; background: #176047; color: white; text-decoration: none; display: inline-block; }
+        button:hover:not(:disabled) { background: #124b37; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .cancel-button { background: white; color: #b83232; border: 1px solid #b83232; margin-top: 10px; }
+        .cancel-button:hover:not(:disabled) { background: #fbe4e4; }
+
+        .message { padding: 14px; border-radius: 8px; margin-bottom: 16px; }
+        .message.error { background: #fbe4e4; color: #a12626; }
+        .message.success { background: #e1f2e5; color: #20613b; }
+        .empty { background: white; padding: 40px; border-radius: 14px; border: 1px solid #dce5dd; text-align: center; grid-column: 1 / -1; }
+
+        @media (max-width: 900px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) {
+            aside { position: static; width: auto; padding: 16px; }
+            aside p { margin-bottom: 8px; }
+            aside nav { display: flex; flex-wrap: wrap; }
+            main { margin: 0; padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <h2>Waste2Worth</h2>
+        <p>Receiver Portal</p>
+        <nav>
+            <a href="/receiver/receiver-dashboard.html">Dashboard</a>
+            <a href="/receiver/my-claims.html">My Claims</a>
+            <a href="/pickup/book-pickup.html">Book Pickup</a>
+            <a class="active" href="/pickup/my-pickup.html">My Pickup</a>
+            <a href="/login.html">Login Page</a>
+        </nav>
+    </aside>
+
+    <main>
+        <h1>My Pickup</h1>
+        <p class="muted">Show the QR code or the code below to staff when you collect your item.</p>
+
+        <section class="summary">
+            <div class="summary-card"><p>Scheduled</p><strong id="scheduledCount">—</strong></div>
+            <div class="summary-card"><p>Completed</p><strong id="completedCount">—</strong></div>
+            <div class="summary-card"><p>Cancelled or missed</p><strong id="missedCount">—</strong></div>
+        </section>
+
+        <div id="message" class="message" role="status" hidden></div>
+        <div class="grid" id="pickupList"><p class="muted">Loading...</p></div>
+
+        <p style="margin-top:20px"><a class="button" href="/pickup/book-pickup.html">Book a pickup</a></p>
+    </main>
+
+    <script>
+        'use strict';
+
+        const $ = id => document.getElementById(id);
+        const API = '/api/pickup';
+
+        // Mod demo: butang "Demo Receiver" pada halaman login (tiada sesi pelayan)
+        const sessionUser = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
+        const isDemo = !!sessionUser && sessionUser.accountType === 'Demo' &&
+            String(sessionUser.role).toLowerCase() === 'receiver';
+        const authHeaders = (extra = {}) =>
+            isDemo ? { ...extra, 'x-demo-receiver': String(sessionUser.receiverID) } : extra;
+
+        function node(tag, text, className) {
+            const element = document.createElement(tag);
+            if (text !== undefined) element.textContent = text;
+            if (className) element.className = className;
+            return element;
+        }
+
+        function showMessage(text, type) {
+            const box = $('message');
+            box.textContent = text || '';
+            box.className = 'message' + (type ? ' ' + type : '');
+            box.hidden = !text;
+        }
+
+        function formatWhen(iso) {
+            const date = new Date(iso);
+            if (!iso || Number.isNaN(date.getTime())) return 'Not available';
+            return date.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function readJson(res) {
+            if (res.status === 401) {
+                if (isDemo) throw new Error('Demo mode is off on the server. Set PICKUP_DEMO_MODE=true in .env and restart the server.');
+                location.href = '/login.html';
+                throw new Error('Please log in again.');
+            }
+            if (!(res.headers.get('content-type') || '').includes('application/json')) {
+                throw new Error('The server did not return JSON. Open this page from the main server (http://localhost:3000).');
+            }
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Request failed.');
+            return json;
+        }
+
+        async function cancelPickup(id) {
+            if (!confirm('Cancel this pickup? Your claim stays reserved and you can book a new time.')) return;
+            try {
+                const res = await fetch(`${API}/my/${id}/cancel`, { method: 'PATCH', credentials: 'same-origin', headers: authHeaders() });
+                const json = await readJson(res);
+                showMessage(json.message, 'success');
+                await load();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        async function load() {
+            const list = $('pickupList');
+            try {
+                const json = await readJson(await fetch(`${API}/my`, { credentials: 'same-origin', cache: 'no-store', headers: authHeaders() }));
+                const rows = json.data;
+
+                const count = statuses => rows.filter(r => statuses.includes(r.pickup_status)).length;
+                $('scheduledCount').textContent = count(['SCHEDULED']);
+                $('completedCount').textContent = count(['COMPLETED']);
+                $('missedCount').textContent = count(['CANCELLED', 'MISSED', 'EXPIRED']);
+
+                list.replaceChildren();
+                if (rows.length === 0) {
+                    const empty = node('div', undefined, 'empty');
+                    empty.append(node('h3', 'No pickups yet'), node('p', 'Book a pickup for one of your reserved claims.', 'muted'));
+                    list.append(empty);
+                    return;
+                }
+
+                rows.forEach(r => {
+                    const card = node('article', undefined, 'pickup-card');
+
+                    const img = document.createElement('img');
+                    img.src = r.qr_image;
+                    img.alt = 'QR code for pickup ' + r.pickup_id;
+
+                    const info = node('div', undefined, 'pickup-info');
+                    info.append(
+                        node('h3', r.item_name),
+                        node('p', `${r.claimed_quantity} ${r.unit || ''}`.trim()),
+                        node('p', formatWhen(r.scheduled_pickup_time)),
+                        node('p', r.branch_name || ''),
+                        node('div', r.verification_code, 'code'),
+                        node('span', r.pickup_status, 'badge ' + String(r.pickup_status).toLowerCase())
+                    );
+
+                    if (r.pickup_status === 'SCHEDULED') {
+                        const cancel = node('button', 'Cancel pickup', 'cancel-button');
+                        cancel.addEventListener('click', () => cancelPickup(r.pickup_id));
+                        info.append(node('br'), cancel);
+                    }
+
+                    card.append(img, info);
+                    list.append(card);
+                });
+            } catch (error) {
+                list.replaceChildren();
+                list.append(node('p', error.message, 'muted'));
+            }
+        }
+
+        load();
+    </script>
+</body>
+</html>

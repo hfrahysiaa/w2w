@@ -13,6 +13,8 @@ const branchTransferRoutes = require('./pages/api/branch/Branch_Transfer');
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
+// Module 4 - Pickup and Collection
+const pickupRoutes = require('./pages/api/pickup/pickup');
 
 //Module 3 - Receiver Module
 const receiverDashboardRoutes = require('./pages/api/receiver/Receiver_Dashboard');
@@ -59,6 +61,7 @@ app.use('/api/quality-check', qualityCheckRoutes);
 app.use('/api/food-listing', foodListingRoutes);
 app.use('/api/module5/tracking', trackingRoutes);
 app.use('/api/module5/analytics', analyticsRoutes);
+app.use('/api/pickup', pickupRoutes);
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food',receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
@@ -180,6 +183,10 @@ app.get('/api/test-permission', async (req, res) => {
 });
 
 // Start Server
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+    if (err) {
+        console.error('Listen error:', err);
+        process.exit(1);
+    }
     console.log(`Waste2Worth server running at http://localhost:${PORT}`);
 });

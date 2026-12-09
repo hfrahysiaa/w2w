@@ -11,6 +11,8 @@ const {
     syncFoodListingToMariaDB
 } = require('../hub/Food_Listing');
 
+const pickupModule = require('../pickup/pickup');
+
 
 // ======================================
 // HELPER FUNCTIONS
@@ -1305,6 +1307,12 @@ router.patch('/:claimID/cancel', async (req, res) => {
         mariaConn.release();
         mariaConn = null;
 
+        try {
+            await pickupModule.cancelForClaim(claimID);
+        } catch (error) {
+            console.error('Pickup release error:', error.message);
+        }
+        
         // ======================================
         // 9. SYNCHRONISE FOOD STOCK
         // ======================================

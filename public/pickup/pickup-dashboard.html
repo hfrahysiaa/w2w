@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pickup Management | Waste2Worth</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <style>
+        .msg { display:none; padding:12px; border-radius:8px; font-size:12px; margin-bottom:15px; }
+        .msg.error { display:block; background:#fdebea; color:#b64b45; }
+        .msg.success { display:block; background:#e7f5ed; color:#287653; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+        .toolbar select { width:auto; min-width:170px; padding:10px 12px; border:1px solid #dce5dc; border-radius:8px; background:white; }
+        .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .row-actions .btn { padding:8px 12px; }
+        .code { font-family:monospace; letter-spacing:1px; font-weight:bold; color:var(--green); }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Waste2Worth<small>GIVING WASTE A PURPOSE</small></div>
+        <div class="profile"><b id="adminName">Admin</b><small>Pickup Workspace</small></div>
+
+        <div class="nav-label">MAIN MENU</div>
+        <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+        <a class="nav-btn" href="/admin/analytics-report.html">📊 <span>Analytics Report</span></a>
+        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+        <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
+        <a class="nav-btn active" href="/pickup/pickup-dashboard.html">📦 <span>Pickup Management</span></a>
+        <a class="nav-btn" href="/pickup/verify-pickup.html">✅ <span>Verify Pickup</span></a>
+
+        <div class="nav-label">ACCOUNT</div>
+        <a class="nav-btn logout" href="#" id="logoutBtn">↪ <span>Logout</span></a>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Pickup and Collection Workspace</small>
+            </div>
+            <span class="tag">LIVE DATABASE DATA</span>
+        </div>
+
+        <h1>Pickup Management</h1>
+        <p class="subtitle">Track receivers, open pickup slots and record collections.</p>
+
+        <div id="message" class="msg"></div>
+
+        <div class="stats">
+            <div class="card"><p class="stat-title">Scheduled</p><h2 class="stat-number" id="sScheduled">-</h2><small class="stat-note">Waiting for collection</small></div>
+            <div class="card"><p class="stat-title">Completed</p><h2 class="stat-number" id="sCompleted">-</h2><small class="stat-note">Collected by receivers</small></div>
+            <div class="card"><p class="stat-title">Missed or cancelled</p><h2 class="stat-number" id="sMissed">-</h2><small class="stat-note">Not collected</small></div>
+            <div class="card"><p class="stat-title">Total pickups</p><h2 class="stat-number" id="sTotal">-</h2><small class="stat-note">All records</small></div>
+        </div>
+
+        <section class="panel">
+            <h2>Pickup Records</h2>
+            <div class="toolbar">
+                <select id="statusFilter">
+                    <option value="">All statuses</option>
+                    <option value="SCHEDULED">Scheduled</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="MISSED">Missed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+                <a class="btn" href="/pickup/verify-pickup.html">Verify a pickup</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pickup</th><th>Receiver</th><th>Item</th><th>Quantity</th>
+                            <th>Slot</th><th>Code</th><th>Status</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pickupTable"><tr><td colspan="8" class="empty">Loading pickups...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Pickup Slots</h2>
+            <p class="subtitle">Monitor every slot you have opened and how many places are booked.</p>
+            <div class="toolbar">
+                <select id="slotFilter">
+                    <option value="">All slots</option>
+                    <option value="OPEN">Open</option>
+                    <option value="FULL">Full</option>
+                    <option value="STARTED">Started</option>
+                    <option value="PAST">Past</option>
+                </select>
+                <span class="subtitle" id="slotSummary"></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Slot</th><th>Branch</th><th>Date</th><th>Time</th>
+                            <th>Booked</th><th>Seats left</th><th>State</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="slotTable"><tr><td colspan="8" class="empty">Loading slots...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Open a Pickup Slot</h2>
+            <p class="subtitle">Receivers can only book times that you open here.</p>
+            <form id="slotForm">
+                <div class="grid">
+                    <div class="field"><label for="branch">Branch</label>
+                        <input id="branch" type="text" value="Main Branch" required></div>
+                    <div class="field"><label for="capacity">Capacity (receivers)</label>
+                        <input id="capacity" type="number" min="1" max="50" value="5" required></div>
+                    <div class="field"><label for="slotStart">Starts</label>
+                        <input id="slotStart" type="datetime-local" required></div>
+                    <div class="field"><label for="slotEnd">Ends</label>
+                        <input id="slotEnd" type="datetime-local" required></div>
+                </div>
+                <div class="actions"><button class="btn" type="submit">Open slot</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = '/api/pickup';
+
+    const user = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
+    const role = String((user && user.role) || '').toLowerCase();
+    if (!user || !['admin', 'branchstaff'].includes(role)) location.href = '/login.html';
+    document.getElementById('adminName').textContent = (user && user.fullName) || 'Admin';
+
+    const STATUS_CLASS = {
+        SCHEDULED: 'status-yellow', COMPLETED: 'status-green',
+        MISSED: 'status-red', CANCELLED: 'status-red', EXPIRED: 'status-red'
+    };
+
+    let pickups = [];
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function showMessage(text, type) {
+        const box = document.getElementById('message');
+        box.textContent = text;
+        box.className = 'msg ' + type;
+    }
+
+    function formatWhen(iso) {
+        if (!iso) return '-';
+        return new Date(iso).toLocaleString('en-GB', {
+            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    function renderStats() {
+        const count = list => pickups.filter(p => list.includes(p.pickup_status)).length;
+        document.getElementById('sScheduled').textContent = count(['SCHEDULED']);
+        document.getElementById('sCompleted').textContent = count(['COMPLETED']);
+        document.getElementById('sMissed').textContent = count(['MISSED', 'CANCELLED', 'EXPIRED']);
+        document.getElementById('sTotal').textContent = pickups.length;
+    }
+
+    function renderTable() {
+        const filter = document.getElementById('statusFilter').value;
+        const rows = pickups.filter(p => !filter || p.pickup_status === filter);
+        const body = document.getElementById('pickupTable');
+        body.innerHTML = '';
+
+        if (rows.length === 0) {
+            const tr = el('tr'); const td = el('td', 'empty', 'No pickups found.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+            return;
+        }
+
+        rows.forEach(p => {
+            const tr = el('tr');
+            const cells = [
+                '#PK' + p.pickup_id,
+                p.receiver_name,
+                p.item_name,
+                `${p.claimed_quantity} ${p.unit || ''}`.trim(),
+                formatWhen(p.scheduled_pickup_time)
+            ];
+            cells.forEach(v => tr.appendChild(el('td', '', v)));
+
+            tr.appendChild(el('td', 'code', p.verification_code));
+
+            const statusCell = el('td');
+            statusCell.appendChild(el('span', 'status ' + (STATUS_CLASS[p.pickup_status] || 'status-yellow'), p.pickup_status));
+            tr.appendChild(statusCell);
+
+            const actionCell = el('td');
+            if (p.pickup_status === 'SCHEDULED') {
+                const box = el('div', 'row-actions');
+                const verify = el('a', 'btn', 'Verify');
+                verify.href = '/pickup/verify-pickup.html?code=' + encodeURIComponent(p.verification_code);
+                const missed = el('button', 'btn btn-danger', 'Missed');
+                missed.addEventListener('click', () => changeStatus(p.pickup_id, 'MISSED'));
+                const cancel = el('button', 'btn btn-light', 'Cancel');
+                cancel.addEventListener('click', () => changeStatus(p.pickup_id, 'CANCELLED'));
+                box.append(verify, missed, cancel);
+                actionCell.appendChild(box);
+            } else {
+                actionCell.textContent = '-';
+            }
+            tr.appendChild(actionCell);
+            body.appendChild(tr);
+        });
+    }
+
+    async function loadPickups() {
+        try {
+            const res = await fetch(`${API}/list`);
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error();
+            pickups = json.data;
+            renderStats();
+            renderTable();
+        } catch (e) {
+            const body = document.getElementById('pickupTable');
+            body.innerHTML = '';
+            const tr = el('tr'); const td = el('td', 'empty', 'Unable to load pickups. Check that the pickup server is running.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+        }
+    }
+
+    async function changeStatus(id, status) {
+        const label = status === 'MISSED' ? 'missed' : 'cancelled';
+        if (!confirm(`Mark pickup #PK${id} as ${label}? The slot place will be released.`)) return;
+        try {
+            const res = await fetch(`${API}/cancel/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status, reason: 'Marked by staff', staff_id: user.staffID })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Update failed.');
+            let text = json.message;
+            if (json.tracking && !json.tracking.sent) text += ' Tracking was not updated: ' + json.tracking.message;
+            showMessage(text, json.tracking && !json.tracking.sent ? 'error' : 'success');
+            loadPickups();
+            loadSlots();
+        } catch (e) {
+            showMessage(e.message, 'error');
+        }
+    }
+
+    let slots = [];
+    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', STARTED: 'status-yellow', PAST: 'status-red' };
+
+    function slotDate(iso) {
+        return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function slotTime(iso) {
+        return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderSlots() {
+        const filter = document.getElementById('slotFilter').value;
+        const rows = slots.filter(s => !filter || s.slot_state === filter);
+        const body = document.getElementById('slotTable');
+        body.innerHTML = '';
+
+        const open = slots.filter(s => s.slot_state === 'OPEN').length;
+        document.getElementById('slotSummary').textContent =
+            `${open} open now, ${slots.length} slot(s) in total`;
+
+        if (rows.length === 0) {
+            const tr = el('tr'); const td = el('td', 'empty', 'No slots found.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+            return;
+        }
+
+        rows.forEach(s => {
+            const tr = el('tr');
+            [
+                '#S' + s.slot_id,
+                s.branch_name,
+                slotDate(s.slot_start),
+                `${slotTime(s.slot_start)} - ${slotTime(s.slot_end)}`,
+                `${s.current_bookings} / ${s.max_capacity}`,
+                s.slot_state === 'PAST' ? '-' : s.seats_left
+            ].forEach(v => tr.appendChild(el('td', '', v)));
+
+            const stateCell = el('td');
+            stateCell.appendChild(el('span', 'status ' + (SLOT_CLASS[s.slot_state] || 'status-yellow'), s.slot_state));
+            tr.appendChild(stateCell);
+
+            const actionCell = el('td');
+            if (Number(s.current_bookings) === 0) {
+                const del = el('button', 'btn btn-light', 'Delete');
+                del.addEventListener('click', () => deleteSlot(s.slot_id));
+                actionCell.appendChild(del);
+            } else {
+                actionCell.textContent = '-';
+            }
+            tr.appendChild(actionCell);
+            body.appendChild(tr);
+        });
+    }
+
+    async function loadSlots() {
+        try {
+            const res = await fetch(`${API}/slots?all=1`);
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error();
+            slots = json.data;
+            renderSlots();
+        } catch (e) {
+            const body = document.getElementById('slotTable');
+            body.innerHTML = '';
+            const tr = el('tr'); const td = el('td', 'empty', 'Unable to load slots.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+        }
+    }
+
+    async function deleteSlot(id) {
+        if (!confirm(`Delete slot #S${id}? Only slots with no bookings can be deleted.`)) return;
+        try {
+            const res = await fetch(`${API}/slots/${id}`, { method: 'DELETE' });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to delete the slot.');
+            showMessage(json.message, 'success');
+            loadSlots();
+        } catch (e) {
+            showMessage(e.message, 'error');
+        }
+    }
+
+    document.getElementById('slotFilter').addEventListener('change', renderSlots);
+
+    document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+    document.getElementById('slotForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        try {
+            const res = await fetch(`${API}/slots`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    branch_name: document.getElementById('branch').value,
+                    slot_start: document.getElementById('slotStart').value,
+                    slot_end: document.getElementById('slotEnd').value,
+                    max_capacity: document.getElementById('capacity').value
+                })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to open the slot.');
+            showMessage('Slot opened. Receivers can now book it.', 'success');
+            event.target.reset();
+            loadSlots();
+            document.getElementById('branch').value = 'Main Branch';
+            document.getElementById('capacity').value = 5;
+        } catch (e) {
+            showMessage(e.message, 'error');
+        }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', event => {
+        event.preventDefault();
+        sessionStorage.removeItem('w2wUser');
+        location.href = '/login.html';
+    });
+
+    loadPickups();
+    loadSlots();
+</script>
+</body>
+</html>
