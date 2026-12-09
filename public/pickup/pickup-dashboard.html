@@ -25,9 +25,11 @@
 
         <div class="nav-label">MAIN MENU</div>
         <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+        <a class="nav-btn" href="/admin/analytics-report.html">📊 <span>Analytics Report</span></a>
+        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+        <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
         <a class="nav-btn active" href="/pickup/pickup-dashboard.html">📦 <span>Pickup Management</span></a>
         <a class="nav-btn" href="/pickup/verify-pickup.html">✅ <span>Verify Pickup</span></a>
-        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
 
         <div class="nav-label">ACCOUNT</div>
         <a class="nav-btn logout" href="#" id="logoutBtn">↪ <span>Logout</span></a>
@@ -75,6 +77,32 @@
                         </tr>
                     </thead>
                     <tbody id="pickupTable"><tr><td colspan="8" class="empty">Loading pickups...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Pickup Slots</h2>
+            <p class="subtitle">Monitor every slot you have opened and how many places are booked.</p>
+            <div class="toolbar">
+                <select id="slotFilter">
+                    <option value="">All slots</option>
+                    <option value="OPEN">Open</option>
+                    <option value="FULL">Full</option>
+                    <option value="STARTED">Started</option>
+                    <option value="PAST">Past</option>
+                </select>
+                <span class="subtitle" id="slotSummary"></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Slot</th><th>Branch</th><th>Date</th><th>Time</th>
+                            <th>Booked</th><th>Seats left</th><th>State</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="slotTable"><tr><td colspan="8" class="empty">Loading slots...</td></tr></tbody>
                 </table>
             </div>
         </section>
@@ -221,10 +249,95 @@
             if (json.tracking && !json.tracking.sent) text += ' Tracking was not updated: ' + json.tracking.message;
             showMessage(text, json.tracking && !json.tracking.sent ? 'error' : 'success');
             loadPickups();
+            loadSlots();
         } catch (e) {
             showMessage(e.message, 'error');
         }
     }
+
+    let slots = [];
+    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', STARTED: 'status-yellow', PAST: 'status-red' };
+
+    function slotDate(iso) {
+        return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function slotTime(iso) {
+        return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderSlots() {
+        const filter = document.getElementById('slotFilter').value;
+        const rows = slots.filter(s => !filter || s.slot_state === filter);
+        const body = document.getElementById('slotTable');
+        body.innerHTML = '';
+
+        const open = slots.filter(s => s.slot_state === 'OPEN').length;
+        document.getElementById('slotSummary').textContent =
+            `${open} open now, ${slots.length} slot(s) in total`;
+
+        if (rows.length === 0) {
+            const tr = el('tr'); const td = el('td', 'empty', 'No slots found.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+            return;
+        }
+
+        rows.forEach(s => {
+            const tr = el('tr');
+            [
+                '#S' + s.slot_id,
+                s.branch_name,
+                slotDate(s.slot_start),
+                `${slotTime(s.slot_start)} - ${slotTime(s.slot_end)}`,
+                `${s.current_bookings} / ${s.max_capacity}`,
+                s.slot_state === 'PAST' ? '-' : s.seats_left
+            ].forEach(v => tr.appendChild(el('td', '', v)));
+
+            const stateCell = el('td');
+            stateCell.appendChild(el('span', 'status ' + (SLOT_CLASS[s.slot_state] || 'status-yellow'), s.slot_state));
+            tr.appendChild(stateCell);
+
+            const actionCell = el('td');
+            if (Number(s.current_bookings) === 0) {
+                const del = el('button', 'btn btn-light', 'Delete');
+                del.addEventListener('click', () => deleteSlot(s.slot_id));
+                actionCell.appendChild(del);
+            } else {
+                actionCell.textContent = '-';
+            }
+            tr.appendChild(actionCell);
+            body.appendChild(tr);
+        });
+    }
+
+    async function loadSlots() {
+        try {
+            const res = await fetch(`${API}/slots?all=1`);
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error();
+            slots = json.data;
+            renderSlots();
+        } catch (e) {
+            const body = document.getElementById('slotTable');
+            body.innerHTML = '';
+            const tr = el('tr'); const td = el('td', 'empty', 'Unable to load slots.');
+            td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
+        }
+    }
+
+    async function deleteSlot(id) {
+        if (!confirm(`Delete slot #S${id}? Only slots with no bookings can be deleted.`)) return;
+        try {
+            const res = await fetch(`${API}/slots/${id}`, { method: 'DELETE' });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to delete the slot.');
+            showMessage(json.message, 'success');
+            loadSlots();
+        } catch (e) {
+            showMessage(e.message, 'error');
+        }
+    }
+
+    document.getElementById('slotFilter').addEventListener('change', renderSlots);
 
     document.getElementById('statusFilter').addEventListener('change', renderTable);
 
@@ -245,6 +358,7 @@
             if (!res.ok || !json.success) throw new Error(json.message || 'Unable to open the slot.');
             showMessage('Slot opened. Receivers can now book it.', 'success');
             event.target.reset();
+            loadSlots();
             document.getElementById('branch').value = 'Main Branch';
             document.getElementById('capacity').value = 5;
         } catch (e) {
@@ -259,6 +373,7 @@
     });
 
     loadPickups();
+    loadSlots();
 </script>
 </body>
 </html>

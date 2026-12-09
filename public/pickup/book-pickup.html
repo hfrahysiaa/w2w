@@ -4,211 +4,328 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Pickup | Waste2Worth</title>
-    <link rel="stylesheet" href="../assets/style.css">
     <style>
-        .slot-list { display:grid; gap:10px; margin-top:12px; }
-        .slot { display:flex; justify-content:space-between; align-items:center; gap:12px;
-                border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:white; }
-        .slot input { width:auto; margin:0 12px 0 0; }
-        .slot label { flex:1; margin:0; cursor:pointer; font-size:13px; font-weight:normal; }
-        .slot strong { display:block; color:var(--green); font-size:14px; }
-        .slot small { color:var(--muted); }
-        .slot.full { opacity:.55; }
-        .slot.selected { border-color:var(--green); background:var(--sage); }
-        .message { padding:12px; border-radius:8px; font-size:12px; margin-bottom:15px; display:none; }
-        .message.error { display:block; background:#fdebea; color:#b64b45; }
-        .message.success { display:block; background:#e7f5ed; color:#287653; }
-        #claimSelect { width:100%; }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #f3f6f2; color: #263b32; }
+
+        aside { position: fixed; inset: 0 auto 0 0; width: 225px; background: #164b3b; color: white; padding: 28px 20px; }
+        aside h2 { margin: 0; }
+        aside p { color: #c0d8cb; margin: 4px 0 32px; }
+        aside a { display: block; color: white; text-decoration: none; padding: 12px; border-radius: 8px; margin: 6px 0; }
+        aside a.active, aside a:hover { background: #ffffff20; }
+
+        main { margin-left: 225px; padding: 32px; max-width: 1100px; }
+        h1, h2, h3, p { margin: 0 0 10px; }
+        h1 { font-size: 28px; }
+        .muted { color: #62766a; }
+
+        .panel { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+        select { width: 100%; font: inherit; padding: 12px; border: 1px solid #bdcfc2; border-radius: 8px; background: white; }
+        button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 12px 18px; background: #176047; color: white; }
+        button:hover:not(:disabled) { background: #124b37; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .message { padding: 14px; border-radius: 8px; margin-bottom: 16px; }
+        .message.error { background: #fbe4e4; color: #a12626; }
+        .message.success { background: #e1f2e5; color: #20613b; }
+
+        .slot-list { display: grid; gap: 10px; margin: 14px 0; }
+        .slot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #dce5dd; border-radius: 10px; padding: 14px 16px; background: white; }
+        .slot input { margin: 0 12px 0 0; }
+        .slot label { flex: 1; cursor: pointer; }
+        .slot strong { display: block; color: #176047; }
+        .slot small { color: #62766a; }
+        .slot.full { opacity: 0.55; }
+        .slot.selected { border-color: #176047; background: #eef5ef; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+        .badge.ok { background: #e1f2e5; color: #20613b; }
+        .badge.full { background: #fbe4e4; color: #a12626; }
+
+        @media (max-width: 700px) {
+            aside { position: static; width: auto; padding: 16px; }
+            aside p { margin-bottom: 8px; }
+            aside nav { display: flex; flex-wrap: wrap; }
+            main { margin: 0; padding: 18px; }
+        }
     </style>
 </head>
 <body>
-<div class="layout">
-    <aside class="sidebar">
+    <aside>
         <h2>Waste2Worth</h2>
-        <p class="sidebar-subtitle">Receiver Portal</p>
+        <p>Receiver Portal</p>
         <nav>
-            <a href="../receiver/receiver-dashboard.html">Dashboard</a>
-            <a href="../receiver/available-food.html">Available Food</a>
-            <a href="../receiver/my-claims.html">My Claims</a>
-            <a class="active" href="book-pickup.html">Book Pickup</a>
-            <a href="my-pickup.html">My Pickup</a>
-            <a href="../index.html">Back to Home</a>
+            <a href="/receiver/receiver-dashboard.html">Dashboard</a>
+            <a href="/receiver/my-claims.html">My Claims</a>
+            <a class="active" href="/pickup/book-pickup.html">Book Pickup</a>
+            <a href="/pickup/my-pickup.html">My Pickup</a>
+            <a href="/login.html">Login Page</a>
         </nav>
     </aside>
 
-    <main class="main-content">
-        <div class="topbar">
-            <div>
-                <h1>Book Pickup</h1>
-                <p>Choose a claimed item and a time to collect it.</p>
-            </div>
-            <span class="badge" id="userBadge">Receiver</span>
-        </div>
+    <main>
+        <h1>Book Pickup</h1>
+        <p id="welcome" class="muted"></p>
+        <p>Choose a reserved claim and a time to collect it.</p>
 
-        <div id="message" class="message"></div>
+        <div id="message" class="message" role="status" hidden></div>
 
-        <section class="card">
-            <h2>1. Select your claim</h2>
-            <select id="claimSelect"></select>
-            <p class="demo-notice" id="claimHint"></p>
+        <section class="panel">
+            <h2>1. Choose your claim</h2>
+            <select id="claimSelect" aria-label="Reserved claim"></select>
+            <p id="claimHint" class="muted" style="margin-top:10px"></p>
+            <p id="demoTools" hidden>
+                <button type="button" id="addFood">Add sample food claim</button>
+                <button type="button" id="addCoffee">Add sample coffee claim</button>
+            </p>
         </section>
 
-        <section class="card">
+        <section class="panel">
             <h2>2. Choose a time slot</h2>
-            <div class="slot-list" id="slotList"><p class="empty">Loading slots...</p></div>
-            <div class="button-group">
-                <button class="btn-primary" id="bookBtn" disabled>Book pickup</button>
-            </div>
+            <div class="slot-list" id="slotList"><p class="muted">Loading slots...</p></div>
+            <button id="bookBtn" disabled>Book pickup</button>
         </section>
     </main>
-</div>
 
-<script>
-    const API = '/api/pickup';
-    const CLAIMS_KEY = 'w2wDemoClaims';
+    <script>
+        'use strict';
 
-    // Only receivers may open this page
-    const user = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
-    if (!user || String(user.role).toLowerCase() !== 'receiver') {
-        window.location.href = '../login.html';
-    }
-    document.getElementById('userBadge').textContent = user.fullName || 'Receiver';
+        const $ = id => document.getElementById(id);
+        const CLAIMS_API = '/api/receiver/claims';
+        const PICKUP_API = '/api/pickup';
 
-    let claims = JSON.parse(localStorage.getItem(CLAIMS_KEY) || '[]');
-    let selectedSlot = null;
+        let bookable = [];
+        let selectedSlot = null;
 
-    function showMessage(text, type) {
-        const box = document.getElementById('message');
-        box.textContent = text;
-        box.className = 'message ' + type;
-    }
+        // Mod demo: butang "Demo Receiver" pada halaman login (tiada sesi pelayan)
+        const sessionUser = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
+        const isDemo = !!sessionUser && sessionUser.accountType === 'Demo' &&
+            String(sessionUser.role).toLowerCase() === 'receiver';
+        const DEMO_KEY = 'w2wPickupDemoClaims';
+        const authHeaders = (extra = {}) =>
+            isDemo ? { ...extra, 'x-demo-receiver': String(sessionUser.receiverID) } : extra;
 
-    function formatRange(start, end) {
-        const s = new Date(start), e = new Date(end);
-        const day = s.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-        const t = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        return `${day}, ${t(s)} - ${t(e)}`;
-    }
+        const demoClaims = () => JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
 
-    // Give each demo claim a stable numeric ID (the demo claims have none)
-    function ensureClaimIds() {
-        let changed = false;
-        claims.forEach((c, i) => {
-            if (!c.pickupClaimId) { c.pickupClaimId = Date.now() + i; changed = true; }
-        });
-        if (changed) localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims));
-    }
-
-    function loadClaims() {
-        ensureClaimIds();
-        const select = document.getElementById('claimSelect');
-        const hint = document.getElementById('claimHint');
-        const open = claims.filter(c => c.status === 'Pending' && !c.pickupId);
-
-        select.innerHTML = '';
-        if (open.length === 0) {
-            select.innerHTML = '<option value="">No claims waiting for pickup</option>';
-            hint.textContent = 'Claim an item from Available Food first.';
-            return;
+        function demoClaimsResult() {
+            return {
+                receiverName: 'Demo Receiver (demo mode)',
+                data: demoClaims().map(c => ({ ...c, ClaimStatus: 'Reserved' }))
+            };
         }
-        open.forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c.pickupClaimId;
-            opt.textContent = `${c.name} (${c.quantity})`;
-            select.appendChild(opt);
-        });
-        hint.textContent = 'Demo Mode: claims are read from this browser.';
-    }
 
-    async function loadSlots() {
-        const list = document.getElementById('slotList');
-        try {
-            const res = await fetch(`${API}/slots`);
-            const json = await res.json();
-            if (!json.success) throw new Error();
-            list.innerHTML = '';
-            if (json.data.length === 0) {
-                list.innerHTML = '<p class="empty">No pickup slots are open right now. Please check again later.</p>';
-                return;
+        function addDemoClaim(kind) {
+            const claims = demoClaims();
+            claims.push(kind === 'coffee'
+                ? { ClaimID: Date.now(), ItemName: 'Used Coffee Grounds', WasteType: 'Coffee_Waste', ClaimedQuantity: 5 }
+                : { ClaimID: Date.now(), ItemName: 'Chicken Rice', WasteType: 'Surplus_Food', ClaimedQuantity: 10 });
+            localStorage.setItem(DEMO_KEY, JSON.stringify(claims));
+            loadClaims();
+        }
+
+        function showMessage(text, type) {
+            const box = $('message');
+            box.textContent = text || '';
+            box.className = 'message' + (type ? ' ' + type : '');
+            box.hidden = !text;
+        }
+
+        async function getJson(url) {
+            const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: authHeaders() });
+            if (res.status === 401) {
+                if (isDemo) {
+                    throw new Error('Demo mode is off on the server. Set PICKUP_DEMO_MODE=true in .env and restart the server.');
+                }
+                location.href = '/login.html';
+                throw new Error('Please log in again.');
             }
-            json.data.forEach(slot => {
-                const full = slot.seats_left <= 0;
-                const row = document.createElement('div');
-                row.className = 'slot' + (full ? ' full' : '');
-
-                const radio = document.createElement('input');
-                radio.type = 'radio'; radio.name = 'slot'; radio.id = 'slot' + slot.slot_id;
-                radio.disabled = full;
-                radio.addEventListener('change', () => {
-                    selectedSlot = slot.slot_id;
-                    document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
-                    row.classList.add('selected');
-                    document.getElementById('bookBtn').disabled = false;
-                });
-
-                const label = document.createElement('label');
-                label.htmlFor = radio.id;
-                const strong = document.createElement('strong');
-                strong.textContent = formatRange(slot.slot_start, slot.slot_end);
-                const small = document.createElement('small');
-                small.textContent = slot.branch_name;
-                label.append(strong, small);
-
-                const status = document.createElement('span');
-                status.className = 'status ' + (full ? 'status-red' : 'status-green');
-                status.textContent = full ? 'Full' : `${slot.seats_left} left`;
-
-                row.append(radio, label, status);
-                list.appendChild(row);
-            });
-        } catch (e) {
-            list.innerHTML = '<p class="empty">Could not load slots. Check that the pickup server is running.</p>';
-        }
-    }
-
-    document.getElementById('bookBtn').addEventListener('click', async () => {
-        const claimId = document.getElementById('claimSelect').value;
-        const claim = claims.find(c => String(c.pickupClaimId) === claimId);
-        if (!claim) return showMessage('Select a claim first.', 'error');
-        if (!selectedSlot) return showMessage('Select a time slot.', 'error');
-
-        // "10 packs" -> 10 and "packs"
-        const match = String(claim.quantity).match(/^\s*([\d.]+)\s*(.*)$/);
-        const body = {
-            claim_id: Number(claim.pickupClaimId),
-            receiver_id: user.receiverID,
-            receiver_name: user.fullName,
-            item_name: claim.name,
-            waste_type: claim.category === 'Food' ? 'Surplus Food' : 'Coffee Waste',
-            claimed_quantity: match ? Number(match[1]) : 1,
-            unit: match ? match[2] : '',
-            slot_id: selectedSlot
-        };
-
-        const btn = document.getElementById('bookBtn');
-        btn.disabled = true; btn.textContent = 'Booking...';
-        try {
-            const res = await fetch(`${API}/book`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
+            if (!(res.headers.get('content-type') || '').includes('application/json')) {
+                throw new Error('The server did not return JSON. Open this page from the main server (http://localhost:3000).');
+            }
             const json = await res.json();
-            if (!res.ok || !json.success) throw new Error(json.message || 'Booking failed.');
-
-            claim.pickupId = json.data.pickup_id;
-            localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims));
-            showMessage('Pickup booked. Opening your QR code...', 'success');
-            setTimeout(() => window.location.href = 'my-pickup.html', 900);
-        } catch (e) {
-            showMessage(e.message, 'error');
-            btn.disabled = false; btn.textContent = 'Book pickup';
-            loadSlots();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Request failed.');
+            return json;
         }
-    });
 
-    loadClaims();
-    loadSlots();
-</script>
+        function formatDate(value) {
+            const date = new Date(value);
+            if (!value || Number.isNaN(date.getTime())) return 'Not available';
+            return date.toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function formatRange(start, end) {
+            const s = new Date(start), e = new Date(end);
+            const day = s.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+            const t = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            return `${day}, ${t(s)} - ${t(e)}`;
+        }
+
+        const unitOf = claim => (claim.WasteType === 'Coffee_Waste' ? 'kg' : 'units');
+
+        function updateBookButton() {
+            $('bookBtn').disabled = !($('claimSelect').value && selectedSlot);
+        }
+
+        function updateHint() {
+            const claim = bookable.find(c => String(c.ClaimID) === $('claimSelect').value);
+            $('claimHint').textContent =
+                claim && claim.WasteType === 'Surplus_Food' && claim.LastPickupTime &&
+                claim.FoodExpiryStatusAtClaim === 'Non_Expired'
+                    ? `Collect this item before ${formatDate(claim.LastPickupTime)}.`
+                    : '';
+        }
+
+        async function loadClaims() {
+            const select = $('claimSelect');
+            select.replaceChildren();
+            try {
+                const [claimsResult, pickupsResult] = await Promise.all([
+                    isDemo ? Promise.resolve(demoClaimsResult()) : getJson(CLAIMS_API),
+                    getJson(`${PICKUP_API}/my`)
+                ]);
+
+                $('welcome').textContent = claimsResult.receiverName
+                    ? `Receiver: ${claimsResult.receiverName}` : '';
+
+                // Claim yang sudah ada pickup aktif tidak boleh ditempah lagi
+                const taken = new Set(pickupsResult.data
+                    .filter(p => ['SCHEDULED', 'COMPLETED'].includes(p.pickup_status))
+                    .map(p => Number(p.claim_id)));
+
+                bookable = claimsResult.data.filter(c =>
+                    c.ClaimStatus === 'Reserved' && !taken.has(Number(c.ClaimID)));
+
+                if (bookable.length === 0) {
+                    select.append(new Option('No reserved claims waiting for a pickup', ''));
+                    $('claimHint').textContent =
+                        'Reserve an item from the dashboard first, or check My Pickup if you have already booked.';
+                    updateBookButton();
+                    return;
+                }
+
+                bookable.forEach(c => select.append(new Option(
+                    `${c.ItemName} - ${c.ClaimedQuantity} ${unitOf(c)} (Claim #${c.ClaimID})`,
+                    c.ClaimID
+                )));
+
+                const wanted = new URLSearchParams(location.search).get('claim');
+                if (wanted && bookable.some(c => String(c.ClaimID) === wanted)) select.value = wanted;
+
+                updateHint();
+                updateBookButton();
+            } catch (error) {
+                select.append(new Option('Unable to load claims', ''));
+                showMessage(error.message, 'error');
+            }
+        }
+
+        async function loadSlots() {
+            const list = $('slotList');
+            selectedSlot = null;
+            try {
+                const json = await getJson(`${PICKUP_API}/slots`);
+                list.replaceChildren();
+
+                if (json.data.length === 0) {
+                    const p = document.createElement('p');
+                    p.className = 'muted';
+                    p.textContent = 'No pickup slots are open right now. Please check again later.';
+                    list.append(p);
+                    return;
+                }
+
+                json.data.forEach(slot => {
+                    const full = slot.seats_left <= 0;
+                    const row = document.createElement('div');
+                    row.className = 'slot' + (full ? ' full' : '');
+
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'slot';
+                    radio.id = 'slot' + slot.slot_id;
+                    radio.disabled = full;
+                    radio.addEventListener('change', () => {
+                        selectedSlot = slot.slot_id;
+                        document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+                        row.classList.add('selected');
+                        updateBookButton();
+                    });
+
+                    const label = document.createElement('label');
+                    label.htmlFor = radio.id;
+                    const strong = document.createElement('strong');
+                    strong.textContent = formatRange(slot.slot_start, slot.slot_end);
+                    const small = document.createElement('small');
+                    small.textContent = slot.branch_name;
+                    label.append(strong, small);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge ' + (full ? 'full' : 'ok');
+                    badge.textContent = full ? 'Full' : `${slot.seats_left} left`;
+
+                    row.append(radio, label, badge);
+                    list.append(row);
+                });
+            } catch (error) {
+                list.replaceChildren();
+                const p = document.createElement('p');
+                p.className = 'muted';
+                p.textContent = 'Could not load slots. ' + error.message;
+                list.append(p);
+            }
+        }
+
+        $('claimSelect').addEventListener('change', () => { updateHint(); updateBookButton(); });
+
+        $('bookBtn').addEventListener('click', async () => {
+            const claimId = Number($('claimSelect').value);
+            if (!claimId) return showMessage('Choose a claim first.', 'error');
+            if (!selectedSlot) return showMessage('Choose a time slot.', 'error');
+
+            const btn = $('bookBtn');
+            btn.disabled = true;
+            btn.textContent = 'Booking...';
+            showMessage('');
+
+            try {
+                const res = await fetch(`${PICKUP_API}/book`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(isDemo
+                        ? (() => {
+                            const c = bookable.find(x => Number(x.ClaimID) === claimId);
+                            return {
+                                claim_id: claimId, slot_id: selectedSlot,
+                                receiver_name: 'Demo Receiver', item_name: c.ItemName,
+                                waste_type: c.WasteType, claimed_quantity: c.ClaimedQuantity
+                            };
+                        })()
+                        : { claim_id: claimId, slot_id: selectedSlot })
+                });
+                if (res.status === 401 && !isDemo) { location.href = '/login.html'; return; }
+
+                const json = await res.json();
+                if (!res.ok || !json.success) throw new Error(json.message || 'Booking failed.');
+
+                showMessage('Pickup booked. Opening your QR code...', 'success');
+                setTimeout(() => { location.href = '/pickup/my-pickup.html'; }, 900);
+            } catch (error) {
+                showMessage(error.message, 'error');
+                btn.textContent = 'Book pickup';
+                await Promise.all([loadClaims(), loadSlots()]);
+                updateBookButton();
+            }
+        });
+
+        if (isDemo) {
+            $('demoTools').hidden = false;
+            $('addFood').addEventListener('click', () => addDemoClaim('food'));
+            $('addCoffee').addEventListener('click', () => addDemoClaim('coffee'));
+        }
+
+        loadClaims();
+        loadSlots();
+    </script>
 </body>
 </html>

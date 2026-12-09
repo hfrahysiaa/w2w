@@ -58,13 +58,10 @@ app.use('/api/quality-check', qualityCheckRoutes);
 app.use('/api/food-listing', foodListingRoutes);
 app.use('/api/module5/tracking', trackingRoutes);
 app.use('/api/module5/analytics', analyticsRoutes);
-<<<<<<< HEAD
 app.use('/api/pickup', pickupRoutes);
-=======
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food',receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
->>>>>>> origin/main
 
 
 
@@ -181,6 +178,10 @@ app.get('/api/test-permission', async (req, res) => {
 });
 
 // Start Server
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+    if (err) {
+        console.error('Listen error:', err);
+        process.exit(1);
+    }
     console.log(`Waste2Worth server running at http://localhost:${PORT}`);
 });

@@ -28,9 +28,11 @@
 
         <div class="nav-label">MAIN MENU</div>
         <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+        <a class="nav-btn" href="/admin/analytics-report.html">📊 <span>Analytics Report</span></a>
+        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+        <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
         <a class="nav-btn" href="/pickup/pickup-dashboard.html">📦 <span>Pickup Management</span></a>
         <a class="nav-btn active" href="/pickup/verify-pickup.html">✅ <span>Verify Pickup</span></a>
-        <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
 
         <div class="nav-label">ACCOUNT</div>
         <a class="nav-btn logout" href="#" id="logoutBtn">↪ <span>Logout</span></a>
@@ -144,6 +146,7 @@
             renderDetail(current);
             document.getElementById('resultPanel').classList.remove('hidden');
             document.getElementById('collector').value = current.receiver_name || '';
+            document.getElementById('weight').value = current.unit === 'kg' ? current.claimed_quantity : '';
 
             const waiting = current.pickup_status === 'SCHEDULED';
             document.getElementById('completeBtn').disabled = !waiting;
