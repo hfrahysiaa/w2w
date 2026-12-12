@@ -57,8 +57,8 @@
         <nav>
             <a href="/receiver/receiver-dashboard.html">Dashboard</a>
             <a href="/receiver/my-claims.html">My Claims</a>
-            <a class="active" href="/pickup/book-pickup.html">Book Pickup</a>
-            <a href="/pickup/my-pickup.html">My Pickup</a>
+            <a class="active" href="/receiver/book-pickup.html">Book Pickup</a>
+            <a href="/receiver/my-pickup.html">My Pickup</a>
             <a href="/login.html">Login Page</a>
         </nav>
     </aside>
@@ -309,7 +309,7 @@
                 if (!res.ok || !json.success) throw new Error(json.message || 'Booking failed.');
 
                 showMessage('Pickup booked. Opening your QR code...', 'success');
-                setTimeout(() => { location.href = '/pickup/my-pickup.html'; }, 900);
+                setTimeout(() => { location.href = '/receiver/my-pickup.html'; }, 900);
             } catch (error) {
                 showMessage(error.message, 'error');
                 btn.textContent = 'Book pickup';
