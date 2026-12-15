@@ -54,6 +54,45 @@ const upload = multer({
 });
 
 // ===================================
+// AUTO FOOD PHOTO MAPPING
+// ===================================
+
+const AUTO_FOOD_PHOTOS = {
+    'chocolate croissant': '/uploads/croissant chocolate.jpg',
+    'pavlova': '/uploads/pavlova.webp',
+    'biscoff cheesecake': '/uploads/Biscoff Cheesecake.jpg',
+    'tiramisu donut': '/uploads/Tiramisu Donut.jpg',
+    'strawberry donut': '/uploads/Strawberry Donut.jpg',
+    'almond croissant': '/uploads/Almond Croissant.jpg',
+    'blueberry muffin': '/uploads/Blueberry Muffins.jpg',
+    'cinnamon roll': '/uploads/Cinnamon Role.jpg',
+    'chocolate eclair': '/uploads/Chocolate Eclair.jpg',
+    'matcha cheesecake': '/uploads/Matcha Cheesecake.jpg',
+    'used coffee grounds': '/uploads/Coffee Ground.jpg',
+    'coffee ground': '/uploads/Coffee Ground.jpg',
+    'sandwich': '/uploads/food-1795441417073.jpg'
+};
+
+function resolveFoodPhoto(file, bodyFoodPhoto, foodName) {
+    if (file && file.filename) {
+        return '/uploads/' + file.filename;
+    }
+    if (bodyFoodPhoto && String(bodyFoodPhoto).trim() !== '') {
+        return String(bodyFoodPhoto).trim();
+    }
+    const key = String(foodName || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+
+    for (const [name, photoPath] of Object.entries(AUTO_FOOD_PHOTOS)) {
+        if (key.includes(name)) return photoPath;
+    }
+    return null;
+}
+
+// ===================================
 // HELPER: CONVERT DATETIME
 // ===================================
 
@@ -255,6 +294,7 @@ router.post(
                 FoodCategory,
                 FoodSafetyTag,
                 AllergenInfo,
+                FoodPhoto,
                 PreparationDateTime,
                 ExpiryDateTime,
                 LastPickupTime,
@@ -270,11 +310,13 @@ router.post(
                 });
             }
 
-            // Check uploaded image
-            if (!req.file) {
+            // Terima gambar upload ATAU laluan gambar automatik dari folder /uploads/
+            const foodPhoto = resolveFoodPhoto(req.file, FoodPhoto, FoodName);
+
+            if (!foodPhoto) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Please upload a food photo.'
+                    message: 'Please provide or upload a food photo.'
                 });
             }
 
@@ -386,9 +428,6 @@ router.post(
                     message: 'Last pickup time cannot be later than expiry time.'
                 });
             }
-
-            // Save image path
-            const foodPhoto = '/uploads/' + req.file.filename;
 
             // Insert into SQL Server
             const result = await pool.request()
