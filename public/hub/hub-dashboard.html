@@ -1,125 +1,390 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Hub Dashboard | Waste2Worth</title>
+
 <link rel="stylesheet" href="/assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 20px;
+    margin-top: 22px;
+}
+
+.filter-bar-title {
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--green);
+}
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+.filter-group select {
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: white;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.chart-panel {
+    background: #ffffff;
+    border: 1px solid #e2ebe4;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.chart-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chart-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #172b22;
+}
+
+.chart-period-badge {
+    background: var(--sage);
+    color: var(--green);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.chart-box {
+    position: relative;
+    height: 270px;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
 </head>
+
 <body>
 
 <div class="layout">
 
-<aside class="sidebar">
-    <div class="logo">Waste2Worth
-        <small>GIVING WASTE A PURPOSE</small>
-    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    <div class="profile">
-        <b id="staffName">Hub Staff</b>
-        <small>Hub Staff Workspace</small>
-    </div>
-
-    <div class="nav-label">MAIN MENU</div>
-
-    <a class="nav-btn active" href="/hub/hub-dashboard.html">🏠 <span>Dashboard</span></a>
-    <a class="nav-btn" href="/hub/quality-check.html">🔍 <span>Quality Check</span></a>
-    <a class="nav-btn" href="/hub/post-food.html">➕ <span>Post Surplus Food</span></a>
-    <a class="nav-btn" href="/hub/food-listings.html">📦 <span>Surplus Listings</span></a>
-
-    <a class="nav-btn logout" href="/">↪ <span>Back to Homepage</span></a>
-</aside>
-
-<main class="main">
-
-    <div class="topbar">
-        <div>
-            <b>Waste2Worth Management</b><br>
-            <small>Admin & Hub Staff Workspace</small>
-        </div>
-        <span class="tag">LIVE DATABASE</span>
-    </div>
-
-    <h1>Dashboard Overview</h1>
-    <p class="subtitle">Welcome back! Here's your hub activity.</p>
-
-    <div class="stats">
-
-        <div class="card">
-            <div class="stat-title">Total Quality Checks</div>
-            <div class="stat-number" id="totalChecks">—</div>
-            <div class="stat-note">Inspection records</div>
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="card">
-            <div class="stat-title">Passed Items</div>
-            <div class="stat-number" id="passedItems">—</div>
-            <div class="stat-note">Passed inspections</div>
+        <div class="profile">
+            <b id="staffName">Quality Check Staff</b>
+            <small id="staffRole">Quality Check Staff</small>
         </div>
 
-        <div class="card">
-            <div class="stat-title">Rejected Items</div>
-            <div class="stat-number" id="rejectedItems">—</div>
-            <div class="stat-note">Rejected inspections</div>
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn active" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-food.html">
+            ➕ <span>Post Surplus Food</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/food-listings.html">
+            📦 <span>Surplus Listings</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/surplus-tracking.html">
+            📍 <span>Surplus Tracking</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+
+            <div>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Quality Check Workspace</small>
+            </div>
+
+            <span class="tag">LIVE DATABASE</span>
+
         </div>
 
-        <div class="card">
-            <div class="stat-title">Available Listings</div>
-            <div class="stat-number" id="availableListings">—</div>
-            <div class="stat-note">Available surplus food</div>
+
+        <!-- DASHBOARD HEADER -->
+        <h1>Dashboard Overview</h1>
+
+        <p class="subtitle">
+            Welcome back! Here's your hub activity.
+        </p>
+
+
+        <!-- DAILY STATISTICS -->
+        <div class="stats">
+
+            <div class="card">
+
+                <div class="stat-title">
+                    Today's Quality Checks
+                </div>
+
+                <div class="stat-number" id="totalChecks">
+                    —
+                </div>
+
+                <div class="stat-note">
+                    Inspection records today
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="stat-title">
+                    Passed Items Today
+                </div>
+
+                <div class="stat-number" id="passedItems">
+                    —
+                </div>
+
+                <div class="stat-note">
+                    Passed inspections today
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="stat-title">
+                    Rejected Items Today
+                </div>
+
+                <div class="stat-number" id="rejectedItems">
+                    —
+                </div>
+
+                <div class="stat-note">
+                    Rejected inspections today
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="stat-title">
+                    Available Listings Today
+                </div>
+
+                <div class="stat-number" id="availableListings">
+                    —
+                </div>
+
+                <div class="stat-note">
+                    Available surplus items today
+                </div>
+
+            </div>
+
         </div>
 
-    </div>
 
-    <div class="panel">
-        <h2>Quick Actions</h2>
-        <p class="subtitle">Choose an activity to continue.</p>
+        <!-- MONTH & YEAR FILTER BAR FOR CHARTS -->
+        <div class="filter-bar">
+            <div class="filter-bar-title">📊 Monthly Surplus Overview Filter</div>
 
-        <div class="actions">
-            <a class="btn" href="/hub/quality-check.html">+ New Quality Check</a>
-            <a class="btn btn-light" href="/hub/post-food.html">+ Post Surplus Food</a>
-            <a class="btn btn-light" href="/hub/food-listings.html">View Food Listings</a>
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="monthSelect">Month:</label>
+                    <select id="monthSelect">
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="yearSelect">Year:</label>
+                    <select id="yearSelect">
+                        <option value="2026" selected>2026</option>
+                    </select>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <div class="panel">
-        <h2>Recent Food Listings</h2>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Food ID</th>
-                        <th>Food Name</th>
-                        <th>Category</th>
-                        <th>Quantity</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+        <!-- MONTHLY BAR CHARTS -->
+        <div class="charts-grid">
 
-                <tbody id="recentListings">
-                    <tr><td colspan="5">Loading data...</td></tr>
-                </tbody>
-            </table>
+            <div class="chart-panel">
+                <div class="chart-header">
+                    <div class="chart-header-left">
+                        <span>📅</span>
+                        <h2>Monthly Total Surplus Food</h2>
+                    </div>
+                    <span class="chart-period-badge" id="foodPeriodLabel">Dec 2026</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="foodBarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-panel">
+                <div class="chart-header">
+                    <div class="chart-header-left">
+                        <span>📅</span>
+                        <h2>Monthly Total Surplus Coffee Waste</h2>
+                    </div>
+                    <span class="chart-period-badge" id="coffeePeriodLabel">Dec 2026</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="coffeeBarChart"></canvas>
+                </div>
+            </div>
+
         </div>
 
-        <p id="errorMessage" class="subtitle"></p>
-    </div>
 
-</main>
+        <!-- ERROR MESSAGE -->
+        <p id="errorMessage" class="subtitle" style="margin-top:16px; color:#b42318;"></p>
+
+
+    </main>
+
 </div>
 
+
 <script>
-const user = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+
+// ==========================================
+// GET LOGGED-IN USER
+// ==========================================
+
+const user = JSON.parse(
+    sessionStorage.getItem('w2wUser') || 'null'
+);
 
 if (user) {
     document.getElementById('staffName').textContent =
-        user.fullName || user.username || 'Hub Staff';
+        user.fullName || user.username || 'Quality Check Staff';
+
+    document.getElementById('staffRole').textContent =
+        user.role === 'QualityCheckStaff'
+            ? 'Quality Check Staff'
+            : (user.role || 'Quality Check Staff');
 }
 
-// Support common API response formats
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', {
+            method: 'POST',
+            credentials: 'include'
+        });
+    } catch (err) {
+        // Teruskan ke halaman login walaupun panggilan API logout tiada
+    }
+    window.location.href = '/login.html';
+}
+
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
+const MONTH_NAMES = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
 function getRows(result) {
+    if (!result) return [];
     if (Array.isArray(result)) return result;
     if (Array.isArray(result.data)) return result.data;
     if (Array.isArray(result.recordset)) return result.recordset;
@@ -127,81 +392,320 @@ function getRows(result) {
     return [];
 }
 
-async function loadDashboard() {
+function extractRecordDate(record) {
+    const rawDate =
+        record.CheckDateTime ||
+        record.checkdatetime ||
+        record.InspectionDate ||
+        record.CheckDate ||
+        record.PostDateTime ||
+        record.postDateTime ||
+        record.PreparationDateTime ||
+        record.CreatedAt ||
+        record.created_at ||
+        record.Date;
+
+    if (!rawDate) return null;
+
+    const parsed = new Date(rawDate);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function isToday(dateObj) {
+    if (!dateObj) return false;
+    const now = new Date();
+    return (
+        dateObj.getFullYear() === now.getFullYear() &&
+        dateObj.getMonth() === now.getMonth() &&
+        dateObj.getDate() === now.getDate()
+    );
+}
+
+function isSelectedMonthYear(dateObj, monthIndex, yearValue) {
+    if (!dateObj) return false;
+    return (
+        dateObj.getFullYear() === yearValue &&
+        dateObj.getMonth() === monthIndex
+    );
+}
+
+function getWeekOfMonthIndex(dateObj) {
+    const day = dateObj.getDate();
+    if (day <= 7) return 0;   // Week 1
+    if (day <= 14) return 1;  // Week 2
+    if (day <= 21) return 2;  // Week 3
+    return 3;                 // Week 4
+}
+
+async function fetchEndpointSafely(url) {
     try {
-        const [qualityResponse, foodResponse] = await Promise.all([
-            fetch('/api/quality-check'),
-            fetch('/api/food-listing')
-        ]);
+        const response = await fetch(url, { credentials: 'include' });
+        const result = await response.json().catch(() => null);
 
-        if (!qualityResponse.ok || !foodResponse.ok) {
-            throw new Error('Unable to retrieve data from the server.');
+        if (!response.ok || (result && result.success === false)) {
+            return {
+                ok: false,
+                status: response.status,
+                message: (result && result.message) || `HTTP ${response.status}`,
+                rows: []
+            };
         }
 
-        const qualityResult = await qualityResponse.json();
-        const foodResult = await foodResponse.json();
-
-        if (qualityResult.success === false) {
-            throw new Error(qualityResult.message || 'Quality Check API error.');
-        }
-
-        if (foodResult.success === false) {
-            throw new Error(foodResult.message || 'Food Listing API error.');
-        }
-
-        const qualityRecords = getRows(qualityResult);
-        const foodRecords = getRows(foodResult);
-
-        document.getElementById('totalChecks').textContent =
-            qualityRecords.length;
-
-        document.getElementById('passedItems').textContent =
-            qualityRecords.filter(x => x.QualityStatus === 'Passed').length;
-
-        document.getElementById('rejectedItems').textContent =
-            qualityRecords.filter(x => x.QualityStatus === 'Rejected').length;
-
-        document.getElementById('availableListings').textContent =
-            foodRecords.filter(x => x.FoodStatus === 'Available').length;
-
-        const recent = foodRecords.slice(-5).reverse();
-
-        document.getElementById('recentListings').innerHTML =
-            recent.map(x => `
-                <tr>
-                    <td>#${x.FoodID}</td>
-                    <td>${escapeHTML(x.FoodName)}</td>
-                    <td>${escapeHTML(x.FoodCategory)}</td>
-                    <td>${escapeHTML(x.Quantity)}</td>
-                    <td>
-                        <span class="status status-green">
-                            ${escapeHTML(x.FoodStatus)}
-                        </span>
-                    </td>
-                </tr>
-            `).join('') ||
-            '<tr><td colspan="5" class="empty">No food listings available.</td></tr>';
-
-    } catch (error) {
-        document.getElementById('errorMessage').textContent =
-            error.message + ' Please check your server and API connection.';
-
-        document.getElementById('recentListings').innerHTML =
-            '<tr><td colspan="5" class="empty">Data could not be loaded.</td></tr>';
+        return {
+            ok: true,
+            status: response.status,
+            rows: getRows(result)
+        };
+    } catch (err) {
+        return {
+            ok: false,
+            status: 0,
+            message: err.message || 'Network error',
+            rows: []
+        };
     }
 }
 
-function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    })[char]);
+
+// ==========================================
+// CHART INSTANCES & RENDERING
+// ==========================================
+
+let foodChartInstance = null;
+let coffeeChartInstance = null;
+
+let cachedQualityRecords = [];
+let cachedFoodRecords = [];
+let cachedCoffeeRecords = [];
+
+function renderBarChart(canvasId, existingChart, label, dataValues, barColor) {
+    if (existingChart) {
+        existingChart.destroy();
+    }
+
+    const ctx = document.getElementById(canvasId).getContext('2d');
+
+    return new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [
+                {
+                    label: label,
+                    data: dataValues,
+                    backgroundColor: barColor,
+                    borderRadius: 4,
+                    barPercentage: 0.65
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        boxWidth: 22,
+                        boxHeight: 10,
+                        color: '#344b3c',
+                        font: { size: 12 }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        color: '#eef3ef'
+                    },
+                    ticks: {
+                        color: '#52665b',
+                        font: { size: 11 }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        color: '#52665b',
+                        font: { size: 11 }
+                    },
+                    grid: {
+                        color: '#eef3ef'
+                    }
+                }
+            }
+        }
+    });
 }
 
+function updateMonthlyCharts() {
+    const monthIndex = Number(document.getElementById('monthSelect').value);
+    const yearValue = Number(document.getElementById('yearSelect').value);
+    const periodText = `${MONTH_NAMES[monthIndex]} ${yearValue}`;
+
+    document.getElementById('foodPeriodLabel').textContent = periodText;
+    document.getElementById('coffeePeriodLabel').textContent = periodText;
+
+    // 1. MONTHLY SURPLUS FOOD (WEEK 1 - 4)
+    const weeklyFoodTotals = [0, 0, 0, 0];
+
+    if (cachedFoodRecords.length > 0) {
+        cachedFoodRecords.forEach(item => {
+            const d = extractRecordDate(item);
+            if (isSelectedMonthYear(d, monthIndex, yearValue)) {
+                const weekIdx = getWeekOfMonthIndex(d);
+                const qty = Number(item.Quantity || item.QuantityPassed || 1);
+                weeklyFoodTotals[weekIdx] += Number.isNaN(qty) ? 1 : qty;
+            }
+        });
+    } else {
+        // Fallback jika rekod makanan ada dalam Quality Check
+        cachedQualityRecords.forEach(item => {
+            const category = String(item.Category || '').toLowerCase();
+            if (category.includes('food')) {
+                const d = extractRecordDate(item);
+                if (isSelectedMonthYear(d, monthIndex, yearValue)) {
+                    const weekIdx = getWeekOfMonthIndex(d);
+                    const qty = Number(item.QuantityPassed || 1);
+                    weeklyFoodTotals[weekIdx] += Number.isNaN(qty) ? 1 : qty;
+                }
+            }
+        });
+    }
+
+    foodChartInstance = renderBarChart(
+        'foodBarChart',
+        foodChartInstance,
+        'Surplus Food',
+        weeklyFoodTotals,
+        '#0b5d34'
+    );
+
+    // 2. MONTHLY COFFEE WASTE (WEEK 1 - 4)
+    const weeklyCoffeeTotals = [0, 0, 0, 0];
+
+    if (cachedCoffeeRecords.length > 0) {
+        cachedCoffeeRecords.forEach(item => {
+            const d = extractRecordDate(item);
+            if (isSelectedMonthYear(d, monthIndex, yearValue)) {
+                const weekIdx = getWeekOfMonthIndex(d);
+                const qty = Number(item.Quantity || item.Weight || item.QuantityPassed || 1);
+                weeklyCoffeeTotals[weekIdx] += Number.isNaN(qty) ? 1 : qty;
+            }
+        });
+    } else {
+        // Fallback jika rekod kopi disimpan dalam Quality Check dengan Category = Coffee
+        cachedQualityRecords.forEach(item => {
+            const category = String(item.Category || '').toLowerCase();
+            if (category.includes('coffee')) {
+                const d = extractRecordDate(item);
+                if (isSelectedMonthYear(d, monthIndex, yearValue)) {
+                    const weekIdx = getWeekOfMonthIndex(d);
+                    const qty = Number(item.QuantityPassed || 1);
+                    weeklyCoffeeTotals[weekIdx] += Number.isNaN(qty) ? 1 : qty;
+                }
+            }
+        });
+    }
+
+    coffeeChartInstance = renderBarChart(
+        'coffeeBarChart',
+        coffeeChartInstance,
+        'Coffee Waste',
+        weeklyCoffeeTotals,
+        '#6c4a33'
+    );
+}
+
+
+// ==========================================
+// LOAD DASHBOARD DATA
+// ==========================================
+
+async function loadDashboard() {
+    // Tetapkan pilihan bulan & tahun lalai kepada tarikh semasa (Disember 2026)
+    const now = new Date();
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect = document.getElementById('yearSelect');
+
+    monthSelect.value = String(now.getMonth());
+    if (!Array.from(yearSelect.options).some(opt => Number(opt.value) === now.getFullYear())) {
+        const opt = document.createElement('option');
+        opt.value = String(now.getFullYear());
+        opt.textContent = String(now.getFullYear());
+        yearSelect.appendChild(opt);
+    }
+    yearSelect.value = String(now.getFullYear());
+
+    monthSelect.addEventListener('change', updateMonthlyCharts);
+    yearSelect.addEventListener('change', updateMonthlyCharts);
+
+    // Muatkan semua endpoint secara berasingan supaya satu ralat tidak mematikan keseluruhan halaman
+    const [qcRes, foodRes, coffeeRes] = await Promise.all([
+        fetchEndpointSafely('/api/quality-check'),
+        fetchEndpointSafely('/api/food-listing'),
+        fetchEndpointSafely('/api/coffee-listing')
+    ]);
+
+    cachedQualityRecords = qcRes.rows;
+    cachedFoodRecords = foodRes.rows;
+    cachedCoffeeRecords = coffeeRes.rows;
+
+    // 1. DAILY KPI CARDS (TODAY ONLY)
+    const todayQualityChecks = cachedQualityRecords.filter(item =>
+        isToday(extractRecordDate(item))
+    );
+
+    const todayFoodListings = cachedFoodRecords.filter(item =>
+        isToday(extractRecordDate(item))
+    );
+
+    document.getElementById('totalChecks').textContent =
+        qcRes.ok ? todayQualityChecks.length : '0';
+
+    document.getElementById('passedItems').textContent =
+        qcRes.ok
+            ? todayQualityChecks.filter(item =>
+                String(item.QualityStatus || '').toLowerCase() === 'passed'
+            ).length
+            : '0';
+
+    document.getElementById('rejectedItems').textContent =
+        qcRes.ok
+            ? todayQualityChecks.filter(item =>
+                String(item.QualityStatus || '').toLowerCase() === 'rejected'
+            ).length
+            : '0';
+
+    document.getElementById('availableListings').textContent =
+        foodRes.ok
+            ? todayFoodListings.filter(item =>
+                String(item.FoodStatus || '').toLowerCase() === 'available'
+            ).length
+            : '0';
+
+    // 2. LUKIS CARTA BULANAN MENGIKUT BULAN & TAHUN DIPILIH
+    updateMonthlyCharts();
+
+    // 3. PAPAR MESEJ RALAT HANYA JIKA SEMUA API GAGAL DISAMBUNG
+    const errorEl = document.getElementById('errorMessage');
+    if (!qcRes.ok && !foodRes.ok && !coffeeRes.ok) {
+        errorEl.textContent =
+            `Unable to retrieve data from the server (${qcRes.message}). Please ensure your backend server is running and you are logged in.`;
+    } else {
+        errorEl.textContent = '';
+    }
+}
+
+
+// ==========================================
+// INITIAL LOAD
+// ==========================================
+
 loadDashboard();
+
 </script>
 
 </body>
