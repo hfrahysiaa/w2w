@@ -4,9 +4,7 @@
 <head>
 
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Branch Transfer | Waste2Worth</title>
 
@@ -14,11 +12,53 @@
 
     <style>
 
-        .readonly-field {
-            background: #F1F5F2 !important;
-            color: #52665B;
-            cursor: not-allowed;
+        /* ======================================
+           STANDARDIZED SIDEBAR
+        ====================================== */
+
+        .sidebar .profile {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: background 0.2s ease;
         }
+
+        .sidebar .profile:hover {
+            background: #D5E9DF;
+        }
+
+        .profile-details {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .profile-details b {
+            overflow-wrap: anywhere;
+        }
+
+        .profile-details small {
+            display: block;
+            margin-top: 4px;
+        }
+
+        .profile-arrow {
+            font-size: 23px;
+            font-weight: normal;
+            color: #155746;
+            margin-left: 10px;
+        }
+
+        .sidebar .nav-btn {
+            gap: 0;
+        }
+
+        /* ======================================
+           TRANSFER FORM
+        ====================================== */
 
         .section-title {
             color: #155746;
@@ -26,6 +66,29 @@
             margin-bottom: 18px;
             font-size: 18px;
         }
+
+        /* AUTOMATICALLY ASSIGNED FIELDS */
+
+        .field input[readonly] {
+            background: #EEF3EF;
+            color: #52665B;
+            cursor: not-allowed;
+            border: 1px solid #DCE3DC;
+        }
+
+        .field select {
+            width: 100%;
+        }
+
+        .automatic-note {
+            color: #788B80;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        /* ======================================
+           BATCH TABLE
+        ====================================== */
 
         .table-wrapper {
             overflow-x: auto;
@@ -56,6 +119,14 @@
             padding: 8px 12px;
             cursor: pointer;
         }
+
+        .remove-btn:hover {
+            background: #F8DADA;
+        }
+
+        /* ======================================
+           BATCH SUMMARY
+        ====================================== */
 
         .batch-summary {
             margin-top: 20px;
@@ -94,53 +165,96 @@
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
+    <!-- ======================================
+         STANDARDIZED SIDEBAR
+    ======================================= -->
 
     <aside class="sidebar">
 
         <div class="logo">
+
             Waste2Worth
-            <small>GIVING WASTE A PURPOSE</small>
-        </div>
 
-        <div class="profile">
-
-            <b id="sidebarName">Branch Staff</b>
-
-            <small id="sidebarRole">
-                Branch Staff Workspace
+            <small>
+                GIVING WASTE A PURPOSE
             </small>
 
         </div>
 
-        <div class="nav-label">MAIN MENU</div>
+        <!-- CLICKABLE STAFF PROFILE -->
+
+        <a class="profile"
+           href="/branch/branch-profile.html">
+
+            <div class="profile-details">
+
+                <b id="sidebarName">
+                    Branch Staff
+                </b>
+
+                <small id="sidebarRole">
+                    Branch Staff
+                </small>
+
+                <small id="sidebarBranch">
+                    Branch not assigned
+                </small>
+
+            </div>
+
+            <span class="profile-arrow">
+                ›
+            </span>
+
+        </a>
+
+        <div class="nav-label">
+            MAIN MENU
+        </div>
+
+        <!-- MY PROFILE -->
+
+        <a class="nav-btn"
+           href="/branch/branch-profile.html">
+
+            <span>My Profile</span>
+
+        </a>
+
+        <!-- DASHBOARD -->
 
         <a class="nav-btn"
            href="/branch/branch-dashboard.html">
 
-            🏠 <span>Dashboard</span>
+            <span>Dashboard</span>
 
         </a>
+
+        <!-- BRANCH TRANSFER -->
 
         <a class="nav-btn active"
-           href="/branch/branch-transfer.html">
+           href="/branch/branch-transfer.html"
+           aria-current="page">
 
-            🚚 <span>Branch Transfer</span>
+            <span>Branch Transfer</span>
 
         </a>
+
+        <!-- BACK TO HOMEPAGE -->
 
         <a class="nav-btn logout"
            href="/"
            onclick="logout()">
 
-            ↪ <span>Back to Homepage</span>
+            <span>← Back to Homepage</span>
 
         </a>
 
     </aside>
 
-
-    <!-- MAIN CONTENT -->
+    <!-- ======================================
+         MAIN CONTENT
+    ======================================= -->
 
     <main class="main">
 
@@ -150,11 +264,15 @@
 
                 <b>Waste2Worth Management</b><br>
 
-                <small>Branch Staff Workspace</small>
+                <small>
+                    Branch Staff Workspace
+                </small>
 
             </div>
 
-            <span class="tag">BRANCH TRANSFER</span>
+            <span class="tag">
+                BRANCH TRANSFER
+            </span>
 
         </div>
 
@@ -175,93 +293,19 @@
 
         </div>
 
+        <!-- ======================================
+             HIDDEN TRANSFER INFORMATION
+        ======================================= -->
 
-        <!-- TRANSFER INFORMATION -->
+        <input type="hidden" id="branchName">
 
-        <div class="panel">
+        <input type="hidden" id="staffID">
 
-            <h2>Transfer Information</h2>
+        <input type="hidden" id="sentDateTime">
 
-            <div class="grid">
-
-                <div class="field">
-
-                    <label>Transfer ID</label>
-
-                    <input type="text"
-                           value="Automatically generated"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-                <div class="field">
-
-                    <label for="branchName">
-                        Source Branch
-                    </label>
-
-                    <input type="text"
-                           id="branchName"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-                <div class="field">
-
-                    <label>Destination</label>
-
-                    <input type="text"
-                           value="Hub Durian Tunggal"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-                <div class="field">
-
-                    <label for="staffID">
-                        Staff ID
-                    </label>
-
-                    <input type="text"
-                           id="staffID"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-                <div class="field">
-
-                    <label for="sentDateTime">
-                        Transfer Date & Time
-                    </label>
-
-                    <input type="text"
-                           id="sentDateTime"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-                <div class="field">
-
-                    <label>Transfer Status</label>
-
-                    <input type="text"
-                           value="Sent (upon submission)"
-                           class="readonly-field"
-                           readonly>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ADD BATCH -->
+        <!-- ======================================
+             ADD BATCH INFORMATION
+        ======================================= -->
 
         <div class="panel">
 
@@ -278,56 +322,119 @@
 
                 <div class="grid">
 
-                    <!-- ITEM NAME -->
+                    <!-- ======================================
+                         ITEM NAME DROPDOWN
+                    ======================================= -->
 
                     <div class="field">
 
                         <label for="itemName">
+
                             Item Name *
+
                         </label>
 
-                        <input type="text"
-                               id="itemName"
-                               maxlength="100"
-                               placeholder="e.g. Used Coffee Grounds"
-                               required>
-
-                    </div>
-
-
-                    <!-- ITEM TYPE -->
-
-                    <div class="field">
-
-                        <label for="itemType">
-                            Item Type *
-                        </label>
-
-                        <select id="itemType" required>
+                        <select id="itemName" required>
 
                             <option value="">
-                                Select Item Type
+                                Select Item Name
                             </option>
 
-                            <option value="Surplus Food">
-                                Surplus Food
-                            </option>
+                            <!-- DESSERTS AND PASTRIES -->
 
-                            <option value="Coffee Waste">
-                                Coffee Waste
-                            </option>
+                            <optgroup label="Desserts and Pastries">
+
+                                <option value="Chocolate Croissant">
+                                    Chocolate Croissant
+                                </option>
+
+                                <option value="Pavlova">
+                                    Pavlova
+                                </option>
+
+                                <option value="Biscoff Cheesecake">
+                                    Biscoff Cheesecake
+                                </option>
+
+                                <option value="Tiramisu Donut">
+                                    Tiramisu Donut
+                                </option>
+
+                                <option value="Strawberry Donut">
+                                    Strawberry Donut
+                                </option>
+
+                                <option value="Almond Croissant">
+                                    Almond Croissant
+                                </option>
+
+                                <option value="Blueberry Muffin">
+                                    Blueberry Muffin
+                                </option>
+
+                                <option value="Cinnamon Roll">
+                                    Cinnamon Roll
+                                </option>
+
+                                <option value="Chocolate Éclair">
+                                    Chocolate Éclair
+                                </option>
+
+                                <option value="Matcha Cheesecake">
+                                    Matcha Cheesecake
+                                </option>
+
+                            </optgroup>
+
+                            <!-- COFFEE WASTE -->
+
+                            <optgroup label="Coffee Waste">
+
+                                <option value="Used Coffee Grounds">
+                                    Used Coffee Grounds
+                                </option>
+
+                            </optgroup>
 
                         </select>
 
                     </div>
 
+                    <!-- ======================================
+                         AUTOMATIC ITEM TYPE
+                    ======================================= -->
 
-                    <!-- QUANTITY -->
+                    <div class="field">
+
+                        <label for="itemType">
+
+                            Item Type *
+
+                        </label>
+
+                        <input type="text"
+                               id="itemType"
+                               placeholder="Automatically assigned"
+                               readonly>
+
+                        <div class="automatic-note">
+
+                            Automatically determined by item name.
+
+                        </div>
+
+                    </div>
+
+                    <!-- ======================================
+                         QUANTITY
+                    ======================================= -->
 
                     <div class="field">
 
                         <label for="quantity">
+
                             Quantity Sent *
+
                         </label>
 
                         <input type="number"
@@ -336,44 +443,53 @@
                                max="99999999.99"
                                step="0.01"
                                placeholder="Enter quantity"
-                               required>
+                               required
+                               disabled>
+
+                        <div class="automatic-note"
+                             id="quantityNote">
+
+                            Select an item first.
+
+                        </div>
 
                     </div>
 
-
-                    <!-- UNIT -->
+                    <!-- ======================================
+                         AUTOMATIC UNIT
+                    ======================================= -->
 
                     <div class="field">
 
                         <label for="unit">
+
                             Unit *
+
                         </label>
 
-                        <select id="unit" required>
+                        <input type="text"
+                               id="unit"
+                               placeholder="Automatically assigned"
+                               readonly>
 
-                            <option value="">
-                                Select Unit
-                            </option>
+                        <div class="automatic-note">
 
-                            <option value="KG">
-                                KG (Kilograms)
-                            </option>
+                            Automatically determined by item type.
 
-                            <option value="PCS">
-                                PCS (Pieces)
-                            </option>
-
-                        </select>
+                        </div>
 
                     </div>
 
-
-                    <!-- PREPARATION DATE -->
+                    <!-- ======================================
+                         PREPARATION DATE
+                    ======================================= -->
 
                     <div class="field">
 
                         <label for="preparationDateTime">
+
                             Preparation Date & Time *
+
                         </label>
 
                         <input type="datetime-local"
@@ -382,13 +498,16 @@
 
                     </div>
 
-
-                    <!-- EXPIRY DATE -->
+                    <!-- ======================================
+                         EXPIRY DATE
+                    ======================================= -->
 
                     <div class="field">
 
                         <label for="expiryDateTime">
+
                             Expiry Date & Time *
+
                         </label>
 
                         <input type="datetime-local"
@@ -399,9 +518,12 @@
 
                 </div>
 
+                <!-- BATCH FORM BUTTONS -->
+
                 <div class="actions">
 
-                    <button type="submit" class="btn">
+                    <button type="submit"
+                            class="btn">
 
                         + Add Batch
 
@@ -423,8 +545,9 @@
 
         </div>
 
-
-        <!-- BATCH SUMMARY -->
+        <!-- ======================================
+             TRANSFER BATCH SUMMARY
+        ======================================= -->
 
         <div class="panel">
 
@@ -468,7 +591,9 @@
                         <tr>
 
                             <td colspan="7">
+
                                 No batches added yet.
+
                             </td>
 
                         </tr>
@@ -479,14 +604,16 @@
 
             </div>
 
-
             <!-- TOTAL SUMMARY -->
 
             <div class="batch-summary">
 
                 <strong>
+
                     Total Batches:
+
                     <span id="totalBatches">0</span>
+
                 </strong>
 
                 <br><br>
@@ -494,7 +621,9 @@
                 Total Coffee Waste:
 
                 <strong id="totalCoffee">
+
                     0.00 KG
+
                 </strong>
 
                 <br><br>
@@ -502,11 +631,12 @@
                 Total Surplus Food:
 
                 <strong id="totalFood">
+
                     0 PCS / 0.00 KG
+
                 </strong>
 
             </div>
-
 
             <!-- ACTION BUTTONS -->
 
@@ -542,6 +672,9 @@
 
 </div>
 
+<!-- ======================================
+     JAVASCRIPT
+======================================= -->
 
 <script>
 
@@ -575,6 +708,70 @@ const branches = {
     '03': 'Merlimau',
 
     '04': 'Jasin'
+
+};
+
+
+// ======================================
+// PREDEFINED ITEM CATALOG
+// ======================================
+
+const itemCatalog = {
+
+    'Chocolate Croissant': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Pavlova': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Biscoff Cheesecake': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Tiramisu Donut': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Strawberry Donut': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Almond Croissant': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Blueberry Muffin': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Cinnamon Roll': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Chocolate Éclair': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Matcha Cheesecake': {
+        type: 'Surplus Food',
+        unit: 'PCS'
+    },
+
+    'Used Coffee Grounds': {
+        type: 'Coffee Waste',
+        unit: 'KG'
+    }
 
 };
 
@@ -671,11 +868,13 @@ function checkSession() {
 
         '';
 
-    branchID = String(rawBranchID).padStart(2, '0');
+    branchID = String(rawBranchID)
+        .trim()
+        .padStart(2, '0');
 
     if (
 
-        !branches[branchID] ||
+        !Object.hasOwn(branches, branchID) ||
 
         branchID === '01'
 
@@ -693,6 +892,8 @@ function checkSession() {
 
     }
 
+    // SIDEBAR INFORMATION
+
     $('sidebarName').textContent =
 
         currentUser.fullName ||
@@ -703,7 +904,13 @@ function checkSession() {
 
     $('sidebarRole').textContent =
 
-        'Branch Staff Workspace';
+        'Branch Staff';
+
+    $('sidebarBranch').textContent =
+
+        branches[branchID];
+
+    // HIDDEN TRANSFER INFORMATION
 
     $('staffID').value = staffID;
 
@@ -715,7 +922,7 @@ function checkSession() {
 
 
 // ======================================
-// DISPLAY CURRENT DATE
+// CURRENT DATE AND TIME
 // ======================================
 
 function updateDateTime() {
@@ -736,38 +943,140 @@ setInterval(updateDateTime, 1000);
 
 
 // ======================================
-// AUTOMATIC UNIT SELECTION
+// AUTOMATIC ITEM TYPE AND UNIT
 // ======================================
 
-$('itemType').addEventListener('change', function() {
+function updateItemInformation() {
+
+    const itemName = $('itemName').value;
+
+    const itemType = $('itemType');
 
     const unit = $('unit');
 
-    if (this.value === 'Coffee Waste') {
+    const quantity = $('quantity');
 
-        unit.value = 'KG';
+    const quantityNote = $('quantityNote');
 
-        unit.disabled = true;
+    $('batchMessage').textContent = '';
 
-    } else if (this.value === 'Surplus Food') {
+    quantity.value = '';
 
-        unit.disabled = false;
+    // NO ITEM SELECTED
 
-        unit.value = 'PCS';
+    if (!Object.hasOwn(itemCatalog, itemName)) {
 
-    } else {
-
-        unit.disabled = false;
+        itemType.value = '';
 
         unit.value = '';
 
+        quantity.disabled = true;
+
+        quantity.min = '0.01';
+
+        quantity.step = '0.01';
+
+        quantity.max = '99999999.99';
+
+        quantity.placeholder = 'Enter quantity';
+
+        quantityNote.textContent =
+
+            'Select an item first.';
+
+        return;
+
     }
 
-});
+    // GET ITEM FROM CATALOG
+
+    const selectedItem = itemCatalog[itemName];
+
+    // AUTOMATIC ITEM TYPE
+
+    itemType.value = selectedItem.type;
+
+    // AUTOMATIC UNIT
+
+    unit.value = selectedItem.unit;
+
+    quantity.disabled = false;
+
+    // COFFEE WASTE QUANTITY
+
+    if (selectedItem.unit === 'KG') {
+
+        quantity.min = '0.01';
+
+        quantity.step = '0.01';
+
+        quantity.max = '99999999.99';
+
+        quantity.placeholder = 'e.g. 2.50';
+
+        quantityNote.textContent =
+
+            'Enter weight in kilograms (KG).';
+
+    }
+
+    // SURPLUS FOOD QUANTITY
+
+    else {
+
+        quantity.min = '1';
+
+        quantity.step = '1';
+
+        quantity.max = '99999999';
+
+        quantity.placeholder = 'e.g. 20';
+
+        quantityNote.textContent =
+
+            'Enter the number of pieces (PCS).';
+
+    }
+
+}
+
+
+// ======================================
+// ITEM NAME CHANGE EVENT
+// ======================================
+
+$('itemName').addEventListener(
+
+    'change',
+
+    updateItemInformation
+
+);
+
+
+// ======================================
+// RESET BATCH FORM
+// ======================================
 
 $('batchForm').addEventListener('reset', function() {
 
-    $('unit').disabled = false;
+    $('itemType').value = '';
+
+    $('unit').value = '';
+
+    $('quantity').disabled = true;
+
+    $('quantity').min = '0.01';
+
+    $('quantity').step = '0.01';
+
+    $('quantity').max = '99999999.99';
+
+    $('quantity').placeholder = 'Enter quantity';
+
+    $('quantityNote').textContent =
+
+        'Select an item first.';
 
     $('batchMessage').textContent = '';
 
@@ -783,6 +1092,7 @@ function malaysiaDate(value) {
     return new Date(value + ':00+08:00');
 
 }
+
 
 function formatDate(value) {
 
@@ -805,20 +1115,44 @@ $('batchForm').addEventListener('submit', function(event) {
 
     if (busy) return;
 
+    // GET SELECTED ITEM
+
     const itemName = $('itemName').value.trim();
 
-    const itemType = $('itemType').value;
+    // VALIDATE ITEM CATALOG
+
+    if (!Object.hasOwn(itemCatalog, itemName)) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Please select a valid item from the dropdown.'
+
+        );
+
+        return;
+
+    }
+
+    // GET AUTOMATIC ITEM INFORMATION
+
+    const selectedItem = itemCatalog[itemName];
+
+    const itemType = selectedItem.type;
+
+    const unit = selectedItem.unit;
 
     const quantity = Number($('quantity').value);
-
-    const unit = $('unit').value;
 
     const preparation = $('preparationDateTime').value;
 
     const expiry = $('expiryDateTime').value;
 
 
+    // ======================================
     // VALIDATE ITEM INFORMATION
+    // ======================================
 
     if (
 
@@ -853,7 +1187,9 @@ $('batchForm').addEventListener('submit', function(event) {
     }
 
 
+    // ======================================
     // VALIDATE COFFEE UNIT
+    // ======================================
 
     if (itemType === 'Coffee Waste' && unit !== 'KG') {
 
@@ -870,7 +1206,9 @@ $('batchForm').addEventListener('submit', function(event) {
     }
 
 
+    // ======================================
     // VALIDATE PIECE QUANTITY
+    // ======================================
 
     if (unit === 'PCS' && !Number.isInteger(quantity)) {
 
@@ -887,7 +1225,34 @@ $('batchForm').addEventListener('submit', function(event) {
     }
 
 
+    // ======================================
+    // VALIDATE COFFEE DECIMAL QUANTITY
+    // ======================================
+
+    if (
+
+        unit === 'KG' &&
+
+        Math.abs(quantity * 100 - Math.round(quantity * 100)) > 0.00001
+
+    ) {
+
+        showMessage(
+
+            'batchMessage',
+
+            'Coffee waste quantity can only have up to two decimal places.'
+
+        );
+
+        return;
+
+    }
+
+
+    // ======================================
     // VALIDATE DATES
+    // ======================================
 
     const preparationDate = malaysiaDate(preparation);
 
@@ -913,6 +1278,8 @@ $('batchForm').addEventListener('submit', function(event) {
 
     }
 
+    // PREPARATION DATE VALIDATION
+
     if (preparationDate > new Date()) {
 
         showMessage(
@@ -927,6 +1294,8 @@ $('batchForm').addEventListener('submit', function(event) {
 
     }
 
+    // EXPIRY MUST BE AFTER PREPARATION
+
     if (expiryDate <= preparationDate) {
 
         showMessage(
@@ -940,6 +1309,8 @@ $('batchForm').addEventListener('submit', function(event) {
         return;
 
     }
+
+    // PREVENT EXPIRED ITEMS
 
     if (expiryDate <= new Date()) {
 
@@ -956,7 +1327,9 @@ $('batchForm').addEventListener('submit', function(event) {
     }
 
 
+    // ======================================
     // ADD BATCH TO TEMPORARY ARRAY
+    // ======================================
 
     batches.push({
 
@@ -1004,6 +1377,8 @@ function renderBatches() {
 
     table.replaceChildren();
 
+    // EMPTY TABLE
+
     if (batches.length === 0) {
 
         const row = table.insertRow();
@@ -1012,13 +1387,25 @@ function renderBatches() {
 
         cell.colSpan = 7;
 
-        cell.textContent = 'No batches added yet.';
+        cell.textContent =
+
+            'No batches added yet.';
 
     }
+
+    // DISPLAY EACH BATCH
 
     batches.forEach((batch, index) => {
 
         const row = table.insertRow();
+
+        const quantityDisplay =
+
+            batch.unit === 'KG'
+
+                ? `${Number(batch.quantitysent).toFixed(2)} KG`
+
+                : `${batch.quantitysent} PCS`;
 
         const values = [
 
@@ -1028,7 +1415,7 @@ function renderBatches() {
 
             batch.itemtype,
 
-            `${batch.quantitysent} ${batch.unit}`,
+            quantityDisplay,
 
             formatDate(batch.preparationdatetime),
 
@@ -1041,6 +1428,8 @@ function renderBatches() {
             row.insertCell().textContent = value;
 
         });
+
+        // REMOVE BUTTON
 
         const actionCell = row.insertCell();
 
@@ -1121,15 +1510,25 @@ function updateSummary() {
 
     batches.forEach(batch => {
 
+        // TOTAL COFFEE WASTE
+
         if (batch.itemtype === 'Coffee Waste') {
 
             coffeeKG += batch.quantitysent;
 
-        } else if (batch.unit === 'PCS') {
+        }
+
+        // TOTAL FOOD PIECES
+
+        else if (batch.unit === 'PCS') {
 
             foodPCS += batch.quantitysent;
 
-        } else if (batch.unit === 'KG') {
+        }
+
+        // TOTAL FOOD WEIGHT
+
+        else if (batch.unit === 'KG') {
 
             foodKG += batch.quantitysent;
 
@@ -1137,7 +1536,9 @@ function updateSummary() {
 
     });
 
-    $('totalBatches').textContent = batches.length;
+    $('totalBatches').textContent =
+
+        batches.length;
 
     $('totalCoffee').textContent =
 
@@ -1166,6 +1567,8 @@ async function submitTransfer() {
 
     if (busy || !checkSession()) return;
 
+    // VALIDATE BATCH ARRAY
+
     if (batches.length === 0) {
 
         showMessage(
@@ -1179,6 +1582,50 @@ async function submitTransfer() {
         return;
 
     }
+
+
+    // ======================================
+    // VALIDATE ITEM CATALOG BEFORE SUBMISSION
+    // ======================================
+
+    const invalidBatch = batches.some(batch => {
+
+        if (!Object.hasOwn(itemCatalog, batch.itemname)) {
+
+            return true;
+
+        }
+
+        const item = itemCatalog[batch.itemname];
+
+        return (
+
+            batch.itemtype !== item.type ||
+
+            batch.unit !== item.unit
+
+        );
+
+    });
+
+    if (invalidBatch) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'One or more batches contain invalid item information.'
+
+        );
+
+        return;
+
+    }
+
+
+    // ======================================
+    // PREVENT EXPIRED BATCH SUBMISSION
+    // ======================================
 
     const expiredBatch = batches.some(batch =>
 
@@ -1200,11 +1647,21 @@ async function submitTransfer() {
 
     }
 
+
+    // ======================================
+    // CONFIRM TRANSFER
+    // ======================================
+
     if (!confirm('Submit this transfer to Hub Durian Tunggal?')) {
 
         return;
 
     }
+
+
+    // ======================================
+    // PREPARE TRANSFER DATA
+    // ======================================
 
     const transferData = {
 
@@ -1226,11 +1683,18 @@ async function submitTransfer() {
 
     renderBatches();
 
+
+    // ======================================
+    // SUBMIT TO BACKEND
+    // ======================================
+
     try {
 
         const response = await fetch(API, {
 
             method: 'POST',
+
+            credentials: 'same-origin',
 
             headers: {
 
@@ -1280,15 +1744,33 @@ async function submitTransfer() {
 
             '';
 
+
+        // ======================================
+        // FORMAT TRANSFER ID
+        // ======================================
+
+        const formattedTransferID = transferID
+
+            ? 'TR-' + String(transferID).padStart(3, '0')
+
+            : '';
+
+
+        // ======================================
+        // CLEAR SUCCESSFUL TRANSFER
+        // ======================================
+
         batches = [];
 
         renderBatches();
+
+        $('batchForm').reset();
 
         showMessage(
 
             'transferMessage',
 
-            `Transfer ${transferID} submitted successfully!`,
+            `Transfer ${formattedTransferID} submitted successfully!`,
 
             'success'
 
@@ -1312,7 +1794,9 @@ async function submitTransfer() {
 
         $('clearAllButton').disabled = false;
 
-        $('submitButton').textContent = 'Submit Transfer';
+        $('submitButton').textContent =
+
+            'Submit Transfer';
 
         renderBatches();
 
@@ -1337,6 +1821,8 @@ function logout() {
 // ======================================
 
 checkSession();
+
+updateItemInformation();
 
 renderBatches();
 

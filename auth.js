@@ -240,37 +240,44 @@ router.post('/login', async (req, res) => {
             });
 
         }
-            await new Promise((resolve, reject) => {
-                req.session.regenerate(error => {
-                    if (error) return reject(error);
-                    resolve();
-                });
-            });
+// 9. Regenerate session after successful staff login
+await new Promise((resolve, reject) => {
+    req.session.regenerate(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
 
-        // 9. Successful login
-        return res.status(200).json({
+// 10. Store authenticated staff session
+req.session.user = {
+    staffID: staff.StaffID,
+    fullName: staff.FullName,
+    role: staff.Role,
+    branchID: staff.BranchID
+};
 
-            success: true,
+// 11. Save session before returning response
+await new Promise((resolve, reject) => {
+    req.session.save(error => {
+        if (error) return reject(error);
+        resolve();
+    });
+});
 
-            message: 'Login successful!',
+// 12. Successful login
+return res.status(200).json({
+    success: true,
+    message: 'Login successful!',
 
-            user: {
-
-                staffID: staff.StaffID,
-
-                fullName: staff.FullName,
-
-                username: staff.Username,
-
-                phoneNumber: staff.PhoneNumber,
-
-                role: staff.Role,
-
-                branchID: staff.BranchID
-
-            }
-
-        });
+    user: {
+        staffID: staff.StaffID,
+        fullName: staff.FullName,
+        username: staff.Username,
+        phoneNumber: staff.PhoneNumber,
+        role: staff.Role,
+        branchID: staff.BranchID
+    }
+});
 
     }
 

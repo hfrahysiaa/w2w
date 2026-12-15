@@ -9,7 +9,7 @@ const { poolPromise } = require('./db');
 
 const coffeeListingRoutes = require('./pages/api/hub/Coffee_Listing');
 const branchTransferRoutes = require('./pages/api/branch/Branch_Transfer');
-
+const branchProfileRoutes = require('./pages/api/branch/Branch_Profile');
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
@@ -52,18 +52,30 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // API Routes
 
-// Routes
 
+
+// Authentication
 app.use('/api/auth', authRoutes);
+
+// Quality Check
 app.use('/api/quality-check', qualityCheckRoutes);
+
+// Surplus Food
 app.use('/api/food-listing', foodListingRoutes);
-app.use('/api/module5/tracking', trackingRoutes);
-app.use('/api/module5/analytics', analyticsRoutes);
-app.use('/api/receiver/dashboard', receiverDashboardRoutes);
-app.use('/api/receiver/food',receiverFoodRoutes);
-app.use('/api/receiver/claims', claimsRoutes);
+
+// Module 1 - Coffee Waste and Branch Transfer
 app.use('/api/hub/coffee-listing', coffeeListingRoutes);
 app.use('/api/branch/transfer', branchTransferRoutes);
+app.use('/api/branch/profile', branchProfileRoutes);
+
+// Module 3 - Receiver
+app.use('/api/receiver/dashboard', receiverDashboardRoutes);
+app.use('/api/receiver/food', receiverFoodRoutes);
+app.use('/api/receiver/claims', claimsRoutes);
+
+// Module 5 - Waste Tracking and Analytics
+app.use('/api/module5/tracking', trackingRoutes);
+app.use('/api/module5/analytics', analyticsRoutes);
 
 
 

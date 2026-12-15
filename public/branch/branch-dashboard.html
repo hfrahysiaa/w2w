@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Branch Dashboard | Waste2Worth</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -18,7 +21,9 @@
             color: #243d34;
         }
 
-        /* SIDEBAR */
+        /* =====================================
+           SIDEBAR
+        ===================================== */
 
         .sidebar {
             width: 250px;
@@ -51,17 +56,36 @@
             background: #e7f2ec;
             padding: 16px;
             border-radius: 12px;
+            text-decoration: none;
+            color: #243d34;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .staff-profile:hover {
+            background: #d4e8dc;
+            cursor: pointer;
         }
 
         .staff-profile strong {
             display: block;
             font-size: 14px;
+            overflow-wrap: anywhere;
         }
 
         .staff-profile small {
             display: block;
             color: #788c81;
             margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .profile-arrow {
+            font-size: 24px;
+            color: #155c48;
+            margin-left: 10px;
         }
 
         .menu-title {
@@ -95,7 +119,9 @@
             font-size: 13px;
         }
 
-        /* MAIN CONTENT */
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
 
         .main {
             margin-left: 250px;
@@ -148,7 +174,9 @@
             line-height: 1.6;
         }
 
-        /* STATISTICS */
+        /* =====================================
+           STATISTIC CARDS
+        ===================================== */
 
         .stats-grid {
             display: grid;
@@ -181,7 +209,9 @@
             color: #94a098;
         }
 
-        /* CONTENT PANELS */
+        /* =====================================
+           CONTENT PANELS
+        ===================================== */
 
         .panel {
             background: #ffffff;
@@ -223,7 +253,261 @@
             color: #155c48;
         }
 
-        /* FILTERS */
+        .btn-secondary:hover {
+            background: #d4e8dc;
+        }
+
+        /* =====================================
+           MONTHLY ANALYSIS
+        ===================================== */
+
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .analysis-header h2 {
+            margin-bottom: 8px;
+        }
+
+        .month-filter {
+            min-width: 190px;
+        }
+
+        .monthly-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .monthly-card {
+            background: #f4f8f4;
+            border: 1px solid #dfe7df;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .monthly-card span {
+            display: block;
+            font-size: 12px;
+            color: #788c81;
+            margin-bottom: 10px;
+        }
+
+        .monthly-card strong {
+            font-size: 26px;
+            color: #155c48;
+        }
+
+        /* =====================================
+           BAR CHARTS
+        ===================================== */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid #dfe7df;
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+            color: #243d34;
+        }
+
+        .chart-toggle {
+            display: inline-flex;
+            background: #edf3ee;
+            padding: 4px;
+            border-radius: 8px;
+            gap: 4px;
+        }
+
+        .chart-toggle button {
+            border: none;
+            background: transparent;
+            color: #788c81;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chart-toggle button:hover {
+            background: #dcebe2;
+            color: #155c48;
+        }
+
+        .chart-toggle button.active {
+            background: #155c48;
+            color: white;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #788c81;
+            margin: 15px 0;
+        }
+
+        .legend-color {
+            width: 25px;
+            height: 10px;
+            border-radius: 2px;
+            background: #155c48;
+        }
+
+        .legend-color.brown {
+            background: #79583d;
+        }
+
+        .chart-scroll {
+            overflow-x: auto;
+            padding-top: 5px;
+        }
+
+        .chart-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-area.month-view {
+            min-width: 430px;
+        }
+
+        .chart-body {
+            display: flex;
+            height: 220px;
+        }
+
+        /* Y AXIS */
+
+        .y-axis {
+            width: 32px;
+            flex-shrink: 0;
+            position: relative;
+            font-size: 11px;
+            color: #788c81;
+        }
+
+        .y-axis span {
+            position: absolute;
+            right: 8px;
+            transform: translateY(50%);
+        }
+
+        /* CHART BARS */
+
+        .chart-bars {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: stretch;
+            gap: 5px;
+            padding: 0 8px;
+            border-left: 1px solid #dfe7df;
+            border-bottom: 1px solid #dfe7df;
+            border-top: 1px solid #e9eee9;
+
+            background: repeating-linear-gradient(
+                to top,
+                transparent 0%,
+                transparent calc(25% - 1px),
+                #e9eee9 calc(25% - 1px),
+                #e9eee9 25%
+            );
+        }
+
+        .bar-group {
+            flex: 1;
+            height: 100%;
+            min-width: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .bar {
+            width: 72%;
+            max-width: 65px;
+            background: #155c48;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: height 0.3s ease;
+        }
+
+        .bar.brown {
+            background: #79583d;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: bold;
+            color: #52695c;
+            white-space: nowrap;
+        }
+
+        /* X AXIS */
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-around;
+            gap: 5px;
+            padding: 12px 8px 0;
+            margin-left: 32px;
+        }
+
+        .chart-labels span {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 11px;
+            color: #788c81;
+        }
+
+        .chart-message {
+            text-align: center;
+            font-size: 12px;
+            color: #94a098;
+            margin-top: 18px;
+        }
+
+        /* =====================================
+           FILTERS
+        ===================================== */
 
         .filters {
             display: grid;
@@ -247,9 +531,18 @@
             border-radius: 8px;
             font-size: 14px;
             background: white;
+            color: #243d34;
         }
 
-        /* TRANSFER TABLE */
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #155c48;
+        }
+
+        /* =====================================
+           TRANSFER HISTORY
+        ===================================== */
 
         .table-container {
             overflow-x: auto;
@@ -278,6 +571,43 @@
         tr:hover td {
             background: #f8faf7;
         }
+
+        /* =====================================
+           CLICKABLE TRANSFER HISTORY
+        ===================================== */
+
+        .clickable-transfer {
+            cursor: pointer;
+        }
+
+        .clickable-transfer td {
+            transition: background 0.2s ease;
+        }
+
+        .clickable-transfer:hover td {
+            background: #e7f2ec;
+        }
+
+        .transfer-link {
+            color: #155c48;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .transfer-link:hover {
+            text-decoration: underline;
+        }
+
+        .transfer-link:focus-visible {
+            outline: 2px solid #155c48;
+            outline-offset: 4px;
+            border-radius: 2px;
+        }
+
+        /* =====================================
+           TRANSFER STATUS
+        ===================================== */
 
         .status {
             display: inline-block;
@@ -323,15 +653,24 @@
             color: #b42318;
         }
 
-        /* RESPONSIVE DESIGN */
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
 
         @media (max-width: 1100px) {
+
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
         }
 
         @media (max-width: 700px) {
+
             .sidebar {
                 width: 100%;
                 height: auto;
@@ -344,56 +683,122 @@
             }
 
             .stats-grid,
-            .filters {
+            .filters,
+            .monthly-summary {
                 grid-template-columns: 1fr;
             }
 
-            .topbar {
+            .topbar,
+            .analysis-header {
                 flex-wrap: wrap;
                 gap: 15px;
             }
+
+            .month-filter {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .back-home {
+                margin-top: 20px;
+            }
+
         }
+
     </style>
+
 </head>
 
 <body>
 
-    <!-- SIDEBAR -->
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
 
     <aside class="sidebar">
 
         <div>
+
             <h2 class="logo">Waste2Worth</h2>
-            <div class="tagline">GIVING WASTE A PURPOSE</div>
+
+            <div class="tagline">
+                GIVING WASTE A PURPOSE
+            </div>
+
         </div>
 
-        <div class="staff-profile">
-            <strong id="staffName">Branch Staff</strong>
-            <small id="staffBranch">Branch Staff Workspace</small>
+        <!-- CLICKABLE STAFF PROFILE -->
+
+        <a href="branch-profile.html"
+           class="staff-profile">
+
+            <div>
+
+                <strong id="staffName">
+                    Branch Staff
+                </strong>
+
+                <small id="staffRole">
+                    Branch Staff
+                </small>
+
+                <small id="staffBranch">
+                    Branch Staff Workspace
+                </small>
+
+            </div>
+
+            <span class="profile-arrow">›</span>
+
+        </a>
+
+        <!-- NAVIGATION MENU -->
+
+        <div class="menu-title">
+            MAIN MENU
         </div>
 
-        <div class="menu-title">MAIN MENU</div>
+        <a href="branch-profile.html"
+           class="nav-link">
 
-        <a href="branch-dashboard.html" class="nav-link active">
-            🏠 Dashboard
+            My Profile
+
         </a>
 
-        <a href="branch-transfer.html" class="nav-link">
-            🚚 Branch Transfer
+        <a href="branch-dashboard.html"
+           class="nav-link active"
+           aria-current="page">
+
+            Dashboard
+
         </a>
 
-        <a href="/index.html" class="back-home">
+        <a href="branch-transfer.html"
+           class="nav-link">
+
+            Branch Transfer
+
+        </a>
+
+        <a href="/index.html"
+           class="back-home">
+
             ← Back to Homepage
+
         </a>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
 
     <main class="main">
 
         <div class="topbar">
+
             <div>
+
                 <div class="workspace">
                     Waste2Worth Management
                 </div>
@@ -401,105 +806,398 @@
                 <div class="workspace-subtitle">
                     Branch Staff Workspace
                 </div>
+
             </div>
 
-            <div class="database-badge" id="databaseBadge">
+            <div class="database-badge"
+                 id="databaseBadge">
+
                 CONNECTING
+
             </div>
+
         </div>
 
         <h1>Branch Dashboard</h1>
 
         <p class="subtitle" id="welcomeMessage">
-            Manage surplus food and coffee waste transfers to the hub.
+
+            Manage surplus food and coffee waste transfers
+            to the hub.
+
         </p>
 
-        <!-- STATISTIC CARDS -->
+        <!-- =====================================
+             STATISTIC CARDS
+        ====================================== -->
 
         <section class="stats-grid">
 
             <div class="stat-card">
-                <div class="stat-label">Total Transfers</div>
 
-                <div class="stat-number" id="totalTransfers">—</div>
+                <div class="stat-label">
+                    Total Transfers
+                </div>
+
+                <div class="stat-number"
+                     id="totalTransfers">
+                    —
+                </div>
 
                 <div class="stat-description">
                     All branch transfers
                 </div>
+
             </div>
 
             <div class="stat-card">
-                <div class="stat-label">Pending Transfers</div>
 
-                <div class="stat-number" id="pendingTransfers">—</div>
+                <div class="stat-label">
+                    Pending Transfers
+                </div>
+
+                <div class="stat-number"
+                     id="pendingTransfers">
+                    —
+                </div>
 
                 <div class="stat-description">
                     Awaiting hub reception
                 </div>
+
             </div>
 
             <div class="stat-card">
-                <div class="stat-label">Received Transfers</div>
 
-                <div class="stat-number" id="receivedTransfers">—</div>
+                <div class="stat-label">
+                    Received Transfers
+                </div>
+
+                <div class="stat-number"
+                     id="receivedTransfers">
+                    —
+                </div>
 
                 <div class="stat-description">
                     Fully received by the hub
                 </div>
+
             </div>
 
             <div class="stat-card">
-                <div class="stat-label">Total Batches</div>
 
-                <div class="stat-number" id="totalBatches">—</div>
+                <div class="stat-label">
+                    Total Batches
+                </div>
+
+                <div class="stat-number"
+                     id="totalBatches">
+                    —
+                </div>
 
                 <div class="stat-description">
                     Food and coffee waste batches
                 </div>
+
             </div>
 
         </section>
 
-        <!-- QUICK ACTIONS -->
+        <!-- =====================================
+             QUICK ACTIONS
+        ====================================== -->
 
         <section class="panel">
 
             <h2>Quick Actions</h2>
 
             <p class="subtitle">
-                Create a new transfer or refresh your transfer records.
+                Create a new transfer or refresh your
+                transfer records.
             </p>
 
             <div class="button-group">
 
                 <a href="branch-transfer.html"
                    class="btn btn-primary">
+
                     + Create Branch Transfer
+
                 </a>
 
-                <button class="btn btn-secondary"
+                <button type="button"
+                        class="btn btn-secondary"
                         id="refreshButton">
-                    ↻ Refresh Dashboard
+
+                    Refresh Dashboard
+
                 </button>
 
             </div>
 
         </section>
 
-        <!-- TRANSFER HISTORY -->
+        <!-- =====================================
+             MONTHLY TRANSFER ANALYSIS
+        ====================================== -->
+
+        <section class="panel">
+
+            <div class="analysis-header">
+
+                <div>
+
+                    <h2>Monthly Transfer Analysis</h2>
+
+                    <p class="subtitle">
+
+                        Monitor your branch transfer
+                        performance by month.
+
+                    </p>
+
+                </div>
+
+                <div class="month-filter">
+
+                    <label for="monthFilter">
+                        Select Month
+                    </label>
+
+                    <input type="month"
+                           id="monthFilter"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="monthly-summary">
+
+                <div class="monthly-card">
+
+                    <span>Monthly Transfers</span>
+
+                    <strong id="monthlyTransfers">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="monthly-card">
+
+                    <span>Monthly Batches</span>
+
+                    <strong id="monthlyBatches">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="monthly-card">
+
+                    <span>Received Rate</span>
+
+                    <strong id="receivedRate">
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             MONTHLY AND WEEKLY CHARTS
+        ====================================== -->
+
+        <section class="charts-grid">
+
+            <!-- TOTAL TRANSFERS CHART -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <h3 class="chart-title"
+                        id="transferChartTitle">
+
+                        Monthly Total Transfers
+
+                    </h3>
+
+                    <div class="chart-toggle">
+
+                        <button type="button"
+                                id="transferMonthBtn"
+                                class="active"
+                                aria-pressed="true">
+
+                            Month
+
+                        </button>
+
+                        <button type="button"
+                                id="transferWeekBtn"
+                                aria-pressed="false">
+
+                            Week
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-legend">
+
+                    <span class="legend-color"></span>
+
+                    Branch Transfers
+
+                </div>
+
+                <div class="chart-scroll">
+
+                    <div class="chart-area month-view"
+                         id="transferChartArea">
+
+                        <div class="chart-body">
+
+                            <div class="y-axis"
+                                 id="transferYAxis">
+                            </div>
+
+                            <div class="chart-bars"
+                                 id="transferChart">
+                            </div>
+
+                        </div>
+
+                        <div class="chart-labels"
+                             id="transferChartLabels">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="chart-message"
+                   id="transferChartMessage"
+                   aria-live="polite">
+
+                    Waiting for transfer records.
+
+                </p>
+
+            </div>
+
+            <!-- TOTAL BATCHES CHART -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <h3 class="chart-title"
+                        id="batchChartTitle">
+
+                        Monthly Total Batches
+
+                    </h3>
+
+                    <div class="chart-toggle">
+
+                        <button type="button"
+                                id="batchMonthBtn"
+                                class="active"
+                                aria-pressed="true">
+
+                            Month
+
+                        </button>
+
+                        <button type="button"
+                                id="batchWeekBtn"
+                                aria-pressed="false">
+
+                            Week
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-legend">
+
+                    <span class="legend-color brown"></span>
+
+                    Food and Coffee Waste Batches
+
+                </div>
+
+                <div class="chart-scroll">
+
+                    <div class="chart-area month-view"
+                         id="batchChartArea">
+
+                        <div class="chart-body">
+
+                            <div class="y-axis"
+                                 id="batchYAxis">
+                            </div>
+
+                            <div class="chart-bars"
+                                 id="batchChart">
+                            </div>
+
+                        </div>
+
+                        <div class="chart-labels"
+                             id="batchChartLabels">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="chart-message"
+                   id="batchChartMessage"
+                   aria-live="polite">
+
+                    Waiting for batch records.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             TRANSFER HISTORY
+        ====================================== -->
 
         <section class="panel">
 
             <h2>Transfer History</h2>
 
             <p class="subtitle">
-                View and monitor transfers sent from your branch
-                to Hub Durian Tunggal.
+
+                View and monitor transfers sent from your
+                branch to Hub Durian Tunggal.
+
+                Click any transfer record to view its details
+                in a new tab.
+
             </p>
+
+            <!-- SEARCH AND FILTER -->
 
             <div class="filters">
 
                 <div>
+
                     <label for="searchInput">
                         Search Transfer
                     </label>
@@ -507,80 +1205,151 @@
                     <input type="text"
                            id="searchInput"
                            placeholder="Search transfer ID...">
+
                 </div>
 
                 <div>
+
                     <label for="statusFilter">
                         Filter Transfer Status
                     </label>
 
                     <select id="statusFilter">
-                        <option value="">All Statuses</option>
-                        <option value="sent">Sent</option>
-                        <option value="received">Received</option>
-                        <option value="partial">Partially Received</option>
-                        <option value="rejected">Rejected</option>
+
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                        <option value="sent">
+                            Sent
+                        </option>
+
+                        <option value="pending">
+                            Pending
+                        </option>
+
+                        <option value="received">
+                            Received
+                        </option>
+
+                        <option value="partial">
+                            Partially Received
+                        </option>
+
+                        <option value="rejected">
+                            Rejected
+                        </option>
+
                     </select>
+
                 </div>
 
             </div>
 
+            <!-- TRANSFER TABLE -->
+
             <div class="table-container">
 
                 <table>
+
                     <thead>
+
                         <tr>
+
                             <th>Transfer ID</th>
                             <th>Source Branch</th>
                             <th>Destination</th>
                             <th>Sent Date & Time</th>
                             <th>Total Batches</th>
                             <th>Status</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody id="transferTable">
+
+                        <tr>
+
+                            <td colspan="6">
+                                Loading transfer records...
+                            </td>
+
+                        </tr>
+
                     </tbody>
+
                 </table>
 
             </div>
 
-            <div class="message" id="tableMessage">
+            <div class="message"
+                 id="tableMessage"
+                 role="status">
+
                 Loading branch transfers...
+
             </div>
 
         </section>
 
     </main>
 
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
     <script>
 
         // =====================================
-        // CONFIGURATION
+        // API CONFIGURATION
         // =====================================
 
         const API_URL = '/api/branch/transfer';
 
+        const PROFILE_API = '/api/branch/profile';
+
         let branchTransfers = [];
+
         let currentUser = null;
+
         let currentBranchID = '';
 
+        let transferDataLoaded = false;
+
+        let transferChartMode = 'month';
+
+        let batchChartMode = 'month';
+
+        const monthLabels = [
+            'Jan', 'Feb', 'Mar', 'Apr',
+            'May', 'Jun', 'Jul', 'Aug',
+            'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+
+        // =====================================
+        // BRANCH INFORMATION
+        // =====================================
+
         const branchNames = {
+
             '01': 'Hub Durian Tunggal',
             '02': 'Ayer Keroh',
             '03': 'Merlimau',
             '04': 'Jasin'
-        };
 
+        };
 
         // =====================================
         // HELPER FUNCTIONS
         // =====================================
 
         function normalize(value) {
+
             return String(value ?? '')
                 .trim()
                 .toLowerCase();
+
         }
 
         function normalizeBranchID(value) {
@@ -592,6 +1361,7 @@
             return /^\d+$/.test(id)
                 ? id.padStart(2, '0')
                 : id;
+
         }
 
         function capitalize(value) {
@@ -600,6 +1370,24 @@
                 /\b\w/g,
                 char => char.toUpperCase()
             );
+
+        }
+
+        function setText(id, value) {
+
+            document.getElementById(id)
+                .textContent = value;
+
+        }
+
+        function getBatchCount(transfer) {
+
+            const count = Number(transfer.total_batches);
+
+            return Number.isFinite(count) && count >= 0
+                ? count
+                : 0;
+
         }
 
         function formatDate(value) {
@@ -613,38 +1401,150 @@
             }
 
             return date.toLocaleString('en-MY', {
+
                 timeZone: 'Asia/Kuala_Lumpur',
                 day: '2-digit',
                 month: 'short',
                 year: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit'
+
             });
+
         }
+
+        // =====================================
+        // MALAYSIA DATE INFORMATION
+        // =====================================
+
+        function getMalaysiaDateParts(value) {
+
+            if (!value) return null;
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return null;
+            }
+
+            const formatter = new Intl.DateTimeFormat(
+
+                'en-GB',
+
+                {
+                    timeZone: 'Asia/Kuala_Lumpur',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }
+
+            );
+
+            const parts = formatter.formatToParts(date);
+
+            const result = {};
+
+            parts.forEach(part => {
+
+                if (part.type !== 'literal') {
+
+                    result[part.type] = part.value;
+
+                }
+
+            });
+
+            return {
+
+                year: result.year,
+                month: result.month,
+                day: Number(result.day)
+
+            };
+
+        }
+
+        function setDefaultMonth() {
+
+            const today = getMalaysiaDateParts(new Date());
+
+            document.getElementById('monthFilter').value =
+                `${today.year}-${today.month}`;
+
+        }
+
+        // =====================================
+        // TRANSFER STATUS
+        // =====================================
 
         function getStatusClass(status) {
 
             const value = normalize(status);
 
             if (value === 'sent' || value === 'pending') {
+
                 return 'status-sent';
+
             }
 
             if (value === 'received') {
+
                 return 'status-received';
+
             }
 
             if (value.includes('partial')) {
+
                 return 'status-partial';
+
             }
 
             if (value === 'rejected') {
+
                 return 'status-rejected';
+
             }
 
             return 'status-other';
+
         }
 
+        // =====================================
+        // DISPLAY STAFF INFORMATION
+        // =====================================
+
+        function displayStaffProfile(user) {
+
+            const staffName =
+
+                user.fullName ??
+                user.FullName ??
+                user.name ??
+                user.username ??
+                'Branch Staff';
+
+            const branchName =
+
+                user.branchName ??
+                user.branchname ??
+                branchNames[currentBranchID] ??
+                `Branch ${currentBranchID}`;
+
+            setText('staffName', staffName);
+
+            setText('staffRole', 'Branch Staff');
+
+            setText('staffBranch', capitalize(branchName));
+
+            setText(
+
+                'welcomeMessage',
+
+                `Welcome back, ${staffName}. Manage transfers from ${capitalize(branchName)} to Hub Durian Tunggal.`
+
+            );
+
+        }
 
         // =====================================
         // GET LOGGED-IN STAFF
@@ -657,18 +1557,17 @@
                 const storedUser =
                     sessionStorage.getItem('w2wUser');
 
-                if (!storedUser) {
-                    return false;
-                }
+                if (!storedUser) return false;
 
                 currentUser = JSON.parse(storedUser);
 
-                if (!currentUser) {
-                    return false;
-                }
+                if (!currentUser) return false;
 
                 const role = normalize(
-                    currentUser.role ?? currentUser.Role
+
+                    currentUser.role ??
+                    currentUser.Role
+
                 ).replace(/\s+/g, '');
 
                 if (role !== 'branchstaff') {
@@ -676,42 +1575,26 @@
                 }
 
                 const staffID =
+
                     currentUser.staffID ??
                     currentUser.staffId ??
                     currentUser.StaffID ??
                     currentUser.staffid;
 
                 currentBranchID = normalizeBranchID(
+
                     currentUser.branchID ??
                     currentUser.branchId ??
                     currentUser.BranchID ??
                     currentUser.branchid
+
                 );
 
                 if (!staffID || !currentBranchID) {
                     return false;
                 }
 
-                const staffName =
-                    currentUser.fullName ??
-                    currentUser.FullName ??
-                    currentUser.name ??
-                    currentUser.username ??
-                    'Branch Staff';
-
-                const branchName =
-                    branchNames[currentBranchID] ??
-                    `Branch ${currentBranchID}`;
-
-                document.getElementById('staffName')
-                    .textContent = staffName;
-
-                document.getElementById('staffBranch')
-                    .textContent = branchName;
-
-                document.getElementById('welcomeMessage')
-                    .textContent =
-                    `Welcome back, ${staffName}. Manage transfers from ${branchName} to Hub Durian Tunggal.`;
+                displayStaffProfile(currentUser);
 
                 return true;
 
@@ -720,9 +1603,92 @@
                 console.error('Staff profile error:', error);
 
                 return false;
+
             }
+
         }
 
+        // =====================================
+        // GET LIVE STAFF PROFILE
+        // =====================================
+
+        async function refreshStaffProfile() {
+
+            try {
+
+                const response = await fetch(PROFILE_API, {
+
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+
+                });
+
+                if (!response.ok) return false;
+
+                const result = await response.json();
+
+                if (result.success === false) {
+                    return false;
+                }
+
+                const profile =
+
+                    result.data ??
+                    result.profile ??
+                    result.user ??
+                    result;
+
+                if (!profile || typeof profile !== 'object') {
+                    return false;
+                }
+
+                const role = normalize(
+
+                    profile.role ?? profile.Role
+
+                ).replace(/\s+/g, '');
+
+                if (role !== 'branchstaff') {
+                    return false;
+                }
+
+                const staffID =
+
+                    profile.staffID ??
+                    profile.staffId ??
+                    profile.StaffID ??
+                    profile.staffid;
+
+                const branchID = normalizeBranchID(
+
+                    profile.branchID ??
+                    profile.branchId ??
+                    profile.branchid ??
+                    profile.BranchID
+
+                );
+
+                if (!staffID || !branchID) {
+                    return false;
+                }
+
+                currentUser = profile;
+
+                currentBranchID = branchID;
+
+                displayStaffProfile(profile);
+
+                return true;
+
+            } catch (error) {
+
+                console.error('Live profile error:', error);
+
+                return false;
+
+            }
+
+        }
 
         // =====================================
         // FETCH BRANCH TRANSFERS
@@ -736,54 +1702,93 @@
             const badge =
                 document.getElementById('databaseBadge');
 
+            const refreshButton =
+                document.getElementById('refreshButton');
+
+            refreshButton.disabled = true;
+
             message.classList.remove('error');
 
-            if (!loadStaffProfile()) {
+            transferDataLoaded = false;
 
-                branchTransfers = [];
+            branchTransfers = [];
 
-                resetStatistics();
-                renderTransfers([]);
+            resetStatistics();
 
-                badge.textContent = 'LOGIN REQUIRED';
+            resetMonthlyAnalysis();
 
-                message.textContent =
-                    'Please log in as Branch Staff with an assigned branch.';
+            renderTransfers([]);
 
-                message.classList.add('error');
+            loadStaffProfile();
 
-                return;
-            }
+            badge.textContent = 'CONNECTING';
+
+            message.textContent = 'Verifying staff profile...';
 
             try {
 
-                badge.textContent = 'CONNECTING';
+                const authenticated = await refreshStaffProfile();
 
-                message.textContent =
-                    'Loading branch transfers...';
+                if (!authenticated) {
+
+                    currentUser = null;
+
+                    currentBranchID = '';
+
+                    setText('staffName', 'Branch Staff');
+
+                    setText('staffBranch', 'Branch Staff Workspace');
+
+                    setText(
+
+                        'welcomeMessage',
+
+                        'Manage surplus food and coffee waste transfers to the hub.'
+
+                    );
+
+                    badge.textContent = 'PROFILE UNAVAILABLE';
+
+                    message.textContent =
+
+                        'Please log in as Branch Staff. If you are already logged in, check the profile API and database connections.';
+
+                    message.classList.add('error');
+
+                    return;
+
+                }
+
+                message.textContent = 'Loading branch transfers...';
 
                 const response = await fetch(API_URL, {
+
                     credentials: 'same-origin',
                     cache: 'no-store'
+
                 });
 
                 if (!response.ok) {
-                    throw new Error(
-                        `HTTP ${response.status}`
-                    );
+
+                    throw new Error(`HTTP ${response.status}`);
+
                 }
 
                 const result = await response.json();
 
                 const transfers = Array.isArray(result)
+
                     ? result
+
                     : result.data;
 
                 if (!Array.isArray(transfers)) {
+
                     throw new Error('Invalid API response');
+
                 }
 
-                // Display only the assigned branch.
+                // DISPLAY ONLY ASSIGNED BRANCH
 
                 branchTransfers = transfers.filter(transfer =>
 
@@ -792,7 +1797,11 @@
 
                 );
 
+                transferDataLoaded = true;
+
                 updateStatistics();
+
+                updateMonthlyAnalysis();
 
                 filterTransfers();
 
@@ -804,45 +1813,61 @@
 
                 branchTransfers = [];
 
+                transferDataLoaded = false;
+
                 resetStatistics();
+
+                resetMonthlyAnalysis();
 
                 renderTransfers([]);
 
                 badge.textContent = 'CONNECTION ERROR';
 
                 message.textContent =
+
                     'Unable to retrieve branch transfers.';
 
                 message.classList.add('error');
+
+            } finally {
+
+                refreshButton.disabled = false;
+
             }
+
         }
 
-
         // =====================================
-        // DASHBOARD STATISTICS
+        // RESET DASHBOARD STATISTICS
         // =====================================
 
         function resetStatistics() {
 
             [
+
                 'totalTransfers',
                 'pendingTransfers',
                 'receivedTransfers',
                 'totalBatches'
+
             ].forEach(id => {
 
-                document.getElementById(id)
-                    .textContent = '—';
+                setText(id, '—');
 
             });
+
         }
+
+        // =====================================
+        // UPDATE DASHBOARD STATISTICS
+        // =====================================
 
         function updateStatistics() {
 
-            const totalTransfers =
-                branchTransfers.length;
+            const totalTransfers = branchTransfers.length;
 
             const pendingTransfers =
+
                 branchTransfers.filter(transfer => {
 
                     const status =
@@ -854,6 +1879,7 @@
                 }).length;
 
             const receivedTransfers =
+
                 branchTransfers.filter(transfer =>
 
                     normalize(transfer.transferstatus)
@@ -862,26 +1888,625 @@
                 ).length;
 
             const totalBatches =
-                branchTransfers.reduce((total, transfer) =>
 
-                    total + (Number(transfer.total_batches) || 0),
+                branchTransfers.reduce(
+
+                    (total, transfer) =>
+                        total + getBatchCount(transfer),
 
                     0
+
                 );
 
-            document.getElementById('totalTransfers')
-                .textContent = totalTransfers;
+            setText('totalTransfers', totalTransfers);
 
-            document.getElementById('pendingTransfers')
-                .textContent = pendingTransfers;
+            setText('pendingTransfers', pendingTransfers);
 
-            document.getElementById('receivedTransfers')
-                .textContent = receivedTransfers;
+            setText('receivedTransfers', receivedTransfers);
 
-            document.getElementById('totalBatches')
-                .textContent = totalBatches;
+            setText('totalBatches', totalBatches);
+
         }
 
+        // =====================================
+        // GET SELECTED MONTH AND YEAR
+        // =====================================
+
+        function getSelectedPeriod() {
+
+            const selectedMonth =
+                document.getElementById('monthFilter').value;
+
+            if (!selectedMonth) return null;
+
+            const [year, month] = selectedMonth.split('-');
+
+            const daysInMonth = new Date(
+
+                Number(year),
+                Number(month),
+                0
+
+            ).getDate();
+
+            return {
+
+                year,
+                month,
+                weekCount: Math.ceil(daysInMonth / 7)
+
+            };
+
+        }
+
+        // =====================================
+        // RESET MONTHLY ANALYSIS
+        // =====================================
+
+        function resetMonthlyAnalysis() {
+
+            setText('monthlyTransfers', '—');
+
+            setText('monthlyBatches', '—');
+
+            setText('receivedRate', '—');
+
+            updateCharts();
+
+        }
+
+        // =====================================
+        // UPDATE MONTHLY SUMMARY
+        // =====================================
+
+        function updateMonthlyAnalysis() {
+
+            const period = getSelectedPeriod();
+
+            if (!transferDataLoaded || !period) {
+
+                resetMonthlyAnalysis();
+
+                return;
+
+            }
+
+            const monthlyTransfers =
+
+                branchTransfers.filter(transfer => {
+
+                    const date = getMalaysiaDateParts(
+                        transfer.sentdatetime
+                    );
+
+                    return date &&
+                           date.year === period.year &&
+                           date.month === period.month;
+
+                });
+
+            const totalMonthlyBatches =
+
+                monthlyTransfers.reduce(
+
+                    (total, transfer) =>
+                        total + getBatchCount(transfer),
+
+                    0
+
+                );
+
+            const monthlyReceived =
+
+                monthlyTransfers.filter(transfer =>
+
+                    normalize(transfer.transferstatus)
+                    === 'received'
+
+                ).length;
+
+            const receivedRate = monthlyTransfers.length > 0
+
+                ? (
+
+                    monthlyReceived /
+                    monthlyTransfers.length * 100
+
+                ).toFixed(1) + '%'
+
+                : '—';
+
+            setText(
+
+                'monthlyTransfers',
+
+                monthlyTransfers.length
+
+            );
+
+            setText(
+
+                'monthlyBatches',
+
+                totalMonthlyBatches
+
+            );
+
+            setText('receivedRate', receivedRate);
+
+            updateCharts();
+
+        }
+
+        // =====================================
+        // GENERATE MONTHLY OR WEEKLY DATA
+        // =====================================
+
+        function getChartData(mode, metric) {
+
+            const period = getSelectedPeriod();
+
+            if (!period) {
+
+                return {
+
+                    labels: [],
+                    values: []
+
+                };
+
+            }
+
+            const labels = mode === 'month'
+
+                ? [...monthLabels]
+
+                : Array.from(
+
+                    { length: period.weekCount },
+
+                    (_, index) => `Week ${index + 1}`
+
+                );
+
+            const values = Array(labels.length).fill(0);
+
+            branchTransfers.forEach(transfer => {
+
+                const date = getMalaysiaDateParts(
+                    transfer.sentdatetime
+                );
+
+                if (!date || date.year !== period.year) {
+
+                    return;
+
+                }
+
+                let index;
+
+                // MONTH VIEW
+                // JANUARY - DECEMBER
+
+                if (mode === 'month') {
+
+                    index = Number(date.month) - 1;
+
+                }
+
+                // WEEK VIEW
+                // WEEK 1 - WEEK 5
+
+                else {
+
+                    if (date.month !== period.month) {
+
+                        return;
+
+                    }
+
+                    index = Math.floor(
+                        (date.day - 1) / 7
+                    );
+
+                }
+
+                if (index < 0 || index >= values.length) {
+
+                    return;
+
+                }
+
+                if (metric === 'transfer') {
+
+                    values[index] += 1;
+
+                } else {
+
+                    values[index] += getBatchCount(transfer);
+
+                }
+
+            });
+
+            return {
+
+                labels,
+                values
+
+            };
+
+        }
+
+        // =====================================
+        // CREATE BAR CHART
+        // =====================================
+
+        function renderChart(
+
+            chartID,
+            labelsID,
+            yAxisID,
+            values,
+            labels,
+            color,
+            showValues
+
+        ) {
+
+            const chart =
+                document.getElementById(chartID);
+
+            const labelContainer =
+                document.getElementById(labelsID);
+
+            const yAxis =
+                document.getElementById(yAxisID);
+
+            chart.replaceChildren();
+
+            labelContainer.replaceChildren();
+
+            yAxis.replaceChildren();
+
+            // AUTOMATIC Y-AXIS SCALE
+
+            const highestValue = Math.max(...values, 0);
+
+            const maxValue = Math.max(
+
+                4,
+
+                Math.ceil(highestValue * 1.15 / 4) * 4
+
+            );
+
+            // CREATE Y-AXIS LABELS
+
+            for (let i = 0; i <= 4; i++) {
+
+                const axisLabel =
+                    document.createElement('span');
+
+                axisLabel.textContent = showValues
+
+                    ? (maxValue / 4) * i
+
+                    : '—';
+
+                axisLabel.style.bottom = `${i * 25}%`;
+
+                yAxis.appendChild(axisLabel);
+
+            }
+
+            // CREATE BARS
+
+            values.forEach((value, index) => {
+
+                const group =
+                    document.createElement('div');
+
+                group.className = 'bar-group';
+
+                const bar =
+                    document.createElement('div');
+
+                bar.className = 'bar';
+
+                if (color === 'brown') {
+
+                    bar.classList.add('brown');
+
+                }
+
+                const height = showValues
+
+                    ? (value / maxValue) * 100
+
+                    : 0;
+
+                bar.style.height = `${height}%`;
+
+                bar.title = showValues
+
+                    ? `${labels[index]}: ${value}`
+
+                    : `${labels[index]}: Data unavailable`;
+
+                const number =
+                    document.createElement('span');
+
+                number.className = 'bar-value';
+
+                number.textContent = showValues
+
+                    ? value
+
+                    : '—';
+
+                bar.appendChild(number);
+
+                group.appendChild(bar);
+
+                chart.appendChild(group);
+
+                const label =
+                    document.createElement('span');
+
+                label.textContent = labels[index];
+
+                labelContainer.appendChild(label);
+
+            });
+
+        }
+
+        // =====================================
+        // UPDATE BOTH CHARTS
+        // =====================================
+
+        function updateCharts() {
+
+            const period = getSelectedPeriod();
+
+            const dataAvailable =
+
+                transferDataLoaded && Boolean(period);
+
+            const transferData = getChartData(
+
+                transferChartMode,
+                'transfer'
+
+            );
+
+            const batchData = getChartData(
+
+                batchChartMode,
+                'batch'
+
+            );
+
+            setText(
+
+                'transferChartTitle',
+
+                transferChartMode === 'month'
+
+                    ? 'Monthly Total Transfers'
+
+                    : 'Weekly Total Transfers'
+
+            );
+
+            setText(
+
+                'batchChartTitle',
+
+                batchChartMode === 'month'
+
+                    ? 'Monthly Total Batches'
+
+                    : 'Weekly Total Batches'
+
+            );
+
+            document.getElementById('transferChartArea')
+
+                .classList.toggle(
+
+                    'month-view',
+
+                    transferChartMode === 'month'
+
+                );
+
+            document.getElementById('batchChartArea')
+
+                .classList.toggle(
+
+                    'month-view',
+
+                    batchChartMode === 'month'
+
+                );
+
+            renderChart(
+
+                'transferChart',
+
+                'transferChartLabels',
+
+                'transferYAxis',
+
+                transferData.values,
+
+                transferData.labels,
+
+                'green',
+
+                dataAvailable
+
+            );
+
+            renderChart(
+
+                'batchChart',
+
+                'batchChartLabels',
+
+                'batchYAxis',
+
+                batchData.values,
+
+                batchData.labels,
+
+                'brown',
+
+                dataAvailable
+
+            );
+
+            if (!dataAvailable) {
+
+                setText(
+
+                    'transferChartMessage',
+
+                    'Transfer data unavailable.'
+
+                );
+
+                setText(
+
+                    'batchChartMessage',
+
+                    'Batch data unavailable.'
+
+                );
+
+                return;
+
+            }
+
+            const transferTotal =
+
+                transferData.values.reduce(
+
+                    (total, value) => total + value,
+
+                    0
+
+                );
+
+            const batchTotal =
+
+                batchData.values.reduce(
+
+                    (total, value) => total + value,
+
+                    0
+
+                );
+
+            const selectedMonthName =
+
+                monthLabels[Number(period.month) - 1];
+
+            const transferPeriod = transferChartMode === 'month'
+
+                ? period.year
+
+                : `${selectedMonthName} ${period.year}`;
+
+            const batchPeriod = batchChartMode === 'month'
+
+                ? period.year
+
+                : `${selectedMonthName} ${period.year}`;
+
+            setText(
+
+                'transferChartMessage',
+
+                `${transferTotal} transfer(s) recorded in ${transferPeriod}.`
+
+            );
+
+            setText(
+
+                'batchChartMessage',
+
+                `${batchTotal} batch(es) recorded in ${batchPeriod}.`
+
+            );
+
+        }
+
+        // =====================================
+        // MONTH AND WEEK BUTTONS
+        // =====================================
+
+        function setChartMode(chart, mode) {
+
+            if (chart === 'transfer') {
+
+                transferChartMode = mode;
+
+            } else {
+
+                batchChartMode = mode;
+
+            }
+
+            const monthButton = document.getElementById(
+
+                `${chart}MonthBtn`
+
+            );
+
+            const weekButton = document.getElementById(
+
+                `${chart}WeekBtn`
+
+            );
+
+            monthButton.classList.toggle(
+
+                'active',
+
+                mode === 'month'
+
+            );
+
+            weekButton.classList.toggle(
+
+                'active',
+
+                mode === 'week'
+
+            );
+
+            monthButton.setAttribute(
+
+                'aria-pressed',
+
+                String(mode === 'month')
+
+            );
+
+            weekButton.setAttribute(
+
+                'aria-pressed',
+
+                String(mode === 'week')
+
+            );
+
+            updateCharts();
+
+        }
 
         // =====================================
         // DISPLAY TRANSFER HISTORY
@@ -889,14 +2514,20 @@
 
         function createCell(row, value) {
 
-            const cell = document.createElement('td');
+            const cell =
+                document.createElement('td');
 
             cell.textContent = value ?? '—';
 
             row.appendChild(cell);
 
             return cell;
+
         }
+
+        // =====================================
+        // CLICKABLE TRANSFER HISTORY
+        // =====================================
 
         function renderTransfers(transfers) {
 
@@ -907,44 +2538,156 @@
 
             if (transfers.length === 0) {
 
-                const row = document.createElement('tr');
-                const cell = document.createElement('td');
+                const row =
+                    document.createElement('tr');
+
+                const cell =
+                    document.createElement('td');
 
                 cell.colSpan = 6;
-                cell.textContent = 'No transfer records found.';
+
+                cell.textContent = transferDataLoaded
+
+                    ? 'No transfer records found.'
+
+                    : 'Transfer records unavailable.';
 
                 row.appendChild(cell);
+
                 table.appendChild(row);
 
                 return;
+
             }
 
             transfers.forEach(transfer => {
 
-                const row = document.createElement('tr');
+                const row =
+                    document.createElement('tr');
 
                 const transferID =
-                    'TR-' + String(transfer.transfer_id)
-                    .padStart(3, '0');
 
-                createCell(row, transferID);
+                    'TR-' +
 
-                createCell(
-                    row,
-                    capitalize(transfer.branchname)
+                    String(transfer.transfer_id)
+                        .padStart(3, '0');
+
+                // =====================================
+                // NEW: TRANSFER DETAILS LINK
+                // =====================================
+
+                const detailsURL =
+
+                    `/branch/transfer-details.html?id=${encodeURIComponent(transfer.transfer_id)}`;
+
+                // MAKE ENTIRE ROW CLICKABLE
+
+                row.classList.add('clickable-transfer');
+
+                row.title =
+                    `View details for ${transferID}`;
+
+                row.addEventListener('click', () => {
+
+                    window.open(
+
+                        detailsURL,
+
+                        '_blank',
+
+                        'noopener,noreferrer'
+
+                    );
+
+                });
+
+                // CREATE CLICKABLE TRANSFER ID
+
+                const idCell =
+                    document.createElement('td');
+
+                const transferLink =
+                    document.createElement('a');
+
+                transferLink.href = detailsURL;
+
+                transferLink.target = '_blank';
+
+                transferLink.rel = 'noopener noreferrer';
+
+                transferLink.className = 'transfer-link';
+
+                transferLink.textContent = transferID;
+
+                transferLink.title =
+                    `View ${transferID} details in a new tab`;
+
+                // PREVENT OPENING TWO TABS
+
+                transferLink.addEventListener(
+
+                    'click',
+
+                    event => {
+
+                        event.stopPropagation();
+
+                    }
+
                 );
 
-                createCell(row, 'Hub Durian Tunggal');
+                idCell.appendChild(transferLink);
+
+                row.appendChild(idCell);
+
+                // =====================================
+                // SOURCE BRANCH
+                // =====================================
 
                 createCell(
+
                     row,
+
+                    capitalize(
+
+                        transfer.branchname ??
+                        branchNames[currentBranchID]
+
+                    )
+
+                );
+
+                // DESTINATION
+
+                createCell(
+
+                    row,
+
+                    'Hub Durian Tunggal'
+
+                );
+
+                // SENT DATE AND TIME
+
+                createCell(
+
+                    row,
+
                     formatDate(transfer.sentdatetime)
+
                 );
 
+                // TOTAL BATCHES
+
                 createCell(
+
                     row,
-                    transfer.total_batches ?? 0
+
+                    getBatchCount(transfer)
+
                 );
+
+                // TRANSFER STATUS
 
                 const statusCell =
                     document.createElement('td');
@@ -953,86 +2696,177 @@
                     document.createElement('span');
 
                 statusBadge.className =
+
                     'status ' +
+
                     getStatusClass(transfer.transferstatus);
 
                 statusBadge.textContent =
-                    transfer.transferstatus ?? 'Unknown';
+
+                    transfer.transferstatus ??
+                    'Unknown';
 
                 statusCell.appendChild(statusBadge);
 
                 row.appendChild(statusCell);
 
                 table.appendChild(row);
+
             });
+
         }
 
-
         // =====================================
-        // SEARCH AND FILTER
+        // SEARCH AND FILTER TRANSFERS
         // =====================================
 
         function filterTransfers() {
 
+            if (!transferDataLoaded) return;
+
             const search = normalize(
+
                 document.getElementById('searchInput').value
+
             );
 
             const statusFilter =
+
                 document.getElementById('statusFilter').value;
 
-            const filtered = branchTransfers.filter(transfer => {
+            const filtered =
 
-                const transferID =
-                    'TR-' + String(transfer.transfer_id)
-                    .padStart(3, '0');
+                branchTransfers.filter(transfer => {
 
-                const matchesSearch =
-                    normalize(transferID).includes(search) ||
-                    String(transfer.transfer_id).includes(search);
+                    const transferID =
 
-                const status =
-                    normalize(transfer.transferstatus);
+                        'TR-' +
 
-                const matchesStatus =
-                    !statusFilter ||
-                    status === statusFilter ||
-                    (
-                        statusFilter === 'partial' &&
-                        status.includes('partial')
-                    );
+                        String(transfer.transfer_id)
+                            .padStart(3, '0');
 
-                return matchesSearch && matchesStatus;
+                    const matchesSearch =
 
-            });
+                        normalize(transferID).includes(search) ||
+
+                        String(transfer.transfer_id).includes(search);
+
+                    const status =
+                        normalize(transfer.transferstatus);
+
+                    const matchesStatus =
+
+                        !statusFilter ||
+
+                        status === statusFilter ||
+
+                        (
+
+                            statusFilter === 'partial' &&
+
+                            status.includes('partial')
+
+                        );
+
+                    return matchesSearch && matchesStatus;
+
+                });
 
             renderTransfers(filtered);
 
-            document.getElementById('tableMessage')
-                .textContent =
+            const message =
+                document.getElementById('tableMessage');
+
+            message.classList.remove('error');
+
+            message.textContent =
+
                 `Showing ${filtered.length} of ${branchTransfers.length} transfer(s).`;
+
         }
 
-
         // =====================================
-        // INITIALIZE
+        // EVENT LISTENERS
         // =====================================
 
         document.getElementById('searchInput')
+
             .addEventListener('input', filterTransfers);
 
         document.getElementById('statusFilter')
+
             .addEventListener('change', filterTransfers);
 
         document.getElementById('refreshButton')
+
             .addEventListener('click', loadTransfers);
 
+        document.getElementById('monthFilter')
+
+            .addEventListener('change', updateMonthlyAnalysis);
+
+        // TRANSFER CHART MONTH BUTTON
+
+        document.getElementById('transferMonthBtn')
+
+            .addEventListener('click', () => {
+
+                setChartMode('transfer', 'month');
+
+            });
+
+        // TRANSFER CHART WEEK BUTTON
+
+        document.getElementById('transferWeekBtn')
+
+            .addEventListener('click', () => {
+
+                setChartMode('transfer', 'week');
+
+            });
+
+        // BATCH CHART MONTH BUTTON
+
+        document.getElementById('batchMonthBtn')
+
+            .addEventListener('click', () => {
+
+                setChartMode('batch', 'month');
+
+            });
+
+        // BATCH CHART WEEK BUTTON
+
+        document.getElementById('batchWeekBtn')
+
+            .addEventListener('click', () => {
+
+                setChartMode('batch', 'week');
+
+            });
+
+        // =====================================
+        // INITIALIZE DASHBOARD
+        // =====================================
+
         document.addEventListener(
+
             'DOMContentLoaded',
-            loadTransfers
+
+            () => {
+
+                setDefaultMonth();
+
+                resetMonthlyAnalysis();
+
+                loadTransfers();
+
+            }
+
         );
 
     </script>
 
 </body>
+
 </html>
