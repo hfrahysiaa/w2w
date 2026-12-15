@@ -38,6 +38,14 @@
             color: #B42318;
         }
 
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #294E3B;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+
     </style>
 
 </head>
@@ -46,7 +54,9 @@
 
 <div class="layout">
 
+    <!-- ============================== -->
     <!-- SIDEBAR -->
+    <!-- ============================== -->
 
     <aside class="sidebar">
 
@@ -98,40 +108,41 @@
     </aside>
 
 
+    <!-- ============================== -->
     <!-- MAIN CONTENT -->
+    <!-- ============================== -->
 
     <main class="main">
 
         <div class="topbar">
 
             <div>
-
                 <b>Waste2Worth Management</b><br>
-
                 <small>Hub Staff Workspace</small>
-
             </div>
 
             <span class="tag">LIVE DATABASE</span>
 
         </div>
 
-
         <h1>Post Coffee Waste</h1>
 
         <p class="subtitle">
-            Publish coffee waste that has passed quality inspection.
+            Publish coffee waste batches that have passed quality inspection.
         </p>
-
 
         <div class="notice">
 
-            Select an eligible coffee waste Quality Check record first.
-            The approved weight will automatically follow the inspection
-            record.
+            Select an approved coffee waste batch.
+            The system will automatically retrieve batch information,
+            quality inspection results and available coffee weight.
 
         </div>
 
+
+        <!-- ============================== -->
+        <!-- LISTING FORM -->
+        <!-- ============================== -->
 
         <div class="panel">
 
@@ -139,47 +150,139 @@
 
             <form id="postForm">
 
+                <h3 class="section-title">
+                    Approved Batch Information
+                </h3>
+
                 <div class="grid">
 
-                    <!-- QUALITY CHECK -->
+                    <!-- APPROVED BATCH -->
 
                     <div class="field">
 
-                        <label for="qualityID">
-                            Quality Check Record *
+                        <label for="batchSelect">
+                            Select Approved Batch *
                         </label>
 
-                        <select id="qualityID" required>
+                        <select id="batchSelect" required disabled>
 
                             <option value="">
-                                Loading quality records...
+                                Loading approved batches...
                             </option>
 
                         </select>
 
                         <small class="small-note">
-                            Only eligible coffee waste inspections are shown.
+                            Only eligible and unpublished coffee batches
+                            will be displayed.
                         </small>
 
                     </div>
 
 
-                    <!-- COFFEE WEIGHT -->
+                    <!-- BATCH ID -->
+
+                    <div class="field">
+
+                        <label for="batchID">
+                            Batch ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="batchID"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <!-- QUALITY ID -->
+
+                    <div class="field">
+
+                        <label for="qualityID">
+                            Quality Check ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="qualityID"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <!-- ITEM NAME -->
+
+                    <div class="field">
+
+                        <label for="itemName">
+                            Item Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="itemName"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <!-- SOURCE BRANCH -->
+
+                    <div class="field">
+
+                        <label for="branchName">
+                            Source Branch
+                        </label>
+
+                        <input
+                            type="text"
+                            id="branchName"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <!-- RECEIVED WEIGHT -->
+
+                    <div class="field">
+
+                        <label for="receivedWeight">
+                            Received Weight (KG)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="receivedWeight"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <!-- APPROVED WEIGHT -->
 
                     <div class="field">
 
                         <label for="weightKG">
-                            Approved Weight (KG) *
+                            Approved Weight (KG)
                         </label>
 
                         <input
-                            type="number"
+                            type="text"
                             id="weightKG"
-                            min="0.01"
-                            step="0.01"
                             class="readonly-field"
                             readonly
-                            required
                         >
 
                         <small class="small-note">
@@ -189,19 +292,77 @@
                     </div>
 
 
+                    <!-- REJECTED WEIGHT -->
+
+                    <div class="field">
+
+                        <label for="rejectedWeight">
+                            Rejected Weight (KG)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="rejectedWeight"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                        <small class="small-note">
+                            Rejected coffee waste cannot be published.
+                        </small>
+
+                    </div>
+
+
+                    <!-- QUALITY STATUS -->
+
+                    <div class="field">
+
+                        <label for="qualityStatus">
+                            Quality Status
+                        </label>
+
+                        <input
+                            type="text"
+                            id="qualityStatus"
+                            class="readonly-field"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- LISTING INFORMATION -->
+                <!-- ============================== -->
+
+                <h3 class="section-title">
+                    Listing Information
+                </h3>
+
+                <div class="grid">
+
+
                     <!-- PREPARATION DATE -->
 
                     <div class="field">
 
                         <label for="preparationDateTime">
-                            Preparation Date & Time *
+                            Preparation Date & Time
                         </label>
 
                         <input
-                            type="datetime-local"
+                            type="text"
                             id="preparationDateTime"
-                            required
+                            class="readonly-field"
+                            readonly
                         >
+
+                        <small class="small-note">
+                            Automatically retrieved from Batch.
+                        </small>
 
                     </div>
 
@@ -211,44 +372,40 @@
                     <div class="field">
 
                         <label for="expiryDateTime">
-                            Expiry Date & Time *
+                            Expiry Date & Time
                         </label>
 
                         <input
-                            type="datetime-local"
+                            type="text"
                             id="expiryDateTime"
-                            required
+                            class="readonly-field"
+                            readonly
                         >
+
+                        <small class="small-note">
+                            Expired batches cannot be published.
+                        </small>
 
                     </div>
 
 
-                    <!-- TARGET CATEGORY -->
+                    <!-- AVAILABLE WEIGHT -->
 
                     <div class="field">
 
-                        <label for="targetCategory">
-                            Target Category *
+                        <label for="availableWeight">
+                            Available Weight (KG)
                         </label>
 
-                        <select id="targetCategory" required>
-
-                            <option value="">
-                                Select Target Category
-                            </option>
-
-                            <option value="Gardening">
-                                Gardening
-                            </option>
-
-                            <option value="Composting">
-                                Composting
-                            </option>
-
-                        </select>
+                        <input
+                            type="text"
+                            id="availableWeight"
+                            class="readonly-field"
+                            readonly
+                        >
 
                         <small class="small-note">
-                            Intended purpose of the coffee waste.
+                            Initial available weight equals approved weight.
                         </small>
 
                     </div>
@@ -270,9 +427,24 @@
                             readonly
                         >
 
-                        <small class="small-note">
-                            New listings will be marked as Available.
-                        </small>
+                    </div>
+
+
+                    <!-- PICKUP LOCATION -->
+
+                    <div class="field">
+
+                        <label for="pickupLocation">
+                            Pickup Location
+                        </label>
+
+                        <input
+                            type="text"
+                            id="pickupLocation"
+                            value="Hub Durian Tunggal"
+                            class="readonly-field"
+                            readonly
+                        >
 
                     </div>
 
@@ -282,7 +454,7 @@
                     <div class="field">
 
                         <label for="staffID">
-                            Staff ID *
+                            Published By (Staff ID)
                         </label>
 
                         <input
@@ -290,7 +462,6 @@
                             id="staffID"
                             class="readonly-field"
                             readonly
-                            required
                         >
 
                         <small class="small-note">
@@ -299,11 +470,12 @@
 
                     </div>
 
-
                 </div>
 
 
+                <!-- ============================== -->
                 <!-- ACTION BUTTONS -->
+                <!-- ============================== -->
 
                 <div class="actions">
 
@@ -313,37 +485,33 @@
                         id="publishButton"
                         disabled
                     >
-
                         Publish Coffee Listing
-
                     </button>
-
 
                     <button
                         type="reset"
                         class="btn btn-light"
+                        id="clearButton"
                     >
-
                         Clear Form
-
                     </button>
-
 
                     <a
                         href="/hub/coffee-listings.html"
                         class="btn btn-light"
                     >
-
                         View Coffee Listings
-
                     </a>
 
                 </div>
 
             </form>
 
-
-            <p id="message" class="subtitle" aria-live="polite"></p>
+            <p
+                id="message"
+                class="subtitle"
+                aria-live="polite"
+            ></p>
 
         </div>
 
@@ -352,27 +520,40 @@
 </div>
 
 
+<!-- ============================== -->
+<!-- JAVASCRIPT -->
+<!-- ============================== -->
+
 <script>
 
 // ======================================
-// ELEMENTS
+// API CONFIGURATION
 // ======================================
 
-const form = document.getElementById('postForm');
+const API = '/api/hub/coffee-listing';
 
-const qualitySelect = document.getElementById('qualityID');
 
-const message = document.getElementById('message');
+// ======================================
+// HTML ELEMENTS
+// ======================================
 
-const publishButton = document.getElementById('publishButton');
+const $ = id => document.getElementById(id);
 
-let qualityRecords = [];
+const form = $('postForm');
+
+const batchSelect = $('batchSelect');
+
+const publishButton = $('publishButton');
+
+let records = [];
 
 let currentUser = null;
 
+let busy = false;
+
 
 // ======================================
-// CURRENT LOGGED-IN USER
+// GET CURRENT LOGGED-IN USER
 // ======================================
 
 try {
@@ -392,14 +573,12 @@ try {
 // DISPLAY MESSAGE
 // ======================================
 
-function showMessage(text, type) {
+function showMessage(text, type = 'error') {
 
-    message.textContent = text;
+    $('message').textContent = text;
 
-    message.className =
-        type === 'success'
-            ? 'subtitle message-success'
-            : 'subtitle message-error';
+    $('message').className =
+        'subtitle message-' + type;
 
 }
 
@@ -410,18 +589,9 @@ function showMessage(text, type) {
 
 function checkSession() {
 
-    if (!currentUser || !currentUser.staffID) {
+    const staffID = Number(currentUser?.staffID);
 
-        showMessage(
-            'Please log in as Hub Staff before publishing.',
-            'error'
-        );
-
-        return false;
-
-    }
-
-    const role = String(currentUser.role || '')
+    const role = String(currentUser?.role || '')
         .trim()
         .toLowerCase();
 
@@ -431,24 +601,26 @@ function checkSession() {
         'admin'
     ];
 
-    if (!allowedRoles.includes(role)) {
+    if (
+        !Number.isInteger(staffID) ||
+        staffID <= 0 ||
+        !allowedRoles.includes(role)
+    ) {
 
         showMessage(
-            'You are not authorised to publish coffee waste.',
-            'error'
+            'Please log in as authorised Hub Staff before publishing.'
         );
 
         return false;
 
     }
 
-    document.getElementById('staffID').value =
-        currentUser.staffID;
+    $('staffID').value = currentUser.staffID;
 
-    document.getElementById('sidebarName').textContent =
+    $('sidebarName').textContent =
         currentUser.fullName || 'Hub Staff';
 
-    document.getElementById('sidebarRole').textContent =
+    $('sidebarRole').textContent =
         currentUser.role || 'Hub Staff Workspace';
 
     return true;
@@ -457,144 +629,523 @@ function checkSession() {
 
 
 // ======================================
-// FORMAT LOCAL DATE
+// GET FIELD VALUE
+// SUPPORT POSTGRESQL AND SQL SERVER
 // ======================================
 
-function formatLocalDate(value) {
+function get(row, ...keys) {
 
-    if (!value) return '';
+    for (const key of keys) {
 
-    const date = new Date(value);
+        if (
+            row[key] !== undefined &&
+            row[key] !== null
+        ) {
 
-    if (isNaN(date.getTime())) return '';
+            return row[key];
 
-    const localDate = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60000
-    );
+        }
 
-    return localDate.toISOString().slice(0, 16);
+    }
+
+    return '';
 
 }
 
 
 // ======================================
-// LOAD QUALITY CHECK RECORDS
+// NORMALIZE API RESPONSE
 // ======================================
 
-async function loadQualityRecords() {
+function normalize(row) {
+
+    return {
+
+        batchid: Number(
+            get(row, 'batchid', 'BatchID', 'batchId')
+        ),
+
+        qualityid: Number(
+            get(row, 'qualityid', 'QualityID', 'qualityId')
+        ),
+
+        itemname: get(
+            row,
+            'itemname',
+            'ItemName',
+            'itemName'
+        ),
+
+        branchname: get(
+            row,
+            'branchname',
+            'BranchName',
+            'source_branch',
+            'sourceBranch',
+            'branchName'
+        ),
+
+        received: get(
+            row,
+            'quantityreceived',
+            'QuantityReceived',
+            'quantity_received',
+            'quantityReceived'
+        ),
+
+        passed: get(
+            row,
+            'quantitypassed',
+            'QuantityPassed',
+            'quantity_passed',
+            'approved_weight_kg',
+            'weight_kg',
+            'quantityPassed'
+        ),
+
+        rejected: get(
+            row,
+            'quantityrejected',
+            'QuantityRejected',
+            'quantity_rejected',
+            'quantityRejected'
+        ),
+
+        status: get(
+            row,
+            'qualitystatus',
+            'QualityStatus',
+            'quality_status',
+            'qualityStatus'
+        ),
+
+        preparation: get(
+            row,
+            'preparationdatetime',
+            'PreparationDateTime',
+            'preparationDateTime'
+        ),
+
+        expiry: get(
+            row,
+            'expirydatetime',
+            'ExpiryDateTime',
+            'expiryDateTime'
+        ),
+
+        unit: get(
+            row,
+            'unit',
+            'Unit'
+        ),
+
+        itemtype: get(
+            row,
+            'itemtype',
+            'ItemType',
+            'itemType'
+        )
+
+    };
+
+}
+
+
+// ======================================
+// CHECK BATCH ELIGIBILITY
+// ======================================
+
+function eligible(record) {
+
+    const approvedStatuses = [
+        'passed',
+        'partially passed',
+        'approved'
+    ];
+
+    const coffeeTypes = [
+        'coffee waste',
+        'coffee',
+        'coffee grounds',
+        'used coffee grounds'
+    ];
+
+    const status = String(record.status)
+        .trim()
+        .toLowerCase();
+
+    const itemtype = String(record.itemtype)
+        .trim()
+        .toLowerCase();
+
+    const unit = String(record.unit)
+        .trim()
+        .toLowerCase();
+
+    const quantities = [
+        record.received,
+        record.passed,
+        record.rejected
+    ];
+
+    const validQuantities = quantities.every(value =>
+
+        value !== '' &&
+        Number.isFinite(Number(value)) &&
+        Number(value) >= 0
+
+    );
+
+    const received = Number(record.received);
+
+    const passed = Number(record.passed);
+
+    const rejected = Number(record.rejected);
+
+    const preparationDate = new Date(record.preparation);
+
+    const expiryDate = new Date(record.expiry);
+
+    return (
+
+        Number.isInteger(record.batchid) &&
+
+        record.batchid > 0 &&
+
+        Number.isInteger(record.qualityid) &&
+
+        record.qualityid > 0 &&
+
+        validQuantities &&
+
+        passed > 0 &&
+
+        Math.abs(passed + rejected - received) < 0.000001 &&
+
+        approvedStatuses.includes(status) &&
+
+        coffeeTypes.includes(itemtype) &&
+
+        unit === 'kg' &&
+
+        Boolean(record.itemname) &&
+
+        Boolean(record.branchname) &&
+
+        expiryDate > new Date() &&
+
+        expiryDate > preparationDate
+
+    );
+
+}
+
+
+// ======================================
+// FORMAT DATE
+// ======================================
+
+function displayDate(value) {
+
+    if (!value) return '';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return '';
+
+    }
+
+    return date.toLocaleString('en-MY', {
+
+        timeZone: 'Asia/Kuala_Lumpur'
+
+    });
+
+}
+
+
+// ======================================
+// FORMAT WEIGHT
+// ======================================
+
+function formatWeight(value) {
+
+    if (
+        value === '' ||
+        value === null ||
+        value === undefined
+    ) {
+
+        return '';
+
+    }
+
+    return Number(value).toFixed(2);
+
+}
+
+
+// ======================================
+// GET SELECTED BATCH
+// ======================================
+
+function selectedBatch() {
+
+    return records.find(record =>
+
+        `${record.batchid}:${record.qualityid}` ===
+        batchSelect.value
+
+    );
+
+}
+
+
+// ======================================
+// AUTO-FILL BATCH INFORMATION
+// ======================================
+
+function fillBatch(record) {
+
+    const fields = {
+
+        batchID:
+            record?.batchid,
+
+        qualityID:
+            record?.qualityid,
+
+        itemName:
+            record?.itemname,
+
+        branchName:
+            record?.branchname,
+
+        receivedWeight:
+            record
+                ? formatWeight(record.received)
+                : '',
+
+        weightKG:
+            record
+                ? formatWeight(record.passed)
+                : '',
+
+        rejectedWeight:
+            record
+                ? formatWeight(record.rejected)
+                : '',
+
+        qualityStatus:
+            record?.status,
+
+        preparationDateTime:
+            displayDate(record?.preparation),
+
+        expiryDateTime:
+            displayDate(record?.expiry),
+
+        availableWeight:
+            record
+                ? formatWeight(record.passed)
+                : ''
+
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+
+        $(id).value = value ?? '';
+
+    });
+
+    publishButton.disabled =
+
+        busy ||
+
+        !record ||
+
+        !eligible(record) ||
+
+        !checkSession();
+
+}
+
+
+// ======================================
+// READ API RESPONSE
+// ======================================
+
+async function readJSON(response) {
+
+    const data = await response.json()
+        .catch(() => null);
+
+    if (!response.ok) {
+
+        throw new Error(
+
+            data?.message ||
+
+            data?.error ||
+
+            `Request failed (HTTP ${response.status}).`
+
+        );
+
+    }
+
+    if (data === null) {
+
+        throw new Error(
+            'The API did not return JSON. Check the backend route.'
+        );
+
+    }
+
+    return data;
+
+}
+
+
+// ======================================
+// LOAD APPROVED COFFEE BATCHES
+// ======================================
+
+async function loadBatches() {
+
+    records = [];
+
+    batchSelect.disabled = true;
 
     publishButton.disabled = true;
 
-    qualityRecords = [];
+    fillBatch(null);
 
-    document.getElementById('weightKG').value = '';
+    batchSelect.replaceChildren(
+
+        new Option(
+            'Loading approved batches...',
+            ''
+        )
+
+    );
 
     try {
 
-        qualitySelect.innerHTML =
-            '<option value="">Loading quality records...</option>';
+        const response = await fetch(
 
-        const response = await fetch('/api/quality-check');
+            `${API}/eligible-batches`,
 
-        if (!response.ok) {
+            {
+                cache: 'no-store'
+            }
+
+        );
+
+        const result = await readJSON(response);
+
+        const rows = Array.isArray(result)
+
+            ? result
+
+            : result.data ??
+              result.batches ??
+              result.recordset;
+
+        if (!Array.isArray(rows)) {
 
             throw new Error(
-                'Unable to retrieve Quality Check records.'
+                'Unexpected eligible-batches API response.'
             );
 
         }
 
-        const result = await response.json();
 
-        const records = Array.isArray(result)
-            ? result
-            : (result.data || result.recordset || []);
+        // FILTER APPROVED COFFEE BATCHES
 
-        if (!Array.isArray(records)) {
-
-            throw new Error('Invalid Quality Check response.');
-
-        }
+        records = rows
+            .map(normalize)
+            .filter(eligible);
 
 
-        // FILTER ELIGIBLE COFFEE RECORDS
+        // RESET DROPDOWN
 
-        qualityRecords = records.filter(item => {
+        batchSelect.replaceChildren(
 
-            const status = String(item.QualityStatus || '')
-                .trim()
-                .toLowerCase();
+            new Option(
 
-            const category = String(item.Category || '')
-                .trim()
-                .toLowerCase();
+                records.length
 
-            const approvedStatuses = [
-                'passed',
-                'partially passed',
-                'approved'
-            ];
+                    ? 'Select Approved Batch'
 
-            const coffeeCategories = [
-                'coffee',
-                'coffee waste',
-                'coffee grounds',
-                'used coffee grounds'
-            ];
+                    : 'No eligible batches found',
 
-            return (
+                ''
 
-                coffeeCategories.includes(category) &&
+            )
 
-                Number(item.QuantityPassed) > 0 &&
+        );
 
-                approvedStatuses.includes(status)
+
+        // ADD BATCHES INTO DROPDOWN
+
+        records.forEach(record => {
+
+            const option = new Option(
+
+                `Batch #${record.batchid} - ` +
+
+                `${record.itemname} ` +
+
+                `(${formatWeight(record.passed)} KG)`,
+
+                `${record.batchid}:${record.qualityid}`
 
             );
 
-        });
-
-
-        qualitySelect.innerHTML =
-            '<option value="">Select Quality Check</option>';
-
-
-        qualityRecords.forEach(item => {
-
-            const option = document.createElement('option');
-
-            option.value = item.QualityID;
-
-            option.textContent =
-                `#QC${item.QualityID} - ${item.ItemName || 'Coffee Waste'} (${item.QuantityPassed} passed)`;
-
-            qualitySelect.appendChild(option);
+            batchSelect.add(option);
 
         });
 
+        batchSelect.disabled = !records.length;
 
-        if (qualityRecords.length === 0) {
 
-            qualitySelect.innerHTML =
-                '<option value="">No eligible coffee records found</option>';
+        // HANDLE EMPTY RESULTS
+
+        if (records.length === 0) {
 
             showMessage(
-                'No approved coffee waste inspections are available.',
-                'error'
+
+                'No eligible coffee batches found. ' +
+
+                'Check Quality Check approval, Batch ID, ' +
+
+                'unit and expiry date.'
+
             );
 
         } else {
 
-            message.textContent = '';
+            $('message').textContent = '';
 
         }
 
     } catch (error) {
 
-        qualitySelect.innerHTML =
-            '<option value="">Unable to load quality records</option>';
+        console.error(error);
 
-        showMessage(error.message, 'error');
+        batchSelect.replaceChildren(
+
+            new Option(
+                'Unable to load batches',
+                ''
+            )
+
+        );
+
+        showMessage(error.message);
 
     }
 
@@ -602,52 +1153,40 @@ async function loadQualityRecords() {
 
 
 // ======================================
-// AUTO-FILL COFFEE INFORMATION
+// BATCH SELECTION EVENT
 // ======================================
 
-qualitySelect.addEventListener('change', function() {
+batchSelect.addEventListener('change', function() {
 
-    const selectedID = Number(this.value);
+    $('message').textContent = '';
 
-    const selectedRecord = qualityRecords.find(item =>
+    const record = selectedBatch();
 
-        Number(item.QualityID) === selectedID
-
-    );
-
-    document.getElementById('weightKG').value =
-        selectedRecord ? selectedRecord.QuantityPassed : '';
-
-    document.getElementById('preparationDateTime').value =
-        selectedRecord
-            ? formatLocalDate(selectedRecord.PreparationDateTime)
-            : '';
-
-    publishButton.disabled =
-        !selectedRecord || !checkSession();
+    fillBatch(record);
 
 });
 
 
 // ======================================
-// RESET FORM
+// CLEAR FORM
 // ======================================
 
 form.addEventListener('reset', function() {
 
     setTimeout(() => {
 
-        document.getElementById('staffID').value =
-            currentUser?.staffID || '';
+        batchSelect.value = '';
 
-        document.getElementById('coffeeStatus').value =
-            'Available';
+        fillBatch(null);
 
-        document.getElementById('weightKG').value = '';
+        $('coffeeStatus').value = 'Available';
 
-        publishButton.disabled = true;
+        $('pickupLocation').value =
+            'Hub Durian Tunggal';
 
-        message.textContent = '';
+        $('message').textContent = '';
+
+        checkSession();
 
     }, 0);
 
@@ -655,31 +1194,28 @@ form.addEventListener('reset', function() {
 
 
 // ======================================
-// PUBLISH COFFEE LISTING
+// PUBLISH COFFEE WASTE LISTING
 // ======================================
 
 form.addEventListener('submit', async function(event) {
 
     event.preventDefault();
 
+    if (busy || !checkSession()) {
 
-    if (!checkSession()) return;
+        return;
 
+    }
 
-    const selectedID = Number(qualitySelect.value);
-
-    const selectedRecord = qualityRecords.find(item =>
-
-        Number(item.QualityID) === selectedID
-
-    );
+    const record = selectedBatch();
 
 
-    if (!selectedRecord) {
+    // VALIDATE SELECTED BATCH
+
+    if (!record || !eligible(record)) {
 
         showMessage(
-            'Please select an eligible Quality Check record.',
-            'error'
+            'Please select a valid approved coffee batch.'
         );
 
         return;
@@ -687,156 +1223,78 @@ form.addEventListener('submit', async function(event) {
     }
 
 
-    const weight = Number(
-        document.getElementById('weightKG').value
-    );
-
-    const preparation =
-        document.getElementById('preparationDateTime').value;
-
-    const expiry =
-        document.getElementById('expiryDateTime').value;
-
-    const targetCategory =
-        document.getElementById('targetCategory').value;
-
-
-    // VALIDATE WEIGHT
-
-    if (
-        !Number.isFinite(weight) ||
-        weight <= 0 ||
-        weight > Number(selectedRecord.QuantityPassed)
-    ) {
-
-        showMessage(
-            'Coffee weight must be within the approved quantity.',
-            'error'
-        );
-
-        return;
-
-    }
-
-
-    // VALIDATE DATES
-
-    if (!preparation || !expiry) {
-
-        showMessage(
-            'Please enter preparation and expiry dates.',
-            'error'
-        );
-
-        return;
-
-    }
-
-
-    if (new Date(expiry) <= new Date(preparation)) {
-
-        showMessage(
-            'Expiry date must be later than preparation date.',
-            'error'
-        );
-
-        return;
-
-    }
-
-
-    if (new Date(expiry) <= new Date()) {
-
-        showMessage(
-            'Expiry date must be in the future.',
-            'error'
-        );
-
-        return;
-
-    }
-
-
-    if (!targetCategory) {
-
-        showMessage(
-            'Please select a target category.',
-            'error'
-        );
-
-        return;
-
-    }
-
-
-    // PREPARE POSTGRESQL DATA
+    // PREPARE LISTING DATA
 
     const coffeeData = {
 
-        weight_kg: weight,
+        batchid: record.batchid,
 
-        preparationdatetime:
-            new Date(preparation).toISOString(),
+        qualityid: record.qualityid,
 
-        expirydatetime:
-            new Date(expiry).toISOString(),
+        staffid: Number(currentUser.staffID),
 
-        coffeestatus: 'Available',
+        weight_kg: Number(record.passed),
 
-        targetcategory: targetCategory,
+        available_weight_kg: Number(record.passed),
 
-        qualityid: Number(selectedRecord.QualityID),
+        preparationdatetime: record.preparation,
 
-        staffid: Number(currentUser.staffID)
+        expirydatetime: record.expiry,
+
+        coffeestatus: 'Available'
 
     };
 
 
-    // SEND DATA TO BACKEND API
+    // DISABLE BUTTONS DURING SUBMISSION
+
+    busy = true;
+
+    publishButton.disabled = true;
+
+    batchSelect.disabled = true;
+
+    $('clearButton').disabled = true;
+
+    publishButton.textContent = 'Publishing...';
+
+    $('message').textContent =
+        'Publishing coffee waste listing...';
+
 
     try {
 
-        publishButton.disabled = true;
+        // SEND DATA TO BACKEND
 
-        publishButton.textContent = 'Publishing...';
-
-        message.textContent = 'Publishing coffee waste listing...';
-
-
-        const response = await fetch('/api/hub/coffee-listing', {
+        const response = await fetch(API, {
 
             method: 'POST',
 
             headers: {
+
                 'Content-Type': 'application/json'
+
             },
 
             body: JSON.stringify(coffeeData)
 
         });
 
+        await readJSON(response);
 
-        const result = await response.json().catch(() => ({}));
 
-
-        if (!response.ok) {
-
-            throw new Error(
-
-                result.message ||
-                result.error ||
-                'Unable to publish coffee listing.'
-
-            );
-
-        }
-
+        // SUCCESS MESSAGE
 
         showMessage(
+
             'Coffee waste listing published successfully!',
+
             'success'
+
         );
 
+
+        // REDIRECT TO COFFEE LISTINGS
 
         window.location.href =
             '/hub/coffee-listings.html';
@@ -844,14 +1302,22 @@ form.addEventListener('submit', async function(event) {
 
     } catch (error) {
 
-        showMessage(error.message, 'error');
+        console.error(error);
+
+        showMessage(error.message);
 
     } finally {
 
-        publishButton.disabled = false;
+        busy = false;
+
+        batchSelect.disabled = !records.length;
+
+        $('clearButton').disabled = false;
 
         publishButton.textContent =
             'Publish Coffee Listing';
+
+        fillBatch(selectedBatch());
 
     }
 
@@ -870,19 +1336,25 @@ function logout() {
 
 
 // ======================================
-// INITIAL LOAD
+// INITIAL PAGE LOAD
 // ======================================
 
 if (checkSession()) {
 
-    loadQualityRecords();
+    loadBatches();
 
 } else {
 
-    qualitySelect.innerHTML =
-        '<option value="">Hub Staff login required</option>';
+    batchSelect.replaceChildren(
 
-    qualitySelect.disabled = true;
+        new Option(
+            'Hub Staff login required',
+            ''
+        )
+
+    );
+
+    batchSelect.disabled = true;
 
     publishButton.disabled = true;
 

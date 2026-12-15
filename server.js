@@ -7,6 +7,9 @@ const path = require('path');
 const coffeePool = require('./coffeeDB');
 const { poolPromise } = require('./db');
 
+const coffeeListingRoutes = require('./pages/api/hub/Coffee_Listing');
+const branchTransferRoutes = require('./pages/api/branch/Branch_Transfer');
+
 const authRoutes = require('./auth');
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
@@ -63,6 +66,8 @@ app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food',receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
 app.use('/api/hub-intake', require('./pages/api/hub/Hub_Intake'));
+app.use('/api/hub/coffee-listing', coffeeListingRoutes);
+app.use('/api/branch/transfer', branchTransferRoutes);
 
 
 

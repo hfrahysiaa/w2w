@@ -427,11 +427,11 @@
                 My Claims
             </a>
 
-            <a href="/pickup/book-pickup.html">
+            <a href="/receiver/book-pickup.html">
                 Book Pickup
             </a>
 
-            <a href="/pickup/my-pickup.html">
+            <a href="/receiver/my-pickup.html">
                 My Pickup
             </a>
 
@@ -1011,7 +1011,7 @@
 
                 pickupButton.addEventListener('click', () => {
                     window.location.href =
-                        `/pickup/book-pickup.html?claim=${claim.ClaimID}`;
+                        `/receiver/book-pickup.html?claim=${claim.ClaimID}`;
                 });
 
 
@@ -1020,7 +1020,7 @@
                 const qrButton = node('button', 'View QR Code', 'qr-button');
 
                 qrButton.addEventListener('click', () => {
-                    window.location.href = '/pickup/my-pickup.html';
+                    window.location.href = '/receiver/my-pickup.html';
                 });
 
 
