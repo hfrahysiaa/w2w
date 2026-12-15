@@ -62,6 +62,7 @@ app.use('/api/pickup', pickupRoutes);
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food',receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
+app.use('/api/hub-intake', require('./pages/api/hub/Hub_Intake'));
 
 
 
