@@ -69,14 +69,13 @@
         </section>
 
         <section class="panel">
-            <h2>Pickup Slots</h2>
-            <p class="subtitle">Monitor every slot you have opened and how many places are booked.</p>
+            <h2>Pickup Windows</h2>
+            <p class="subtitle">Monitor every pickup window you have opened and how many places are booked.</p>
             <div class="toolbar">
                 <select id="slotFilter">
-                    <option value="">All slots</option>
+                    <option value="">All windows</option>
                     <option value="OPEN">Open</option>
                     <option value="FULL">Full</option>
-                    <option value="STARTED">Started</option>
                     <option value="PAST">Past</option>
                 </select>
                 <span class="subtitle" id="slotSummary"></span>
@@ -85,7 +84,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Slot</th><th>Branch</th><th>Date</th><th>Time</th>
+                            <th>Window</th><th>Branch</th><th>Date</th><th>Open from - until</th>
                             <th>Booked</th><th>Seats left</th><th>State</th><th>Action</th>
                         </tr>
                     </thead>
@@ -95,20 +94,23 @@
         </section>
 
         <section class="panel">
-            <h2>Open a Pickup Slot</h2>
-            <p class="subtitle">Receivers can only book times that you open here.</p>
+            <h2>Open a Pickup Window</h2>
+            <p class="subtitle">Choose until what time receivers can collect. The hub closes at 12:00 AM (midnight).</p>
+            <div id="slotMessage" class="msg"></div>
             <form id="slotForm">
                 <div class="grid">
                     <div class="field"><label for="branch">Branch</label>
                         <input id="branch" type="text" value="Main Branch" required></div>
-                    <div class="field"><label for="capacity">Capacity (receivers)</label>
-                        <input id="capacity" type="number" min="1" max="50" value="5" required></div>
-                    <div class="field"><label for="slotStart">Starts</label>
-                        <input id="slotStart" type="datetime-local" required></div>
-                    <div class="field"><label for="slotEnd">Ends</label>
-                        <input id="slotEnd" type="datetime-local" required></div>
+                    <div class="field"><label>Capacity</label>
+                        <div class="notice" id="waitingInfo">Automatic: one place for every receiver who has claimed. Loading...</div></div>
+                    <div class="field"><label for="slotDate">Date</label>
+                        <input id="slotDate" type="date" required></div>
+                    <div class="field"><label for="slotFrom">Open from</label>
+                        <input id="slotFrom" type="time" required></div>
+                    <div class="field"><label for="slotUntil">Pickup until</label>
+                        <select id="slotUntil" required></select></div>
                 </div>
-                <div class="actions"><button class="btn" type="submit">Open slot</button></div>
+                <div class="actions"><button class="btn" type="submit">Open pickup window</button></div>
             </form>
         </section>
     </main>
@@ -241,7 +243,7 @@
     }
 
     let slots = [];
-    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', STARTED: 'status-yellow', PAST: 'status-red' };
+    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', PAST: 'status-red' };
 
     function slotDate(iso) {
         return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -258,10 +260,10 @@
 
         const open = slots.filter(s => s.slot_state === 'OPEN').length;
         document.getElementById('slotSummary').textContent =
-            `${open} open now, ${slots.length} slot(s) in total`;
+            `${open} open now, ${slots.length} window(s) in total`;
 
         if (rows.length === 0) {
-            const tr = el('tr'); const td = el('td', 'empty', 'No slots found.');
+            const tr = el('tr'); const td = el('td', 'empty', 'No pickup windows found.');
             td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
             return;
         }
@@ -300,17 +302,21 @@
             const json = await res.json();
             if (!res.ok || !json.success) throw new Error();
             slots = json.data;
+            const waiting = json.meta ? json.meta.waiting_receivers : null;
+            document.getElementById('waitingInfo').textContent = waiting === null || waiting === undefined
+                ? 'Automatic: one place for every receiver who has claimed.'
+                : `Automatic: ${waiting} receiver(s) with claims are waiting for pickup now. Capacity follows this number live.`;
             renderSlots();
         } catch (e) {
             const body = document.getElementById('slotTable');
             body.innerHTML = '';
-            const tr = el('tr'); const td = el('td', 'empty', 'Unable to load slots.');
+            const tr = el('tr'); const td = el('td', 'empty', 'Unable to load pickup windows.');
             td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
         }
     }
 
     async function deleteSlot(id) {
-        if (!confirm(`Delete slot #S${id}? Only slots with no bookings can be deleted.`)) return;
+        if (!confirm(`Delete window #S${id}? Only windows with no bookings can be deleted.`)) return;
         try {
             const res = await fetch(`${API}/slots/${id}`, { method: 'DELETE' });
             const json = await res.json();
@@ -326,28 +332,95 @@
 
     document.getElementById('statusFilter').addEventListener('change', renderTable);
 
+    function showSlotMessage(text, type) {
+        const box = document.getElementById('slotMessage');
+        box.textContent = text;
+        box.className = 'msg ' + type;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function dateInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function timeInput(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+    function minutesOf(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; }
+    function labelOf(totalMinutes) {
+        if (totalMinutes >= 1440) return '12:00 AM (midnight)';
+        const h = Math.floor(totalMinutes / 60), m = totalMinutes % 60;
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        return `${((h + 11) % 12) + 1}:${pad(m)} ${ampm}`;
+    }
+
+    // Pilihan "Pickup until": setiap 30 minit selepas masa mula, sehingga 12 malam
+    function fillUntilOptions(preferred) {
+        const select = document.getElementById('slotUntil');
+        const from = document.getElementById('slotFrom').value;
+        select.innerHTML = '';
+        if (!from) return;
+        const start = minutesOf(from);
+        for (let t = Math.floor(start / 30) * 30 + 30; t <= 1440; t += 30) {
+            if (t <= start) continue;
+            select.appendChild(new Option(labelOf(t), t));
+        }
+        if (!select.options.length) {
+            select.appendChild(new Option('The hub is closed for the rest of this day', ''));
+            return;
+        }
+        // lalai: kira-kira 2 jam selepas mula, atau pilihan terdahulu
+        const wanted = preferred || Math.min(Math.ceil((start + 120) / 30) * 30, 1440);
+        const match = [...select.options].find(o => Number(o.value) === wanted);
+        select.value = match ? match.value : select.options[select.options.length - 1].value;
+    }
+
+    function setDefaultWindow() {
+        const now = new Date();
+        document.getElementById('slotDate').value = dateInput(now);
+        document.getElementById('slotDate').min = dateInput(now);
+        document.getElementById('slotFrom').value = timeInput(now);
+        fillUntilOptions();
+    }
+
+    document.getElementById('slotFrom').addEventListener('change', () => fillUntilOptions());
+    setDefaultWindow();
+
+    // gabungkan tarikh + minit menjadi 'YYYY-MM-DDTHH:mm' (1440 = 00:00 hari berikutnya)
+    function stamp(dateStr, totalMinutes) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d, 0, totalMinutes);
+        return `${dateInput(dt)}T${timeInput(dt)}`;
+    }
+
     document.getElementById('slotForm').addEventListener('submit', async event => {
         event.preventDefault();
+        const date = document.getElementById('slotDate').value;
+        const from = document.getElementById('slotFrom').value;
+        const until = document.getElementById('slotUntil').value;
+
+        if (!date || !from || !until) return showSlotMessage('Please choose the date, start time and pickup end time.', 'error');
+
+        const slotStart = stamp(date, minutesOf(from));
+        const slotEnd = stamp(date, Number(until));
+        if (new Date(slotEnd) <= new Date()) return showSlotMessage('The pickup end time must be in the future.', 'error');
+
         try {
             const res = await fetch(`${API}/slots`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     branch_name: document.getElementById('branch').value,
-                    slot_start: document.getElementById('slotStart').value,
-                    slot_end: document.getElementById('slotEnd').value,
-                    max_capacity: document.getElementById('capacity').value
+                    slot_start: slotStart,
+                    slot_end: slotEnd,
+                    staff_id: user ? user.staffID : null
                 })
             });
             const json = await res.json();
-            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to open the slot.');
-            showMessage('Slot opened. Receivers can now book it.', 'success');
-            event.target.reset();
-            loadSlots();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to open the pickup window.');
+            showSlotMessage('Pickup window opened. Receivers can now book until ' + labelOf(Number(until)) + '.', 'success');
             document.getElementById('branch').value = 'Main Branch';
-            document.getElementById('capacity').value = 5;
+            setDefaultWindow();
+            loadSlots();
         } catch (e) {
-            showMessage(e.message, 'error');
+            showSlotMessage(e.message, 'error');
         }
     });
 
@@ -359,6 +432,7 @@
 
     loadPickups();
     loadSlots();
+    setInterval(loadSlots, 30000);   // kapasiti masa nyata: muat semula setiap 30 saat
 </script>
 </body>
 </html>

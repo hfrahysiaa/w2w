@@ -176,7 +176,7 @@
                     info.append(
                         node('h3', r.item_name),
                         node('p', `${r.claimed_quantity} ${r.unit || ''}`.trim()),
-                        node('p', formatWhen(r.scheduled_pickup_time)),
+                        node('p', 'Collect before ' + formatWhen(r.slot_end || r.scheduled_pickup_time)),
                         node('p', r.branch_name || ''),
                         node('div', r.verification_code, 'code'),
                         node('span', r.pickup_status, 'badge ' + String(r.pickup_status).toLowerCase())
