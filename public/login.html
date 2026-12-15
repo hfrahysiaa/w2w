@@ -402,29 +402,32 @@
 
                     const role = String(result.user.role || '').trim().toLowerCase();
 
-                    setTimeout(() => {
-                        if (role === 'admin') {
-                            window.location.href = '/admin/admin-dashboard.html';
-                        } else if (
-                            role === 'hubstaff' ||
-                            role === 'hub staff' ||
-                            role === 'qualitycheckstaff' ||
-                            role === 'quality check staff'
-                        ) {
-                            window.location.href = '/hub/hub-dashboard.html';
-                        } else if (
-                            role === 'branchstaff' ||
-                            role === 'branch staff'
-                        ) {
-                            window.location.href = '/branch/branch-dashboard.html';
-                        } else if (role === 'receiver') {
-                            window.location.href = '/receiver/receiver-dashboard.html';
-                        } else {
-                            showMessage('Your account role is not recognised: ' + role, 'error');
-                            loginButton.disabled = false;
-                            loginButton.textContent = 'Log In';
-                        }
-                    }, 1000);
+                   setTimeout(() => {
+                    if (role === 'admin') {
+                        window.location.href = '/admin/admin-dashboard.html';
+                    } else if (
+                        role === 'hubstaff' ||
+                        role === 'hub staff'
+                    ) {
+                        window.location.href = '/hub-staff/hub-staff-dashboard.html';
+                    } else if (
+                        role === 'qualitycheckstaff' ||
+                        role === 'quality check staff'
+                    ) {
+                        window.location.href = '/hub/hub-dashboard.html';
+                    } else if (
+                        role === 'branchstaff' ||
+                        role === 'branch staff'
+                    ) {
+                        window.location.href = '/branch/branch-dashboard.html';
+                    } else if (role === 'receiver') {
+                        window.location.href = '/receiver/receiver-dashboard.html';
+                    } else {
+                        showMessage('Your account role is not recognised: ' + role, 'error');
+                        loginButton.disabled = false;
+                        loginButton.textContent = 'Log In';
+                    }
+                }, 1000);
 
                 } catch (error) {
                     showMessage(error.message, 'error');
