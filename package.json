@@ -20,8 +20,10 @@
     "mssql": "^12.8.0",
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
+    "node-cron": "^4.6.0",
     "oracledb": "^26.0.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
   },
   "allowScripts": {
     "bcrypt@6.0.0": true,

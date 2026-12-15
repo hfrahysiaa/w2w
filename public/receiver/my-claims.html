@@ -427,6 +427,14 @@
                 My Claims
             </a>
 
+            <a href="/receiver/book-pickup.html">
+                Book Pickup
+            </a>
+
+            <a href="/receiver/my-pickup.html">
+                My Pickup
+            </a>
+
             <a href="/login.html">
                 Login Page
             </a>
@@ -997,29 +1005,23 @@
 
                 // Schedule pickup button
 
-                const pickupButton = node(
-                    'button',
-                    'Schedule Pickup'
-                );
+            
 
-                pickupButton.disabled = true;
+                const pickupButton = node('button', 'Schedule Pickup');
 
-                pickupButton.title =
-                    'Oracle pickup integration pending';
+                pickupButton.addEventListener('click', () => {
+                    window.location.href =
+                        `/receiver/book-pickup.html?claim=${claim.ClaimID}`;
+                });
 
 
                 // QR code button
 
-                const qrButton = node(
-                    'button',
-                    'View QR Code',
-                    'qr-button'
-                );
+                const qrButton = node('button', 'View QR Code', 'qr-button');
 
-                qrButton.disabled = true;
-
-                qrButton.title =
-                    'QR code integration pending';
+                qrButton.addEventListener('click', () => {
+                    window.location.href = '/receiver/my-pickup.html';
+                });
 
 
                 // Cancel claim button
