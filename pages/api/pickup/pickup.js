@@ -15,6 +15,9 @@ const TRACKING_URL = process.env.TRACKING_API_URL || '';
 // Had berat munasabah (kg). Tracking menyimpan NUMERIC(10,2), jadi nilai besar akan ditolak.
 const MAX_WEIGHT_KG = 10000;
 
+// Waktu tutup hub: tetingkap pickup mesti tamat selewat-lewatnya 12 malam (00:00 hari berikutnya)
+const HUB_CLOSING_LABEL = '12:00 AM (midnight)';
+
 const CARBON_FACTOR = {
     'Coffee Waste': Number(process.env.CARBON_FACTOR_COFFEE ?? 0.3),
     'Surplus Food': Number(process.env.CARBON_FACTOR_FOOD ?? 2.5)
@@ -35,6 +38,9 @@ const PICKUP_COLUMNS = `
     p.collector_name, p.remarks,
     TO_CHAR(p.scheduled_pickup_time, ${FMT}) AS scheduled_pickup_time,
     TO_CHAR(p.actual_pickup_time, ${FMT}) AS actual_pickup_time,
+    ROUND((CAST(p.scheduled_pickup_time AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_until,
+    ROUND((CAST(s.slot_end AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_until_end,
+    TO_CHAR(s.slot_end, ${FMT}) AS slot_end,
     s.branch_name`;
 
 const staffNumber = value => (Number.isFinite(Number(value)) ? Number(value) : null);
@@ -74,6 +80,43 @@ async function readClaim(claimId, receiverId) {
         [claimId, receiverId]
     );
     return rows[0];
+}
+
+// Bilangan receiver yang masih menunggu pickup = receiver berbeza yang mempunyai claim
+// "Reserved" tanpa pickup aktif. Digunakan untuk kapasiti masa nyata. null jika tidak dapat dikira.
+async function waitingReceivers() {
+    if (DEMO_MODE) return null;
+    try {
+        const active = await execute(
+            `SELECT DISTINCT claim_id FROM pickup_record WHERE pickup_status IN ('SCHEDULED', 'COMPLETED')`
+        );
+        const ids = active.rows.map(r => Number(lower(r).claim_id)).filter(Number.isFinite);
+        const where = ids.length ? `AND ClaimID NOT IN (${ids.map(() => '?').join(',')})` : '';
+        const [rows] = await maria.query(
+            `SELECT COUNT(DISTINCT ReceiverID) AS n FROM Claim WHERE ClaimStatus = 'Reserved' ${where}`,
+            ids
+        );
+        return Number(rows[0].n) || 0;
+    } catch (error) {
+        console.error('Waiting receivers lookup failed:', error.message);
+        return null;
+    }
+}
+
+// Tetingkap pickup semasa: yang belum tamat dan paling awal bermula (bermula sekarang atau akan datang)
+async function currentWindow() {
+    const result = await execute(
+        `SELECT slot_id, branch_name,
+                TO_CHAR(slot_start, ${FMT}) AS slot_start,
+                TO_CHAR(slot_end,   ${FMT}) AS slot_end,
+                ROUND((CAST(slot_end AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_left,
+                CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
+         FROM pickup_slot
+         WHERE slot_end > SYSTIMESTAMP
+         ORDER BY slot_start
+         FETCH FIRST 1 ROWS ONLY`
+    );
+    return result.rows.length ? lower(result.rows[0]) : null;
 }
 
 // Claim demo: butiran datang daripada pelayar (hanya apabila mod demo hidup)
@@ -163,7 +206,7 @@ async function cancelPickup({ pickupId = null, claimId = null, receiverId = null
                AND (:pid IS NULL OR pickup_id = :pid)
                AND (:cid IS NULL OR claim_id = :cid)
                AND (:rid IS NULL OR receiver_id = :rid)
-             RETURNING pickup_id, slot_id, waste_type INTO :opid, :sid, :wt`,
+             RETURNING pickup_id, slot_id, waste_type, receiver_id INTO :opid, :sid, :wt, :orid`,
             {
                 status,
                 reason: reason || null,
@@ -172,7 +215,8 @@ async function cancelPickup({ pickupId = null, claimId = null, receiverId = null
                 rid: receiverId,
                 opid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
                 sid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
-                wt: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 30 }
+                wt: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 30 },
+                orid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
             },
             { autoCommit: false }
         );
@@ -182,8 +226,21 @@ async function cancelPickup({ pickupId = null, claimId = null, receiverId = null
             return { changed: false };
         }
 
-        for (const slotId of update.outBinds.sid) {
-            if (slotId) {
+        // Satu receiver menggunakan satu tempat walaupun ada banyak claim dalam tetingkap yang sama.
+        // Tempat hanya dibebaskan apabila receiver itu tiada lagi pickup SCHEDULED dalam slot tersebut.
+        const seen = new Set();
+        update.outBinds.sid.forEach((slotId, i) => {
+            if (slotId) seen.add(`${slotId}:${update.outBinds.orid[i]}`);
+        });
+        for (const key of seen) {
+            const [slotId, rid] = key.split(':').map(Number);
+            const left = await conn.execute(
+                `SELECT COUNT(*) AS n FROM pickup_record
+                 WHERE slot_id = :sid AND receiver_id = :rid AND pickup_status = 'SCHEDULED'`,
+                { sid: slotId, rid },
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            if (Number(left.rows[0].N) === 0) {
                 await conn.execute(
                     `UPDATE pickup_slot
                      SET current_bookings = GREATEST(current_bookings - 1, 0)
@@ -224,7 +281,7 @@ router.get('/health', async (req, res) => {
 
 
 // =====================================================
-// GET /slots : slot akan datang beserta baki tempat
+// GET /slots : tetingkap pickup yang masih dibuka/akan datang beserta baki tempat
 // =====================================================
 router.get('/slots', async (req, res) => {
     try {
@@ -237,14 +294,24 @@ router.get('/slots', async (req, res) => {
                     max_capacity, current_bookings,
                     (max_capacity - current_bookings) AS seats_left,
                     CASE WHEN slot_end   <= SYSTIMESTAMP THEN 'PAST'
-                         WHEN slot_start <= SYSTIMESTAMP THEN 'STARTED'
                          WHEN current_bookings >= max_capacity THEN 'FULL'
-                         ELSE 'OPEN' END AS slot_state
+                         ELSE 'OPEN' END AS slot_state,
+                    CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
              FROM pickup_slot
-             ${all ? '' : 'WHERE slot_start > SYSTIMESTAMP'}
+             ${all ? '' : 'WHERE slot_end > SYSTIMESTAMP'}
              ORDER BY slot_start ${all ? 'DESC' : ''}`
         );
-        res.json({ success: true, data: result.rows.map(lower) });
+        const waiting = await waitingReceivers();
+        const data = result.rows.map(lower).map(slot => {
+            // Kapasiti masa nyata: yang sudah tempah + receiver yang masih menunggu
+            if (waiting !== null && slot.slot_state !== 'PAST') {
+                slot.max_capacity = Number(slot.current_bookings) + waiting;
+                slot.seats_left = waiting;
+                slot.slot_state = waiting > 0 ? 'OPEN' : 'FULL';
+            }
+            return slot;
+        });
+        res.json({ success: true, data, meta: { waiting_receivers: waiting } });
     } catch (error) {
         console.error('Slots error:', error);
         res.status(500).json({ success: false, message: 'Unable to retrieve slots.' });
@@ -253,36 +320,86 @@ router.get('/slots', async (req, res) => {
 
 
 // =====================================================
-// POST /slots : admin buka slot baharu
+// POST /slots : Hub Staff buka slot baharu
 // =====================================================
 router.post('/slots', async (req, res) => {
     try {
-        const { branch_name, slot_start, slot_end, max_capacity } = req.body || {};
+        const { branch_name, slot_start, slot_end, max_capacity, staff_id } = req.body || {};
         const shape = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-        const capacity = Number(max_capacity);
+        const provided = max_capacity !== undefined && max_capacity !== null && max_capacity !== '';
+        let capacity = provided ? Number(max_capacity) : null;
 
         if (!branch_name?.trim() || !shape.test(slot_start || '') || !shape.test(slot_end || '')) {
             return res.status(400).json({ success: false, message: 'Please provide a branch, start time and end time.' });
         }
-        if (!Number.isInteger(capacity) || capacity < 1 || capacity > 50) {
-            return res.status(400).json({ success: false, message: 'Capacity must be a whole number from 1 to 50.' });
+        if (provided && (!Number.isInteger(capacity) || capacity < 1 || capacity > 500)) {
+            return res.status(400).json({ success: false, message: 'Capacity must be a whole number from 1 to 500.' });
         }
+        // Kapasiti automatik: bilangan receiver yang menunggu pada masa ini (dikemas kini masa nyata semasa paparan)
+        if (!provided) capacity = Math.max((await waitingReceivers()) || 0, 1);
 
+        // Tetingkap mesti habis pada masa depan (permulaan boleh "sekarang")
         const future = await execute(
             `SELECT 1 AS ok FROM dual
-             WHERE TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI') > SYSTIMESTAMP`,
-            { s: slot_start }
+             WHERE TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI') > SYSTIMESTAMP`,
+            { e: slot_end }
         );
         if (future.rows.length === 0) {
-            return res.status(400).json({ success: false, message: 'The start time must be in the future.' });
+            return res.status(400).json({ success: false, message: 'The pickup end time must be in the future.' });
         }
 
-        await execute(
-            `INSERT INTO pickup_slot (branch_name, slot_start, slot_end, max_capacity)
-             VALUES (:branch, TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI'),
-                     TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI'), :cap)`,
-            { branch: branch_name.trim(), s: slot_start, e: slot_end, cap: capacity }
+        // Mesti tamat selepas masa mula
+        if (slot_end <= slot_start) {
+            return res.status(400).json({ success: false, message: 'The end time must be after the start time.' });
+        }
+
+        // Waktu tutup hub: tamat selewat-lewatnya 12 malam pada hari yang sama dengan masa mula
+        const [y, m, d] = slot_start.slice(0, 10).split('-').map(Number);
+        const closing = new Date(Date.UTC(y, m - 1, d + 1));
+        const closingText = closing.toISOString().slice(0, 10) + 'T00:00';
+        if (slot_end > closingText) {
+            return res.status(400).json({
+                success: false,
+                message: `The hub closes at ${HUB_CLOSING_LABEL}. Pickup must end by then.`
+            });
+        }
+
+        // Satu tetingkap pickup sahaja bagi satu cawangan pada satu-satu masa
+        const overlap = await execute(
+            `SELECT 1 AS ok FROM pickup_slot
+             WHERE branch_name = :branch
+               AND slot_end > SYSTIMESTAMP
+               AND slot_start < TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI')
+               AND slot_end   > TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI')`,
+            { branch: branch_name.trim(), s: slot_start, e: slot_end }
         );
+        if (overlap.rows.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'A pickup window is already open for this branch in that time. Delete it first or choose another time.'
+            });
+        }
+
+        const slotBinds = { branch: branch_name.trim(), s: slot_start, e: slot_end, cap: capacity };
+        try {
+            // Simpan Hub Staff yang membuka slot (lajur created_by_staff_id)
+            await execute(
+                `INSERT INTO pickup_slot (branch_name, slot_start, slot_end, max_capacity, created_by_staff_id)
+                 VALUES (:branch, TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI'),
+                         TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI'), :cap, :staff)`,
+                { ...slotBinds, staff: staffNumber(staff_id) }
+            );
+        } catch (insertError) {
+            // ORA-00904: lajur belum ditambah dalam jadual, guna cara lama supaya sistem tidak terhenti
+            if (insertError.errorNum !== 904) throw insertError;
+            console.warn('pickup_slot.created_by_staff_id belum wujud. Jalankan ALTER TABLE.');
+            await execute(
+                `INSERT INTO pickup_slot (branch_name, slot_start, slot_end, max_capacity)
+                 VALUES (:branch, TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI'),
+                         TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI'), :cap)`,
+                slotBinds
+            );
+        }
         res.status(201).json({ success: true, message: 'Pickup slot created.' });
     } catch (error) {
         if (error.errorNum === 2290) {
@@ -321,21 +438,56 @@ router.delete('/slots/:id', async (req, res) => {
 
 
 // =====================================================
-// POST /book : receiver tempah slot untuk satu claim (satu transaksi)
-// Butiran claim diambil dari database claim, bukan dipercayai dari pelayar.
+// POST /book : receiver tempah satu tetingkap untuk SATU ATAU LEBIH claim (satu transaksi)
+// Satu receiver = satu tempat, walaupun ada banyak claim. Setiap claim mendapat rekod
+// pickup dan kod pengesahan sendiri. Butiran claim diambil daripada database claim.
 // =====================================================
 router.post('/book', receiverOnly, async (req, res) => {
-    const claimId = Number(req.body?.claim_id);
-    const slotId = Number(req.body?.slot_id);
+    let slotId = Number(req.body?.slot_id);
+    const rawIds = Array.isArray(req.body?.claim_ids) ? req.body.claim_ids : [req.body?.claim_id];
+    const claimIds = [...new Set(rawIds.map(Number))];
 
-    if (!Number.isInteger(claimId) || claimId <= 0 || !Number.isInteger(slotId) || slotId <= 0) {
-        return res.status(400).json({ success: false, message: 'Please choose a claim and a time slot.' });
+    if (claimIds.length === 0 || claimIds.length > 20 ||
+        claimIds.some(id => !Number.isInteger(id) || id <= 0)) {
+        return res.status(400).json({ success: false, message: 'Please choose at least one claim.' });
     }
 
-    // 1. Baca claim: daripada MariaDB, atau daripada pelayar jika mod demo
-    let claim;
+    // Tiada pilihan slot: receiver dimasukkan ke tetingkap pickup yang sedang dibuka
+    if (!Number.isInteger(slotId) || slotId <= 0) {
+        try {
+            const win = await currentWindow();
+            if (!win) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'No pickup window is open right now. You will be notified when the hub opens one.'
+                });
+            }
+            slotId = Number(win.slot_id);
+        } catch (error) {
+            console.error('Current window error:', error);
+            return res.status(500).json({ success: false, message: 'Unable to find the pickup window.' });
+        }
+    }
+
+    // 1. Baca setiap claim: daripada MariaDB, atau daripada pelayar jika mod demo
+    const claims = [];
     try {
-        claim = req.demo ? demoClaim(req.body, claimId) : await readClaim(claimId, req.receiverId);
+        for (const claimId of claimIds) {
+            let claim;
+            if (req.demo) {
+                const entry = (req.body.claims || []).find(c => Number(c.claim_id) === claimId) || req.body;
+                claim = demoClaim(entry, claimId);
+            } else {
+                claim = await readClaim(claimId, req.receiverId);
+            }
+            if (!claim) {
+                return res.status(404).json({ success: false, message: `Claim #${claimId} was not found.` });
+            }
+            if (claim.ClaimStatus !== 'Reserved') {
+                return res.status(409).json({ success: false, message: `Claim #${claimId} is not reserved, so it cannot be scheduled for pickup.` });
+            }
+            claims.push(claim);
+        }
     } catch (error) {
         if (error.status) {
             return res.status(error.status).json({ success: false, message: error.message });
@@ -344,82 +496,153 @@ router.post('/book', receiverOnly, async (req, res) => {
         return res.status(502).json({ success: false, message: 'The claim service is unavailable. Try again shortly.' });
     }
 
-    if (!claim) {
-        return res.status(404).json({ success: false, message: 'Claim not found.' });
-    }
-    if (claim.ClaimStatus !== 'Reserved') {
-        return res.status(409).json({ success: false, message: 'Only reserved claims can be scheduled for pickup.' });
-    }
-
-    const isCoffee = claim.WasteType === 'Coffee_Waste';
-    const wasteType = isCoffee ? 'Coffee Waste' : 'Surplus Food';
-    const itemName = isCoffee ? 'Used Coffee Grounds' : (claim.FoodName || `Food #${claim.FoodID}`);
-    const unit = isCoffee ? 'kg' : 'units';
-    const qty = Number(claim.ClaimedQuantity);
-
-    // 2. Tempah tempat dalam slot dan cipta pickup
+    // 2. Tempah tempat dalam tetingkap dan cipta pickup
     const pool = await getPool();
     const conn = await pool.getConnection();
 
     try {
+        // Receiver ini sudah ada pickup dalam tetingkap yang sama? Jika ya, tempat yang sama digunakan.
+        const existing = await conn.execute(
+            `SELECT COUNT(*) AS n FROM pickup_record
+             WHERE slot_id = :slot_id AND receiver_id = :rid AND pickup_status = 'SCHEDULED'`,
+            { slot_id: slotId, rid: req.receiverId },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        const alreadyHasSeat = Number(existing.rows[0].N) > 0;
+
+        // Kapasiti dikira masa nyata (bilangan receiver yang menunggu), jadi hanya tetingkap yang
+        // masih dibuka disemak. max_capacity dinaikkan jika perlu supaya sentiasa >= tempahan.
         const reserve = await conn.execute(
-            `UPDATE pickup_slot
-             SET current_bookings = current_bookings + 1
-             WHERE slot_id = :slot_id
-               AND current_bookings < max_capacity
-               AND slot_start > SYSTIMESTAMP`,
+            alreadyHasSeat
+                ? `UPDATE pickup_slot SET current_bookings = current_bookings
+                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP`
+                : `UPDATE pickup_slot
+                   SET current_bookings = current_bookings + 1,
+                       max_capacity = GREATEST(max_capacity, current_bookings + 1)
+                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP`,
             { slot_id: slotId },
             { autoCommit: false }
         );
 
         if (reserve.rowsAffected === 0) {
             await conn.rollback();
-            return res.status(409).json({ success: false, message: 'This slot is full or no longer available.' });
+            return res.status(409).json({ success: false, message: 'This pickup window is no longer available.' });
         }
 
-        const code = crypto.randomBytes(3).toString('hex').toUpperCase();
+        const pickups = [];
+        for (const claim of claims) {
+            const isCoffee = claim.WasteType === 'Coffee_Waste';
+            const wasteType = isCoffee ? 'Coffee Waste' : 'Surplus Food';
+            const itemName = isCoffee ? 'Used Coffee Grounds' : (claim.FoodName || `Food #${claim.FoodID}`);
+            const unit = isCoffee ? 'kg' : 'units';
+            const code = crypto.randomBytes(3).toString('hex').toUpperCase();
 
-        const insert = await conn.execute(
-            `INSERT INTO pickup_record
-                (claim_id, receiver_id, receiver_name, item_name, waste_type,
-                 claimed_quantity, unit, slot_id, verification_code, scheduled_pickup_time)
-             VALUES
-                (:claim_id, :receiver_id, :receiver_name, :item_name, :waste_type,
-                 :qty, :unit, :slot_id, :code,
-                 (SELECT slot_start FROM pickup_slot WHERE slot_id = :slot_id))
-             RETURNING pickup_id INTO :pid`,
-            {
-                claim_id: claimId,
-                receiver_id: req.receiverId,
-                receiver_name: claim.ReceiverName,
-                item_name: itemName,
-                waste_type: wasteType,
-                qty,
-                unit,
-                slot_id: slotId,
-                code,
-                pid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
-            },
-            { autoCommit: false }
-        );
+            const insert = await conn.execute(
+                `INSERT INTO pickup_record
+                    (claim_id, receiver_id, receiver_name, item_name, waste_type,
+                     claimed_quantity, unit, slot_id, verification_code, scheduled_pickup_time)
+                 VALUES
+                    (:claim_id, :receiver_id, :receiver_name, :item_name, :waste_type,
+                     :qty, :unit, :slot_id, :code,
+                     (SELECT CASE WHEN slot_start > SYSTIMESTAMP THEN slot_start
+                                  ELSE CAST(SYSTIMESTAMP AS TIMESTAMP) END
+                      FROM pickup_slot WHERE slot_id = :slot_id))
+                 RETURNING pickup_id INTO :pid`,
+                {
+                    claim_id: Number(claim.ClaimID),
+                    receiver_id: req.receiverId,
+                    receiver_name: claim.ReceiverName,
+                    item_name: itemName,
+                    waste_type: wasteType,
+                    qty: Number(claim.ClaimedQuantity),
+                    unit,
+                    slot_id: slotId,
+                    code,
+                    pid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+                },
+                { autoCommit: false }
+            );
+            pickups.push({ pickup_id: insert.outBinds.pid[0], claim_id: Number(claim.ClaimID), verification_code: code });
+        }
 
         await conn.commit();
 
         return res.status(201).json({
             success: true,
-            message: 'Pickup booked successfully.',
-            data: { pickup_id: insert.outBinds.pid[0], verification_code: code }
+            message: pickups.length === 1
+                ? 'Pickup booked successfully.'
+                : `Pickup booked for ${pickups.length} claims.`,
+            data: { pickup_id: pickups[0].pickup_id, verification_code: pickups[0].verification_code, pickups }
         });
 
     } catch (error) {
         await conn.rollback().catch(() => {});
         console.error('Booking error:', error);
         if (error.errorNum === 1) {
-            return res.status(409).json({ success: false, message: 'This claim already has an active pickup.' });
+            return res.status(409).json({ success: false, message: 'One of these claims already has an active pickup.' });
         }
         return res.status(500).json({ success: false, message: 'Unable to book pickup.' });
     } finally {
         await conn.close();
+    }
+});
+
+
+// =====================================================
+// GET /notifications : notifikasi untuk receiver yang sedang login
+// Dikira daripada data sedia ada (tiada jadual baharu). Halaman receiver memanggil ini setiap minit.
+// =====================================================
+router.get('/notifications', receiverOnly, async (req, res) => {
+    try {
+        const win = await currentWindow();
+        if (!win) return res.json({ success: true, data: { window: null, notifications: [] } });
+
+        // Pickup SCHEDULED milik receiver ini dan claim yang sudah mempunyai pickup aktif
+        const mine = await execute(
+            `SELECT claim_id, pickup_status FROM pickup_record WHERE receiver_id = :rid`,
+            { rid: req.receiverId }
+        );
+        const rows = mine.rows.map(lower);
+        const scheduled = rows.filter(r => r.pickup_status === 'SCHEDULED').length;
+        const active = new Set(rows.filter(r => ['SCHEDULED', 'COMPLETED'].includes(r.pickup_status))
+            .map(r => Number(r.claim_id)));
+
+        // Claim Reserved yang belum ditempah (tidak tersedia dalam mod demo)
+        let toBook = 0;
+        if (!req.demo) {
+            try {
+                const [claims] = await maria.query(
+                    `SELECT ClaimID FROM Claim WHERE ReceiverID = ? AND ClaimStatus = 'Reserved'`,
+                    [req.receiverId]
+                );
+                toBook = claims.filter(c => !active.has(Number(c.ClaimID))).length;
+            } catch (error) {
+                console.error('Notification claim lookup failed:', error.message);
+            }
+        }
+
+        const notifications = [];
+        if (win.is_started && toBook > 0) {
+            notifications.push({
+                type: 'BOOK', key: `book-${win.slot_id}`, level: 'info',
+                title: 'Pickup is open now',
+                text: `You have ${toBook} reserved item(s) waiting. Get your pickup QR and collect at ${win.branch_name}.`,
+                link: '/receiver/book-pickup.html'
+            });
+        }
+        if (win.is_started && scheduled > 0) {
+            notifications.push({
+                type: 'COLLECT', key: `collect-${win.slot_id}`, level: Number(win.minutes_left) <= 30 ? 'urgent' : 'warn',
+                title: "Don't forget to collect your items",
+                text: `${scheduled} item(s) are ready for you at ${win.branch_name}. Show your QR code before the pickup window ends.`,
+                link: '/receiver/my-pickup.html'
+            });
+        }
+
+        res.json({ success: true, data: { window: win, notifications } });
+    } catch (error) {
+        console.error('Notifications error:', error);
+        res.status(500).json({ success: false, message: 'Unable to load notifications.' });
     }
 });
 
@@ -615,5 +838,8 @@ router.patch('/cancel/:id', async (req, res) => {
         res.status(500).json({ success: false, message: 'Unable to update the pickup.' });
     }
 });
+
+// Peringatan e-mel setiap jam (lihat pickup-reminders.js). Matikan dengan REMINDER_JOB=off dalam .env
+require('./pickup-reminders').start({ execute, maria, lower, currentWindow });
 
 module.exports = router;
