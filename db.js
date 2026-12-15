@@ -1,9 +1,11 @@
-
 const sql = require('mssql');
+const { Pool } = require('pg');
 
 require('dotenv').config();
 
-//require('dotenv').config();
+// ===================================
+// SQL SERVER CONNECTION (YOUR DATABASE)
+// ===================================
 
 const config = {
     user: process.env.DB_USER,
@@ -24,7 +26,6 @@ const config = {
     }
 };
 
-// Check environment variables
 if (
     !config.user ||
     !config.password ||
@@ -41,8 +42,37 @@ const poolPromise = new sql.ConnectionPool(config)
         return pool;
     })
     .catch(err => {
-        console.error('Database connection failed:', err);
-        //throw err;
+        console.error('SQL Server connection failed:', err);
+        throw err;
     });
 
-module.exports = { sql, poolPromise };
+// ===================================
+// POSTGRESQL CONNECTION (FRIEND DATABASE)
+// ===================================
+
+const pgPool = new Pool({
+    host: process.env.COFFEE_DB_HOST,
+    port: Number(process.env.COFFEE_DB_PORT || 5432),
+    user: process.env.COFFEE_DB_USER,
+    password: process.env.COFFEE_DB_PASSWORD,
+    database: process.env.COFFEE_DB_DATABASE
+});
+
+pgPool.connect()
+    .then(client => {
+        console.log('Connected to PostgreSQL successfully!');
+        client.release();
+    })
+    .catch(err => {
+        console.error('PostgreSQL connection failed:', err.message);
+    });
+
+// ===================================
+// EXPORT CONNECTIONS
+// ===================================
+
+module.exports = {
+    sql,
+    poolPromise,
+    pgPool
+};

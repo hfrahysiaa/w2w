@@ -59,27 +59,16 @@ app.use(express.json());
 // ======================================
 
 app.use(session({
-
     name: 'w2w.sid',
-
     secret: process.env.SESSION_SECRET,
-
     resave: false,
-
     saveUninitialized: false,
-
     cookie: {
-
         httpOnly: true,
-
         secure: false,
-
         sameSite: 'lax',
-
         maxAge: 24 * 60 * 60 * 1000
-
     }
-
 }));
 
 // ======================================
@@ -133,13 +122,9 @@ app.get('/api/test-db', async (req, res) => {
         );
 
         res.json({
-
             success: true,
-
             message: 'Database connected successfully!',
-
             database: result.recordset[0].DatabaseName
-
         });
 
     } catch (err) {
@@ -147,11 +132,8 @@ app.get('/api/test-db', async (req, res) => {
         console.error(err);
 
         res.status(500).json({
-
             success: false,
-
             message: 'Database connection failed'
-
         });
 
     }
@@ -195,11 +177,8 @@ app.get('/api/coffee-listing', async (req, res) => {
         `);
 
         return res.json({
-
             success: true,
-
             data: result.rows
-
         });
 
     } catch (error) {
@@ -207,11 +186,8 @@ app.get('/api/coffee-listing', async (req, res) => {
         console.error('Coffee listing error:', error);
 
         return res.status(500).json({
-
             success: false,
-
             message: 'Unable to load coffee waste.'
-
         });
 
     }
@@ -256,9 +232,7 @@ app.get('/api/test-permission', async (req, res) => {
         console.error(error);
 
         res.status(500).json({
-
             message: error.message
-
         });
 
     }
