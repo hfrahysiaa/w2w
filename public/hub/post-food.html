@@ -156,7 +156,7 @@
 /* SHARED PICKUP BOX */
 .shared-bar {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: 1.35fr 1fr;
     align-items: end;
     gap: 16px;
     background: var(--sage);
@@ -186,7 +186,7 @@
     width: 100%;
 }
 
-/* BULK ITEM CARDS */
+/* POST ITEM CARDS */
 .bulk-item-card {
     display: grid;
     grid-template-columns: 74px 1.2fr 1.15fr 1fr;
@@ -428,7 +428,7 @@
         <!-- PAGE HEADER -->
         <h1>Post Surplus Food</h1>
         <p class="subtitle">
-            Select a branch, choose an approved transfer, and publish all passed food batches at once.
+            Select a branch, choose an approved transfer, and post all passed food batches at once.
         </p>
 
         <!-- 2 KPI CARDS ATAS -->
@@ -436,13 +436,13 @@
             <div class="card">
                 <div class="stat-title">Ready Food Items</div>
                 <div class="stat-number" id="kpiReadyItems">—</div>
-                <div class="stat-note">Approved food batches waiting to be published</div>
+                <div class="stat-note">Approved food batches waiting to be posted</div>
             </div>
 
             <div class="card">
-                <div class="stat-title">Published Today</div>
-                <div class="stat-number" id="kpiPublishedToday">—</div>
-                <div class="stat-note">Surplus food listings published today</div>
+                <div class="stat-title">Posted Today</div>
+                <div class="stat-number" id="kpiPostedToday">—</div>
+                <div class="stat-note">Surplus food listings posted today</div>
             </div>
         </div>
 
@@ -451,7 +451,7 @@
             <div class="step-pills">
                 <button type="button" class="step-pill active" id="pillBranch">1. Select Branch</button>
                 <button type="button" class="step-pill" id="pillTransfer" disabled>2. Select Transfer</button>
-                <button type="button" class="step-pill" id="pillBulk" disabled>3. Bulk Publish Items</button>
+                <button type="button" class="step-pill" id="pillPost" disabled>3. Post Food Items</button>
             </div>
         </div>
 
@@ -470,7 +470,7 @@
         <!-- PROMPT SEBELUM PILIH BRANCH -->
         <section class="panel" id="initialPromptSection">
             <div class="empty" style="padding: 18px;">
-                👆 Select a branch card above to view transfers with passed food batches ready for publishing.
+                👆 Select a branch card above to view transfers with passed food batches ready for posting.
             </div>
         </section>
 
@@ -484,38 +484,38 @@
             </div>
 
             <div class="notice">
-                Select a transfer below to review its auto-filled batch details and publish all food items together.
+                Select a transfer below to review its auto-filled batch details and post all food items together.
             </div>
 
             <div id="transferList"></div>
         </section>
 
-        <!-- STEP 3: BULK PUBLISH TRANSFER FORM -->
-        <section class="panel hidden" id="bulkFormSection">
+        <!-- STEP 3: POST FOOD FORM FOR TRANSFER -->
+        <section class="panel hidden" id="postFormSection">
             <div class="panel-header">
                 <div>
-                    <h2 id="bulkFormTitle">📝 Bulk Publish Transfer</h2>
-                    <small id="bulkFormSubtitle">Auto-filled from Branch Transfer &amp; Quality Check records</small>
+                    <h2 id="postFormTitle">📝 Post Food Listing</h2>
+                    <small id="postFormSubtitle">Auto-filled from Branch Transfer &amp; Quality Check records</small>
                 </div>
                 <button type="button" class="btn btn-light" id="backToTransfersBtn">
                     ← Back to Transfers
                 </button>
             </div>
 
-            <form id="bulkPostForm">
-                <!-- SHARED LAST PICKUP TIME (HOURLY: 8, 9, 10, 11...) -->
+            <form id="postFoodForm">
+                <!-- POST FOOD DETAILS & STAFF INFO (HOURLY: 8, 9, 10, 11...) -->
                 <div class="shared-bar">
                     <div>
                         <strong style="font-size:13px; color:var(--green); display:block; margin-bottom:4px;">
-                            Transfer Pickup Schedule &amp; Staff Info
+                            Post Food Details &amp; Staff Info
                         </strong>
-                        <small style="color:var(--text); font-size:12px;" id="bulkTransferMeta">
+                        <small style="color:var(--text); font-size:12px;" id="postTransferMeta">
                             —
                         </small>
                     </div>
 
                     <div class="field">
-                        <label>Shared Last Pickup Time (All Items) *</label>
+                        <label>Last Pickup Time (All Items) *</label>
                         <div class="hourly-picker">
                             <input type="date" id="sharedPickupDate" required>
                             <select id="sharedPickupHour" required>
@@ -541,14 +541,14 @@
                 </div>
 
                 <!-- LIST OF ALL APPROVED BATCHES IN THIS TRANSFER -->
-                <div id="bulkItemsContainer"></div>
+                <div id="postItemsContainer"></div>
 
                 <div class="actions" style="justify-content:flex-end;">
-                    <button type="button" class="btn btn-light" id="cancelBulkBtn">
+                    <button type="button" class="btn btn-light" id="cancelPostBtn">
                         Cancel
                     </button>
-                    <button type="submit" class="btn" id="publishAllBtn">
-                        ✓ Publish All Items
+                    <button type="submit" class="btn" id="postAllBtn">
+                        ✓ Post All Items
                     </button>
                 </div>
             </form>
@@ -560,11 +560,11 @@
 </div>
 
 <!-- DOUBLE CONFIRMATION MODAL -->
-<div class="modal-backdrop hidden" id="confirmPublishModal">
+<div class="modal-backdrop hidden" id="confirmPostModal">
     <div class="modal-box">
-        <h3>Confirm Publish Surplus Food</h3>
+        <h3>Confirm Post Surplus Food</h3>
         <p>
-            Please verify the details below before publishing. Once confirmed, this listing will go live for receivers and cannot be duplicated.
+            Please verify the details below before posting. Once confirmed, this listing will go live for receivers and cannot be duplicated.
         </p>
         <div class="modal-summary" id="confirmModalSummary"></div>
         <div class="modal-actions">
@@ -572,7 +572,7 @@
                 Cancel
             </button>
             <button type="button" class="btn" id="modalConfirmBtn">
-                ✓ Confirm &amp; Publish
+                ✓ Confirm &amp; Post
             </button>
         </div>
     </div>
@@ -631,7 +631,7 @@ const FOOD_PHOTO_MAP = {
 function normalizeFoodKey(foodName) {
     return String(foodName || '')
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '') // Tukar "Éclair" -> "Eclair"
+        .replace(/[\u0300-\u036f]/g, '')
         .trim()
         .toLowerCase();
 }
@@ -704,6 +704,16 @@ function formatBranchStaff(transfer, branchID = '') {
     return 'Not assigned';
 }
 
+function formatPostStaff(user) {
+    const id = user?.staffID ?? user?.staffid;
+    const name = user?.fullName || user?.username || (id ? STAFF_NAMES[Number(id)] : null);
+
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+    return 'Not assigned';
+}
+
 function toInputDateTime(value) {
     if (!value) return '';
     const date = new Date(value);
@@ -752,7 +762,7 @@ function showMessage(text, type) {
 function setActiveStep(step) {
     document.getElementById('pillBranch').classList.toggle('active', step === 'branch');
     document.getElementById('pillTransfer').classList.toggle('active', step === 'transfer');
-    document.getElementById('pillBulk').classList.toggle('active', step === 'bulk');
+    document.getElementById('pillPost').classList.toggle('active', step === 'post');
 }
 
 
@@ -834,10 +844,10 @@ async function refreshAllData() {
 
     document.getElementById('kpiReadyItems').textContent = eligibleItems.length;
 
-    const publishedTodayCount = foodListings.filter(item =>
+    const postedTodayCount = foodListings.filter(item =>
         isToday(item.PostDateTime || item.PreparationDateTime || item.CreatedAt)
     ).length;
-    document.getElementById('kpiPublishedToday').textContent = publishedTodayCount;
+    document.getElementById('kpiPostedToday').textContent = postedTodayCount;
 
     renderBranches();
 }
@@ -849,7 +859,6 @@ function getEligibleFoodItems() {
             .map(l => Number(l.QualityID))
     );
 
-    // Juga semak BatchID yang sudah pernah diterbitkan supaya tidak berulang
     const postedBatchIDs = new Set();
     foodListings.forEach(l => {
         const matchedQC = qualityRecords.find(q => Number(q.QualityID) === Number(l.QualityID));
@@ -1055,10 +1064,10 @@ function renderBranches() {
 function renderTransferListForBranch() {
     document.getElementById('initialPromptSection').classList.add('hidden');
     document.getElementById('transferSection').classList.remove('hidden');
-    document.getElementById('bulkFormSection').classList.add('hidden');
+    document.getElementById('postFormSection').classList.add('hidden');
 
     document.getElementById('pillTransfer').disabled = false;
-    document.getElementById('pillBulk').disabled = true;
+    document.getElementById('pillPost').disabled = true;
     setActiveStep('transfer');
 
     document.getElementById('selectedBranchText').textContent =
@@ -1070,7 +1079,7 @@ function renderTransferListForBranch() {
     if (!groups.length) {
         listEl.innerHTML = `
             <div class="empty">
-                No approved surplus food transfers waiting to be published for <strong>${escapeHTML(selectedBranchName)}</strong>.
+                No approved surplus food transfers waiting to be posted for <strong>${escapeHTML(selectedBranchName)}</strong>.
             </div>
         `;
         return;
@@ -1105,7 +1114,7 @@ function renderTransferListForBranch() {
             const tID = Number(this.dataset.transferId);
             const group = groups.find(g => Number(g.transfer.transfer_id) === tID);
             if (group) {
-                openBulkPublishForm(group);
+                openPostFoodForm(group);
             }
         });
     });
@@ -1115,29 +1124,30 @@ function renderTransferListForBranch() {
 
 
 // ======================================
-// 6. STEP 3: BULK PUBLISH FORM FOR TRANSFER
+// 6. STEP 3: POST FOOD FORM FOR TRANSFER
 // ======================================
-function openBulkPublishForm(group) {
+function openPostFoodForm(group) {
     selectedTransferGroup = group;
     const t = group.transfer;
 
     document.getElementById('transferSection').classList.add('hidden');
-    document.getElementById('bulkFormSection').classList.remove('hidden');
+    document.getElementById('postFormSection').classList.remove('hidden');
 
-    document.getElementById('pillBulk').disabled = false;
-    setActiveStep('bulk');
+    document.getElementById('pillPost').disabled = false;
+    setActiveStep('post');
 
-    document.getElementById('bulkFormTitle').textContent =
-        `📝 Bulk Publish Transfer #${t.transfer_id} (${group.items.length} Item${group.items.length > 1 ? 's' : ''})`;
+    document.getElementById('postFormTitle').textContent =
+        `📝 Post Food Listing — Transfer #${t.transfer_id} (${group.items.length} Item${group.items.length > 1 ? 's' : ''})`;
 
     const branchStaffText = formatBranchStaff(t, selectedBranchID);
-    document.getElementById('bulkTransferMeta').textContent =
-        `Branch: ${selectedBranchName} (${selectedBranchID}) • Branch Staff (ID / Name): ${branchStaffText} • Publishing Staff ID: #${currentUser.staffID}`;
+    const postStaffText = formatPostStaff(currentUser);
+    document.getElementById('postTransferMeta').textContent =
+        `Branch: ${selectedBranchName} (${selectedBranchID}) • Branch Staff (ID / Name): ${branchStaffText} • Post Staff (ID / Name): ${postStaffText}`;
 
     const todayStr = toInputDateOnly(new Date());
     document.getElementById('sharedPickupDate').value = todayStr;
 
-    const container = document.getElementById('bulkItemsContainer');
+    const container = document.getElementById('postItemsContainer');
 
     container.innerHTML = group.items.map((item, idx) => {
         const hasAutoPrep = Boolean(toInputDateTime(item.AutoPrepDateTime));
@@ -1196,23 +1206,23 @@ function openBulkPublishForm(group) {
         `;
     }).join('');
 
-    document.getElementById('publishAllBtn').textContent =
+    document.getElementById('postAllBtn').textContent =
         group.items.length === 1
-            ? `✓ Publish Batch #${group.items[0].BatchID} (${group.items[0].ItemName})`
-            : `✓ Publish All ${group.items.length} Items in Transfer #${t.transfer_id}`;
+            ? `✓ Post Batch #${group.items[0].BatchID} (${group.items[0].ItemName})`
+            : `✓ Post All ${group.items.length} Items in Transfer #${t.transfer_id}`;
 
     showMessage('', 'success');
-    document.getElementById('bulkFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('postFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 document.getElementById('backToTransfersBtn').addEventListener('click', renderTransferListForBranch);
-document.getElementById('cancelBulkBtn').addEventListener('click', renderTransferListForBranch);
+document.getElementById('cancelPostBtn').addEventListener('click', renderTransferListForBranch);
 
 
 // ======================================
 // 7. DIRECT PDF FOOD LABEL DOWNLOAD (jsPDF)
 // ======================================
-function downloadFoodLabelsPDF(publishedItems, transferID) {
+function downloadFoodLabelsPDF(postedItems, transferID) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({
         orientation: 'portrait',
@@ -1220,7 +1230,7 @@ function downloadFoodLabelsPDF(publishedItems, transferID) {
         format: [80, 100]
     });
 
-    publishedItems.forEach((item, index) => {
+    postedItems.forEach((item, index) => {
         if (index > 0) doc.addPage([80, 100], 'portrait');
 
         doc.setDrawColor(120, 120, 120);
@@ -1294,13 +1304,13 @@ function downloadFoodLabelsPDF(publishedItems, transferID) {
 
 
 // ======================================
-// 8. VALIDATE -> DOUBLE CONFIRM MODAL -> SUBMIT
+// 8. VALIDATE -> DOUBLE CONFIRM MODAL -> POST
 // ======================================
-const confirmModal = document.getElementById('confirmPublishModal');
+const confirmModal = document.getElementById('confirmPostModal');
 const modalConfirmBtn = document.getElementById('modalConfirmBtn');
 const modalCancelBtn = document.getElementById('modalCancelBtn');
 
-document.getElementById('bulkPostForm').addEventListener('submit', function (event) {
+document.getElementById('postFoodForm').addEventListener('submit', function (event) {
     event.preventDefault();
 
     if (isSubmitting || !selectedTransferGroup) return;
@@ -1309,7 +1319,7 @@ document.getElementById('bulkPostForm').addEventListener('submit', function (eve
     const pickupHour = document.getElementById('sharedPickupHour').value;
 
     if (!pickupDate || !pickupHour) {
-        showMessage('Please select the Shared Last Pickup Date and Hour.', 'error');
+        showMessage('Please select the Last Pickup Date and Hour.', 'error');
         return;
     }
 
@@ -1368,8 +1378,9 @@ document.getElementById('bulkPostForm').addEventListener('submit', function (eve
     document.getElementById('confirmModalSummary').innerHTML = `
         <div><strong>Branch:</strong> ${escapeHTML(selectedBranchName)} (${escapeHTML(selectedBranchID)})</div>
         <div><strong>Transfer ID:</strong> #${escapeHTML(selectedTransferGroup.transfer.transfer_id)}</div>
+        <div><strong>Post Staff (ID / Name):</strong> ${escapeHTML(formatPostStaff(currentUser))}</div>
         <div><strong>Last Pickup Time:</strong> ${escapeHTML(formatReadableDateTime(sharedPickup))}</div>
-        <div style="margin-top:6px;"><strong>Items to Publish:</strong></div>
+        <div style="margin-top:6px;"><strong>Items to Post:</strong></div>
         <ul>${itemsListHTML}</ul>
     `;
 
@@ -1388,13 +1399,13 @@ modalConfirmBtn.addEventListener('click', async function () {
     isSubmitting = true;
     modalConfirmBtn.disabled = true;
     modalCancelBtn.disabled = true;
-    modalConfirmBtn.textContent = 'Publishing...';
+    modalConfirmBtn.textContent = 'Posting...';
 
-    const publishBtn = document.getElementById('publishAllBtn');
-    publishBtn.disabled = true;
+    const postBtn = document.getElementById('postAllBtn');
+    postBtn.disabled = true;
 
     const payloadsToSend = [...pendingPayloads];
-    const publishedResults = [];
+    const postedResults = [];
 
     try {
         for (const payload of payloadsToSend) {
@@ -1410,10 +1421,10 @@ modalConfirmBtn.addEventListener('click', async function () {
             const result = await response.json();
 
             if (!response.ok || result.success === false) {
-                throw new Error(result.message || `Failed to publish ${payload.FoodName}.`);
+                throw new Error(result.message || `Failed to post ${payload.FoodName}.`);
             }
 
-            publishedResults.push(payload);
+            postedResults.push(payload);
         }
 
         const transferID = selectedTransferGroup.transfer.transfer_id;
@@ -1421,11 +1432,11 @@ modalConfirmBtn.addEventListener('click', async function () {
         confirmModal.classList.add('hidden');
         pendingPayloads = null;
 
-        // Muat turun label PDF terus selepas berjaya diterbitkan
-        downloadFoodLabelsPDF(publishedResults, transferID);
+        // Muat turun label PDF terus selepas berjaya dipost
+        downloadFoodLabelsPDF(postedResults, transferID);
 
         showMessage(
-            `✓ Successfully published ${publishedResults.length} item${publishedResults.length > 1 ? 's' : ''} from Transfer #${transferID}! PDF labels downloaded.`,
+            `✓ Successfully posted ${postedResults.length} item${postedResults.length > 1 ? 's' : ''} from Transfer #${transferID}! PDF labels downloaded.`,
             'success'
         );
 
@@ -1433,15 +1444,15 @@ modalConfirmBtn.addEventListener('click', async function () {
         renderTransferListForBranch();
 
     } catch (error) {
-        console.error('Bulk publish error:', error);
+        console.error('Post food error:', error);
         confirmModal.classList.add('hidden');
-        showMessage(error.message || 'Unable to complete bulk publishing.', 'error');
+        showMessage(error.message || 'Unable to complete posting.', 'error');
     } finally {
         isSubmitting = false;
         modalConfirmBtn.disabled = false;
         modalCancelBtn.disabled = false;
-        modalConfirmBtn.textContent = '✓ Confirm & Publish';
-        publishBtn.disabled = false;
+        modalConfirmBtn.textContent = '✓ Confirm & Post';
+        postBtn.disabled = false;
     }
 });
 
