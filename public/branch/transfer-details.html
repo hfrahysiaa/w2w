@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Transfer Details | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+
+    <style>
+
+        /* ======================================
+           SIDEBAR
+        ====================================== */
+
+        .sidebar .profile {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .sidebar .profile:hover {
+            background: #d5e9df;
+        }
+
+        .profile-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-details small {
+            margin-top: 4px;
+        }
+
+        .profile-arrow {
+            font-size: 23px;
+            color: #155746;
+        }
+
+        /* ======================================
+           TRANSFER OVERVIEW
+        ====================================== */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .overview-card {
+            background: white;
+            border: 1px solid #dce3dc;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .overview-card small {
+            display: block;
+            color: #81948a;
+            margin-bottom: 14px;
+        }
+
+        .overview-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #155746;
+        }
+
+        /* ======================================
+           HORIZONTAL TRANSFER TRACKER
+        ====================================== */
+
+        .tracker-scroll {
+            overflow-x: auto;
+        }
+
+        .transfer-tracker {
+            display: flex;
+            min-width: 550px;
+            padding: 30px 0 20px;
+        }
+
+        .tracker-step {
+            flex: 1;
+            position: relative;
+            text-align: center;
+        }
+
+        /* CONNECTING LINE */
+
+        .tracker-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 19px;
+            left: 50%;
+            width: 100%;
+            height: 4px;
+            background: #dfe5df;
+            z-index: 0;
+        }
+
+        .tracker-step.completed:not(:last-child)::after {
+            background: #155746;
+        }
+
+        /* TRACKING POINT */
+
+        .tracker-point {
+            box-sizing: border-box;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #edf1ed;
+            border: 3px solid #dfe5df;
+            color: #94a098;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0 auto 15px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.2s ease;
+        }
+
+        /* COMPLETED STAGE */
+
+        .tracker-step.completed .tracker-point {
+            background: #155746;
+            border-color: #155746;
+            color: white;
+        }
+
+        /* CURRENT STAGE */
+
+        .tracker-step.current .tracker-point {
+            background: #e2f2e9;
+            border-color: #155746;
+            color: #155746;
+            box-shadow: 0 0 0 5px #e2f2e9;
+        }
+
+        .tracker-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #94a098;
+            margin-bottom: 8px;
+        }
+
+        .tracker-step.completed .tracker-title,
+        .tracker-step.current .tracker-title {
+            color: #155746;
+        }
+
+        .tracker-date {
+            font-size: 12px;
+            color: #829187;
+            line-height: 1.6;
+            padding: 0 8px;
+        }
+
+        /* REJECTED STAGE */
+
+        .tracker-step.rejected .tracker-point {
+            background: #fde8e8;
+            border-color: #b42318;
+            color: #b42318;
+        }
+
+        .tracker-step.rejected .tracker-title {
+            color: #b42318;
+        }
+
+        /* TRACKER MESSAGE */
+
+        .tracker-notice {
+            margin-top: 15px;
+            padding: 16px;
+            background: #eaf4ee;
+            border-radius: 8px;
+            color: #155746;
+            font-size: 13px;
+            border-left: 3px solid #155746;
+            line-height: 1.6;
+        }
+
+        .tracker-notice.rejected {
+            background: #fde8e8;
+            border-left-color: #b42318;
+            color: #b42318;
+        }
+
+        /* ======================================
+           TRANSFER INFORMATION
+        ====================================== */
+
+        .information-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .information-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .information-field input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3dc;
+            border-radius: 8px;
+            background: #eef3ef;
+            color: #52665b;
+            box-sizing: border-box;
+        }
+
+        /* ======================================
+           TRANSFER STATUS
+        ====================================== */
+
+        .transfer-status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-sent {
+            background: #fff3cd;
+            color: #997317;
+        }
+
+        .status-received {
+            background: #dff4e5;
+            color: #237647;
+        }
+
+        .status-partial {
+            background: #e4eefc;
+            color: #275ca8;
+        }
+
+        .status-rejected {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .status-unknown {
+            background: #eeeeee;
+            color: #777777;
+        }
+
+        /* ======================================
+           BATCH TABLE
+        ====================================== */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .batch-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .batch-table th,
+        .batch-table td {
+            text-align: left;
+            padding: 16px 12px;
+            border-bottom: 1px solid #e4e9e5;
+            font-size: 13px;
+        }
+
+        .batch-table th {
+            color: #788b80;
+            white-space: nowrap;
+        }
+
+        .batch-table tbody tr:hover {
+            background: #f4f8f4;
+        }
+
+        /* ======================================
+           BATCH SUMMARY
+        ====================================== */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .summary-card {
+            background: #eaf4ee;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .summary-card small {
+            display: block;
+            color: #788b80;
+            margin-bottom: 12px;
+        }
+
+        .summary-card strong {
+            color: #155746;
+            font-size: 22px;
+        }
+
+        /* ======================================
+           PAGE ACTIONS
+        ====================================== */
+
+        .page-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .error-message {
+            color: #b42318;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .loading-message {
+            color: #788b80;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        /* ======================================
+           RESPONSIVE DESIGN
+        ====================================== */
+
+        @media (max-width: 900px) {
+
+            .overview-grid,
+            .information-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- ======================================
+         SIDEBAR
+    ======================================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            Waste2Worth
+
+            <small>
+                GIVING WASTE A PURPOSE
+            </small>
+
+        </div>
+
+        <!-- CLICKABLE PROFILE -->
+
+        <a class="profile"
+           href="/branch/branch-profile.html">
+
+            <div class="profile-details">
+
+                <b id="sidebarName">
+                    Branch Staff
+                </b>
+
+                <small id="sidebarRole">
+                    Branch Staff
+                </small>
+
+                <small id="sidebarBranch">
+                    —
+                </small>
+
+            </div>
+
+            <span class="profile-arrow">
+                ›
+            </span>
+
+        </a>
+
+        <div class="nav-label">
+            MAIN MENU
+        </div>
+
+        <!-- MY PROFILE -->
+
+        <a class="nav-btn"
+           href="/branch/branch-profile.html">
+
+            My Profile
+
+        </a>
+
+        <!-- DASHBOARD -->
+
+        <a class="nav-btn active"
+           href="/branch/branch-dashboard.html">
+
+            Dashboard
+
+        </a>
+
+        <!-- BRANCH TRANSFER -->
+
+        <a class="nav-btn"
+           href="/branch/branch-transfer.html">
+
+            Branch Transfer
+
+        </a>
+
+        <!-- BACK TO HOMEPAGE -->
+
+        <a class="nav-btn logout"
+           href="/">
+
+            ← Back to Homepage
+
+        </a>
+
+    </aside>
+
+    <!-- ======================================
+         MAIN CONTENT
+    ======================================= -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+
+                <b>Waste2Worth Management</b><br>
+
+                <small>
+                    Branch Staff Workspace
+                </small>
+
+            </div>
+
+            <span class="tag">
+                TRANSFER DETAILS
+            </span>
+
+        </div>
+
+        <h1>Transfer Details</h1>
+
+        <p class="subtitle">
+
+            View transfer information and monitor
+            individual batches.
+
+        </p>
+
+        <!-- ======================================
+             PAGE ACTIONS
+        ======================================= -->
+
+        <div class="page-actions">
+
+            <a href="/branch/branch-dashboard.html"
+               class="btn">
+
+                ← Back to Dashboard
+
+            </a>
+
+            <button type="button"
+                    class="btn btn-light"
+                    onclick="loadTransferDetails()">
+
+                Refresh Details
+
+            </button>
+
+        </div>
+
+        <p id="pageMessage"
+           class="loading-message"
+           role="status">
+
+            Loading transfer details...
+
+        </p>
+
+        <!-- ======================================
+             TRANSFER OVERVIEW
+        ======================================= -->
+
+        <div class="overview-grid">
+
+            <!-- TRANSFER ID -->
+
+            <div class="overview-card">
+
+                <small>Transfer ID</small>
+
+                <div class="overview-value"
+                     id="overviewTransferID">
+
+                    —
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL BATCHES -->
+
+            <div class="overview-card">
+
+                <small>Total Batches</small>
+
+                <div class="overview-value"
+                     id="overviewBatches">
+
+                    —
+
+                </div>
+
+            </div>
+
+            <!-- TRANSFER STATUS -->
+
+            <div class="overview-card">
+
+                <small>Transfer Status</small>
+
+                <span id="overviewStatus"
+                      class="transfer-status status-unknown">
+
+                    Unknown
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================
+             HORIZONTAL TRANSFER TRACKING
+        ======================================= -->
+
+        <section class="panel">
+
+            <h2>Transfer Tracking</h2>
+
+            <p class="subtitle">
+
+                Monitor the progress of your transfer
+                from branch submission to hub processing.
+
+            </p>
+
+            <div class="tracker-scroll">
+
+                <div class="transfer-tracker">
+
+                    <!-- STAGE 1: SENT -->
+
+                    <div class="tracker-step"
+                         id="trackerSent">
+
+                        <div class="tracker-point">
+                            1
+                        </div>
+
+                        <div class="tracker-title">
+                            Sent
+                        </div>
+
+                        <div class="tracker-date"
+                             id="trackerSentDate">
+
+                            —
+
+                        </div>
+
+                    </div>
+
+                    <!-- STAGE 2: RECEIVED -->
+
+                    <div class="tracker-step"
+                         id="trackerReceived">
+
+                        <div class="tracker-point">
+                            2
+                        </div>
+
+                        <div class="tracker-title">
+                            Received
+                        </div>
+
+                        <div class="tracker-date"
+                             id="trackerReceivedDate">
+
+                            —
+
+                        </div>
+
+                    </div>
+
+                    <!-- STAGE 3: QUALITY CHECK -->
+
+                    <div class="tracker-step"
+                         id="trackerQuality">
+
+                        <div class="tracker-point">
+                            3
+                        </div>
+
+                        <div class="tracker-title">
+                            Quality Check
+                        </div>
+
+                        <div class="tracker-date"
+                             id="trackerQualityDate">
+
+                            —
+
+                        </div>
+
+                    </div>
+
+                    <!-- STAGE 4: COMPLETED -->
+
+                    <div class="tracker-step"
+                         id="trackerCompleted">
+
+                        <div class="tracker-point">
+                            4
+                        </div>
+
+                        <div class="tracker-title">
+                            Completed
+                        </div>
+
+                        <div class="tracker-date"
+                             id="trackerCompletedDate">
+
+                            —
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TRACKING MESSAGE -->
+
+            <div class="tracker-notice"
+                 id="trackerMessage"
+                 role="status">
+
+                Loading transfer progress...
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             TRANSFER INFORMATION
+        ======================================= -->
+
+        <section class="panel">
+
+            <h2>Transfer Information</h2>
+
+            <p class="subtitle">
+
+                Details of the selected branch transfer.
+
+            </p>
+
+            <div class="information-grid">
+
+                <!-- TRANSFER ID -->
+
+                <div class="information-field">
+
+                    <label for="transferID">
+                        Transfer ID
+                    </label>
+
+                    <input id="transferID" readonly>
+
+                </div>
+
+                <!-- SOURCE BRANCH -->
+
+                <div class="information-field">
+
+                    <label for="sourceBranch">
+                        Source Branch
+                    </label>
+
+                    <input id="sourceBranch" readonly>
+
+                </div>
+
+                <!-- DESTINATION -->
+
+                <div class="information-field">
+
+                    <label for="destination">
+                        Destination
+                    </label>
+
+                    <input id="destination"
+                           value="Hub Durian Tunggal"
+                           readonly>
+
+                </div>
+
+                <!-- STAFF ID -->
+
+                <div class="information-field">
+
+                    <label for="staffID">
+                        Staff ID
+                    </label>
+
+                    <input id="staffID" readonly>
+
+                </div>
+
+                <!-- SENT DATE -->
+
+                <div class="information-field">
+
+                    <label for="sentDateTime">
+
+                        Sent Date & Time
+
+                    </label>
+
+                    <input id="sentDateTime" readonly>
+
+                </div>
+
+                <!-- TRANSFER STATUS -->
+
+                <div class="information-field">
+
+                    <label for="transferStatus">
+
+                        Transfer Status
+
+                    </label>
+
+                    <input id="transferStatus" readonly>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             BATCH DETAILS
+        ======================================= -->
+
+        <section class="panel">
+
+            <h2>Batch Details</h2>
+
+            <p class="subtitle">
+
+                View all surplus food and coffee waste
+                batches included in this transfer.
+
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="batch-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Batch ID</th>
+
+                            <th>Item Name</th>
+
+                            <th>Item Type</th>
+
+                            <th>Quantity Sent</th>
+
+                            <th>Quantity Received</th>
+
+                            <th>Preparation Date</th>
+
+                            <th>Expiry Date</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="batchTable">
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                Loading batch records...
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- ======================================
+                 BATCH SUMMARY
+            ======================================= -->
+
+            <div class="summary-grid">
+
+                <!-- TOTAL BATCHES -->
+
+                <div class="summary-card">
+
+                    <small>
+                        Total Batches
+                    </small>
+
+                    <strong id="totalBatches">
+                        —
+                    </strong>
+
+                </div>
+
+                <!-- TOTAL COFFEE WASTE -->
+
+                <div class="summary-card">
+
+                    <small>
+                        Total Coffee Waste Sent
+                    </small>
+
+                    <strong id="totalCoffee">
+                        —
+                    </strong>
+
+                </div>
+
+                <!-- TOTAL FOOD PCS -->
+
+                <div class="summary-card">
+
+                    <small>
+                        Total Surplus Food Sent (PCS)
+                    </small>
+
+                    <strong id="totalFoodPCS">
+                        —
+                    </strong>
+
+                </div>
+
+                <!-- TOTAL FOOD KG -->
+
+                <div class="summary-card">
+
+                    <small>
+                        Total Surplus Food Sent (KG)
+                    </small>
+
+                    <strong id="totalFoodKG">
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ======================================
+     JAVASCRIPT
+======================================= -->
+
+<script>
+
+// ======================================
+// API CONFIGURATION
+// ======================================
+
+const PROFILE_API = '/api/branch/profile';
+
+const TRANSFER_API = '/api/branch/transfer';
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const selectedID = Number(params.get('id'));
+
+let loading = false;
+
+
+// ======================================
+// HELPER FUNCTIONS
+// ======================================
+
+function setText(id, value) {
+
+    $(id).textContent = value ?? '—';
+
+}
+
+
+function setField(id, value) {
+
+    $(id).value = value ?? '—';
+
+}
+
+
+function capitalize(value) {
+
+    return String(value ?? '—')
+
+        .toLowerCase()
+
+        .replace(
+            /\b\w/g,
+            letter => letter.toUpperCase()
+        );
+
+}
+
+
+function formatTransferID(id) {
+
+    return 'TR-' + String(id).padStart(3, '0');
+
+}
+
+
+function formatBatchID(id) {
+
+    return 'B-' + String(id).padStart(3, '0');
+
+}
+
+
+// ======================================
+// FORMAT DATE
+// ======================================
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return '—';
+
+    }
+
+    return date.toLocaleString('en-MY', {
+
+        day: '2-digit',
+
+        month: 'short',
+
+        year: 'numeric',
+
+        hour: '2-digit',
+
+        minute: '2-digit',
+
+        hour12: true,
+
+        timeZone: 'Asia/Kuala_Lumpur'
+
+    });
+
+}
+
+
+// ======================================
+// FORMAT QUANTITY
+// ======================================
+
+function formatQuantity(quantity, unit) {
+
+    if (quantity == null) {
+
+        return 'Pending';
+
+    }
+
+    const number = Number(quantity);
+
+    if (!Number.isFinite(number)) {
+
+        return '—';
+
+    }
+
+    if (String(unit).toUpperCase() === 'KG') {
+
+        return number.toFixed(2) + ' KG';
+
+    }
+
+    return `${number} ${unit ?? ''}`.trim();
+
+}
+
+
+// ======================================
+// DISPLAY TRANSFER STATUS
+// ======================================
+
+function displayStatus(status) {
+
+    const badge = $('overviewStatus');
+
+    const normalized = String(status || '')
+
+        .trim()
+
+        .toLowerCase();
+
+    badge.className = 'transfer-status';
+
+    badge.textContent = status || 'Unknown';
+
+    if (
+
+        normalized === 'sent' ||
+
+        normalized === 'pending'
+
+    ) {
+
+        badge.classList.add('status-sent');
+
+    } else if (normalized === 'received') {
+
+        badge.classList.add('status-received');
+
+    } else if (normalized.includes('partial')) {
+
+        badge.classList.add('status-partial');
+
+    } else if (normalized === 'rejected') {
+
+        badge.classList.add('status-rejected');
+
+    } else {
+
+        badge.classList.add('status-unknown');
+
+    }
+
+}
+
+
+// ======================================
+// RESET TRANSFER TRACKER
+// ======================================
+
+function resetTransferTracker() {
+
+    const steps = [
+
+        'trackerSent',
+
+        'trackerReceived',
+
+        'trackerQuality',
+
+        'trackerCompleted'
+
+    ];
+
+    steps.forEach((id, index) => {
+
+        const step = $(id);
+
+        step.classList.remove(
+
+            'completed',
+
+            'current',
+
+            'rejected'
+
+        );
+
+        step.removeAttribute('aria-current');
+
+        step.querySelector('.tracker-point')
+
+            .textContent = index + 1;
+
+    });
+
+    setText('trackerSentDate', '—');
+
+    setText('trackerReceivedDate', '—');
+
+    setText('trackerQualityDate', '—');
+
+    setText('trackerCompletedDate', '—');
+
+    $('trackerMessage')
+
+        .classList.remove('rejected');
+
+    setText(
+
+        'trackerMessage',
+
+        'Transfer progress unavailable.'
+
+    );
+
+}
+
+
+// ======================================
+// COMPLETE TRACKING STAGE
+// ======================================
+
+function completeTrackerStep(id) {
+
+    const step = $(id);
+
+    step.classList.add('completed');
+
+    step.querySelector('.tracker-point')
+
+        .textContent = '✓';
+
+}
+
+
+// ======================================
+// CURRENT TRACKING STAGE
+// ======================================
+
+function currentTrackerStep(id) {
+
+    const step = $(id);
+
+    step.classList.add('current');
+
+    step.setAttribute('aria-current', 'step');
+
+}
+
+
+// ======================================
+// UPDATE HORIZONTAL TRANSFER TRACKER
+// ======================================
+
+function updateTransferTracker(transfer) {
+
+    resetTransferTracker();
+
+    const status = String(
+
+        transfer.transferstatus ?? ''
+
+    )
+
+        .trim()
+
+        .toLowerCase();
+
+    // DISPLAY ACTUAL SENT DATE
+
+    setText(
+
+        'trackerSentDate',
+
+        formatDate(transfer.sentdatetime)
+
+    );
+
+    setText(
+
+        'trackerReceivedDate',
+
+        'Pending'
+
+    );
+
+    setText(
+
+        'trackerQualityDate',
+
+        'Pending'
+
+    );
+
+    setText(
+
+        'trackerCompletedDate',
+
+        'Pending'
+
+    );
+
+
+    // ======================================
+    // STATUS: SENT
+    // ======================================
+
+    if (status === 'sent') {
+
+        completeTrackerStep('trackerSent');
+
+        currentTrackerStep('trackerReceived');
+
+        setText(
+
+            'trackerReceivedDate',
+
+            'Awaiting reception'
+
+        );
+
+        setText(
+
+            'trackerMessage',
+
+            'Your transfer has been sent to Hub Durian Tunggal and is awaiting reception.'
+
+        );
+
+    }
+
+
+    // ======================================
+    // STATUS: RECEIVED
+    // ======================================
+
+    else if (status === 'received') {
+
+        completeTrackerStep('trackerSent');
+
+        completeTrackerStep('trackerReceived');
+
+        currentTrackerStep('trackerQuality');
+
+        setText(
+
+            'trackerReceivedDate',
+
+            transfer.receiveddatetime
+
+                ? formatDate(transfer.receiveddatetime)
+
+                : 'Received by hub'
+
+        );
+
+        setText(
+
+            'trackerQualityDate',
+
+            'Awaiting inspection confirmation'
+
+        );
+
+        setText(
+
+            'trackerMessage',
+
+            'Your transfer has been received by the hub. Quality inspection progress is not yet confirmed.'
+
+        );
+
+    }
+
+
+    // ======================================
+    // STATUS: PARTIALLY RECEIVED
+    // ======================================
+
+    else if (status.includes('partial')) {
+
+        completeTrackerStep('trackerSent');
+
+        currentTrackerStep('trackerReceived');
+
+        setText(
+
+            'trackerReceivedDate',
+
+            'Partially received'
+
+        );
+
+        setText(
+
+            'trackerQualityDate',
+
+            'Unconfirmed'
+
+        );
+
+        setText(
+
+            'trackerCompletedDate',
+
+            'Unconfirmed'
+
+        );
+
+        setText(
+
+            'trackerMessage',
+
+            'Your transfer has been partially received by the hub. Refer to Batch Details for the received quantities.'
+
+        );
+
+    }
+
+
+    // ======================================
+    // STATUS: REJECTED
+    // ======================================
+
+    else if (status === 'rejected') {
+
+        completeTrackerStep('trackerSent');
+
+        $('trackerReceived')
+
+            .classList.add('rejected');
+
+        $('trackerReceived')
+
+            .querySelector('.tracker-point')
+
+            .textContent = '×';
+
+        setText(
+
+            'trackerReceivedDate',
+
+            'Rejected'
+
+        );
+
+        setText(
+
+            'trackerQualityDate',
+
+            'Not applicable'
+
+        );
+
+        setText(
+
+            'trackerCompletedDate',
+
+            'Not applicable'
+
+        );
+
+        $('trackerMessage')
+
+            .classList.add('rejected');
+
+        setText(
+
+            'trackerMessage',
+
+            'This transfer has been rejected by the hub.'
+
+        );
+
+    }
+
+
+    // ======================================
+    // UNKNOWN STATUS
+    // ======================================
+
+    else {
+
+        setText(
+
+            'trackerReceivedDate',
+
+            'Unconfirmed'
+
+        );
+
+        setText(
+
+            'trackerQualityDate',
+
+            'Unconfirmed'
+
+        );
+
+        setText(
+
+            'trackerCompletedDate',
+
+            'Unconfirmed'
+
+        );
+
+        setText(
+
+            'trackerMessage',
+
+            'Transfer progress cannot be confirmed from the current status.'
+
+        );
+
+    }
+
+}
+
+
+// ======================================
+// FETCH API DATA
+// ======================================
+
+async function fetchData(url) {
+
+    const response = await fetch(url, {
+
+        credentials: 'same-origin',
+
+        cache: 'no-store'
+
+    });
+
+    const result = await response.json()
+
+        .catch(() => null);
+
+    if (
+
+        !response.ok ||
+
+        !result ||
+
+        result.success === false
+
+    ) {
+
+        throw new Error(
+
+            result?.message ||
+
+            `Request failed (HTTP ${response.status}).`
+
+        );
+
+    }
+
+    return result;
+
+}
+
+
+// ======================================
+// LOAD STAFF PROFILE
+// ======================================
+
+async function loadProfile() {
+
+    const result = await fetchData(PROFILE_API);
+
+    const staff = result.data;
+
+    if (!staff) {
+
+        throw new Error(
+
+            'Staff profile unavailable.'
+
+        );
+
+    }
+
+    const role = String(staff.role || '')
+
+        .toLowerCase()
+
+        .replace(/\s+/g, '');
+
+    if (role !== 'branchstaff') {
+
+        throw new Error(
+
+            'Please log in as Branch Staff.'
+
+        );
+
+    }
+
+    if (
+
+        String(staff.accountStatus)
+
+            .trim()
+
+            .toLowerCase() !== 'active'
+
+    ) {
+
+        throw new Error(
+
+            'Your staff account is not active.'
+
+        );
+
+    }
+
+    if (!staff.branchID) {
+
+        throw new Error(
+
+            'No branch is assigned to this account.'
+
+        );
+
+    }
+
+    setText(
+
+        'sidebarName',
+
+        staff.fullName
+
+    );
+
+    setText(
+
+        'sidebarRole',
+
+        'Branch Staff'
+
+    );
+
+    setText(
+
+        'sidebarBranch',
+
+        capitalize(staff.branchName)
+
+    );
+
+    return staff;
+
+}
+
+
+// ======================================
+// DISPLAY TRANSFER INFORMATION
+// ======================================
+
+function displayTransfer(transfer) {
+
+    const id = formatTransferID(
+
+        transfer.transfer_id
+
+    );
+
+    // OVERVIEW CARDS
+
+    setText(
+
+        'overviewTransferID',
+
+        id
+
+    );
+
+    setText(
+
+        'overviewBatches',
+
+        transfer.total_batches
+
+    );
+
+    displayStatus(
+
+        transfer.transferstatus
+
+    );
+
+    // TRANSFER INFORMATION
+
+    setField(
+
+        'transferID',
+
+        id
+
+    );
+
+    setField(
+
+        'sourceBranch',
+
+        capitalize(transfer.branchname)
+
+    );
+
+    setField(
+
+        'staffID',
+
+        transfer.staffid
+
+    );
+
+    setField(
+
+        'sentDateTime',
+
+        formatDate(transfer.sentdatetime)
+
+    );
+
+    setField(
+
+        'transferStatus',
+
+        transfer.transferstatus
+
+    );
+
+}
+
+
+// ======================================
+// DISPLAY BATCH TABLE
+// ======================================
+
+function displayBatches(batches) {
+
+    const table = $('batchTable');
+
+    table.replaceChildren();
+
+    if (batches.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+
+        cell.textContent =
+
+            'No batch records found.';
+
+    }
+
+    let coffeeKG = 0;
+
+    let foodPCS = 0;
+
+    let foodKG = 0;
+
+    batches.forEach(batch => {
+
+        const row = table.insertRow();
+
+        const values = [
+
+            formatBatchID(batch.batchid),
+
+            batch.itemname,
+
+            batch.itemtype,
+
+            formatQuantity(
+
+                batch.quantitysent,
+
+                batch.unit
+
+            ),
+
+            formatQuantity(
+
+                batch.quantityreceived,
+
+                batch.unit
+
+            ),
+
+            formatDate(
+
+                batch.preparationdatetime
+
+            ),
+
+            formatDate(
+
+                batch.expirydatetime
+
+            )
+
+        ];
+
+        values.forEach(value => {
+
+            row.insertCell().textContent =
+
+                value ?? '—';
+
+        });
+
+        const quantity =
+
+            Number(batch.quantitysent) || 0;
+
+        const type = String(batch.itemtype)
+
+            .trim()
+
+            .toLowerCase();
+
+        const unit = String(batch.unit)
+
+            .trim()
+
+            .toUpperCase();
+
+        // TOTAL COFFEE WASTE
+
+        if (
+
+            type === 'coffee waste' &&
+
+            unit === 'KG'
+
+        ) {
+
+            coffeeKG += quantity;
+
+        }
+
+        // TOTAL SURPLUS FOOD PCS
+
+        else if (
+
+            type === 'surplus food' &&
+
+            unit === 'PCS'
+
+        ) {
+
+            foodPCS += quantity;
+
+        }
+
+        // TOTAL SURPLUS FOOD KG
+
+        else if (
+
+            type === 'surplus food' &&
+
+            unit === 'KG'
+
+        ) {
+
+            foodKG += quantity;
+
+        }
+
+    });
+
+    // UPDATE SUMMARY CARDS
+
+    setText(
+
+        'overviewBatches',
+
+        batches.length
+
+    );
+
+    setText(
+
+        'totalBatches',
+
+        batches.length
+
+    );
+
+    setText(
+
+        'totalCoffee',
+
+        coffeeKG.toFixed(2) + ' KG'
+
+    );
+
+    setText(
+
+        'totalFoodPCS',
+
+        foodPCS + ' PCS'
+
+    );
+
+    setText(
+
+        'totalFoodKG',
+
+        foodKG.toFixed(2) + ' KG'
+
+    );
+
+}
+
+
+// ======================================
+// CLEAR TRANSFER INFORMATION
+// ======================================
+
+function clearDetails() {
+
+    // RESET TRACKER
+
+    resetTransferTracker();
+
+    // RESET OVERVIEW AND SUMMARY
+
+    [
+
+        'overviewTransferID',
+
+        'overviewBatches',
+
+        'totalBatches',
+
+        'totalCoffee',
+
+        'totalFoodPCS',
+
+        'totalFoodKG'
+
+    ].forEach(id => {
+
+        setText(id, '—');
+
+    });
+
+    // RESET TRANSFER INFORMATION
+
+    [
+
+        'transferID',
+
+        'sourceBranch',
+
+        'staffID',
+
+        'sentDateTime',
+
+        'transferStatus'
+
+    ].forEach(id => {
+
+        setField(id, '—');
+
+    });
+
+    displayStatus(null);
+
+    $('batchTable').replaceChildren();
+
+}
+
+
+// ======================================
+// LOAD TRANSFER DETAILS
+// ======================================
+
+async function loadTransferDetails() {
+
+    if (loading) return;
+
+    loading = true;
+
+    const message = $('pageMessage');
+
+    clearDetails();
+
+    message.className = 'loading-message';
+
+    message.textContent =
+
+        'Loading transfer details...';
+
+    setText(
+
+        'trackerMessage',
+
+        'Loading transfer progress...'
+
+    );
+
+    try {
+
+        // VALIDATE TRANSFER ID
+
+        if (
+
+            !Number.isSafeInteger(selectedID) ||
+
+            selectedID <= 0
+
+        ) {
+
+            throw new Error(
+
+                'Invalid Transfer ID.'
+
+            );
+
+        }
+
+        // ======================================
+        // GET AUTHENTICATED STAFF PROFILE
+        // ======================================
+
+        const staff = await loadProfile();
+
+        // ======================================
+        // GET TRANSFER RECORDS
+        // ======================================
+
+        const transferResult = await fetchData(
+
+            TRANSFER_API
+
+        );
+
+        const transfers = Array.isArray(
+
+            transferResult
+
+        )
+
+            ? transferResult
+
+            : transferResult.data;
+
+        if (!Array.isArray(transfers)) {
+
+            throw new Error(
+
+                'Invalid transfer API response.'
+
+            );
+
+        }
+
+        // ======================================
+        // FIND SELECTED TRANSFER
+        // ======================================
+
+        const transfer = transfers.find(record =>
+
+            Number(record.transfer_id) === selectedID
+
+        );
+
+        if (!transfer) {
+
+            throw new Error(
+
+                'Transfer record not found.'
+
+            );
+
+        }
+
+        // ======================================
+        // CHECK ASSIGNED BRANCH
+        // Backend must also enforce this check.
+        // ======================================
+
+        const staffBranch = String(
+
+            staff.branchID
+
+        )
+
+            .trim()
+
+            .padStart(2, '0');
+
+        const transferBranch = String(
+
+            transfer.branchid
+
+        )
+
+            .trim()
+
+            .padStart(2, '0');
+
+        if (staffBranch !== transferBranch) {
+
+            throw new Error(
+
+                'You are not authorized to view this transfer.'
+
+            );
+
+        }
+
+        // ======================================
+        // GET BATCH DETAILS
+        // ======================================
+
+        const batchResult = await fetchData(
+
+            `${TRANSFER_API}/${selectedID}/batches`
+
+        );
+
+        const batches = Array.isArray(batchResult)
+
+            ? batchResult
+
+            : batchResult.data;
+
+        if (!Array.isArray(batches)) {
+
+            throw new Error(
+
+                'Invalid batch API response.'
+
+            );
+
+        }
+
+        // ======================================
+        // DISPLAY TRANSFER INFORMATION
+        // ======================================
+
+        displayTransfer(transfer);
+
+        // ======================================
+        // UPDATE HORIZONTAL TRACKER
+        // ======================================
+
+        updateTransferTracker(transfer);
+
+        // ======================================
+        // DISPLAY BATCH INFORMATION
+        // ======================================
+
+        displayBatches(batches);
+
+        message.textContent = '';
+
+        document.title =
+
+            formatTransferID(selectedID) +
+
+            ' | Transfer Details | Waste2Worth';
+
+    } catch (error) {
+
+        clearDetails();
+
+        message.className = 'error-message';
+
+        message.textContent = error.message;
+
+        const row = $('batchTable').insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+
+        cell.textContent =
+
+            'Batch records unavailable.';
+
+        console.error(
+
+            'Transfer details error:',
+
+            error
+
+        );
+
+    } finally {
+
+        loading = false;
+
+    }
+
+}
+
+
+// ======================================
+// INITIAL PAGE LOAD
+// ======================================
+
+document.addEventListener(
+
+    'DOMContentLoaded',
+
+    loadTransferDetails
+
+);
+
+</script>
+
+</body>
+
+</html>

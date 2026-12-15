@@ -507,21 +507,8 @@ router.post('/', async (req, res) => {
         const qualityID = Number(qualityid);
 
 
-        // Use authenticated identity when available.
-        // Client-supplied Staff ID is permitted only
-        // during explicitly enabled local testing.
-
-        const staffID = Number(
-
-            req.user?.staffID ??
-
-            (
-                process.env.COFFEE_LOCAL_TEST === 'true'
-                    ? staffid
-                    : null
-            )
-
-        );
+// Retrieve authenticated staff from session
+const staffID = Number(req.session?.user?.staffID);
 
         if (!validID(staffID)) {
 

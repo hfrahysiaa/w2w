@@ -1,94 +1,166 @@
 require('dotenv').config();
+
 const session = require('express-session');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
+// ======================================
+// DATABASE CONNECTIONS
+// ======================================
+
 const coffeePool = require('./coffeeDB');
 const { poolPromise } = require('./db');
 
+// ======================================
+// IMPORT API ROUTES
+// ======================================
+
+// Authentication
+const authRoutes = require('./auth');
+
+// Module 1 - Coffee Waste and Branch Transfer
 const coffeeListingRoutes = require('./pages/api/hub/Coffee_Listing');
 const branchTransferRoutes = require('./pages/api/branch/Branch_Transfer');
+const branchProfileRoutes = require('./pages/api/branch/Branch_Profile');
 
-const authRoutes = require('./auth');
+// Quality Check and Surplus Food
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
-// Module 4 - Pickup and Collection
-const pickupRoutes = require('./pages/api/pickup/pickup');
 
-//Module 3 - Receiver Module
+// Module 3 - Receiver Module
 const receiverDashboardRoutes = require('./pages/api/receiver/Receiver_Dashboard');
 const receiverFoodRoutes = require('./pages/api/receiver/Receiver_Food');
 const claimsRoutes = require('./pages/api/receiver/claims');
+
+// Module 4 - Pickup and Collection
+const pickupRoutes = require('./pages/api/pickup/pickup');
 
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
 const analyticsRoutes = require('./pages/api/admin/analytics');
 
-
+// ======================================
+// EXPRESS APPLICATION
+// ======================================
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// ======================================
+// MIDDLEWARE
+// ======================================
+
 app.use(cors());
 app.use(express.json());
 
-// Session Authentication
+// ======================================
+// SESSION AUTHENTICATION
+// ======================================
+
 app.use(session({
+
     name: 'w2w.sid',
+
     secret: process.env.SESSION_SECRET,
+
     resave: false,
+
     saveUninitialized: false,
+
     cookie: {
+
         httpOnly: true,
+
         secure: false,
+
         sameSite: 'lax',
+
         maxAge: 24 * 60 * 60 * 1000
+
     }
+
 }));
 
-// Frontend
+// ======================================
+// FRONTEND
+// ======================================
+
 app.use(express.static(path.join(__dirname, 'public')));
 
+// ======================================
+// API ROUTES
+// ======================================
 
-// API Routes
-
-// Routes
-
+// Authentication
 app.use('/api/auth', authRoutes);
-app.use('/api/quality-check', qualityCheckRoutes);
-app.use('/api/food-listing', foodListingRoutes);
-app.use('/api/module5/tracking', trackingRoutes);
-app.use('/api/module5/analytics', analyticsRoutes);
-app.use('/api/pickup', pickupRoutes);
-app.use('/api/receiver/dashboard', receiverDashboardRoutes);
-app.use('/api/receiver/food',receiverFoodRoutes);
-app.use('/api/receiver/claims', claimsRoutes);
+
+// Module 1 - Coffee Waste and Branch Transfer
 app.use('/api/hub/coffee-listing', coffeeListingRoutes);
 app.use('/api/branch/transfer', branchTransferRoutes);
+app.use('/api/branch/profile', branchProfileRoutes);
 
+// Quality Check
+app.use('/api/quality-check', qualityCheckRoutes);
 
+// Surplus Food
+app.use('/api/food-listing', foodListingRoutes);
 
-// Test Database Connection (SQL Server)
+// Module 3 - Receiver
+app.use('/api/receiver/dashboard', receiverDashboardRoutes);
+app.use('/api/receiver/food', receiverFoodRoutes);
+app.use('/api/receiver/claims', claimsRoutes);
+
+// Module 4 - Pickup and Collection
+app.use('/api/pickup', pickupRoutes);
+
+// Module 5 - Waste Tracking and Analytics
+app.use('/api/module5/tracking', trackingRoutes);
+app.use('/api/module5/analytics', analyticsRoutes);
+
+// ======================================
+// TEST DATABASE CONNECTION (SQL SERVER)
+// ======================================
+
 app.get('/api/test-db', async (req, res) => {
+
     try {
+
         const pool = await poolPromise;
-        const result = await pool.request().query('SELECT DB_NAME() AS DatabaseName');
+
+        const result = await pool.request().query(
+            'SELECT DB_NAME() AS DatabaseName'
+        );
 
         res.json({
+
             success: true,
+
             message: 'Database connected successfully!',
+
             database: result.recordset[0].DatabaseName
+
         });
+
     } catch (err) {
+
         console.error(err);
+
         res.status(500).json({
+
             success: false,
+
             message: 'Database connection failed'
+
         });
+
     }
+
 });
+
+// ======================================
+// PUBLIC COFFEE WASTE LISTING
+// ======================================
 
 app.get('/api/coffee-listing', async (req, res) => {
 
@@ -123,8 +195,11 @@ app.get('/api/coffee-listing', async (req, res) => {
         `);
 
         return res.json({
+
             success: true,
+
             data: result.rows
+
         });
 
     } catch (error) {
@@ -132,15 +207,21 @@ app.get('/api/coffee-listing', async (req, res) => {
         console.error('Coffee listing error:', error);
 
         return res.status(500).json({
+
             success: false,
+
             message: 'Unable to load coffee waste.'
+
         });
 
     }
 
 });
 
-// Test SQL Server permissions
+// ======================================
+// TEST SQL SERVER PERMISSIONS
+// ======================================
+
 app.get('/api/test-permission', async (req, res) => {
 
     try {
@@ -175,18 +256,31 @@ app.get('/api/test-permission', async (req, res) => {
         console.error(error);
 
         res.status(500).json({
+
             message: error.message
+
         });
 
     }
 
 });
 
-// Start Server
+// ======================================
+// START SERVER
+// ======================================
+
 app.listen(PORT, (err) => {
+
     if (err) {
+
         console.error('Listen error:', err);
+
         process.exit(1);
+
     }
-    console.log(`Waste2Worth server running at http://localhost:${PORT}`);
+
+    console.log(
+        `Waste2Worth server running at http://localhost:${PORT}`
+    );
+
 });
