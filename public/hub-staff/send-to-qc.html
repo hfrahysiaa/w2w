@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Send to Quality Check | Waste2Worth</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <style>
+        .field input[readonly] { background:#EEF3EF; color:#52665B; cursor:not-allowed; border:1px solid #DCE3DC; }
+        .field select { width:100%; }
+        .automatic-note { color:#788B80; font-size:11px; margin-top:6px; }
+        .table-wrapper { overflow-x:auto; }
+        .batch-table { width:100%; border-collapse:collapse; }
+        .batch-table th, .batch-table td { padding:14px 10px; text-align:left; border-bottom:1px solid #E4E9E5; font-size:13px; }
+        .batch-table th { color:#788B80; }
+        .remove-btn { background:#FDECEC; color:#B42318; border:none; border-radius:6px; padding:8px 12px; cursor:pointer; }
+        .remove-btn:hover { background:#F8DADA; }
+        .batch-summary { margin-top:20px; padding:16px; background:#EAF4EE; border-radius:8px; color:#155746; line-height:1.9; }
+        .message-success { color:#167044; font-weight:600; }
+        .message-error { color:#B42318; font-weight:600; }
+        button:disabled { opacity:.5; cursor:not-allowed; }
+        .status-pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:#FFF3D6; color:#936500; }
+        .status-pill.progress { background:#E3F0FB; color:#1B5E9E; }
+        .status-pill.done { background:#E5F5EB; color:#167044; }
+        .qc-detail { color:#52665B; font-size:12px; }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar" id="hubSidebar"></aside>
+    <script src="/hub-staff/hub-staff-nav.js"></script>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Hub Staff Workspace</small>
+            </div>
+            <span class="tag">SEND TO QUALITY CHECK</span>
+        </div>
+
+        <h1>Send to Quality Check</h1>
+        <p class="subtitle">Send surplus food and coffee waste from Hub Durian Tunggal to the Quality Check team.</p>
+
+        <div class="notice">
+            One transfer can contain several batches. Add every item first, then submit once.
+            Quality Check will see it under the Hub pin on their map.
+        </div>
+
+        <div class="panel">
+            <h2>Add Batch Information</h2>
+            <p class="subtitle">Enter the details of each batch included in this transfer.</p>
+
+            <form id="batchForm">
+                <div class="grid">
+                    <div class="field">
+                        <label for="itemName">Item Name *</label>
+                        <select id="itemName" required>
+                            <option value="">Select Item Name</option>
+                            <optgroup label="Desserts and Pastries">
+                                <option>Chocolate Croissant</option>
+                                <option>Pavlova</option>
+                                <option>Biscoff Cheesecake</option>
+                                <option>Tiramisu Donut</option>
+                                <option>Strawberry Donut</option>
+                                <option>Almond Croissant</option>
+                                <option>Blueberry Muffin</option>
+                                <option>Cinnamon Roll</option>
+                                <option>Chocolate Éclair</option>
+                                <option>Matcha Cheesecake</option>
+                            </optgroup>
+                            <optgroup label="Coffee Waste">
+                                <option>Used Coffee Grounds</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="itemType">Item Type *</label>
+                        <input type="text" id="itemType" placeholder="Automatically assigned" readonly>
+                        <div class="automatic-note">Automatically determined by item name.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="quantity" id="quantityLabel">Quantity *</label>
+                        <input type="number" id="quantity" min="0.01" max="99999999.99" step="0.01"
+                               placeholder="Enter quantity" required disabled>
+                        <div class="automatic-note" id="quantityNote">Select an item first.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="unit">Unit *</label>
+                        <input type="text" id="unit" placeholder="Automatically assigned" readonly>
+                        <div class="automatic-note">Food is counted in PCS, coffee grounds in KG.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="preparationDateTime">Preparation Date &amp; Time *</label>
+                        <input type="datetime-local" id="preparationDateTime" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="expiryDateTime">Expiry Date &amp; Time *</label>
+                        <input type="datetime-local" id="expiryDateTime" required>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">+ Add Batch</button>
+                    <button type="reset" class="btn btn-light">Clear Batch Form</button>
+                </div>
+                <p id="batchMessage" aria-live="polite"></p>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Transfer Batch Summary</h2>
+            <p class="subtitle">Review all batches before sending them to Quality Check.</p>
+
+            <div class="table-wrapper">
+                <table class="batch-table">
+                    <thead>
+                        <tr><th>No.</th><th>Item Name</th><th>Item Type</th><th>Quantity</th>
+                            <th>Preparation Date</th><th>Expiry Date</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="batchTable">
+                        <tr><td colspan="7">No batches added yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="batch-summary">
+                <strong>Total Batches: <span id="totalBatches">0</span></strong><br>
+                Total Coffee Waste: <strong id="totalCoffee">0.00 KG</strong><br>
+                Total Surplus Food: <strong id="totalFood">0 PCS</strong>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-light" id="clearAllButton">Clear All Batches</button>
+                <button type="button" class="btn" id="submitButton" disabled>Send to Quality Check</button>
+            </div>
+            <p id="transferMessage" aria-live="polite"></p>
+        </div>
+
+        <div class="panel">
+            <h2>Recent Hub Transfers</h2>
+            <p class="subtitle">Your latest transfers from the Hub. Quality Check inspects them from their map.</p>
+            <div class="table-wrapper">
+                <table class="batch-table">
+                    <thead><tr><th>Transfer</th><th>Sent</th><th>Batches</th><th>Status</th><th>QC Result</th></tr></thead>
+                    <tbody id="recentTable"><tr><td colspan="5">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+const API = '/api/hub-staff/transfer';
+const $ = id => document.getElementById(id);
+
+let batches = [];
+let busy = false;
+
+// Senarai item sama seperti Create Branch Transfer
+const itemCatalog = {
+    'Chocolate Croissant': { type: 'Surplus Food', unit: 'PCS' },
+    'Pavlova': { type: 'Surplus Food', unit: 'PCS' },
+    'Biscoff Cheesecake': { type: 'Surplus Food', unit: 'PCS' },
+    'Tiramisu Donut': { type: 'Surplus Food', unit: 'PCS' },
+    'Strawberry Donut': { type: 'Surplus Food', unit: 'PCS' },
+    'Almond Croissant': { type: 'Surplus Food', unit: 'PCS' },
+    'Blueberry Muffin': { type: 'Surplus Food', unit: 'PCS' },
+    'Cinnamon Roll': { type: 'Surplus Food', unit: 'PCS' },
+    'Chocolate Éclair': { type: 'Surplus Food', unit: 'PCS' },
+    'Matcha Cheesecake': { type: 'Surplus Food', unit: 'PCS' },
+    'Used Coffee Grounds': { type: 'Coffee Waste', unit: 'KG' }
+};
+
+function showMessage(id, text, type) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = 'message-' + (type || 'error');
+}
+
+function malaysiaDate(value) { return new Date(value + ':00+08:00'); }
+
+function formatDate(value) {
+    return malaysiaDate(value).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+}
+
+// ---- jenis dan unit automatik ----
+function updateItemInformation(clearMessage = true) {
+    const name = $('itemName').value;
+    const quantity = $('quantity');
+    if (clearMessage) $('batchMessage').textContent = '';
+    quantity.value = '';
+
+    if (!Object.hasOwn(itemCatalog, name)) {
+        $('itemType').value = ''; $('unit').value = '';
+        quantity.disabled = true; quantity.min = '0.01'; quantity.step = '0.01';
+        quantity.placeholder = 'Enter quantity';
+        $('quantityLabel').textContent = 'Quantity *';
+        $('quantityNote').textContent = 'Select an item first.';
+        return;
+    }
+
+    const item = itemCatalog[name];
+    $('itemType').value = item.type;
+    $('unit').value = item.unit;
+    quantity.disabled = false;
+
+    if (item.unit === 'KG') {
+        quantity.min = '0.01'; quantity.step = '0.01'; quantity.max = '99999999.99';
+        quantity.placeholder = 'e.g. 2.50';
+        $('quantityLabel').textContent = 'Weight (KG) *';
+        $('quantityNote').textContent = 'Enter weight in kilograms (KG).';
+    } else {
+        quantity.min = '1'; quantity.step = '1'; quantity.max = '99999999';
+        quantity.placeholder = 'e.g. 20';
+        $('quantityLabel').textContent = 'Quantity (PCS) *';
+        $('quantityNote').textContent = 'Enter the number of pieces (PCS).';
+    }
+}
+
+$('itemName').addEventListener('change', () => updateItemInformation(true));
+$('batchForm').addEventListener('reset', () => setTimeout(() => updateItemInformation(false), 0));
+
+// ---- tambah batch ----
+$('batchForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if (busy) return;
+
+    const itemName = $('itemName').value.trim();
+    if (!Object.hasOwn(itemCatalog, itemName)) {
+        return showMessage('batchMessage', 'Please select a valid item from the dropdown.');
+    }
+    const { type: itemType, unit } = itemCatalog[itemName];
+    const quantity = Number($('quantity').value);
+    const preparation = $('preparationDateTime').value;
+    const expiry = $('expiryDateTime').value;
+
+    if (!Number.isFinite(quantity) || quantity <= 0 || !preparation || !expiry) {
+        return showMessage('batchMessage', 'Please complete all batch information.');
+    }
+    if (unit === 'PCS' && !Number.isInteger(quantity)) {
+        return showMessage('batchMessage', 'Quantity in PCS must be a whole number.');
+    }
+    if (unit === 'KG' && Math.abs(quantity * 100 - Math.round(quantity * 100)) > 0.00001) {
+        return showMessage('batchMessage', 'Weight can only have up to two decimal places.');
+    }
+
+    const preparationDate = malaysiaDate(preparation);
+    const expiryDate = malaysiaDate(expiry);
+    if (Number.isNaN(preparationDate.getTime()) || Number.isNaN(expiryDate.getTime())) {
+        return showMessage('batchMessage', 'Invalid preparation or expiry date.');
+    }
+    if (preparationDate > new Date()) {
+        return showMessage('batchMessage', 'Preparation date cannot be in the future.');
+    }
+    if (expiryDate <= preparationDate) {
+        return showMessage('batchMessage', 'Expiry date must be later than preparation date.');
+    }
+    if (expiryDate <= new Date()) {
+        return showMessage('batchMessage', 'Expired items cannot be sent to Quality Check.');
+    }
+
+    batches.push({
+        itemname: itemName, itemtype: itemType, quantitysent: quantity, unit,
+        preparationdatetime: preparation, expirydatetime: expiry
+    });
+    renderBatches();
+    $('batchForm').reset();
+    showMessage('batchMessage', 'Batch added successfully!', 'success');
+});
+
+// ---- jadual batch ----
+function renderBatches() {
+    const table = $('batchTable');
+    table.replaceChildren();
+
+    if (batches.length === 0) {
+        const cell = table.insertRow().insertCell();
+        cell.colSpan = 7;
+        cell.textContent = 'No batches added yet.';
+    }
+
+    batches.forEach((batch, index) => {
+        const row = table.insertRow();
+        const qty = batch.unit === 'KG'
+            ? `${Number(batch.quantitysent).toFixed(2)} KG`
+            : `${batch.quantitysent} PCS`;
+        [index + 1, batch.itemname, batch.itemtype, qty,
+         formatDate(batch.preparationdatetime), formatDate(batch.expirydatetime)]
+            .forEach(value => { row.insertCell().textContent = value; });
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'remove-btn';
+        button.textContent = 'Remove';
+        button.disabled = busy;
+        button.addEventListener('click', () => { if (!busy) { batches.splice(index, 1); renderBatches(); } });
+        row.insertCell().appendChild(button);
+    });
+
+    let coffee = 0, pcs = 0;
+    batches.forEach(b => { if (b.unit === 'KG') coffee += b.quantitysent; else pcs += b.quantitysent; });
+    $('totalBatches').textContent = batches.length;
+    $('totalCoffee').textContent = coffee.toFixed(2) + ' KG';
+    $('totalFood').textContent = pcs + ' PCS';
+    $('submitButton').disabled = busy || batches.length === 0;
+}
+
+$('clearAllButton').addEventListener('click', () => {
+    if (busy || batches.length === 0) return;
+    if (!confirm('Remove all added batches?')) return;
+    batches = [];
+    renderBatches();
+    $('transferMessage').textContent = '';
+});
+
+// ---- hantar ----
+$('submitButton').addEventListener('click', async () => {
+    if (busy || batches.length === 0) return;
+    if (batches.some(b => malaysiaDate(b.expirydatetime) <= new Date())) {
+        return showMessage('transferMessage', 'Remove expired batches before submitting.');
+    }
+    if (!confirm('Send these items to Quality Check?')) return;
+
+    busy = true;
+    $('submitButton').textContent = 'Sending...';
+    $('clearAllButton').disabled = true;
+    renderBatches();
+
+    try {
+        const response = await fetch(API, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ batches })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result || result.success !== true) {
+            throw new Error((result && result.message) || `Request failed (HTTP ${response.status}).`);
+        }
+
+        const code = 'TR-' + String(result.transfer_id).padStart(3, '0');
+        batches = [];
+        $('batchForm').reset();
+        showMessage('transferMessage', `Transfer ${code} sent to Quality Check.`, 'success');
+        loadRecent();
+    } catch (error) {
+        showMessage('transferMessage', error.message);
+    } finally {
+        busy = false;
+        $('submitButton').textContent = 'Send to Quality Check';
+        $('clearAllButton').disabled = false;
+        renderBatches();
+    }
+});
+
+// ---- transfer terkini ----
+async function loadRecent() {
+    const table = $('recentTable');
+    try {
+        const response = await fetch(API + '/recent', { credentials: 'same-origin' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load.');
+
+        table.replaceChildren();
+        if (result.data.length === 0) {
+            const cell = table.insertRow().insertCell();
+            cell.colSpan = 5; cell.textContent = 'No transfers from the Hub yet.';
+            return;
+        }
+        result.data.forEach(t => {
+            const row = table.insertRow();
+            row.insertCell().textContent = 'TR-' + String(t.transfer_id).padStart(3, '0');
+            row.insertCell().textContent = t.sentdatetime
+                ? new Date(t.sentdatetime).toLocaleString('en-MY') : '-';
+            row.insertCell().textContent = t.total_batches;
+            const pill = document.createElement('span');
+            const status = t.transferstatus || 'Sent';
+            pill.className = 'status-pill' + (status === 'Completed' ? ' done' : status === 'In Progress' ? ' progress' : '');
+            pill.textContent = status;
+            row.insertCell().appendChild(pill);
+
+            const detail = row.insertCell();
+            detail.className = 'qc-detail';
+            if (!t.qc_available) {
+                detail.textContent = 'Unavailable';
+            } else if (!t.checked_batches) {
+                detail.textContent = 'Waiting for Quality Check';
+            } else {
+                const parts = [];
+                if (t.passed) parts.push(t.passed + ' passed');
+                if (t.partially_passed) parts.push(t.partially_passed + ' partially passed');
+                if (t.rejected) parts.push(t.rejected + ' rejected');
+                detail.textContent = t.checked_batches + ' of ' + t.total_batches + ' checked: ' + parts.join(', ');
+            }
+        });
+    } catch (error) {
+        table.replaceChildren();
+        const cell = table.insertRow().insertCell();
+        cell.colSpan = 5; cell.textContent = error.message;
+    }
+}
+
+updateItemInformation();
+renderBatches();
+loadRecent();
+</script>
+</body>
+</html>

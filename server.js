@@ -103,11 +103,11 @@ app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food', receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
 
-// Module 4 - Pickup and Collection
+// Module 4 - Pickup and Collection & Hub Staff Profile
 app.use('/api/pickup', pickupRoutes);
-// Module 4 - Pickup and Collection
 app.use('/api/pickup', pickupRoutes);
 app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
+app.use('/api/hub-staff/transfer', require('./pages/api/hub-staff/Hub_Transfer'));
 
 // Module 5 - Waste Tracking and Analytics
 app.use('/api/module5/tracking', trackingRoutes);

@@ -10,7 +10,7 @@
         .msg.error { display:block; background:#fdebea; color:#b64b45; }
         .msg.success { display:block; background:#e7f5ed; color:#287653; }
 
-        .quick-actions { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:12px; }
+        .quick-actions { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:12px; }
         .quick-actions a { display:block; text-decoration:none; color:inherit; border:1px solid #dce5dc; border-radius:12px; padding:14px 16px; background:white; transition:.15s; }
         .quick-actions a:hover { border-color:var(--green); background:#f3f8f4; }
         .quick-actions strong { display:block; font-size:14px; margin-bottom:2px; }
@@ -32,6 +32,10 @@
         .legend { display:flex; justify-content:center; align-items:center; gap:8px; font-size:12px; color:#4b5f54; margin-top:6px; }
         .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; background:#1d6b4f; }
         .legend i.alt { background:#7a4a2b; }
+
+        .stats.three { grid-template-columns:repeat(3, 1fr); }
+        .transfer-note { display:block; margin-top:8px; font-size:12px; color:#6f7f75; text-align:center; }
+        @media (max-width: 700px) { .stats.three { grid-template-columns:1fr; } }
 
         .history-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
         .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
@@ -67,7 +71,7 @@
         </div>
 
         <h1>Hub Staff Dashboard</h1>
-        <p class="subtitle">Verify and manage pickups, open collection slots and donate surplus food and coffee grounds.</p>
+        <p class="subtitle">Verify and manage pickups, open collection slots and send Hub items to Quality Check.</p>
 
         <div id="message" class="msg" role="status"></div>
 
@@ -84,8 +88,7 @@
             <div class="quick-actions">
                 <a href="/hub-staff/verify-pickup.html"><strong>✅ Verify Pickup</strong><small>Scan a QR code or type the 6-character code.</small></a>
                 <a href="/hub-staff/pickup-management.html"><strong>📦 Manage Pickups</strong><small>Open slots and track every pickup.</small></a>
-                <a href="#" data-donate="food"><strong>🍞 Donate Food</strong><small>List surplus food for receivers.</small></a>
-                <a href="#" data-donate="coffee"><strong>☕ Donate Coffee Grounds</strong><small>List unused coffee grounds.</small></a>
+                <a href="/hub-staff/send-to-qc.html"><strong>🚚 Send to QC</strong><small>Send Hub items for quality inspection.</small></a>
             </div>
         </section>
 
@@ -101,6 +104,26 @@
                 <div class="legend"><i class="alt"></i> Places Booked</div>
             </section>
         </div>
+
+        <section class="panel" style="margin-bottom:20px;">
+            <div class="history-head">
+                <div>
+                    <h2>Hub Transfers to Quality Check (<span class="yearLabel"></span>)</h2>
+                    <p class="subtitle" style="margin:0;">Items the Hub sent to Quality Check for inspection.</p>
+                </div>
+                <a class="btn" href="/hub-staff/send-to-qc.html">Send to QC</a>
+            </div>
+
+            <div class="stats three" style="margin-top:14px;">
+                <div class="card"><p class="stat-title">Transfers This Month</p><h2 class="stat-number" id="tMonthTransfers">-</h2><small class="stat-note">Sent to Quality Check</small></div>
+                <div class="card"><p class="stat-title">Batches This Month</p><h2 class="stat-number" id="tMonthBatches">-</h2><small class="stat-note">Food and coffee batches</small></div>
+                <div class="card"><p class="stat-title">QC Completion Rate</p><h2 class="stat-number" id="tQcRate">-</h2><small class="stat-note" id="tQcNote">Batches inspected this year</small></div>
+            </div>
+
+            <div class="chart-box" id="chartTransfers" style="margin-top:14px;"></div>
+            <div class="legend"><i></i> Transfers sent to Quality Check</div>
+            <small class="transfer-note" id="transferNote"></small>
+        </section>
 
         <section class="panel">
             <div class="history-head">
@@ -243,6 +266,33 @@
         box.replaceChildren(svg);
     }
 
+    // ----- Analisis transfer Hub ke QC (dimuat berasingan supaya ralat tidak menjejaskan bahagian pickup) -----
+    async function loadTransferAnalysis() {
+        try {
+            const res = await fetch('/api/hub-staff/transfer/summary?year=' + YEAR, { cache: 'no-store', credentials: 'same-origin' });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Request failed.');
+            const d = json.data;
+
+            $('tMonthTransfers').textContent = d.this_month.transfers;
+            $('tMonthBatches').textContent = d.this_month.batches;
+            if (d.qc.available && d.qc.completion_rate !== null) {
+                $('tQcRate').textContent = d.qc.completion_rate + '%';
+                $('tQcNote').textContent = d.qc.checked_batches + ' of ' + d.qc.total_batches + ' batches inspected this year';
+            } else {
+                $('tQcRate').textContent = d.qc.available ? '0%' : 'N/A';
+                $('tQcNote').textContent = d.qc.available ? 'No batches sent this year' : 'Quality Check data unavailable';
+            }
+            barChart('chartTransfers', d.monthly_transfers, 'transfers', false);
+            const total = d.monthly_transfers.reduce((a, b) => a + b, 0);
+            $('transferNote').textContent = total + ' transfer(s) recorded in ' + d.year + '.';
+        } catch (e) {
+            ['tMonthTransfers', 'tMonthBatches', 'tQcRate'].forEach(id => { $(id).textContent = '-'; });
+            barChart('chartTransfers', new Array(12).fill(0), 'transfers', false);
+            $('transferNote').textContent = 'Unable to load transfer analysis: ' + e.message;
+        }
+    }
+
     function renderCharts() {
         const perMonth = new Array(12).fill(0);
         pickups.forEach(p => {
@@ -343,6 +393,7 @@
     });
 
     load();
+    loadTransferAnalysis();
 </script>
 </body>
 </html>
