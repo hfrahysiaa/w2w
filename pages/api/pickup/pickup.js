@@ -18,6 +18,12 @@ const MAX_WEIGHT_KG = 10000;
 // Waktu tutup hub: tetingkap pickup mesti tamat selewat-lewatnya 12 malam (00:00 hari berikutnya)
 const HUB_CLOSING_LABEL = '12:00 AM (midnight)';
 
+// Makanan direkod dalam pcs; kopi dalam kg. Untuk karbon, pcs ditukar kepada kg
+// menggunakan berat purata seunit (ANGGARAN: sahkan dengan pasukan, tukar dalam .env).
+const FOOD_KG_PER_PIECE = Number(process.env.FOOD_KG_PER_PIECE ?? 0.25);
+const MAX_PIECES = 10000;
+const unitFor = wasteType => (wasteType === 'Coffee Waste' ? 'kg' : 'pcs');
+
 const CARBON_FACTOR = {
     'Coffee Waste': Number(process.env.CARBON_FACTOR_COFFEE ?? 0.3),
     'Surplus Food': Number(process.env.CARBON_FACTOR_FOOD ?? 2.5)
@@ -70,38 +76,15 @@ function receiverOnly(req, res, next) {
 
 // Baca claim milik receiver daripada MariaDB (modul receiver)
 async function readClaim(claimId, receiverId) {
-
     const [rows] = await maria.query(
-        `SELECT
-            c.ClaimID,
-            c.FoodID,
-            c.WasteType,
-            c.ClaimedQuantity,
- c.ClaimStatus,
-c.CancellationProcessing,
-c.ClaimDeadline,
-            CASE
-                WHEN c.ClaimDeadline > NOW()
-                THEN 1
-                ELSE 0
-            END AS DeadlineValid,
-            f.FoodName,
-            r.ReceiverName
-
+        `SELECT c.ClaimID, c.FoodID, c.WasteType, c.ClaimedQuantity, c.ClaimStatus,
+                f.FoodName, r.ReceiverName
          FROM Claim c
-
-         JOIN Receiver r
-            ON r.ReceiverID = c.ReceiverID
-
-         LEFT JOIN Surplus_Food_Listing f
-            ON c.FoodID = f.FoodID
-
-         WHERE c.ClaimID = ?
-         AND c.ReceiverID = ?`,
-
+         JOIN Receiver r ON r.ReceiverID = c.ReceiverID
+         LEFT JOIN Surplus_Food_Listing f ON c.FoodID = f.FoodID
+         WHERE c.ClaimID = ? AND c.ReceiverID = ?`,
         [claimId, receiverId]
     );
-
     return rows[0];
 }
 
@@ -160,61 +143,19 @@ function demoClaim(body, claimId) {
     };
 }
 
-// ======================================
-// SHARED CLAIM PROCESSING LOCK
-// ======================================
-
-async function lockClaimForPickup(claimId) {
-
-    const [result] = await maria.query(`
-
-        UPDATE Claim
-
-        SET CancellationProcessing = 1
-
-        WHERE ClaimID = ?
-        AND ClaimStatus = 'Reserved'
-        AND CancellationProcessing = 0
-
-    `, [claimId]);
-
-    return result.affectedRows === 1;
-
-}
-
-async function unlockClaimForPickup(claimId) {
-
-    await maria.query(`
-
-        UPDATE Claim
-
-        SET CancellationProcessing = 0
-
-        WHERE ClaimID = ?
-        AND ClaimStatus = 'Reserved'
-
-    `, [claimId]);
-
-}
 // Tandakan claim Completed dalam MariaDB (tidak menggagalkan pickup jika MariaDB tiada)
 async function markClaimCompleted(claimId) {
-
-    const [result] = await maria.query(`
-
-        UPDATE Claim
-
-        SET ClaimStatus = 'Completed',
-            CancellationProcessing = 0,
-            StatusUpdatedAt = NOW()
-
-        WHERE ClaimID = ?
-        AND ClaimStatus = 'Reserved'
-        AND CancellationProcessing = 1
-
-    `, [claimId]);
-
-    return result.affectedRows === 1;
-
+    try {
+        const [result] = await maria.query(
+            `UPDATE Claim SET ClaimStatus = 'Completed'
+             WHERE ClaimID = ? AND ClaimStatus = 'Reserved'`,
+            [claimId]
+        );
+        return result.affectedRows === 1;
+    } catch (error) {
+        console.error('Claim status update failed:', error.message);
+        return false;
+    }
 }
 
 
@@ -222,6 +163,9 @@ async function markClaimCompleted(claimId) {
 // Hantar hasil pickup ke modul 5 (Tracking)
 // =====================================================
 async function sendToTracking({ pickupId, wasteType, quantity, diverted }) {
+    const unit = unitFor(wasteType);
+    // pcs -> kg untuk pengiraan karbon sahaja
+    const kgForCarbon = unit === 'pcs' ? quantity * FOOD_KG_PER_PIECE : quantity;
     if (!TRACKING_URL) {
         return { sent: false, message: 'TRACKING_API_URL is not set in .env.' };
     }
@@ -234,9 +178,10 @@ async function sendToTracking({ pickupId, wasteType, quantity, diverted }) {
                 pickup_id: String(pickupId),
                 type: wasteType,
                 actual_quantity: quantity,
+                quantity_unit: unit,
                 diversion_status: diverted ? 'Diverted' : 'Not Diverted',
                 estimated_carbon_savings: diverted
-                    ? Math.round(quantity * CARBON_FACTOR[wasteType] * 100) / 100
+                    ? Math.round(kgForCarbon * CARBON_FACTOR[wasteType] * 100) / 100
                     : 0
             })
         });
@@ -326,44 +271,9 @@ async function cancelPickup({ pickupId = null, claimId = null, receiverId = null
     }
 }
 
-// ======================================
-// CHECK PICKUP STATUS FOR A CLAIM
-// ======================================
-
-router.getPickupStatusForClaim = async (claimID) => {
-
-    const result = await execute(`
-
-        SELECT pickup_status
-
-        FROM pickup_record
-
-        WHERE claim_id = :cid
-
-    `, {
-        cid: Number(claimID)
-    });
-
-    return result.rows.map(row => {
-
-        const pickup = lower(row);
-
-        return pickup.pickup_status;
-
-    });
-
-};
-
 // Boleh dipanggil oleh claims.js apabila receiver membatalkan claim
-router.cancelForClaim = (
-    claimId,
-    reason = 'Claim cancelled by receiver'
-) =>
-    cancelPickup(
-        { claimId: Number(claimId) },
-        'CANCELLED',
-        reason
-    );
+router.cancelForClaim = claimId =>
+    cancelPickup({ claimId: Number(claimId) }, 'CANCELLED', 'Claim cancelled by receiver');
 
 
 // =====================================================
@@ -586,23 +496,7 @@ router.post('/book', receiverOnly, async (req, res) => {
             if (claim.ClaimStatus !== 'Reserved') {
                 return res.status(409).json({ success: false, message: `Claim #${claimId} is not reserved, so it cannot be scheduled for pickup.` });
             }
-           // Prevent booking while cancellation is processing
-if (!req.demo && Number(claim.CancellationProcessing) !== 0) {
-    return res.status(409).json({
-        success: false,
-        message: `Claim #${claimId} is currently being processed.`
-    });
-}
-
-// Validate claim deadline
-if (!req.demo && Number(claim.DeadlineValid) !== 1) {
-    return res.status(409).json({
-        success: false,
-        message: `Claim #${claimId} has exceeded its pickup deadline.`
-    });
-}
-
-claims.push(claim);
+            claims.push(claim);
         }
     } catch (error) {
         if (error.status) {
@@ -871,220 +765,83 @@ router.post('/verify', async (req, res) => {
 // =====================================================
 // PATCH /complete/:id : tandakan selesai, kemas kini claim, hantar ke Tracking
 // =====================================================
-// ======================================
-// COMPLETE PICKUP
-// ======================================
-
 router.patch('/complete/:id', async (req, res) => {
-
-    let claimId = null;
-    let claimLocked = false;
-    let oracleUpdateAttempted = false;
-
     try {
-
         const id = Number(req.params.id);
+        const { quantity, weight_kg, collector_name, remarks, staff_id } = req.body || {};
 
-        const {
-            weight_kg,
-            collector_name,
-            remarks,
-            staff_id
-        } = req.body || {};
+        // Semak jenis item dahulu: makanan = pcs, kopi = kg
+        const before = await execute(
+            `SELECT waste_type, claimed_quantity FROM pickup_record WHERE pickup_id = :id`, { id }
+        );
+        if (before.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Pickup not found.' });
+        }
+        const wasteTypeCheck = before.rows[0].WASTE_TYPE;
+        const claimedQty = Number(before.rows[0].CLAIMED_QUANTITY);
+        const isCoffee = wasteTypeCheck === 'Coffee Waste';
+        const weight = Number(quantity ?? weight_kg);
 
-        const weight = Number(weight_kg);
-
-        if (!Number.isSafeInteger(id) || id <= 0) {
-
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid pickup ID.'
-            });
-
+        if (isCoffee) {
+            if (!Number.isFinite(weight) || weight <= 0) {
+                return res.status(400).json({ success: false, message: 'Enter the weight collected in kg.' });
+            }
+            if (weight > MAX_WEIGHT_KG) {
+                return res.status(400).json({
+                    success: false,
+                    message: `The weight looks too large. Enter a value of ${MAX_WEIGHT_KG} kg or less.`
+                });
+            }
+        } else {
+            if (!Number.isInteger(weight) || weight < 1) {
+                return res.status(400).json({ success: false, message: 'Enter the number of pieces collected (a whole number, at least 1).' });
+            }
+            if (weight > MAX_PIECES || (Number.isFinite(claimedQty) && claimedQty > 0 && weight > claimedQty)) {
+                return res.status(400).json({
+                    success: false,
+                    message: `The quantity cannot be more than the ${claimedQty} pcs claimed.`
+                });
+            }
         }
 
-        if (!Number.isFinite(weight) || weight <= 0) {
-
-            return res.status(400).json({
-                success: false,
-                message: 'Enter the weight collected in kg.'
-            });
-
-        }
-
-        if (weight > MAX_WEIGHT_KG) {
-
-            return res.status(400).json({
-                success: false,
-                message: `Maximum weight is ${MAX_WEIGHT_KG} kg.`
-            });
-
-        }
-
-        // 1. Find scheduled pickup
-
-        const found = await execute(`
-
-            SELECT claim_id, waste_type
-
-            FROM pickup_record
-
-            WHERE pickup_id = :id
-            AND pickup_status = 'SCHEDULED'
-
-        `, { id });
-
-        if (found.rows.length === 0) {
-
-            return res.status(409).json({
-                success: false,
-                message: 'Pickup is no longer available.'
-            });
-
-        }
-
-        const pickup = lower(found.rows[0]);
-
-        claimId = Number(pickup.claim_id);
-
-        const wasteType = pickup.waste_type;
-
-        // 2. Lock claim in MariaDB
-
-        claimLocked = await lockClaimForPickup(claimId);
-
-        if (!claimLocked) {
-
-            return res.status(409).json({
-                success: false,
-                message: 'Claim is unavailable or another operation is in progress.'
-            });
-
-        }
-
-        // 3. Complete pickup in Oracle
-
-        oracleUpdateAttempted = true;
-
-        const update = await execute(`
-
-            UPDATE pickup_record
-
-            SET pickup_status = 'COMPLETED',
-                actual_pickup_time = SYSTIMESTAMP,
-                collector_name = :collector,
-                remarks = :remarks,
-                verified_by_staff_id = :staff
-
-            WHERE pickup_id = :id
-            AND pickup_status = 'SCHEDULED'
-
-        `, {
-
-            collector: collector_name?.trim() || null,
-            remarks: remarks?.trim() || null,
-            staff: staffNumber(staff_id),
-            id
-
-        });
+        const update = await execute(
+            `UPDATE pickup_record
+             SET pickup_status = 'COMPLETED',
+                 actual_pickup_time = SYSTIMESTAMP,
+                 collector_name = :collector,
+                 remarks = :remarks,
+                 verified_by_staff_id = :staff
+             WHERE pickup_id = :id AND pickup_status = 'SCHEDULED'`,
+            {
+                collector: collector_name?.trim() || null,
+                remarks: remarks?.trim() || null,
+                staff: staffNumber(staff_id),
+                id
+            }
+        );
 
         if (update.rowsAffected === 0) {
-
-            oracleUpdateAttempted = false;
-
-            await unlockClaimForPickup(claimId);
-
-            claimLocked = false;
-
-            return res.status(409).json({
-                success: false,
-                message: 'Pickup status has changed.'
-            });
-
+            return res.status(409).json({ success: false, message: 'This pickup is not waiting for collection.' });
         }
 
-        // 4. Complete claim in MariaDB
+        const found = await execute(
+            `SELECT claim_id, waste_type FROM pickup_record WHERE pickup_id = :id`, { id }
+        );
+        const { CLAIM_ID: claimId, WASTE_TYPE: wasteType } = found.rows[0];
 
-        const claimUpdated =
-            await markClaimCompleted(claimId);
+        // Tandakan claim sebagai Completed supaya My Claims receiver dikemas kini
+        // (dilangkau dalam mod demo kerana claim demo tiada dalam MariaDB)
+        const claimUpdated = DEMO_MODE ? false : await markClaimCompleted(claimId);
 
-        if (!claimUpdated) {
+        const tracking = await sendToTracking({ pickupId: id, wasteType, quantity: weight, diverted: true });
 
-            throw new Error(
-                'Pickup completed but claim requires verification.'
-            );
-
-        }
-
-        claimLocked = false;
-
-        // 5. Send data to tracking module
-
-        const tracking = await sendToTracking({
-
-            pickupId: id,
-            wasteType,
-            quantity: weight,
-            diverted: true
-
-        });
-
-        return res.json({
-
-            success: true,
-            message: 'Pickup completed.',
-            claim_updated: true,
-            tracking
-
-        });
-
+        res.json({ success: true, message: 'Pickup completed.', claim_updated: claimUpdated, tracking });
     } catch (error) {
-
         console.error('Complete error:', error);
-
-        if (claimLocked && !oracleUpdateAttempted) {
-
-            try {
-
-                await unlockClaimForPickup(claimId);
-
-            } catch (unlockError) {
-
-                console.error(
-                    'Pickup unlock failed:',
-                    unlockError
-                );
-
-            }
-
-        }
-
-        if (claimLocked && oracleUpdateAttempted) {
-
-            console.error(
-                'PICKUP RECONCILIATION REQUIRED:',
-                claimId
-            );
-
-            return res.status(500).json({
-
-                success: false,
-                message: 'Pickup requires verification. Please do not retry.'
-
-            });
-
-        }
-
-        return res.status(500).json({
-
-            success: false,
-            message: 'Unable to complete the pickup.'
-
-        });
-
+        res.status(500).json({ success: false, message: 'Unable to complete the pickup.' });
     }
-
 });
+
 
 // =====================================================
 // PATCH /cancel/:id : admin tanda CANCELLED atau MISSED + bebaskan slot
