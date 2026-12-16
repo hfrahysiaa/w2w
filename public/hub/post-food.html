@@ -1,83 +1,369 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Post Surplus Food | Waste2Worth</title>
-    <link rel="stylesheet" href="/assets/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Surplus Food | Waste2Worth</title>
 
-    <style>
-        .photo-upload {
-            border: 2px dashed #C9DCCF;
-            border-radius: 12px;
-            padding: 22px;
-            background: #F8FBF8;
-            text-align: center;
-        }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        .photo-upload input {
-            width: 100%;
-            margin-top: 12px;
-        }
+<link rel="stylesheet" href="/assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
-        .photo-preview {
-            display: none;
-            width: 180px;
-            height: 140px;
-            object-fit: cover;
-            border-radius: 12px;
-            margin: 15px auto 0;
-            border: 1px solid #DDE6DF;
-        }
+<style>
+.kpi-two-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
 
-        .readonly-field {
-            background: #F1F5F2 !important;
-            color: #52665B;
-            cursor: not-allowed;
-        }
+.kpi-two-grid .card {
+    margin-bottom: 0;
+}
 
-        .message-success {
-            color: #167044;
-            font-weight: 600;
-        }
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
 
-        .message-error {
-            color: #B42318;
-            font-weight: 600;
-        }
+.panel-header h2 {
+    margin: 0;
+}
 
-        .small-note {
-            color: #788B80;
-            font-size: 12px;
-            margin-top: 8px;
-        }
+.panel-header small {
+    color: var(--muted);
+    font-size: 12px;
+}
 
-        .required-note {
-            color: #B42318;
-        }
+/* STEP BAR */
+.step-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
 
-        /* REMOVE PHOTO BUTTON */
-        .remove-photo-btn {
-            display: none;
-            margin: 12px auto 0;
-            padding: 8px 14px;
-            border: 1px solid #F0B8B4;
-            border-radius: 8px;
-            background: #FFF1F0;
-            color: #B42318;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+.step-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
-        .remove-photo-btn:hover {
-            background: #FFE2DF;
-        }
-    </style>
+.step-pill {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.step-pill.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+
+.step-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* BRANCH CARDS */
+.branch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.branch-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.branch-card:hover,
+.branch-card.selected {
+    border: 2px solid var(--green);
+    background: var(--sage);
+}
+
+.branch-card h3 {
+    color: var(--green);
+    font-family: Georgia, serif;
+    font-size: 22px;
+    margin: 0 0 4px;
+}
+
+.branch-card p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+.branch-card small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* TRANSFER ROWS */
+.transfer-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: white;
+    transition: 0.2s;
+}
+
+.transfer-row:hover {
+    border-color: var(--green);
+    background: var(--cream);
+}
+
+.transfer-row h3 {
+    color: var(--green);
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.transfer-row p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* SHARED PICKUP BOX */
+.shared-bar {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: end;
+    gap: 16px;
+    background: var(--sage);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+}
+
+.shared-bar .field {
+    margin-bottom: 0;
+}
+
+.hourly-picker {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 8px;
+}
+
+.hourly-picker input,
+.hourly-picker select {
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    background: white;
+    width: 100%;
+}
+
+/* POST ITEM CARDS */
+.bulk-item-card {
+    display: grid;
+    grid-template-columns: 74px 1.2fr 1.15fr 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: white;
+}
+
+.food-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--sage);
+}
+
+.item-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--green);
+    margin: 0 0 4px;
+}
+
+.item-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0;
+}
+
+.auto-dates {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.55;
+}
+
+.auto-dates span.tag-auto {
+    display: inline-block;
+    background: #e7f5ed;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-top: 5px;
+}
+
+.item-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.item-inputs label {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 2px;
+    display: block;
+}
+
+.item-inputs select,
+.item-inputs input {
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    width: 100%;
+    background: white;
+}
+
+.message {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.message-success {
+    color: #287653;
+}
+
+.message-error {
+    color: #b64b45;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* DOUBLE CONFIRMATION MODAL */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 43, 34, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.modal-box {
+    background: white;
+    border-radius: 14px;
+    max-width: 480px;
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.modal-box h3 {
+    margin: 0 0 8px;
+    color: var(--green);
+    font-family: Georgia, serif;
+    font-size: 20px;
+}
+
+.modal-box p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.modal-summary {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.modal-summary ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+@media (max-width: 960px) {
+    .branch-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .bulk-item-card,
+    .transfer-row,
+    .shared-bar {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .kpi-two-grid,
+    .branch-grid,
+    .hourly-picker {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 </head>
 
 <body>
-
 <div class="layout">
 
     <!-- SIDEBAR -->
@@ -89,8 +375,8 @@
         </div>
 
         <div class="profile">
-            <b id="sidebarName">Hub Staff</b>
-            <small id="sidebarRole">Hub Staff Workspace</small>
+            <b id="sidebarName">Quality Check Staff</b>
+            <small id="sidebarRole">Quality Check Staff</small>
         </div>
 
         <div class="nav-label">MAIN MENU</div>
@@ -107,12 +393,20 @@
             ➕ <span>Post Surplus Food</span>
         </a>
 
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee</span>
+        </a>
+
         <a class="nav-btn" href="/hub/food-listings.html">
             📦 <span>Surplus Listings</span>
         </a>
 
-        <a class="nav-btn logout" href="/" onclick="logout()">
-            ↪ <span>Back to Homepage</span>
+        <a class="nav-btn" href="/hub/surplus-tracking.html">
+            📍 <span>Surplus Tracking</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
         </a>
 
     </aside>
@@ -121,906 +415,1072 @@
     <!-- MAIN CONTENT -->
     <main class="main">
 
+        <!-- TOPBAR -->
         <div class="topbar">
             <div>
-                <b>Waste2Worth Management</b><br>
-                <small>Hub Staff Workspace</small>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Quality Check Workspace</small>
             </div>
-
             <span class="tag">LIVE DATABASE</span>
         </div>
 
-
+        <!-- PAGE HEADER -->
         <h1>Post Surplus Food</h1>
-
         <p class="subtitle">
-            Publish food items that have passed the quality inspection.
+            Select a branch, choose an approved transfer, and post all passed food batches at once.
         </p>
 
+        <!-- 2 KPI CARDS ATAS -->
+        <div class="kpi-two-grid">
+            <div class="card">
+                <div class="stat-title">Ready Food Items</div>
+                <div class="stat-number" id="kpiReadyItems">—</div>
+                <div class="stat-note">Approved food batches waiting to be posted</div>
+            </div>
 
-        <div class="notice">
-            Select a Quality Check record first. Food name, category and
-            quantity will automatically follow the inspection record.
+            <div class="card">
+                <div class="stat-title">Posted Today</div>
+                <div class="stat-number" id="kpiPostedToday">—</div>
+                <div class="stat-note">Surplus food listings posted today</div>
+            </div>
         </div>
 
+        <!-- STEP NAVIGATION -->
+        <div class="step-bar">
+            <div class="step-pills">
+                <button type="button" class="step-pill active" id="pillBranch">1. Select Branch</button>
+                <button type="button" class="step-pill" id="pillTransfer" disabled>2. Select Transfer</button>
+                <button type="button" class="step-pill" id="pillPost" disabled>3. Post Food Items</button>
+            </div>
+        </div>
 
-        <div class="panel">
+        <!-- STEP 1: SELECT BRANCH -->
+        <section class="panel" id="branchSection">
+            <div class="panel-header">
+                <h2>📍 Select Branch</h2>
+                <small>Choose a branch to view ready transfers</small>
+            </div>
 
-            <h2>New Food Listing</h2>
+            <div class="branch-grid" id="branchGrid">
+                <p class="empty">Loading branches...</p>
+            </div>
+        </section>
 
-            <form id="postForm" enctype="multipart/form-data">
+        <!-- PROMPT SEBELUM PILIH BRANCH -->
+        <section class="panel" id="initialPromptSection">
+            <div class="empty" style="padding: 18px;">
+                👆 Select a branch card above to view transfers with passed food batches ready for posting.
+            </div>
+        </section>
 
-                <div class="grid">
+        <!-- STEP 2: TRANSFER LIST FOR SELECTED BRANCH -->
+        <section class="panel hidden" id="transferSection">
+            <div class="panel-header">
+                <div>
+                    <h2>🚚 Ready Transfers</h2>
+                    <small id="selectedBranchText">Selected Branch: —</small>
+                </div>
+            </div>
 
-                    <!-- QUALITY CHECK -->
-                    <div class="field">
+            <div class="notice">
+                Select a transfer below to review its auto-filled batch details and post all food items together.
+            </div>
 
-                        <label>Quality Check Record *</label>
+            <div id="transferList"></div>
+        </section>
 
-                        <select id="qualityID" required>
-                            <option value="">Loading quality records...</option>
-                        </select>
+        <!-- STEP 3: POST FOOD FORM FOR TRANSFER -->
+        <section class="panel hidden" id="postFormSection">
+            <div class="panel-header">
+                <div>
+                    <h2 id="postFormTitle">📝 Post Food Listing</h2>
+                    <small id="postFormSubtitle">Auto-filled from Branch Transfer &amp; Quality Check records</small>
+                </div>
+                <button type="button" class="btn btn-light" id="backToTransfersBtn">
+                    ← Back to Transfers
+                </button>
+            </div>
 
-                        <small class="small-note">
-                            Only passed and partially passed records are available.
+            <form id="postFoodForm">
+                <!-- POST FOOD DETAILS & STAFF INFO (HOURLY: 8, 9, 10, 11...) -->
+                <div class="shared-bar">
+                    <div>
+                        <strong style="font-size:13px; color:var(--green); display:block; margin-bottom:4px;">
+                            Post Food Details &amp; Staff Info
+                        </strong>
+                        <small style="color:var(--text); font-size:12px;" id="postTransferMeta">
+                            —
                         </small>
-
                     </div>
 
-
-                    <!-- FOOD NAME -->
                     <div class="field">
-
-                        <label>Food Name *</label>
-
-                        <input
-                            type="text"
-                            id="foodName"
-                            class="readonly-field"
-                            readonly
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- CATEGORY -->
-                    <div class="field">
-
-                        <label>Food Category *</label>
-
-                        <input
-                            type="text"
-                            id="foodCategory"
-                            class="readonly-field"
-                            readonly
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- QUANTITY -->
-                    <div class="field">
-
-                        <label>Quantity Passed *</label>
-
-                        <input
-                            type="number"
-                            id="quantity"
-                            class="readonly-field"
-                            readonly
-                            required
-                        >
-
-                    </div>
-
-
-                    <!-- PREPARATION DATE -->
-                    <div class="field">
-
-                        <label>Preparation Date & Time</label>
-
-                        <input
-                            type="datetime-local"
-                            id="preparationDateTime"
-                        >
-
-                    </div>
-
-
-                    <!-- EXPIRY DATE -->
-                    <div class="field">
-
-                        <label>Expiry Date & Time</label>
-
-                        <input
-                            type="datetime-local"
-                            id="expiryDateTime"
-                        >
-
-                    </div>
-
-
-                    <!-- LAST PICKUP -->
-                    <div class="field">
-
-                        <label>Last Pickup Time</label>
-
-                        <input
-                            type="datetime-local"
-                            id="lastPickupTime"
-                        >
-
-                    </div>
-
-
-                    <!-- FOOD SAFETY TAG -->
-                    <div class="field">
-
-                        <label>Food Safety Tag</label>
-
-                        <select id="foodSafetyTag">
-
-                            <option value="">Select safety tag</option>
-
-                            <option value="Freshly Prepared">
-                                Freshly Prepared
-                            </option>
-
-                            <option value="Keep Refrigerated">
-                                Keep Refrigerated
-                            </option>
-
-                            <option value="Ready to Eat">
-                                Ready to Eat
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- ALLERGEN -->
-                    <div class="field">
-
-                        <label>Allergen Information</label>
-
-                        <input
-                            type="text"
-                            id="allergenInfo"
-                            placeholder="e.g. Milk, Eggs, Nuts"
-                        >
-
-                    </div>
-
-
-                    <!-- STAFF ID -->
-                    <div class="field">
-
-                        <label>Staff ID *</label>
-
-                        <input
-                            type="text"
-                            id="staffID"
-                            class="readonly-field"
-                            readonly
-                            required
-                        >
-
-                        <small class="small-note">
-                            Automatically assigned based on the logged-in account.
-                        </small>
-
-                    </div>
-
-
-                    <!-- FOOD PHOTO UPLOAD -->
-                    <div class="field">
-
-                        <label>
-                            Upload Food Photo
-                            <span class="required-note">*</span>
-                        </label>
-
-                        <div class="photo-upload">
-
-                            <div style="font-size:30px;">📷</div>
-
-                            <b>Select Food Image</b>
-
-                            <p class="small-note">
-                                Upload JPG, JPEG, PNG or WEBP.
-                                Maximum size: 5MB.
-                            </p>
-
-                            <input
-                                type="file"
-                                id="foodPhoto"
-                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                                required
-                            >
-
-                            <img
-                                id="photoPreview"
-                                class="photo-preview"
-                                alt="Food photo preview"
-                            >
-
-                            <p id="photoName" class="small-note"></p>
-
-                            <!-- REMOVE PHOTO BUTTON -->
-                            <button
-                                type="button"
-                                id="removePhotoBtn"
-                                class="remove-photo-btn"
-                            >
-                                🗑 Remove Photo
-                            </button>
-
+                        <label>Last Pickup Time (All Items) *</label>
+                        <div class="hourly-picker">
+                            <input type="date" id="sharedPickupDate" required>
+                            <select id="sharedPickupHour" required>
+                                <option value="08:00">8:00 AM</option>
+                                <option value="09:00">9:00 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="13:00">1:00 PM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                                <option value="17:00">5:00 PM</option>
+                                <option value="18:00">6:00 PM</option>
+                                <option value="19:00">7:00 PM</option>
+                                <option value="20:00" selected>8:00 PM</option>
+                                <option value="21:00">9:00 PM</option>
+                                <option value="22:00">10:00 PM</option>
+                                <option value="23:00">11:00 PM</option>
+                            </select>
                         </div>
-
                     </div>
-
                 </div>
 
+                <!-- LIST OF ALL APPROVED BATCHES IN THIS TRANSFER -->
+                <div id="postItemsContainer"></div>
 
-                <!-- ACTION BUTTONS -->
-                <div class="actions">
-
-                    <button
-                        type="submit"
-                        class="btn"
-                        id="publishButton"
-                    >
-                        Publish Food Listing
+                <div class="actions" style="justify-content:flex-end;">
+                    <button type="button" class="btn btn-light" id="cancelPostBtn">
+                        Cancel
                     </button>
-
-                    <button
-                        type="reset"
-                        class="btn btn-light"
-                    >
-                        Clear Form
+                    <button type="submit" class="btn" id="postAllBtn">
+                        ✓ Post All Items
                     </button>
-
                 </div>
-
             </form>
 
-
-            <p id="message" class="subtitle"></p>
-
-        </div>
+            <p id="message" class="message"></p>
+        </section>
 
     </main>
-
 </div>
 
+<!-- DOUBLE CONFIRMATION MODAL -->
+<div class="modal-backdrop hidden" id="confirmPostModal">
+    <div class="modal-box">
+        <h3>Confirm Post Surplus Food</h3>
+        <p>
+            Please verify the details below before posting. Once confirmed, this listing will go live for receivers and cannot be duplicated.
+        </p>
+        <div class="modal-summary" id="confirmModalSummary"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-light" id="modalCancelBtn">
+                Cancel
+            </button>
+            <button type="button" class="btn" id="modalConfirmBtn">
+                ✓ Confirm &amp; Post
+            </button>
+        </div>
+    </div>
+</div>
 
 <script>
+// ======================================
+// 1. STATE & CONSTANTS
+// ======================================
+let currentUser = null;
+let transfers = [];
+let qualityRecords = [];
+let foodListings = [];
+let batchCacheByTransfer = {};
 
-    // ======================================
-    // CURRENT LOGGED-IN USER
-    // ======================================
+let selectedBranchID = null;
+let selectedBranchName = '';
+let selectedTransferGroup = null;
+let pendingPayloads = null;
+let isSubmitting = false;
 
-    let currentUser = null;
+const BRANCHES = [
+    { id: '01', name: 'Hub Durian Tunggal' },
+    { id: '02', name: 'Ayer Keroh' },
+    { id: '03', name: 'Merlimau' },
+    { id: '04', name: 'Jasin' }
+];
 
-    try {
+const STAFF_NAMES = {
+    1: 'Arfah',
+    2: 'Basyi',
+    4: 'Hifzhan'
+};
 
-        currentUser = JSON.parse(
-            sessionStorage.getItem('w2wUser') || 'null'
-        );
+const DEFAULT_BRANCH_STAFF = {
+    '02': { id: 4, name: 'Hifzhan' }
+};
 
-    } catch (error) {
+// Padanan tepat semua item dari Create Branch Transfer -> folder /uploads/
+const FOOD_PHOTO_MAP = {
+    'chocolate croissant': '/uploads/croissant chocolate.jpg',
+    'pavlova': '/uploads/pavlova.webp',
+    'biscoff cheesecake': '/uploads/Biscoff Cheesecake.jpg',
+    'tiramisu donut': '/uploads/Tiramisu Donut.jpg',
+    'strawberry donut': '/uploads/Strawberry Donut.jpg',
+    'almond croissant': '/uploads/Almond Croissant.jpg',
+    'blueberry muffin': '/uploads/Blueberry Muffins.jpg',
+    'cinnamon roll': '/uploads/Cinnamon Role.jpg',
+    'chocolate eclair': '/uploads/Chocolate Eclair.jpg',
+    'matcha cheesecake': '/uploads/Matcha Cheesecake.jpg',
+    'used coffee grounds': '/uploads/Coffee Ground.jpg',
+    'coffee ground': '/uploads/Coffee Ground.jpg',
+    'sandwich': '/uploads/food-1795441417073.jpg'
+};
 
-        currentUser = null;
-
-    }
-
-
-    // Check login session
-    if (!currentUser || !currentUser.staffID) {
-
-        alert('Please log in before accessing this page.');
-
-        window.location.href = '/login.html';
-
-    }
-
-
-    // Only Hub Staff can access this page
-    const currentRole = String(currentUser?.role || '')
+function normalizeFoodKey(foodName) {
+    return String(foodName || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
         .trim()
         .toLowerCase();
+}
 
-    if (
-        currentRole !== 'hubstaff' &&
-        currentRole !== 'hub staff' &&
-        currentRole !== 'admin'
-    ) {
+function getAutoFoodPhoto(foodName) {
+    const key = normalizeFoodKey(foodName);
+    for (const [keyword, path] of Object.entries(FOOD_PHOTO_MAP)) {
+        if (key.includes(keyword)) return path;
+    }
+    return '/uploads/pavlova.webp';
+}
 
-        alert('You are not authorised to access this page.');
+const FALLBACK_FOOD_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <rect width="80" height="80" rx="10" fill="#eaf3ed"/>
+  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="28">🍱</text>
+</svg>
+`);
 
-        window.location.href = '/login.html';
 
+// ======================================
+// 2. HELPER FUNCTIONS
+// ======================================
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+function extractArray(result) {
+    if (!result) return [];
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result.data)) return result.data;
+    if (Array.isArray(result.recordset)) return result.recordset;
+    return [];
+}
+
+function normalizeBranchID(value) {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    return digits ? digits.padStart(2, '0') : '';
+}
+
+function resolveBranchID(transfer) {
+    const byId = normalizeBranchID(transfer.branchid ?? transfer.BranchID);
+    if (['01', '02', '03', '04'].includes(byId)) return byId;
+
+    const name = String(transfer.branchname ?? transfer.BranchName ?? '').toLowerCase();
+    if (name.includes('durian')) return '01';
+    if (name.includes('ayer keroh')) return '02';
+    if (name.includes('merlimau')) return '03';
+    if (name.includes('jasin')) return '04';
+    return '';
+}
+
+function formatBranchStaff(transfer, branchID = '') {
+    const id = transfer?.staffid ?? transfer?.staff_id ?? transfer?.BranchStaffID ?? transfer?.branchstaffid;
+    const apiName = transfer?.staffname ?? transfer?.staff_name ?? transfer?.fullname ?? transfer?.FullName;
+    const name = apiName || (id ? STAFF_NAMES[Number(id)] : null);
+
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+
+    const fallback = DEFAULT_BRANCH_STAFF[branchID];
+    if (fallback) return `ID #${fallback.id} - ${fallback.name}`;
+    return 'Not assigned';
+}
+
+function formatPostStaff(user) {
+    const id = user?.staffID ?? user?.staffid;
+    const name = user?.fullName || user?.username || (id ? STAFF_NAMES[Number(id)] : null);
+
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+    return 'Not assigned';
+}
+
+function toInputDateTime(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+}
+
+function toInputDateOnly(value) {
+    const dt = toInputDateTime(value);
+    return dt ? dt.slice(0, 10) : '';
+}
+
+function formatReadableDateTime(value) {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString('en-MY', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
+}
+
+function isToday(value) {
+    if (!value) return false;
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return false;
+    const now = new Date();
+    return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+    );
+}
+
+function showMessage(text, type) {
+    const msg = document.getElementById('message');
+    msg.textContent = text;
+    msg.className = type === 'success' ? 'message message-success' : 'message message-error';
+}
+
+function setActiveStep(step) {
+    document.getElementById('pillBranch').classList.toggle('active', step === 'branch');
+    document.getElementById('pillTransfer').classList.toggle('active', step === 'transfer');
+    document.getElementById('pillPost').classList.toggle('active', step === 'post');
+}
+
+
+// ======================================
+// 3. AUTH & DATA LOADING
+// ======================================
+async function loadCurrentUser() {
+    const cached = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cached) {
+        currentUser = cached;
+        document.getElementById('sidebarName').textContent =
+            cached.fullName || cached.username || 'Quality Check Staff';
+        document.getElementById('sidebarRole').textContent =
+            cached.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (cached.role || 'Staff');
     }
 
+    const response = await fetch('/api/auth/me', { credentials: 'include' });
+    const result = await response.json();
 
-    // Display current staff information
-    document.getElementById('staffID').value =
-        currentUser.staffID;
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || 'Unable to verify staff session.');
+    }
 
+    currentUser = result.user || result.data || result;
+    if (!currentUser || !currentUser.staffID) {
+        throw new Error('Staff session not found. Please login again.');
+    }
+
+    sessionStorage.setItem('w2wUser', JSON.stringify(currentUser));
     document.getElementById('sidebarName').textContent =
-        currentUser.fullName || 'Hub Staff';
-
+        currentUser.fullName || currentUser.username || 'Quality Check Staff';
     document.getElementById('sidebarRole').textContent =
-        currentUser.role || 'Hub Staff Workspace';
+        currentUser.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (currentUser.role || 'Staff');
+}
 
-
-    // ======================================
-    // ELEMENTS
-    // ======================================
-
-    const form = document.getElementById('postForm');
-
-    const qualitySelect = document.getElementById('qualityID');
-
-    const message = document.getElementById('message');
-
-    const photoInput = document.getElementById('foodPhoto');
-
-    const photoPreview = document.getElementById('photoPreview');
-
-    const photoName = document.getElementById('photoName');
-
-    const removePhotoBtn = document.getElementById('removePhotoBtn');
-
-    const publishButton = document.getElementById('publishButton');
-
-    let qualityRecords = [];
-
-    let previewURL = null;
-
-
-    // ======================================
-    // DISPLAY MESSAGE
-    // ======================================
-
-    function showMessage(text, type) {
-
-        message.textContent = text;
-
-        message.className =
-            type === 'success'
-                ? 'subtitle message-success'
-                : 'subtitle message-error';
-
-    }
-
-
-    // ======================================
-    // ESCAPE HTML
-    // ======================================
-
-    function escapeHTML(value) {
-
-        return String(value ?? '').replace(/[&<>"']/g, char => ({
-
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-
-        })[char]);
-
-    }
-
-
-    // ======================================
-    // LOAD QUALITY CHECK RECORDS
-    // ======================================
-
-    async function loadQualityRecords() {
-
-        try {
-
-            qualitySelect.innerHTML =
-                '<option value="">Loading quality records...</option>';
-
-            const response = await fetch('/api/quality-check');
-
-            if (!response.ok) {
-
-                throw new Error(
-                    'Unable to load quality check records.'
-                );
-
+async function fetchBatchDetailsForTransfers(transferIDs) {
+    await Promise.all(
+        transferIDs.map(async id => {
+            if (!id || batchCacheByTransfer[id]) return;
+            try {
+                const res = await fetch(`/api/branch/transfer/${encodeURIComponent(id)}/batches`, {
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    batchCacheByTransfer[id] = extractArray(data);
+                } else {
+                    batchCacheByTransfer[id] = [];
+                }
+            } catch (e) {
+                batchCacheByTransfer[id] = [];
             }
+        })
+    );
+}
 
-            const result = await response.json();
+async function refreshAllData() {
+    const [transferRes, qcRes, listingRes] = await Promise.all([
+        fetch('/api/branch/transfer', { credentials: 'include' }),
+        fetch('/api/quality-check', { credentials: 'include' }),
+        fetch('/api/food-listing', { credentials: 'include' })
+    ]);
 
-            qualityRecords = Array.isArray(result)
-                ? result
-                : (result.data || result.recordset || []);
+    if (!transferRes.ok) throw new Error('Unable to load branch transfers.');
+    if (!qcRes.ok) throw new Error('Unable to load quality check records.');
 
-            // Only records that have passed quantity
-            // and have not been fully rejected.
+    transfers = extractArray(await transferRes.json());
+    qualityRecords = extractArray(await qcRes.json());
+    foodListings = listingRes.ok ? extractArray(await listingRes.json()) : [];
 
-            const eligibleRecords = qualityRecords.filter(item => {
+    const allTransferIDs = [...new Set([
+        ...qualityRecords.map(item => Number(item.TransferID)),
+        ...transfers.map(t => Number(t.transfer_id ?? t.TransferID))
+    ].filter(id => id > 0))];
 
-                const status = String(item.QualityStatus || '')
-                    .trim()
-                    .toLowerCase();
+    await fetchBatchDetailsForTransfers(allTransferIDs);
 
-                return (
-                    Number(item.QuantityPassed) > 0 &&
-                    status !== 'rejected'
-                );
+    const eligibleItems = getEligibleFoodItems();
 
-            });
+    document.getElementById('kpiReadyItems').textContent = eligibleItems.length;
 
+    const postedTodayCount = foodListings.filter(item =>
+        isToday(item.PostDateTime || item.PreparationDateTime || item.CreatedAt)
+    ).length;
+    document.getElementById('kpiPostedToday').textContent = postedTodayCount;
 
-            qualitySelect.innerHTML =
-                '<option value="">Select Quality Check</option>';
+    renderBranches();
+}
 
+function getEligibleFoodItems() {
+    const postedQualityIDs = new Set(
+        foodListings
+            .filter(l => l.QualityID !== undefined && l.QualityID !== null)
+            .map(l => Number(l.QualityID))
+    );
 
-            eligibleRecords.forEach(item => {
+    const postedBatchIDs = new Set();
+    foodListings.forEach(l => {
+        const matchedQC = qualityRecords.find(q => Number(q.QualityID) === Number(l.QualityID));
+        if (matchedQC && matchedQC.BatchID) {
+            postedBatchIDs.add(Number(matchedQC.BatchID));
+        }
+    });
 
-                const option = document.createElement('option');
+    const filtered = qualityRecords.filter(item => {
+        const category = String(item.Category || '').trim().toLowerCase();
+        const status = String(item.QualityStatus || '').trim().toLowerCase();
+        const isFood = category === 'food' || category === 'surplus food';
+        const notPostedYet = !postedQualityIDs.has(Number(item.QualityID));
+        const batchNotPostedYet = !item.BatchID || !postedBatchIDs.has(Number(item.BatchID));
 
-                option.value = item.QualityID;
+        return (
+            isFood &&
+            notPostedYet &&
+            batchNotPostedYet &&
+            Number(item.QuantityPassed) > 0 &&
+            status !== 'rejected'
+        );
+    });
 
-                option.textContent =
-                    `#QC${item.QualityID} - ${item.ItemName} (${item.QuantityPassed} passed)`;
-
-                qualitySelect.appendChild(option);
-
-            });
-
-
-            if (eligibleRecords.length === 0) {
-
-                qualitySelect.innerHTML =
-                    '<option value="">No eligible quality records found</option>';
-
+    // Nyahduplikasi mengikut BatchID supaya 1 batch hanya keluar 1 kali sahaja
+    const uniqueByBatch = new Map();
+    filtered
+        .sort((a, b) => Number(b.QualityID) - Number(a.QualityID))
+        .forEach(item => {
+            const key = item.BatchID ? `batch-${item.BatchID}` : `qc-${item.QualityID}`;
+            if (!uniqueByBatch.has(key)) {
+                uniqueByBatch.set(key, item);
             }
+        });
 
-        }
+    return Array.from(uniqueByBatch.values());
+}
 
-        catch (error) {
-
-            qualitySelect.innerHTML =
-                '<option value="">Unable to load records</option>';
-
-            showMessage(error.message, 'error');
-
-        }
-
+function findBatchFromBranchTransfer(qc, transferID) {
+    const batchesInTransfer = batchCacheByTransfer[transferID] || [];
+    if (qc.BatchID) {
+        const byId = batchesInTransfer.find(
+            b => Number(b.batchid ?? b.BatchID) === Number(qc.BatchID)
+        );
+        if (byId) return byId;
     }
 
-
-    // ======================================
-    // AUTO-FILL FOOD INFORMATION
-    // ======================================
-
-    qualitySelect.addEventListener('change', function() {
-
-        const selectedID = Number(this.value);
-
-        const selectedRecord = qualityRecords.find(item =>
-            Number(item.QualityID) === selectedID
+    const allCachedBatches = Object.values(batchCacheByTransfer).flat();
+    if (qc.BatchID) {
+        const byGlobalId = allCachedBatches.find(
+            b => Number(b.batchid ?? b.BatchID) === Number(qc.BatchID)
         );
-
-
-        document.getElementById('foodName').value =
-            selectedRecord ? selectedRecord.ItemName : '';
-
-
-        document.getElementById('foodCategory').value =
-            selectedRecord ? selectedRecord.Category : '';
-
-
-        document.getElementById('quantity').value =
-            selectedRecord ? selectedRecord.QuantityPassed : '';
-
-
-        // Use preparation date from Quality Check if available
-
-        const preparationInput =
-            document.getElementById('preparationDateTime');
-
-        if (selectedRecord && selectedRecord.PreparationDateTime) {
-
-            preparationInput.value =
-                String(selectedRecord.PreparationDateTime).slice(0, 16);
-
-        } else {
-
-            preparationInput.value = '';
-
-        }
-
-    });
-
-
-    // ======================================
-    // FOOD PHOTO PREVIEW AND REMOVE PHOTO
-    // ======================================
-
-    function clearPhoto() {
-
-        photoInput.value = '';
-
-        photoPreview.removeAttribute('src');
-
-        photoPreview.style.display = 'none';
-
-        photoName.textContent = '';
-
-        removePhotoBtn.style.display = 'none';
-
-        if (previewURL) {
-
-            URL.revokeObjectURL(previewURL);
-
-            previewURL = null;
-
-        }
-
+        if (byGlobalId) return byGlobalId;
     }
 
+    const targetName = normalizeFoodKey(qc.ItemName);
+    const byName = allCachedBatches
+        .filter(b => normalizeFoodKey(b.itemname ?? b.ItemName) === targetName)
+        .sort((a, b) => Number(b.batchid ?? 0) - Number(a.batchid ?? 0))[0];
 
-    // Remove selected photo
-    function removePhoto() {
+    return byName || {};
+}
 
-        clearPhoto();
+function enrichQCItem(qc, transferID) {
+    const matchedBatch = findBatchFromBranchTransfer(qc, transferID);
 
+    const itemName =
+        qc.ItemName ||
+        matchedBatch.itemname ||
+        matchedBatch.ItemName ||
+        'Surplus Food';
+
+    const prepDate =
+        matchedBatch.preparationdatetime ||
+        matchedBatch.PreparationDateTime ||
+        qc.PreparationDateTime ||
+        '';
+
+    const expiryDate =
+        matchedBatch.expirydatetime ||
+        matchedBatch.ExpiryDateTime ||
+        qc.ExpiryDateTime ||
+        '';
+
+    return {
+        ...qc,
+        ItemName: itemName,
+        BatchID: qc.BatchID || matchedBatch.batchid || matchedBatch.BatchID || '-',
+        Unit: matchedBatch.unit || matchedBatch.Unit || qc.Unit || 'PCS',
+        AutoPrepDateTime: prepDate,
+        AutoExpiryDateTime: expiryDate,
+        AutoPhotoPath: getAutoFoodPhoto(itemName)
+    };
+}
+
+function getTransferGroupsForBranch(branchID) {
+    const eligibleItems = getEligibleFoodItems();
+    const branchTransfers = transfers.filter(
+        t => resolveBranchID(t) === branchID
+    );
+
+    const groups = [];
+
+    branchTransfers.forEach(transfer => {
+        const tID = Number(transfer.transfer_id ?? transfer.TransferID);
+        const itemsInTransfer = eligibleItems.filter(
+            qc => Number(qc.TransferID) === tID
+        );
+
+        if (itemsInTransfer.length > 0) {
+            const enrichedItems = itemsInTransfer.map(qc => enrichQCItem(qc, tID));
+
+            groups.push({
+                transfer: { ...transfer, transfer_id: tID },
+                items: enrichedItems
+            });
+        }
+    });
+
+    if (branchID === '02') {
+        const allMatchedIDs = new Set();
+        transfers.forEach(t => {
+            const tid = Number(t.transfer_id ?? t.TransferID);
+            eligibleItems.forEach(qc => {
+                if (Number(qc.TransferID) === tid && resolveBranchID(t)) {
+                    allMatchedIDs.add(Number(qc.QualityID));
+                }
+            });
+        });
+
+        const remaining = eligibleItems.filter(qc => !allMatchedIDs.has(Number(qc.QualityID)));
+        const groupedRemaining = {};
+
+        remaining.forEach(qc => {
+            const tID = Number(qc.TransferID || 0);
+            if (!groupedRemaining[tID]) groupedRemaining[tID] = [];
+            groupedRemaining[tID].push(enrichQCItem(qc, tID));
+        });
+
+        Object.entries(groupedRemaining).forEach(([tID, items]) => {
+            const existingTransfer = transfers.find(t => Number(t.transfer_id) === Number(tID));
+            groups.push({
+                transfer: existingTransfer || {
+                    transfer_id: Number(tID),
+                    branchid: '02',
+                    branchname: 'Ayer Keroh',
+                    staffid: DEFAULT_BRANCH_STAFF['02'].id,
+                    staffname: DEFAULT_BRANCH_STAFF['02'].name,
+                    sentdatetime: items[0].CheckDateTime
+                },
+                items
+            });
+        });
     }
 
-
-    removePhotoBtn.addEventListener('click', removePhoto);
-
-
-    // Preview selected photo
-    photoInput.addEventListener('change', function() {
-
-        const file = this.files[0];
-
-        // Clear previous preview
-        if (previewURL) {
-
-            URL.revokeObjectURL(previewURL);
-
-            previewURL = null;
-
-        }
-
-        photoPreview.removeAttribute('src');
-
-        photoPreview.style.display = 'none';
-
-        photoName.textContent = '';
-
-        removePhotoBtn.style.display = 'none';
+    return groups;
+}
 
 
-        if (!file) return;
+// ======================================
+// 4. STEP 1: RENDER BRANCHES
+// ======================================
+function renderBranches() {
+    const grid = document.getElementById('branchGrid');
+
+    grid.innerHTML = BRANCHES.map(branch => {
+        const groups = getTransferGroupsForBranch(branch.id);
+        const totalBatches = groups.reduce((sum, g) => sum + g.items.length, 0);
+        const isSelected = selectedBranchID === branch.id;
+
+        return `
+            <button type="button"
+                class="branch-card ${isSelected ? 'selected' : ''}"
+                data-id="${branch.id}"
+                data-name="${escapeHTML(branch.name)}">
+                <h3>${branch.id}</h3>
+                <p>${escapeHTML(branch.name)}</p>
+                <small>
+                    ${groups.length === 0
+                        ? 'No Ready Transfer'
+                        : `${groups.length} Ready Transfer${groups.length > 1 ? 's' : ''} • ${totalBatches} Item${totalBatches > 1 ? 's' : ''}`}
+                </small>
+            </button>
+        `;
+    }).join('');
+
+    grid.querySelectorAll('.branch-card').forEach(card => {
+        card.addEventListener('click', function () {
+            selectedBranchID = this.dataset.id;
+            selectedBranchName = this.dataset.name;
+            selectedTransferGroup = null;
+
+            renderBranches();
+            renderTransferListForBranch();
+        });
+    });
+}
 
 
-        // Allowed image types
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
+// ======================================
+// 5. STEP 2: RENDER TRANSFERS IN BRANCH
+// ======================================
+function renderTransferListForBranch() {
+    document.getElementById('initialPromptSection').classList.add('hidden');
+    document.getElementById('transferSection').classList.remove('hidden');
+    document.getElementById('postFormSection').classList.add('hidden');
 
+    document.getElementById('pillTransfer').disabled = false;
+    document.getElementById('pillPost').disabled = true;
+    setActiveStep('transfer');
 
-        if (!allowedTypes.includes(file.type)) {
+    document.getElementById('selectedBranchText').textContent =
+        `Selected Branch: ${selectedBranchName} (${selectedBranchID})`;
 
-            alert('Please upload JPG, JPEG, PNG or WEBP only.');
+    const groups = getTransferGroupsForBranch(selectedBranchID);
+    const listEl = document.getElementById('transferList');
 
-            photoInput.value = '';
+    if (!groups.length) {
+        listEl.innerHTML = `
+            <div class="empty">
+                No approved surplus food transfers waiting to be posted for <strong>${escapeHTML(selectedBranchName)}</strong>.
+            </div>
+        `;
+        return;
+    }
 
-            return;
+    listEl.innerHTML = groups.map(group => {
+        const t = group.transfer;
+        const itemNames = group.items.map(i => escapeHTML(i.ItemName)).join(', ');
+        const staffText = formatBranchStaff(t, selectedBranchID);
 
-        }
+        return `
+            <div class="transfer-row">
+                <div>
+                    <h3>Transfer #${escapeHTML(t.transfer_id)} — ${escapeHTML(selectedBranchName)}</h3>
+                    <p>👤 Branch Staff (ID / Name): <strong>${escapeHTML(staffText)}</strong> • 📅 Sent: ${escapeHTML(formatReadableDateTime(t.sentdatetime))}</p>
+                    <p style="margin-top:4px; color:var(--text);">Items: ${itemNames}</p>
+                </div>
 
+                <div>
+                    <span class="status status-green">${group.items.length} Approved Food Batch${group.items.length > 1 ? 'es' : ''}</span>
+                </div>
 
-        // Maximum file size: 5MB
-        if (file.size > 5 * 1024 * 1024) {
+                <button type="button" class="btn select-transfer-btn" data-transfer-id="${Number(t.transfer_id)}">
+                    Select Transfer →
+                </button>
+            </div>
+        `;
+    }).join('');
 
-            alert('Image size must not exceed 5MB.');
-
-            photoInput.value = '';
-
-            return;
-
-        }
-
-
-        // Display image preview
-        previewURL = URL.createObjectURL(file);
-
-        photoPreview.src = previewURL;
-
-        photoPreview.style.display = 'block';
-
-        photoName.textContent = file.name;
-
-        removePhotoBtn.style.display = 'inline-block';
-
+    listEl.querySelectorAll('.select-transfer-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const tID = Number(this.dataset.transferId);
+            const group = groups.find(g => Number(g.transfer.transfer_id) === tID);
+            if (group) {
+                openPostFoodForm(group);
+            }
+        });
     });
 
+    document.getElementById('transferSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-    // ======================================
-    // RESET FORM
-    // ======================================
 
-    form.addEventListener('reset', function() {
+// ======================================
+// 6. STEP 3: POST FOOD FORM FOR TRANSFER
+// ======================================
+function openPostFoodForm(group) {
+    selectedTransferGroup = group;
+    const t = group.transfer;
 
-        setTimeout(() => {
+    document.getElementById('transferSection').classList.add('hidden');
+    document.getElementById('postFormSection').classList.remove('hidden');
 
-            document.getElementById('staffID').value =
-                currentUser.staffID;
+    document.getElementById('pillPost').disabled = false;
+    setActiveStep('post');
 
-            // Remove photo preview and selected file
-            clearPhoto();
+    document.getElementById('postFormTitle').textContent =
+        `📝 Post Food Listing — Transfer #${t.transfer_id} (${group.items.length} Item${group.items.length > 1 ? 's' : ''})`;
 
-            message.textContent = '';
+    const branchStaffText = formatBranchStaff(t, selectedBranchID);
+    const postStaffText = formatPostStaff(currentUser);
+    document.getElementById('postTransferMeta').textContent =
+        `Branch: ${selectedBranchName} (${selectedBranchID}) • Branch Staff (ID / Name): ${branchStaffText} • Post Staff (ID / Name): ${postStaffText}`;
 
-        }, 0);
+    const todayStr = toInputDateOnly(new Date());
+    document.getElementById('sharedPickupDate').value = todayStr;
 
+    const container = document.getElementById('postItemsContainer');
+
+    container.innerHTML = group.items.map((item, idx) => {
+        const hasAutoPrep = Boolean(toInputDateTime(item.AutoPrepDateTime));
+        const hasAutoExpiry = Boolean(toInputDateTime(item.AutoExpiryDateTime));
+
+        return `
+            <div class="bulk-item-card" data-index="${idx}">
+                <img src="${escapeHTML(item.AutoPhotoPath)}"
+                     alt="${escapeHTML(item.ItemName)}"
+                     class="food-thumb"
+                     onerror="this.onerror=null; this.src='${FALLBACK_FOOD_SVG}';">
+
+                <div>
+                    <div class="item-title">Batch #${escapeHTML(item.BatchID)} — ${escapeHTML(item.ItemName)}</div>
+                    <div class="item-meta">QC Record: <strong>#QC${escapeHTML(item.QualityID)}</strong> • Category: ${escapeHTML(item.Category)}</div>
+                    <div class="item-meta" style="color:var(--green); font-weight:bold;">
+                        Passed Quantity: ${escapeHTML(item.QuantityPassed)} ${escapeHTML(item.Unit)}
+                    </div>
+                </div>
+
+                <div class="auto-dates">
+                    ${hasAutoPrep && hasAutoExpiry ? `
+                        <div><strong>Prep:</strong> ${escapeHTML(formatReadableDateTime(item.AutoPrepDateTime))}</div>
+                        <div><strong>Expiry:</strong> ${escapeHTML(formatReadableDateTime(item.AutoExpiryDateTime))}</div>
+                        <span class="tag-auto">✓ Auto-Filled from Branch Transfer</span>
+                        <input type="hidden" class="item-prep" value="${escapeHTML(toInputDateTime(item.AutoPrepDateTime))}">
+                        <input type="hidden" class="item-expiry" value="${escapeHTML(toInputDateTime(item.AutoExpiryDateTime))}">
+                    ` : `
+                        <div style="margin-bottom:6px;">
+                            <label style="font-size:11px; font-weight:bold;">Prep Date &amp; Time *</label>
+                            <input type="datetime-local" class="item-prep" value="${escapeHTML(toInputDateTime(item.AutoPrepDateTime))}" required style="padding:6px; font-size:11px; width:100%; border:1px solid #dce5dc; border-radius:6px;">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:bold;">Expiry Date &amp; Time *</label>
+                            <input type="datetime-local" class="item-expiry" value="${escapeHTML(toInputDateTime(item.AutoExpiryDateTime))}" required style="padding:6px; font-size:11px; width:100%; border:1px solid #dce5dc; border-radius:6px;">
+                        </div>
+                    `}
+                </div>
+
+                <div class="item-inputs">
+                    <div>
+                        <label>Food Safety Tag *</label>
+                        <select class="item-safety" required>
+                            <option value="Freshly Prepared">Freshly Prepared</option>
+                            <option value="Ready to Eat">Ready to Eat</option>
+                            <option value="Keep Refrigerated">Keep Refrigerated</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Allergen Information *</label>
+                        <input type="text" class="item-allergen" placeholder="e.g. Milk, Eggs, None" value="None" required>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    document.getElementById('postAllBtn').textContent =
+        group.items.length === 1
+            ? `✓ Post Batch #${group.items[0].BatchID} (${group.items[0].ItemName})`
+            : `✓ Post All ${group.items.length} Items in Transfer #${t.transfer_id}`;
+
+    showMessage('', 'success');
+    document.getElementById('postFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('backToTransfersBtn').addEventListener('click', renderTransferListForBranch);
+document.getElementById('cancelPostBtn').addEventListener('click', renderTransferListForBranch);
+
+
+// ======================================
+// 7. DIRECT PDF FOOD LABEL DOWNLOAD (jsPDF)
+// ======================================
+function downloadFoodLabelsPDF(postedItems, transferID) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [80, 100]
     });
 
+    postedItems.forEach((item, index) => {
+        if (index > 0) doc.addPage([80, 100], 'portrait');
 
-    // ======================================
-    // PUBLISH FOOD LISTING
-    // ======================================
+        doc.setDrawColor(120, 120, 120);
+        doc.setLineDashPattern([1.5, 1.5], 0);
+        doc.rect(4, 4, 72, 92);
 
-    form.addEventListener('submit', async function(event) {
+        doc.setFont('times', 'bold');
+        doc.setFontSize(17);
+        doc.setTextColor(21, 91, 72);
+        doc.text('Waste2Worth', 40, 13, { align: 'center' });
 
-        event.preventDefault();
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(80, 95, 88);
+        doc.text(`SURPLUS FOOD LABEL • TRANSFER #${transferID}`, 40, 18, { align: 'center' });
+
+        doc.line(8, 21, 72, 21);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(100, 115, 108);
+        doc.text('ITEM NAME', 8, 27);
+
+        doc.setFontSize(10.5);
+        doc.setTextColor(23, 43, 34);
+        const nameLines = doc.splitTextToSize(`${item.FoodName} (${item.Quantity} ${item.Unit || 'PCS'})`, 64);
+        doc.text(nameLines, 8, 32);
+
+        doc.line(8, 41, 72, 41);
+
+        doc.setFontSize(7);
+        doc.setTextColor(100, 115, 108);
+        doc.text('PREPARATION DATE & TIME', 8, 46);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(23, 43, 34);
+        doc.text(formatReadableDateTime(item.PreparationDateTime), 8, 51);
+
+        doc.line(8, 55, 72, 55);
+
+        doc.setFontSize(7);
+        doc.setTextColor(100, 115, 108);
+        doc.text('EXPIRY DATE & TIME', 8, 60);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(180, 35, 24);
+        doc.text(formatReadableDateTime(item.ExpiryDateTime), 8, 65);
+
+        doc.line(8, 69, 72, 69);
+
+        doc.setFontSize(7);
+        doc.setTextColor(100, 115, 108);
+        doc.text('ALLERGEN INFORMATION', 8, 74);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(23, 43, 34);
+        const allergenLines = doc.splitTextToSize(item.AllergenInfo || 'None', 64);
+        doc.text(allergenLines, 8, 79);
+
+        doc.line(8, 86, 72, 86);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.5);
+        doc.setTextColor(90, 105, 98);
+        doc.text('Please check the expiry date before consumption.', 40, 90.5, { align: 'center' });
+        doc.text('WASTE2WORTH • GIVING WASTE A PURPOSE', 40, 94, { align: 'center' });
+    });
+
+    doc.save(`Waste2Worth_Food_Labels_Transfer_${transferID}.pdf`);
+}
 
 
-        const selectedID = Number(qualitySelect.value);
+// ======================================
+// 8. VALIDATE -> DOUBLE CONFIRM MODAL -> POST
+// ======================================
+const confirmModal = document.getElementById('confirmPostModal');
+const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+const modalCancelBtn = document.getElementById('modalCancelBtn');
 
-        const selectedRecord = qualityRecords.find(item =>
-            Number(item.QualityID) === selectedID
-        );
+document.getElementById('postFoodForm').addEventListener('submit', function (event) {
+    event.preventDefault();
 
+    if (isSubmitting || !selectedTransferGroup) return;
 
-        if (!selectedRecord) {
+    const pickupDate = document.getElementById('sharedPickupDate').value;
+    const pickupHour = document.getElementById('sharedPickupHour').value;
 
-            showMessage(
-                'Please select an eligible Quality Check record.',
-                'error'
-            );
+    if (!pickupDate || !pickupHour) {
+        showMessage('Please select the Last Pickup Date and Hour.', 'error');
+        return;
+    }
 
+    const sharedPickup = `${pickupDate}T${pickupHour}`;
+    const cards = Array.from(document.querySelectorAll('.bulk-item-card'));
+    const payloads = [];
+
+    for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const item = selectedTransferGroup.items[i];
+
+        const prep = card.querySelector('.item-prep').value;
+        const expiry = card.querySelector('.item-expiry').value;
+        const safetyTag = card.querySelector('.item-safety').value;
+        const allergen = card.querySelector('.item-allergen').value.trim();
+
+        if (!prep || !expiry) {
+            showMessage(`Missing Preparation or Expiry Date for ${item.ItemName}.`, 'error');
             return;
-
         }
 
-
-        if (Number(selectedRecord.QuantityPassed) <= 0) {
-
-            showMessage(
-                'Selected quality record has no passed quantity.',
-                'error'
-            );
-
+        if (new Date(expiry) < new Date(prep)) {
+            showMessage(`Expiry date cannot be earlier than preparation date for ${item.ItemName}.`, 'error');
             return;
-
         }
 
-
-        const photoFile = photoInput.files[0];
-
-        if (!photoFile) {
-
-            showMessage(
-                'Please upload a food photo.',
-                'error'
-            );
-
+        if (new Date(sharedPickup) > new Date(expiry)) {
+            showMessage(`Last pickup time cannot be later than expiry date for ${item.ItemName}.`, 'error');
             return;
-
         }
 
+        payloads.push({
+            BatchID: item.BatchID,
+            FoodName: item.ItemName,
+            FoodCategory: item.Category || 'Food',
+            Quantity: Number(item.QuantityPassed),
+            Unit: item.Unit,
+            FoodSafetyTag: safetyTag,
+            AllergenInfo: allergen || 'None',
+            FoodPhoto: getAutoFoodPhoto(item.ItemName),
+            PreparationDateTime: prep,
+            ExpiryDateTime: expiry,
+            LastPickupTime: sharedPickup,
+            QualityID: Number(item.QualityID),
+            StaffID: Number(currentUser.staffID)
+        });
+    }
 
-        const preparation =
-            document.getElementById('preparationDateTime').value;
+    pendingPayloads = payloads;
 
-        const expiry =
-            document.getElementById('expiryDateTime').value;
+    // Paparkan ringkasan dalam kotak Double Confirmation
+    const itemsListHTML = payloads.map(p =>
+        `<li><strong>Batch #${escapeHTML(p.BatchID)} — ${escapeHTML(p.FoodName)}</strong> (${escapeHTML(p.Quantity)} ${escapeHTML(p.Unit)} • ${escapeHTML(p.FoodSafetyTag)})</li>`
+    ).join('');
 
-        const pickup =
-            document.getElementById('lastPickupTime').value;
+    document.getElementById('confirmModalSummary').innerHTML = `
+        <div><strong>Branch:</strong> ${escapeHTML(selectedBranchName)} (${escapeHTML(selectedBranchID)})</div>
+        <div><strong>Transfer ID:</strong> #${escapeHTML(selectedTransferGroup.transfer.transfer_id)}</div>
+        <div><strong>Post Staff (ID / Name):</strong> ${escapeHTML(formatPostStaff(currentUser))}</div>
+        <div><strong>Last Pickup Time:</strong> ${escapeHTML(formatReadableDateTime(sharedPickup))}</div>
+        <div style="margin-top:6px;"><strong>Items to Post:</strong></div>
+        <ul>${itemsListHTML}</ul>
+    `;
 
+    confirmModal.classList.remove('hidden');
+});
 
-        // Check expiry date
-        if (
-            expiry &&
-            preparation &&
-            new Date(expiry) < new Date(preparation)
-        ) {
+modalCancelBtn.addEventListener('click', function () {
+    if (isSubmitting) return;
+    pendingPayloads = null;
+    confirmModal.classList.add('hidden');
+});
 
-            showMessage(
-                'Expiry date cannot be earlier than preparation date.',
-                'error'
-            );
+modalConfirmBtn.addEventListener('click', async function () {
+    if (isSubmitting || !pendingPayloads || !selectedTransferGroup) return;
 
-            return;
+    isSubmitting = true;
+    modalConfirmBtn.disabled = true;
+    modalCancelBtn.disabled = true;
+    modalConfirmBtn.textContent = 'Posting...';
 
-        }
+    const postBtn = document.getElementById('postAllBtn');
+    postBtn.disabled = true;
 
+    const payloadsToSend = [...pendingPayloads];
+    const postedResults = [];
 
-        // Check last pickup time
-        if (
-            pickup &&
-            expiry &&
-            new Date(pickup) > new Date(expiry)
-        ) {
-
-            showMessage(
-                'Last pickup time cannot be later than expiry time.',
-                'error'
-            );
-
-            return;
-
-        }
-
-
-        // ==================================
-        // SEND MULTIPART FORM DATA
-        // ==================================
-
-        const formData = new FormData();
-
-
-        formData.append(
-            'FoodName',
-            selectedRecord.ItemName
-        );
-
-
-        formData.append(
-            'FoodCategory',
-            selectedRecord.Category
-        );
-
-
-        formData.append(
-            'FoodSafetyTag',
-            document.getElementById('foodSafetyTag').value
-        );
-
-
-        formData.append(
-            'AllergenInfo',
-            document.getElementById('allergenInfo').value
-        );
-
-
-        // Actual image file
-        formData.append(
-            'FoodPhoto',
-            photoFile
-        );
-
-
-        formData.append(
-            'PreparationDateTime',
-            preparation
-        );
-
-
-        formData.append(
-            'ExpiryDateTime',
-            expiry
-        );
-
-
-        formData.append(
-            'LastPickupTime',
-            pickup
-        );
-
-
-        formData.append(
-            'QualityID',
-            selectedRecord.QualityID
-        );
-
-
-        // Staff ID comes from the login session
-        formData.append(
-            'StaffID',
-            currentUser.staffID
-        );
-
-
-        try {
-
-            publishButton.disabled = true;
-
-            publishButton.textContent = 'Publishing...';
-
-            showMessage(
-                'Uploading food photo and publishing listing...',
-                'success'
-            );
-
-
+    try {
+        for (const payload of payloadsToSend) {
             const response = await fetch('/api/food-listing', {
-
                 method: 'POST',
-
-                body: formData
-
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
             });
-
 
             const result = await response.json();
 
-
-            if (!response.ok) {
-
-                throw new Error(
-                    result.message || 'Unable to publish food listing.'
-                );
-
+            if (!response.ok || result.success === false) {
+                throw new Error(result.message || `Failed to post ${payload.FoodName}.`);
             }
 
-
-            showMessage(
-                'Food listing published successfully!',
-                'success'
-            );
-
-
-            form.reset();
-
-            await loadQualityRecords();
-
-
+            postedResults.push(payload);
         }
 
-        catch (error) {
+        const transferID = selectedTransferGroup.transfer.transfer_id;
 
-            showMessage(error.message, 'error');
+        confirmModal.classList.add('hidden');
+        pendingPayloads = null;
 
-        }
+        // Muat turun label PDF terus selepas berjaya dipost
+        downloadFoodLabelsPDF(postedResults, transferID);
 
-        finally {
+        showMessage(
+            `✓ Successfully posted ${postedResults.length} item${postedResults.length > 1 ? 's' : ''} from Transfer #${transferID}! PDF labels downloaded.`,
+            'success'
+        );
 
-            publishButton.disabled = false;
+        await refreshAllData();
+        renderTransferListForBranch();
 
-            publishButton.textContent = 'Publish Food Listing';
-
-        }
-
-    });
-
-
-    // ======================================
-    // LOGOUT
-    // ======================================
-
-    function logout() {
-
-        sessionStorage.removeItem('w2wUser');
-
+    } catch (error) {
+        console.error('Post food error:', error);
+        confirmModal.classList.add('hidden');
+        showMessage(error.message || 'Unable to complete posting.', 'error');
+    } finally {
+        isSubmitting = false;
+        modalConfirmBtn.disabled = false;
+        modalCancelBtn.disabled = false;
+        modalConfirmBtn.textContent = '✓ Confirm & Post';
+        postBtn.disabled = false;
     }
+});
 
 
-    // ======================================
-    // INITIAL LOAD
-    // ======================================
+// ======================================
+// 9. INITIALIZE & LOGOUT
+// ======================================
+async function initializePage() {
+    try {
+        await loadCurrentUser();
+        await refreshAllData();
+    } catch (error) {
+        console.error('Initialization error:', error);
+        alert(error.message || 'Unable to initialize Post Surplus Food page.');
+        window.location.href = '/login.html';
+    }
+}
 
-    loadQualityRecords();
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) {}
+    window.location.href = '/login.html';
+}
 
+initializePage();
 </script>
 
 </body>

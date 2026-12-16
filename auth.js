@@ -1,9 +1,8 @@
-
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { sql, poolPromise } = require('./db');
 
-// ADD: MariaDB connection for Receiver
+// MariaDB connection for Receiver
 const mariaPool = require('./mariaDB');
 
 const router = express.Router();
@@ -32,12 +31,10 @@ async function receiverLogin(username, password, req, res) {
 
     // 2. Check whether receiver exists
     if (receivers.length !== 1) {
-
         return res.status(401).json({
             success: false,
             message: 'Invalid username or password.'
         });
-
     }
 
     const receiver = receivers[0];
@@ -48,12 +45,10 @@ async function receiverLogin(username, password, req, res) {
         .toLowerCase();
 
     if (accountStatus !== 'active') {
-
         return res.status(403).json({
             success: false,
             message: 'Your account is inactive.'
         });
-
     }
 
     // 4. Verify receiver password
@@ -63,70 +58,56 @@ async function receiverLogin(username, password, req, res) {
     );
 
     if (!passwordMatch) {
-
         return res.status(401).json({
             success: false,
             message: 'Invalid username or password.'
         });
-
     }
 
-    // 5. Successful receiver login
-    // Regenerate session after successful login
-await new Promise((resolve, reject) => {
-    req.session.regenerate(error => {
-        if (error) return reject(error);
-        resolve();
+    // 5. Regenerate session after successful login
+    await new Promise((resolve, reject) => {
+        req.session.regenerate(error => {
+            if (error) return reject(error);
+            resolve();
+        });
     });
-});
 
-// Store authenticated receiver
-req.session.user = {
-    receiverID: receiver.ReceiverID,
-    fullName: receiver.ReceiverName,
-    role: 'receiver',
-    accountType: receiver.ReceiverCategory
-};
+    // 6. Store authenticated receiver
+    req.session.user = {
+        receiverID: receiver.ReceiverID,
+        fullName: receiver.ReceiverName,
+        role: 'receiver',
+        accountType: receiver.ReceiverCategory
+    };
 
-// Save session before returning response
-await new Promise((resolve, reject) => {
-    req.session.save(error => {
-        if (error) return reject(error);
-        resolve();
+    // 7. Save session before returning response
+    await new Promise((resolve, reject) => {
+        req.session.save(error => {
+            if (error) return reject(error);
+            resolve();
+        });
     });
-});
 
+    // 8. Successful receiver login
     return res.status(200).json({
-
         success: true,
-
         message: 'Login successful!',
-
         user: {
-
             receiverID: receiver.ReceiverID,
-
             fullName: receiver.ReceiverName,
-
             username: receiver.ReceiverName,
-
             email: receiver.Email,
-
             phoneNumber: receiver.ReceiverPhone,
-
             role: 'receiver',
-
             accountType: receiver.ReceiverCategory
-
         }
-
     });
 
 }
 
 
 // ======================================
-// ADMIN / HUB STAFF / BRANCH STAFF LOGIN
+// ADMIN / HUB STAFF / QUALITY CHECK / BRANCH STAFF LOGIN
 // ======================================
 
 router.post('/login', async (req, res) => {
@@ -137,12 +118,10 @@ router.post('/login', async (req, res) => {
 
         // 1. Check empty input
         if (!username || !password) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Please enter username and password.'
             });
-
         }
 
         // 2. Connect to SQL Server
@@ -150,13 +129,11 @@ router.post('/login', async (req, res) => {
 
         // 3. Find staff by username
         const result = await pool.request()
-
             .input(
                 'Username',
                 sql.VarChar(50),
                 username.trim()
             )
-
             .query(`
                 SELECT
                     StaffID,
@@ -171,22 +148,17 @@ router.post('/login', async (req, res) => {
                 WHERE Username = @Username
             `);
 
-
-        // 4. Check whether username exists
+        // 4. If username does not exist in Staff, check Receiver in MariaDB
         if (result.recordset.length === 0) {
-
-            // ADD: If not staff, check Receiver in MariaDB
             return await receiverLogin(
                 username,
                 password,
                 req,
                 res
             );
-
         }
 
         const staff = result.recordset[0];
-
 
         // 5. Check account status
         const accountStatus = String(staff.AccountStatus || '')
@@ -194,14 +166,11 @@ router.post('/login', async (req, res) => {
             .toLowerCase();
 
         if (accountStatus !== 'active') {
-
             return res.status(403).json({
                 success: false,
                 message: 'Your account is inactive.'
             });
-
         }
-
 
         // 6. Verify password using bcrypt
         const passwordMatch = await bcrypt.compare(
@@ -210,86 +179,80 @@ router.post('/login', async (req, res) => {
         );
 
         if (!passwordMatch) {
-
             return res.status(401).json({
                 success: false,
                 message: 'Invalid username or password.'
             });
-
         }
-
 
         // 7. Normalize user role
         const role = String(staff.Role || '')
             .trim()
             .toLowerCase();
 
-
-        // 8. Allowed roles
+        // 8. Allowed roles (termasuk qualitycheckstaff)
         const allowedRoles = [
             'admin',
             'hubstaff',
+            'qualitycheckstaff',
             'branchstaff'
         ];
 
         if (!allowedRoles.includes(role)) {
-
             return res.status(403).json({
                 success: false,
                 message: 'You are not allowed to access this login.'
             });
-
         }
-            await new Promise((resolve, reject) => {
-                req.session.regenerate(error => {
-                    if (error) return reject(error);
-                    resolve();
-                });
+
+        // 9. Regenerate session after successful staff login
+        await new Promise((resolve, reject) => {
+            req.session.regenerate(error => {
+                if (error) return reject(error);
+                resolve();
             });
+        });
 
-        // 9. Successful login
+        // 10. Store authenticated staff session
+        req.session.user = {
+            staffID: staff.StaffID,
+            fullName: staff.FullName,
+            username: staff.Username,
+            role: staff.Role,
+            branchID: staff.BranchID
+        };
+
+        // 11. Save session before returning response
+        await new Promise((resolve, reject) => {
+            req.session.save(error => {
+                if (error) return reject(error);
+                resolve();
+            });
+        });
+
+        // 12. Successful login
         return res.status(200).json({
-
             success: true,
-
             message: 'Login successful!',
-
             user: {
-
                 staffID: staff.StaffID,
-
                 fullName: staff.FullName,
-
                 username: staff.Username,
-
                 phoneNumber: staff.PhoneNumber,
-
                 role: staff.Role,
-
                 branchID: staff.BranchID
-
             }
-
         });
 
-    }
-
-    catch (err) {
-
+    } catch (err) {
         console.error('Login error:', err);
-
         return res.status(500).json({
-
             success: false,
-
             message: 'Internal server error.'
-
         });
-
     }
 
 });
-
 
 
 // ======================================
@@ -309,9 +272,7 @@ router.post('/register', async (req, res) => {
             password
         } = req.body;
 
-
         // 1. CHECK REQUIRED FIELDS
-
         if (
             typeof receiverName !== 'string' ||
             typeof email !== 'string' ||
@@ -323,48 +284,36 @@ router.post('/register', async (req, res) => {
             !receiverCategory ||
             !password
         ) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Please fill in all required fields.'
             });
-
         }
 
-
         // 2. VALIDATE INPUT
-
         if (
             receiverName.trim().length > 50 ||
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
             !/^[0-9+\-()\s]{7,20}$/.test(ReceiverPhone.trim())
         ) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Please enter a valid name, email and phone number.'
             });
-
         }
 
-
         // 3. CHECK PASSWORD LENGTH
-
         if (
             password.length < 8 ||
             Buffer.byteLength(password, 'utf8') > 72
         ) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Password must be at least 8 characters and no more than 72 bytes.'
             });
-
         }
 
-
         // 4. ALLOWED RECEIVER CATEGORIES
-
         const allowedCategories = [
             'B40_Individual',
             'Mushroom_Cultivator',
@@ -375,17 +324,13 @@ router.post('/register', async (req, res) => {
         ];
 
         if (!allowedCategories.includes(receiverCategory)) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Invalid receiver category.'
             });
-
         }
 
-
         // 5. OPTIONAL ORGANIZATION REGISTRATION NUMBER
-
         if (
             organizationRegNo != null &&
             (
@@ -393,53 +338,40 @@ router.post('/register', async (req, res) => {
                 organizationRegNo.trim().length > 50
             )
         ) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Invalid organization registration number.'
             });
-
         }
 
-
         // 6. CHECK EXISTING RECEIVER NAME OR EMAIL
-
         const [existingReceivers] = await mariaPool.query(
-
             `SELECT ReceiverID
              FROM Receiver
              WHERE ReceiverName = ?
              OR Email = ?`,
-
             [
                 receiverName.trim(),
                 email.trim().toLowerCase()
             ]
-
         );
 
         if (existingReceivers.length > 0) {
-
             return res.status(409).json({
                 success: false,
                 message: 'Receiver name or email already exists.'
             });
-
         }
 
-
         // 7. CHECK EXISTING STAFF USERNAME
-
         const staffPool = await poolPromise;
 
         const existingStaff = await staffPool.request()
-
             .input(
                 'Username',
                 sql.VarChar(50),
                 receiverName.trim()
             )
-
             .query(`
                 SELECT StaffID
                 FROM dbo.Staff
@@ -447,29 +379,21 @@ router.post('/register', async (req, res) => {
             `);
 
         if (existingStaff.recordset.length > 0) {
-
             return res.status(409).json({
                 success: false,
                 message: 'This username is already taken.'
             });
-
         }
 
-
         // 8. HASH PASSWORD
-
         const hashedPassword = await bcrypt.hash(
             password,
             10
         );
 
-
         // 9. INSERT RECEIVER INTO MARIADB
-
         const [result] = await mariaPool.query(
-
             `INSERT INTO Receiver (
-
                 ReceiverName,
                 Email,
                 ReceiverPhone,
@@ -478,68 +402,64 @@ router.post('/register', async (req, res) => {
                 AccountStatus,
                 CreatedAt,
                 Password
-
             ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?)`,
-
             [
-
                 receiverName.trim(),
-
                 email.trim().toLowerCase(),
-
                 ReceiverPhone.trim(),
-
                 receiverCategory,
-
                 organizationRegNo?.trim() || null,
-
                 'Active',
-
                 hashedPassword
-
             ]
-
         );
 
-
         // 10. SUCCESSFUL REGISTRATION
-
         return res.status(201).json({
-
             success: true,
-
             message: 'Receiver registered successfully.',
-
             receiverID: result.insertId
-
         });
 
-    }
-
-    catch (err) {
-
+    } catch (err) {
         console.error('Receiver registration error:', err);
 
         if (err.code === 'ER_DUP_ENTRY') {
-
             return res.status(409).json({
                 success: false,
                 message: 'Receiver name or email already exists.'
             });
-
         }
 
         return res.status(500).json({
-
             success: false,
-
             message: 'Internal server error.'
-
         });
-
     }
 
 });
+
+
+// ======================================
+// GET CURRENT LOGGED-IN USER
+// ======================================
+
+router.get('/me', (req, res) => {
+
+    if (!req.session || !req.session.user) {
+        return res.status(401).json({
+            success: false,
+            message: 'Please login first.'
+        });
+    }
+
+    return res.status(200).json({
+        success: true,
+        user: req.session.user
+    });
+
+});
+
 
 // ======================================
 // RECEIVER CHANGE PASSWORD
@@ -733,7 +653,6 @@ router.patch('/change-password', async (req, res) => {
 router.post('/logout', (req, res) => {
 
     req.session.destroy(error => {
-
         if (error) {
             return res.status(500).json({
                 success: false,
@@ -747,10 +666,13 @@ router.post('/logout', (req, res) => {
             success: true,
             message: 'Logout successful.'
         });
-
     });
 
 });
 
-// Export router
+
+// ======================================
+// EXPORT ROUTER
+// ======================================
+
 module.exports = router;

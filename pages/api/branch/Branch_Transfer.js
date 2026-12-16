@@ -153,19 +153,9 @@ router.post('/', async (req, res) => {
         // VERIFY STAFF IDENTITY
         // ==================================
 
-        const staffID = Number(
+const staffID = Number(req.session?.user?.staffID);
 
-            req.user?.staffID ??
-
-            (
-                process.env.BRANCH_LOCAL_TEST === 'true'
-                    ? staffid
-                    : null
-            )
-
-        );
-
-        const branchID = normalizeBranch(branchid);
+const branchID = normalizeBranch(req.session?.user?.branchID);
 
         if (!validID(staffID)) {
 

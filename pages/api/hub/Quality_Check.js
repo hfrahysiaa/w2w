@@ -1,13 +1,45 @@
-
 const express = require('express');
 const router = express.Router();
-
 const { sql, poolPromise } = require('../../../db');
 
-// ===================================
+// ==========================================
+// MIDDLEWARE: CHECK STAFF LOGIN
+// ==========================================
+function requireStaff(req, res, next) {
+    if (!req.session || !req.session.user) {
+        return res.status(401).json({
+            success: false,
+            message: 'Please login first.'
+        });
+    }
+
+    const user = req.session.user;
+    const allowedRoles = [
+        'staff',
+        'hubstaff',
+        'hub staff',
+        'qualitycheckstaff',
+        'quality check staff',
+        'admin'
+    ];
+
+    if (!user.staffID || !allowedRoles.includes(
+        String(user.role || '').toLowerCase().trim()
+    )) {
+        return res.status(403).json({
+            success: false,
+            message: 'Staff access only.'
+        });
+    }
+
+    next();
+}
+
+// ==========================================
 // GET ALL QUALITY CHECK RECORDS
-// ===================================
-router.get('/', async (req, res) => {
+// GET /api/quality-check
+// ==========================================
+router.get('/', requireStaff, async (req, res) => {
     try {
         const pool = await poolPromise;
 
@@ -22,25 +54,35 @@ router.get('/', async (req, res) => {
             data: result.recordset
         });
 
-    } catch (err) {
-        console.error('Error retrieving Quality Checks:', err);
+    } catch (error) {
+        console.error('GET Quality Check Error:', error);
 
         res.status(500).json({
             success: false,
-            message: 'Failed to retrieve Quality Checks'
+            message: 'Failed to retrieve quality check records.'
         });
     }
 });
 
-// ===================================
+// ==========================================
 // GET QUALITY CHECK BY ID
-// ===================================
-router.get('/:id', async (req, res) => {
+// GET /api/quality-check/:id
+// ==========================================
+router.get('/:id', requireStaff, async (req, res) => {
     try {
+        const qualityID = Number(req.params.id);
+
+        if (!Number.isInteger(qualityID) || qualityID <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid QualityID.'
+            });
+        }
+
         const pool = await poolPromise;
 
         const result = await pool.request()
-            .input('QualityID', sql.Int, req.params.id)
+            .input('QualityID', sql.Int, qualityID)
             .query(`
                 SELECT *
                 FROM dbo.Quality_Check
@@ -50,7 +92,7 @@ router.get('/:id', async (req, res) => {
         if (result.recordset.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Quality Check not found'
+                message: 'Quality check record not found.'
             });
         }
 
@@ -59,105 +101,127 @@ router.get('/:id', async (req, res) => {
             data: result.recordset[0]
         });
 
-    } catch (err) {
-        console.error('Error retrieving Quality Check:', err);
+    } catch (error) {
+        console.error('GET Quality Check By ID Error:', error);
 
         res.status(500).json({
             success: false,
-            message: 'Failed to retrieve Quality Check'
+            message: 'Failed to retrieve quality check record.'
         });
     }
 });
 
-// ===================================
-// POST - CREATE QUALITY CHECK
-// ===================================
-router.post('/', async (req, res) => {
+// ==========================================
+// POST NEW QUALITY CHECK
+// POST /api/quality-check
+// ==========================================
+router.post('/', requireStaff, async (req, res) => {
     try {
         const {
+            BatchID,
+            TransferID,
             ItemName,
             Category,
             QuantityReceived,
             QuantityPassed,
             QuantityRejected,
-            QualityStatus,
-            InspectionNotes,
-            StaffID,
-            TransferID
+            InspectionNotes
         } = req.body;
 
-        // Validate required fields
+        // StaffID comes from the logged-in session
+        const StaffID = req.session.user.staffID;
+
+        // ----------------------------------
+        // VALIDATION
+        // ----------------------------------
+
         if (
+            BatchID === undefined ||
+            TransferID === undefined ||
             !ItemName ||
             !Category ||
-            !QualityStatus ||
-            StaffID === undefined ||
-            StaffID === null ||
             QuantityReceived === undefined ||
             QuantityPassed === undefined ||
             QuantityRejected === undefined
         ) {
             return res.status(400).json({
                 success: false,
-                message: 'Please provide all required fields.'
+                message: 'Please provide all required quality check information.'
             });
         }
 
+        const batchID = Number(BatchID);
+        const transferID = Number(TransferID);
         const received = Number(QuantityReceived);
         const passed = Number(QuantityPassed);
         const rejected = Number(QuantityRejected);
         const staffID = Number(StaffID);
 
         if (
-            !Number.isFinite(received) ||
-            !Number.isFinite(passed) ||
-            !Number.isFinite(rejected) ||
-            !Number.isInteger(staffID) ||
-            received < 0 ||
-            passed < 0 ||
-            rejected < 0 ||
-            staffID <= 0
+            !Number.isInteger(batchID) || batchID <= 0 ||
+            !Number.isInteger(transferID) || transferID <= 0 ||
+            !Number.isInteger(staffID) || staffID <= 0
         ) {
             return res.status(400).json({
                 success: false,
-                message: 'Invalid quantity or StaffID.'
+                message: 'Invalid BatchID, TransferID or StaffID.'
             });
         }
 
-        if (passed + rejected !== received) {
+        if (
+            !Number.isFinite(received) ||
+            !Number.isFinite(passed) ||
+            !Number.isFinite(rejected) ||
+            received <= 0 ||
+            passed < 0 ||
+            rejected < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid quantity values.'
+            });
+        }
+
+        // Passed + Rejected must equal Received
+        if (Math.abs((passed + rejected) - received) > 0.0001) {
             return res.status(400).json({
                 success: false,
                 message: 'Quantity Passed and Quantity Rejected must equal Quantity Received.'
             });
         }
 
-        const transferID =
-            TransferID === undefined || TransferID === null || TransferID === ''
-                ? null
-                : Number(TransferID);
+        // Determine quality status automatically
+        let QualityStatus;
 
-        if (
-            transferID !== null &&
-            (!Number.isInteger(transferID) || transferID <= 0)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid TransferID.'
-            });
+        if (passed === received) {
+            QualityStatus = 'Passed';
+        } else if (rejected === received) {
+            QualityStatus = 'Rejected';
+        } else {
+            QualityStatus = 'Partially Passed';
         }
 
         const pool = await poolPromise;
 
+        // ----------------------------------
+        // INSERT INTO SQL SERVER
+        // ----------------------------------
+
         const result = await pool.request()
-            .input('ItemName', sql.VarChar(sql.MAX), ItemName)
-            .input('Category', sql.VarChar(sql.MAX), Category)
-            .input('QuantityReceived', sql.Decimal(18, 2), received)
-            .input('QuantityPassed', sql.Decimal(18, 2), passed)
-            .input('QuantityRejected', sql.Decimal(18, 2), rejected)
-            .input('QualityStatus', sql.VarChar(sql.MAX), QualityStatus)
-            .input('InspectionNotes', sql.VarChar(sql.MAX), InspectionNotes || null)
-            .input('StaffID', sql.Int, staffID)
+            .input('BatchID', sql.Int, batchID)
             .input('TransferID', sql.Int, transferID)
+            .input('ItemName', sql.VarChar(100), ItemName.trim())
+            .input('Category', sql.VarChar(50), Category.trim())
+            .input('QuantityReceived', sql.Decimal(10, 2), received)
+            .input('QuantityPassed', sql.Decimal(10, 2), passed)
+            .input('QuantityRejected', sql.Decimal(10, 2), rejected)
+            .input('QualityStatus', sql.VarChar(30), QualityStatus)
+            .input(
+                'InspectionNotes',
+                sql.VarChar(500),
+                InspectionNotes ? InspectionNotes.trim() : null
+            )
+            .input('StaffID', sql.Int, staffID)
             .query(`
                 INSERT INTO dbo.Quality_Check (
                     ItemName,
@@ -169,7 +233,8 @@ router.post('/', async (req, res) => {
                     QualityStatus,
                     InspectionNotes,
                     StaffID,
-                    TransferID
+                    TransferID,
+                    BatchID
                 )
                 OUTPUT INSERTED.*
                 VALUES (
@@ -182,25 +247,27 @@ router.post('/', async (req, res) => {
                     @QualityStatus,
                     @InspectionNotes,
                     @StaffID,
-                    @TransferID
+                    @TransferID,
+                    @BatchID
                 )
             `);
 
         res.status(201).json({
             success: true,
-            message: 'Quality Check recorded successfully!',
+            message: 'Quality check saved successfully.',
             data: result.recordset[0]
         });
 
-    } catch (err) {
-        console.error('Error creating Quality Check:', err);
+    } catch (error) {
+        console.error('POST Quality Check Error:', error);
 
         res.status(500).json({
             success: false,
-            message: 'Failed to create Quality Check',
-            error: err.message
+            message: 'Failed to save quality check.',
+            error: error.message
         });
     }
 });
 
 module.exports = router;
+

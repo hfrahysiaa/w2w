@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Waste2Worth</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f0;
+            color: #263d34;
+        }
+
+        /* =====================================
+           SIDEBAR
+        ===================================== */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100vh;
+            background: #ffffff;
+            border-right: 1px solid #dce3dc;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-family: Georgia, serif;
+            font-size: 30px;
+            font-weight: bold;
+            color: #155b48;
+        }
+
+        .tagline {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #81948a;
+            margin-top: 8px;
+        }
+
+        /* CLICKABLE STAFF PROFILE */
+
+        .staff-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e7f2ec;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 30px;
+            text-decoration: none;
+            color: #263d34;
+            border: 1px solid transparent;
+            transition: 0.2s ease;
+        }
+
+        .staff-card:hover {
+            background: #d5e9df;
+            border-color: #9bc7b2;
+            transform: translateY(-2px);
+        }
+
+        .staff-card strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .staff-card p {
+            font-size: 12px;
+            color: #81948a;
+            margin: 6px 0 0;
+        }
+
+        .profile-arrow {
+            font-size: 24px;
+            color: #155b48;
+            margin-left: 10px;
+        }
+
+        .menu-title {
+            margin-top: 30px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #81948a;
+        }
+
+        .menu-link {
+            display: block;
+            text-decoration: none;
+            color: #60786b;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 6px;
+            transition: 0.2s;
+        }
+
+        .menu-link:hover {
+            background: #edf4ef;
+            color: #155b48;
+        }
+
+        .menu-link.active {
+            background: #e7f2ec;
+            color: #155b48;
+            font-weight: bold;
+        }
+
+        .back-home {
+            margin-top: auto;
+            font-size: 12px;
+            text-decoration: none;
+            color: #a35c50;
+            padding: 12px 0;
+        }
+
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
+
+        .main-content {
+            margin-left: 240px;
+            padding: 30px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 35px;
+        }
+
+        .topbar-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .topbar-subtitle {
+            font-size: 12px;
+            color: #81948a;
+            margin-top: 5px;
+        }
+
+        .workspace-badge {
+            background: #e7f2ec;
+            color: #155b48;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        h1, h2 {
+            font-family: Georgia, serif;
+            color: #155b48;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin: 0 0 12px;
+        }
+
+        .subtitle {
+            color: #81948a;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        /* =====================================
+           PROFILE HEADER
+        ===================================== */
+
+        .profile-header {
+            background: #155b48;
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 24px;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #155b48;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .profile-name {
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .profile-role {
+            font-size: 14px;
+            color: #c7e0d5;
+            margin-bottom: 8px;
+        }
+
+        .profile-branch {
+            font-size: 13px;
+            color: #c7e0d5;
+            margin-bottom: 15px;
+        }
+
+        /* =====================================
+           ACCOUNT STATUS
+        ===================================== */
+
+        .status-badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #dff4e5;
+            color: #237647;
+        }
+
+        .status-inactive {
+            background: #fde8e8;
+            color: #b52b2b;
+        }
+
+        .status-unknown {
+            background: #eeeeee;
+            color: #777777;
+        }
+
+        /* =====================================
+           INFORMATION CARDS
+        ===================================== */
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #dce3dc;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            margin: 0 0 10px;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #81948a;
+            margin-bottom: 25px;
+        }
+
+        .information-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px;
+            background: #eef3ef;
+            border: 1px solid #dce3dc;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #405b4c;
+            outline: none;
+        }
+
+        .field input[readonly] {
+            cursor: default;
+        }
+
+        /* =====================================
+           NOTICE AND ERROR
+        ===================================== */
+
+        .notice {
+            padding: 16px;
+            background: #e7f2ec;
+            border-left: 4px solid #69b99a;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .error-message {
+            color: #b52b2b;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .error-message:empty {
+            display: none;
+        }
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-block;
+            background: #155b48;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #104635;
+        }
+
+        .button-secondary {
+            background: #e7f2ec;
+            color: #155b48;
+        }
+
+        .button-secondary:hover {
+            background: #d5e9df;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .information-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .workspace-badge {
+                display: none;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Waste2Worth
+        </div>
+
+        <div class="tagline">
+            GIVING WASTE A PURPOSE
+        </div>
+
+        <!-- Clickable Staff Profile -->
+
+        <a href="/branch/branch-profile.html"
+           class="staff-card">
+
+            <div>
+
+                <strong id="sidebarName">
+                    Branch Staff
+                </strong>
+
+                <p id="sidebarRole">
+                    Branch Staff
+                </p>
+
+            </div>
+
+            <span class="profile-arrow">
+                ›
+            </span>
+
+        </a>
+
+        <div class="menu-title">
+            MAIN MENU
+        </div>
+
+        <a href="/branch/branch-profile.html"
+           class="menu-link active">
+
+            My Profile
+
+        </a>
+
+        <a href="/branch/branch-dashboard.html"
+           class="menu-link">
+
+            Dashboard
+
+        </a>
+
+        <a href="/branch/branch-transfer.html"
+           class="menu-link">
+
+            Branch Transfer
+
+        </a>
+
+        <a href="/index.html"
+           class="back-home">
+
+            ← Back to Homepage
+
+        </a>
+
+    </aside>
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="topbar-title">
+                    Waste2Worth Management
+                </div>
+
+                <div class="topbar-subtitle">
+                    Branch Staff Workspace
+                </div>
+
+            </div>
+
+            <div class="workspace-badge">
+                STAFF PROFILE
+            </div>
+
+        </header>
+
+        <h1>My Profile</h1>
+
+        <p class="subtitle">
+
+            View your personal information,
+            account details and assigned branch.
+
+        </p>
+
+        <div id="errorMessage"
+             class="error-message">
+        </div>
+
+        <!-- =====================================
+             PROFILE HEADER
+        ====================================== -->
+
+        <section class="profile-header">
+
+            <div class="avatar" id="avatar">
+                —
+            </div>
+
+            <div>
+
+                <div class="profile-name"
+                     id="profileName">
+
+                    Branch Staff
+
+                </div>
+
+                <div class="profile-role"
+                     id="profileRole">
+
+                    Branch Staff
+
+                </div>
+
+                <div class="profile-branch"
+                     id="profileBranch">
+
+                    Branch not loaded
+
+                </div>
+
+                <span id="profileStatus"
+                      class="status-badge status-unknown">
+
+                    Unknown
+
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             PERSONAL INFORMATION
+        ====================================== -->
+
+        <section class="card">
+
+            <h2>Personal Information</h2>
+
+            <p class="card-description">
+
+                Your registered personal and contact details.
+
+            </p>
+
+            <div class="information-grid">
+
+                <div class="field">
+
+                    <label for="fullName">
+                        Full Name
+                    </label>
+
+                    <input type="text"
+                           id="fullName"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           id="username"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="phoneNumber">
+                        Phone Number
+                    </label>
+
+                    <input type="text"
+                           id="phoneNumber"
+                           readonly>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             ACCOUNT INFORMATION
+        ====================================== -->
+
+        <section class="card">
+
+            <h2>Account Information</h2>
+
+            <p class="card-description">
+
+                View your staff identification,
+                role and account status.
+
+            </p>
+
+            <div class="information-grid">
+
+                <div class="field">
+
+                    <label for="staffID">
+                        Staff ID
+                    </label>
+
+                    <input type="text"
+                           id="staffID"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="role">
+                        Role
+                    </label>
+
+                    <input type="text"
+                           id="role"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="registrationDate">
+                        Registration Date
+                    </label>
+
+                    <input type="text"
+                           id="registrationDate"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="accountStatus">
+                        Account Status
+                    </label>
+
+                    <input type="text"
+                           id="accountStatus"
+                           readonly>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             BRANCH INFORMATION
+        ====================================== -->
+
+        <section class="card">
+
+            <h2>Branch Information</h2>
+
+            <p class="card-description">
+
+                Details of the branch you are assigned to.
+
+            </p>
+
+            <div class="information-grid">
+
+                <div class="field">
+
+                    <label for="branchID">
+                        Branch ID
+                    </label>
+
+                    <input type="text"
+                           id="branchID"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="branchName">
+                        Branch Name
+                    </label>
+
+                    <input type="text"
+                           id="branchName"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="branchLocation">
+                        Branch Location
+                    </label>
+
+                    <input type="text"
+                           id="branchLocation"
+                           readonly>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="branchType">
+                        Branch Type
+                    </label>
+
+                    <input type="text"
+                           id="branchType"
+                           readonly>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PROFILE NOTICE -->
+
+        <div class="notice">
+
+            Your profile information is managed by
+            the system administrator.
+
+            Please contact the administrator if
+            any information needs to be updated.
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="button-group">
+
+            <a href="/branch/branch-dashboard.html"
+               class="button">
+
+                ← Back to Dashboard
+
+            </a>
+
+            <button type="button"
+                    class="button button-secondary"
+                    onclick="loadProfile()">
+
+                ↻ Refresh Profile
+
+            </button>
+
+        </div>
+
+    </main>
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script>
+
+        // Set input value
+
+        function setField(id, value) {
+
+            document.getElementById(id).value =
+                value ?? 'Not available';
+
+        }
+
+        // Set text content
+
+        function setText(id, value) {
+
+            document.getElementById(id).textContent =
+                value ?? 'Not available';
+
+        }
+
+        // Format role
+
+        function formatRole(role) {
+
+            const value = String(role || '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, '');
+
+            if (value === 'branchstaff') {
+                return 'Branch Staff';
+            }
+
+            if (value === 'hubstaff') {
+                return 'Hub Staff';
+            }
+
+            if (value === 'admin') {
+                return 'Administrator';
+            }
+
+            return role || 'Unknown';
+
+        }
+
+        // Format registration date
+
+        function formatDate(value) {
+
+            if (!value) {
+                return 'Not available';
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return 'Not available';
+            }
+
+            return date.toLocaleDateString('en-MY', {
+
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'Asia/Kuala_Lumpur'
+
+            });
+
+        }
+
+        // Generate profile initials
+
+        function getInitials(name) {
+
+            return String(name || 'Branch Staff')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(word => word.charAt(0))
+                .join('')
+                .toUpperCase();
+
+        }
+
+        // Format account status
+
+        function displayStatus(status) {
+
+            const badge =
+                document.getElementById('profileStatus');
+
+            const normalizedStatus =
+                String(status || '')
+                    .trim()
+                    .toLowerCase();
+
+            badge.className = 'status-badge';
+
+            if (normalizedStatus === 'active') {
+
+                badge.textContent = '● Active';
+
+                badge.classList.add('status-active');
+
+                setField('accountStatus', 'Active');
+
+            } else if (
+
+                ['inactive',
+                 'deactivate',
+                 'deactivated',
+                 'disabled'].includes(normalizedStatus)
+
+            ) {
+
+                badge.textContent = '● Deactivated';
+
+                badge.classList.add('status-inactive');
+
+                setField(
+                    'accountStatus',
+                    'Deactivated'
+                );
+
+            } else {
+
+                badge.textContent = status || 'Unknown';
+
+                badge.classList.add('status-unknown');
+
+                setField(
+                    'accountStatus',
+                    status || 'Unknown'
+                );
+
+            }
+
+        }
+
+        // Display profile information
+
+        function displayProfile(staff) {
+
+            const name =
+                staff.fullName || 'Branch Staff';
+
+            const role =
+                formatRole(staff.role);
+
+            // Sidebar
+
+            setText('sidebarName', name);
+
+            setText('sidebarRole', role);
+
+            // Profile header
+
+            setText('avatar', getInitials(name));
+
+            setText('profileName', name);
+
+            setText('profileRole', role);
+
+            setText(
+                'profileBranch',
+                staff.branchName || 'Branch not assigned'
+            );
+
+            // Personal information
+
+            setField('fullName', staff.fullName);
+
+            setField('username', staff.username);
+
+            setField(
+                'phoneNumber',
+                staff.phoneNumber
+            );
+
+            // Account information
+
+            setField('staffID', staff.staffID);
+
+            setField('role', role);
+
+            setField(
+                'registrationDate',
+                formatDate(staff.registrationDate)
+            );
+
+            displayStatus(staff.accountStatus);
+
+            // Branch information
+
+            setField('branchID', staff.branchID);
+
+            setField('branchName', staff.branchName);
+
+            setField(
+                'branchLocation',
+                staff.location
+            );
+
+            setField('branchType', staff.branchType);
+
+        }
+
+        // Clear profile on failed authentication or request
+
+        function clearProfile() {
+
+            document.querySelectorAll('input[readonly]')
+                .forEach(input => input.value = '');
+
+            setText('sidebarName', 'Branch Staff');
+
+            setText('sidebarRole', 'Branch Staff');
+
+            setText('avatar', '—');
+
+            setText('profileName', 'Profile unavailable');
+
+            setText('profileRole', 'Branch Staff');
+
+            setText('profileBranch', 'Branch not loaded');
+
+            const badge =
+                document.getElementById('profileStatus');
+
+            badge.className =
+                'status-badge status-unknown';
+
+            badge.textContent = 'Unavailable';
+
+        }
+
+        // Retrieve profile from backend
+
+        async function loadProfile() {
+
+            const errorMessage =
+                document.getElementById('errorMessage');
+
+            errorMessage.textContent = '';
+
+            try {
+
+                const response = await fetch(
+
+                    '/api/branch/profile',
+
+                    {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    }
+
+                );
+
+                if (response.status === 401) {
+
+                    throw new Error(
+                        'Please log in as Branch Staff.'
+                    );
+
+                }
+
+                if (response.status === 404) {
+
+                    throw new Error(
+                        'Profile API or staff record not found.'
+                    );
+
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+
+                        result.message ||
+                        'Unable to retrieve profile information.'
+
+                    );
+
+                }
+
+                displayProfile(result.data);
+
+            } catch (error) {
+
+                clearProfile();
+
+                errorMessage.textContent =
+                    error.message;
+
+                console.error(
+                    'Profile error:',
+                    error
+                );
+
+            }
+
+        }
+
+        // Load profile automatically
+
+        document.addEventListener(
+
+            'DOMContentLoaded',
+
+            loadProfile
+
+        );
+
+    </script>
+
+</body>
+</html>
