@@ -53,7 +53,7 @@
     // Sidebar
     // ---------------------------------------------------------
     var MENU = [
-        { icon: '👤', label: 'My Profile',            href: '/hub-staff/hub-staff-profile.html', soon: 'My Profile' },
+        { icon: '👤', label: 'My Profile',            href: '/hub-staff/hub-staff-profile.html' },
         { icon: '🏠', label: 'Dashboard',             href: '/hub-staff/hub-staff-dashboard.html' },
         { icon: '✅', label: 'Verify Pickup',         href: '/hub-staff/verify-pickup.html' },
         { icon: '📦', label: 'Pickup Management',     href: '/hub-staff/pickup-management.html' },

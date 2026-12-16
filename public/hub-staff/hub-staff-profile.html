@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | Waste2Worth</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <style>
+        .msg { display:none; padding:12px; border-radius:8px; font-size:12px; margin-bottom:15px; }
+        .msg.error { display:block; background:#fdebea; color:#b64b45; }
+        .msg.success { display:block; background:#e7f5ed; color:#287653; }
+        .hero { display:flex; align-items:center; gap:18px; margin-bottom:6px; }
+        .avatar { width:68px; height:68px; border-radius:50%; background:#1b5a45; color:#fff; display:flex;
+                  align-items:center; justify-content:center; font-size:26px; font-weight:700; flex:none; }
+        .hero h2 { margin:0 0 4px; font-size:22px; }
+        .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700;
+                 background:#e7f5ed; color:#287653; margin-right:6px; }
+        .badge.off { background:#fdebea; color:#b64b45; }
+        .detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 24px; }
+        .detail small { display:block; color:var(--muted); font-size:11px; margin-bottom:3px; }
+        .detail b { font-size:14px; color:var(--text); word-break:break-word; }
+        .panel-note { color:var(--muted); font-size:12px; margin:-4px 0 14px; }
+        @media(max-width:600px){ .detail{ grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <aside class="sidebar" id="hubSidebar"></aside>
+    <script src="/hub-staff/hub-staff-nav.js"></script>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Hub Staff Workspace</small>
+            </div>
+            <span class="tag" id="statusTag">LOADING</span>
+        </div>
+
+        <h1>My Profile</h1>
+        <p class="subtitle">Your account details, contact number and password.</p>
+
+        <div id="message" class="msg"></div>
+
+        <section class="panel">
+            <div class="hero">
+                <div class="avatar" id="avatar">?</div>
+                <div>
+                    <h2 id="heroName">Loading...</h2>
+                    <span class="badge" id="roleBadge"></span><span class="badge" id="statusBadge"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Account details</h2>
+            <p class="panel-note">These are set by the administrator and cannot be edited here.</p>
+            <div class="detail" id="accountDetail"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Personal information</h2>
+            <form id="profileForm">
+                <div class="grid">
+                    <div class="field"><label for="fullName">Full name</label>
+                        <input id="fullName" type="text" minlength="2" maxlength="100" required></div>
+                    <div class="field"><label for="phone">Phone number</label>
+                        <input id="phone" type="tel" maxlength="20" placeholder="e.g. 012-3456789" required></div>
+                </div>
+                <div class="actions"><button class="btn" id="saveBtn" type="submit">Save changes</button></div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Change password</h2>
+            <form id="passwordForm">
+                <div class="grid">
+                    <div class="field"><label for="currentPassword">Current password</label>
+                        <input id="currentPassword" type="password" autocomplete="current-password" required></div>
+                    <div class="field"></div>
+                    <div class="field"><label for="newPassword">New password (at least 8 characters)</label>
+                        <input id="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+                    <div class="field"><label for="confirmPassword">Confirm new password</label>
+                        <input id="confirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+                </div>
+                <div class="actions"><button class="btn" id="passwordBtn" type="submit">Change password</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = '/api/staff-profile';
+    const user = window.hubStaff && window.hubStaff.user;
+    let messageTimer = null;
+
+    function showMessage(text, type) {
+        const box = document.getElementById('message');
+        box.textContent = text;
+        box.className = 'msg ' + type;
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        clearTimeout(messageTimer);
+        if (type === 'success') messageTimer = setTimeout(() => { box.className = 'msg'; }, 5000);
+    }
+
+    function initials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        return ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+    }
+
+    function formatDate(value) {
+        if (!value) return '-';
+        const d = new Date(value);
+        return isNaN(d) ? '-' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function titleCase(text) {
+        return String(text).toLowerCase().replace(/(^|[\s,-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+    }
+
+    function branchLabel(p) {
+        if (p.BranchName) {
+            return titleCase(p.BranchName) + (p.BranchType ? ' (' + titleCase(p.BranchType) + ')' : '');
+        }
+        return p.BranchID ? 'Branch ' + p.BranchID : '-';
+    }
+
+    function render(p) {
+        document.getElementById('avatar').textContent = initials(p.FullName);
+        document.getElementById('heroName').textContent = p.FullName || '-';
+        document.getElementById('roleBadge').textContent = p.Role || 'Staff';
+        const active = String(p.AccountStatus || '').toLowerCase() === 'active';
+        const status = document.getElementById('statusBadge');
+        status.textContent = p.AccountStatus || '-';
+        status.className = 'badge' + (active ? '' : ' off');
+        document.getElementById('statusTag').textContent = String(p.AccountStatus || '').toUpperCase() || 'ACCOUNT';
+
+        const box = document.getElementById('accountDetail');
+        box.replaceChildren();
+        [
+            ['Staff ID', '#' + p.StaffID],
+            ['Username', p.Username],
+            ['Role', p.Role],
+            ['Branch', branchLabel(p)],
+            ['Branch location', p.BranchLocation ? titleCase(p.BranchLocation) : '-'],
+            ['Registered on', formatDate(p.RegistrationDate)],
+            ['Account status', p.AccountStatus]
+        ].forEach(([label, value]) => {
+            const item = document.createElement('div');
+            const small = document.createElement('small'); small.textContent = label;
+            const b = document.createElement('b'); b.textContent = value || '-';
+            item.append(small, b);
+            box.appendChild(item);
+        });
+
+        document.getElementById('fullName').value = p.FullName || '';
+        document.getElementById('phone').value = p.PhoneNumber || '';
+    }
+
+    async function load() {
+        try {
+            const res = await fetch(`${API}/${encodeURIComponent(user.staffID)}`);
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to load the profile.');
+            render(json.data);
+        } catch (e) {
+            document.getElementById('heroName').textContent = user.fullName || 'Hub Staff';
+            document.getElementById('statusTag').textContent = 'OFFLINE';
+            showMessage(e.message, 'error');
+        }
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+            const res = await fetch(`${API}/${encodeURIComponent(user.staffID)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    FullName: document.getElementById('fullName').value,
+                    PhoneNumber: document.getElementById('phone').value
+                })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to save the profile.');
+
+            // Kemas kini nama dalam sesi supaya sidebar menunjukkan nama baharu
+            try {
+                const stored = JSON.parse(sessionStorage.getItem('w2wUser')) || {};
+                stored.fullName = json.data.FullName;
+                stored.phoneNumber = json.data.PhoneNumber;
+                sessionStorage.setItem('w2wUser', JSON.stringify(stored));
+            } catch (e) { /* abaikan */ }
+
+            showMessage('Profile updated.', 'success');
+            await load();
+            const nameInSidebar = document.querySelector('#hubSidebar .profile b');
+            if (nameInSidebar) nameInSidebar.textContent = json.data.FullName;
+        } catch (e) {
+            showMessage(e.message, 'error');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Save changes';
+        }
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const current = document.getElementById('currentPassword').value;
+        const next = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if (next !== confirm) return showMessage('The new passwords do not match.', 'error');
+
+        const btn = document.getElementById('passwordBtn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+            const res = await fetch(`${API}/${encodeURIComponent(user.staffID)}/password`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ currentPassword: current, newPassword: next })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to change the password.');
+            document.getElementById('passwordForm').reset();
+            showMessage('Password changed. Use the new password the next time you log in.', 'success');
+        } catch (e) {
+            showMessage(e.message, 'error');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Change password';
+        }
+    });
+
+    load();
+</script>
+</body>
+</html>

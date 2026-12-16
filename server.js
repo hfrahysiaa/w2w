@@ -105,6 +105,9 @@ app.use('/api/receiver/claims', claimsRoutes);
 
 // Module 4 - Pickup and Collection
 app.use('/api/pickup', pickupRoutes);
+// Module 4 - Pickup and Collection
+app.use('/api/pickup', pickupRoutes);
+app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
 
 // Module 5 - Waste Tracking and Analytics
 app.use('/api/module5/tracking', trackingRoutes);
