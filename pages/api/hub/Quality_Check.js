@@ -112,7 +112,7 @@ router.get('/:id', requireStaff, async (req, res) => {
 });
 
 // ==========================================
-// POST NEW QUALITY CHECK
+// POST NEW QUALITY CHECK (PREVENT DUPLICATE)
 // POST /api/quality-check
 // ==========================================
 router.post('/', requireStaff, async (req, res) => {
@@ -128,12 +128,7 @@ router.post('/', requireStaff, async (req, res) => {
             InspectionNotes
         } = req.body;
 
-        // StaffID comes from the logged-in session
         const StaffID = req.session.user.staffID;
-
-        // ----------------------------------
-        // VALIDATION
-        // ----------------------------------
 
         if (
             BatchID === undefined ||
@@ -182,7 +177,6 @@ router.post('/', requireStaff, async (req, res) => {
             });
         }
 
-        // Passed + Rejected must equal Received
         if (Math.abs((passed + rejected) - received) > 0.0001) {
             return res.status(400).json({
                 success: false,
@@ -190,9 +184,7 @@ router.post('/', requireStaff, async (req, res) => {
             });
         }
 
-        // Determine quality status automatically
         let QualityStatus;
-
         if (passed === received) {
             QualityStatus = 'Passed';
         } else if (rejected === received) {
@@ -204,9 +196,26 @@ router.post('/', requireStaff, async (req, res) => {
         const pool = await poolPromise;
 
         // ----------------------------------
+        // PREVENT DUPLICATE BATCH QUALITY CHECK
+        // ----------------------------------
+        const existing = await pool.request()
+            .input('BatchID', sql.Int, batchID)
+            .query(`
+                SELECT TOP 1 QualityID
+                FROM dbo.Quality_Check
+                WHERE BatchID = @BatchID
+            `);
+
+        if (existing.recordset.length > 0) {
+            return res.status(409).json({
+                success: false,
+                message: `Quality check for Batch #${batchID} has already been submitted.`
+            });
+        }
+
+        // ----------------------------------
         // INSERT INTO SQL SERVER
         // ----------------------------------
-
         const result = await pool.request()
             .input('BatchID', sql.Int, batchID)
             .input('TransferID', sql.Int, transferID)
@@ -270,4 +279,3 @@ router.post('/', requireStaff, async (req, res) => {
 });
 
 module.exports = router;
-

@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -42,6 +41,52 @@ async function safeRollback(action) {
         console.error('Rollback error:', error);
     }
 }
+
+
+// ======================================
+// GET CLAIM LIFECYCLE DATA (FOR HUB STAFF)
+// ======================================
+
+router.get('/lifecycle', async (req, res) => {
+
+    try {
+
+        const [rows] = await maria.query(`
+            SELECT
+                c.ClaimID,
+                c.ReceiverID,
+                r.ReceiverName,
+                c.ListingID,
+                c.FoodID,
+                c.WasteType,
+                c.ClaimedQuantity,
+                c.ClaimStatus,
+                c.ClaimTimestamp,
+                c.StatusUpdatedAt
+            FROM Claim c
+            LEFT JOIN Receiver r
+                ON c.ReceiverID = r.ReceiverID
+            WHERE c.ClaimStatus IN ('Reserved', 'Completed')
+            ORDER BY c.ClaimID DESC
+        `);
+
+        return res.json({
+            success: true,
+            data: rows
+        });
+
+    } catch (error) {
+
+        console.error('Get claim lifecycle error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to load claim lifecycle data.'
+        });
+
+    }
+
+});
 
 
 // ======================================

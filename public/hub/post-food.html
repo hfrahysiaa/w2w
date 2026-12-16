@@ -13,6 +13,100 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
 <style>
+.layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
+    cursor: pointer;
+}
+
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.sidebar .profile small {
+    font-size: 11.5px;
+}
+
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
 .kpi-two-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -66,6 +160,7 @@
     color: var(--muted);
     font-size: 12px;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .step-pill.active {
@@ -93,6 +188,7 @@
     padding: 16px;
     text-align: left;
     transition: 0.2s;
+    cursor: pointer;
 }
 
 .branch-card:hover,
@@ -153,26 +249,93 @@
     font-size: 12px;
 }
 
-/* SHARED PICKUP BOX */
+/* SHARED PICKUP & STAFF INFO BOX */
 .shared-bar {
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: end;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: stretch;
     gap: 16px;
     background: var(--sage);
     border-left: 3px solid var(--green);
-    border-radius: 8px;
-    padding: 15px 18px;
+    border-radius: 10px;
+    padding: 16px 18px;
     margin-bottom: 18px;
 }
 
-.shared-bar .field {
+.staff-info-card {
+    background: #ffffff;
+    border: 1px solid #dce5dc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+.staff-info-card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.staff-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.staff-info-pill {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+.staff-info-pill span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+.staff-info-pill strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.pickup-box-card {
+    background: #ffffff;
+    border: 1px solid #dce5dc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.pickup-box-card .field {
     margin-bottom: 0;
+}
+
+.pickup-box-card label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 8px;
+    display: block;
 }
 
 .hourly-picker {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1.15fr 0.85fr;
     gap: 8px;
 }
 
@@ -182,8 +345,10 @@
     border-radius: 8px;
     padding: 9px 11px;
     font-size: 13px;
-    background: white;
+    background: var(--cream);
     width: 100%;
+    font-weight: 600;
+    color: var(--text);
 }
 
 /* POST ITEM CARDS */
@@ -342,13 +507,19 @@
     gap: 10px;
 }
 
+@media (max-width: 1080px) {
+    .shared-bar,
+    .staff-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 960px) {
     .branch-grid {
         grid-template-columns: repeat(2, 1fr);
     }
     .bulk-item-card,
-    .transfer-row,
-    .shared-bar {
+    .transfer-row {
         grid-template-columns: 1fr;
     }
 }
@@ -374,7 +545,7 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
             <b id="sidebarName">Quality Check Staff</b>
             <small id="sidebarRole">Quality Check Staff</small>
         </div>
@@ -401,8 +572,8 @@
             📦 <span>Surplus Listings</span>
         </a>
 
-        <a class="nav-btn" href="/hub/surplus-tracking.html">
-            📍 <span>Surplus Tracking</span>
+        <a class="nav-btn" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
         </a>
 
         <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
@@ -503,39 +674,52 @@
             </div>
 
             <form id="postFoodForm">
-                <!-- POST FOOD DETAILS & STAFF INFO (HOURLY: 8, 9, 10, 11...) -->
+                <!-- POST FOOD DETAILS & STAFF INFO (KOTAK KEMAS) -->
                 <div class="shared-bar">
-                    <div>
-                        <strong style="font-size:13px; color:var(--green); display:block; margin-bottom:4px;">
-                            Post Food Details &amp; Staff Info
-                        </strong>
-                        <small style="color:var(--text); font-size:12px;" id="postTransferMeta">
-                            —
-                        </small>
+                    <div class="staff-info-card">
+                        <div class="staff-info-card-title">
+                            📋 Post Food Details &amp; Staff Info
+                        </div>
+                        <div class="staff-info-grid">
+                            <div class="staff-info-pill">
+                                <span>Branch</span>
+                                <strong id="metaBranch">—</strong>
+                            </div>
+                            <div class="staff-info-pill">
+                                <span>Branch Staff (ID / Name)</span>
+                                <strong id="metaBranchStaff">—</strong>
+                            </div>
+                            <div class="staff-info-pill">
+                                <span>Post Staff (ID / Name)</span>
+                                <strong id="metaPostStaff">—</strong>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="field">
-                        <label>Last Pickup Time (All Items) *</label>
-                        <div class="hourly-picker">
-                            <input type="date" id="sharedPickupDate" required>
-                            <select id="sharedPickupHour" required>
-                                <option value="08:00">8:00 AM</option>
-                                <option value="09:00">9:00 AM</option>
-                                <option value="10:00">10:00 AM</option>
-                                <option value="11:00">11:00 AM</option>
-                                <option value="12:00">12:00 PM</option>
-                                <option value="13:00">1:00 PM</option>
-                                <option value="14:00">2:00 PM</option>
-                                <option value="15:00">3:00 PM</option>
-                                <option value="16:00">4:00 PM</option>
-                                <option value="17:00">5:00 PM</option>
-                                <option value="18:00">6:00 PM</option>
-                                <option value="19:00">7:00 PM</option>
-                                <option value="20:00" selected>8:00 PM</option>
-                                <option value="21:00">9:00 PM</option>
-                                <option value="22:00">10:00 PM</option>
-                                <option value="23:00">11:00 PM</option>
-                            </select>
+                    <div class="pickup-box-card">
+                        <div class="field">
+                            <label>⏰ Last Pickup Time (All Items) *</label>
+                            <div class="hourly-picker">
+                                <input type="date" id="sharedPickupDate" required>
+                                <select id="sharedPickupHour" required>
+                                    <option value="08:00">8:00 AM</option>
+                                    <option value="09:00">9:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="13:00">1:00 PM</option>
+                                    <option value="14:00">2:00 PM</option>
+                                    <option value="15:00">3:00 PM</option>
+                                    <option value="16:00">4:00 PM</option>
+                                    <option value="17:00">5:00 PM</option>
+                                    <option value="18:00">6:00 PM</option>
+                                    <option value="19:00">7:00 PM</option>
+                                    <option value="20:00" selected>8:00 PM</option>
+                                    <option value="21:00">9:00 PM</option>
+                                    <option value="22:00">10:00 PM</option>
+                                    <option value="23:00">11:00 PM</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -611,7 +795,6 @@ const DEFAULT_BRANCH_STAFF = {
     '02': { id: 4, name: 'Hifzhan' }
 };
 
-// Padanan tepat semua item dari Create Branch Transfer -> folder /uploads/
 const FOOD_PHOTO_MAP = {
     'chocolate croissant': '/uploads/croissant chocolate.jpg',
     'pavlova': '/uploads/pavlova.webp',
@@ -780,13 +963,13 @@ async function loadCurrentUser() {
     }
 
     const response = await fetch('/api/auth/me', { credentials: 'include' });
-    const result = await response.json();
+    const result = await response.json().catch(() => null);
 
-    if (!response.ok || result.success === false) {
-        throw new Error(result.message || 'Unable to verify staff session.');
+    if (!response.ok || result?.success === false) {
+        throw new Error(result?.message || 'Unable to verify staff session.');
     }
 
-    currentUser = result.user || result.data || result;
+    currentUser = result?.user || result?.data || result;
     if (!currentUser || !currentUser.staffID) {
         throw new Error('Staff session not found. Please login again.');
     }
@@ -807,7 +990,7 @@ async function fetchBatchDetailsForTransfers(transferIDs) {
                     credentials: 'include'
                 });
                 if (res.ok) {
-                    const data = await res.json();
+                    const data = await res.json().catch(() => null);
                     batchCacheByTransfer[id] = extractArray(data);
                 } else {
                     batchCacheByTransfer[id] = [];
@@ -820,18 +1003,34 @@ async function fetchBatchDetailsForTransfers(transferIDs) {
 }
 
 async function refreshAllData() {
-    const [transferRes, qcRes, listingRes] = await Promise.all([
+    const [transferRes, qcRes, allListingRes, availListingRes, trackingRes] = await Promise.all([
         fetch('/api/branch/transfer', { credentials: 'include' }),
         fetch('/api/quality-check', { credentials: 'include' }),
-        fetch('/api/food-listing', { credentials: 'include' })
+        fetch('/api/food-listing/all', { credentials: 'include' }).catch(() => ({ ok: false })),
+        fetch('/api/food-listing', { credentials: 'include' }).catch(() => ({ ok: false })),
+        fetch('/api/food-listing/tracking', { credentials: 'include' }).catch(() => ({ ok: false }))
     ]);
 
     if (!transferRes.ok) throw new Error('Unable to load branch transfers.');
     if (!qcRes.ok) throw new Error('Unable to load quality check records.');
 
-    transfers = extractArray(await transferRes.json());
-    qualityRecords = extractArray(await qcRes.json());
-    foodListings = listingRes.ok ? extractArray(await listingRes.json()) : [];
+    transfers = extractArray(await transferRes.json().catch(() => null));
+    qualityRecords = extractArray(await qcRes.json().catch(() => null));
+
+    const allRows = allListingRes.ok ? extractArray(await allListingRes.json().catch(() => null)) : [];
+    const availRows = availListingRes.ok ? extractArray(await availListingRes.json().catch(() => null)) : [];
+    const trackingRows = trackingRes.ok ? extractArray(await trackingRes.json().catch(() => null)) : [];
+
+    // Gabungkan rekod SQL Server (tracking) & MariaDB (all / available) supaya tiada rekod duplicate terlepas
+    const mergedByKey = new Map();
+    [...availRows, ...allRows, ...trackingRows].forEach(item => {
+        const key = item.QualityID != null
+            ? `qc-${item.QualityID}`
+            : (item.FoodID != null ? `food-${item.FoodID}` : Math.random().toString());
+        const existing = mergedByKey.get(key) || {};
+        mergedByKey.set(key, { ...existing, ...item });
+    });
+    foodListings = Array.from(mergedByKey.values());
 
     const allTransferIDs = [...new Set([
         ...qualityRecords.map(item => Number(item.TransferID)),
@@ -861,6 +1060,9 @@ function getEligibleFoodItems() {
 
     const postedBatchIDs = new Set();
     foodListings.forEach(l => {
+        if (l.BatchID !== undefined && l.BatchID !== null) {
+            postedBatchIDs.add(Number(l.BatchID));
+        }
         const matchedQC = qualityRecords.find(q => Number(q.QualityID) === Number(l.QualityID));
         if (matchedQC && matchedQC.BatchID) {
             postedBatchIDs.add(Number(matchedQC.BatchID));
@@ -883,7 +1085,6 @@ function getEligibleFoodItems() {
         );
     });
 
-    // Nyahduplikasi mengikut BatchID supaya 1 batch hanya keluar 1 kali sahaja
     const uniqueByBatch = new Map();
     filtered
         .sort((a, b) => Number(b.QualityID) - Number(a.QualityID))
@@ -1141,8 +1342,10 @@ function openPostFoodForm(group) {
 
     const branchStaffText = formatBranchStaff(t, selectedBranchID);
     const postStaffText = formatPostStaff(currentUser);
-    document.getElementById('postTransferMeta').textContent =
-        `Branch: ${selectedBranchName} (${selectedBranchID}) • Branch Staff (ID / Name): ${branchStaffText} • Post Staff (ID / Name): ${postStaffText}`;
+
+    document.getElementById('metaBranch').textContent = `${selectedBranchName} (${selectedBranchID})`;
+    document.getElementById('metaBranchStaff').textContent = branchStaffText;
+    document.getElementById('metaPostStaff').textContent = postStaffText;
 
     const todayStr = toInputDateOnly(new Date());
     document.getElementById('sharedPickupDate').value = todayStr;
@@ -1223,6 +1426,11 @@ document.getElementById('cancelPostBtn').addEventListener('click', renderTransfe
 // 7. DIRECT PDF FOOD LABEL DOWNLOAD (jsPDF)
 // ======================================
 function downloadFoodLabelsPDF(postedItems, transferID) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        console.warn('jsPDF library not loaded; skipping PDF download.');
+        return;
+    }
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({
         orientation: 'portrait',
@@ -1370,7 +1578,6 @@ document.getElementById('postFoodForm').addEventListener('submit', function (eve
 
     pendingPayloads = payloads;
 
-    // Paparkan ringkasan dalam kotak Double Confirmation
     const itemsListHTML = payloads.map(p =>
         `<li><strong>Batch #${escapeHTML(p.BatchID)} — ${escapeHTML(p.FoodName)}</strong> (${escapeHTML(p.Quantity)} ${escapeHTML(p.Unit)} • ${escapeHTML(p.FoodSafetyTag)})</li>`
     ).join('');
@@ -1418,10 +1625,14 @@ modalConfirmBtn.addEventListener('click', async function () {
                 body: JSON.stringify(payload)
             });
 
-            const result = await response.json();
+            const result = await response.json().catch(() => null);
 
-            if (!response.ok || result.success === false) {
-                throw new Error(result.message || `Failed to post ${payload.FoodName}.`);
+            if (!response.ok || result?.success === false) {
+                if (response.status === 409) {
+                    await refreshAllData();
+                    renderTransferListForBranch();
+                }
+                throw new Error(result?.message || result?.error || `Failed to post ${payload.FoodName}.`);
             }
 
             postedResults.push(payload);
@@ -1432,7 +1643,6 @@ modalConfirmBtn.addEventListener('click', async function () {
         confirmModal.classList.add('hidden');
         pendingPayloads = null;
 
-        // Muat turun label PDF terus selepas berjaya dipost
         downloadFoodLabelsPDF(postedResults, transferID);
 
         showMessage(

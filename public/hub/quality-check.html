@@ -16,14 +16,108 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
-/* Hanya gaya khusus untuk peta & susunan kad Quality Check supaya 100% seragam dengan style.css */
+.layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
+    cursor: pointer;
+}
+
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.sidebar .profile small {
+    font-size: 11.5px;
+}
+
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
+/* Gaya khusus komponen Quality Check (tidak meng-override sidebar & layout style.css) */
 .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .panel-header h2 {
@@ -44,11 +138,11 @@
     background: #e7f5ed;
     border-left: 3px solid var(--green);
     color: var(--green);
-    padding: 13px 16px;
+    padding: 12px 15px;
     border-radius: 6px;
     font-size: 12px;
     font-weight: bold;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .toast-banner.show {
@@ -61,7 +155,7 @@
     color: #b64b45;
 }
 
-/* FULL MELAKA MAP */
+/* WASTE2WORTH'S BRANCH MAP */
 .map-container {
     position: relative;
     border-radius: 10px;
@@ -70,7 +164,7 @@
 }
 
 #melakaMap {
-    height: 520px;
+    height: 480px;
     width: 100%;
     z-index: 1;
     background: var(--sage);
@@ -80,8 +174,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: var(--green);
     color: #ffffff;
@@ -98,7 +192,7 @@
 }
 
 .branch-pin:hover {
-    transform: scale(1.16);
+    transform: scale(1.15);
     background: #0e4939;
 }
 
@@ -110,7 +204,7 @@
     padding: 8px 12px;
     font-family: 'DM Sans', Arial, sans-serif;
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 1.45;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -124,9 +218,9 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding-bottom: 16px;
-    margin-bottom: 18px;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -137,7 +231,7 @@
 }
 
 .step-pill {
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg);
@@ -160,12 +254,12 @@
 /* STATS INLINE */
 .stats-inline {
     display: flex;
-    gap: 20px;
+    gap: 18px;
 }
 
 .stat-item {
     border-left: 1px solid var(--border);
-    padding-left: 16px;
+    padding-left: 14px;
 }
 
 .stat-item small {
@@ -175,7 +269,7 @@
 }
 
 .stat-item strong {
-    font-size: 20px;
+    font-size: 18px;
     color: var(--green);
 }
 
@@ -184,18 +278,18 @@
     display: grid;
     grid-template-columns: 1.5fr 1fr 0.8fr auto;
     align-items: center;
-    gap: 15px;
-    padding: 16px 18px;
+    gap: 14px;
+    padding: 13px 16px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    margin-bottom: 12px;
-    background: white;
+    margin-bottom: 10px;
+    background: #ffffff;
 }
 
 .transfer-row h3 {
     color: var(--green);
-    margin: 0 0 5px;
-    font-size: 15px;
+    margin: 0 0 4px;
+    font-size: 14px;
 }
 
 .transfer-row p,
@@ -206,39 +300,37 @@
 }
 
 .transfer-row strong.val {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text);
 }
 
-/* SUMMARY BOXES */
-.summary-box {
+/* KOTAK KECIL SEAKAN SURPLUS INFORMATION */
+.mini-info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 14px 18px;
-    background: var(--sage);
-    border-left: 3px solid var(--green);
-    border-radius: 8px;
-    padding: 15px 18px;
-    margin-bottom: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin-bottom: 16px;
 }
 
-.summary-box.secondary {
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-left: 3px solid #6bc5aa;
-    margin-bottom: 20px;
-}
-
-.summary-box small {
+.mini-info-item label {
     display: block;
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--muted);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
 }
 
-.summary-box strong {
-    font-size: 13px;
+.mini-info-box {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--cream);
     color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.mini-info-item.full {
+    grid-column: 1 / -1;
 }
 
 /* BATCH CARDS */
@@ -247,11 +339,11 @@
     grid-template-columns: 1fr 1.3fr 1fr auto;
     align-items: center;
     gap: 12px;
-    padding: 15px 18px;
+    padding: 13px 16px;
     border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 10px;
-    background: white;
+    background: #ffffff;
     cursor: pointer;
     transition: 0.2s;
 }
@@ -281,13 +373,13 @@
     display: block;
     font-size: 12px;
     color: var(--muted);
-    margin-top: 3px;
+    margin-top: 2px;
 }
 
 .result-badges {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
@@ -309,9 +401,62 @@
     display: none !important;
 }
 
+/* DOUBLE CONFIRM MODAL */
+.confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.confirm-modal {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.confirm-modal h3 {
+    margin: 0 0 6px;
+    color: var(--green);
+    font-size: 16px;
+}
+
+.confirm-modal p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.confirm-summary {
+    background: var(--sage);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
 @media (max-width: 850px) {
     .transfer-row,
-    .batch-card {
+    .batch-card,
+    .mini-info-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -323,12 +468,13 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
+
         <div class="logo">
             Waste2Worth
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
             <b id="staffName">Quality Check Staff</b>
             <small id="loggedInStaff">Quality Check Staff</small>
         </div>
@@ -355,13 +501,14 @@
             📦 <span>Surplus Listings</span>
         </a>
 
-        <a class="nav-btn" href="/hub/surplus-tracking.html">
-            📍 <span>Surplus Tracking</span>
+        <a class="nav-btn" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
         </a>
 
         <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
             ↪ <span>Logout</span>
         </a>
+
     </aside>
 
 
@@ -380,9 +527,8 @@
 
         <!-- HEADER -->
         <h1>Quality Check</h1>
-        <!-- Ayat ini hanya dipaparkan pada paparan peta sahaja -->
         <p class="subtitle" id="mapInstructionText">
-            Hover a branch pin on the map to check pending transfers, or click a pin to inspect batches.
+            Hover a branch pin on the map to check unchecked transfers &amp; batches, or click a pin to inspect batches.
         </p>
 
         <!-- NOTIFICATION BANNER -->
@@ -392,10 +538,10 @@
         </div>
 
 
-        <!-- VIEW 1: FULL MELAKA MAP VIEW -->
+        <!-- VIEW 1: WASTE2WORTH'S BRANCH MAP -->
         <section class="panel" id="mapViewSection">
             <div class="panel-header">
-                <h2>📍 Melaka Branch Transfer Map</h2>
+                <h2>📍 Waste2Worth's Branch Map</h2>
             </div>
 
             <div class="map-container">
@@ -410,13 +556,13 @@
             <div class="step-bar">
                 <div class="step-pills">
                     <button type="button" class="step-pill active" id="pillTransfer" onclick="showStep('transfer')">
-                        1. Transfer List
+1. Transfer List
                     </button>
                     <button type="button" class="step-pill" id="pillBatch" onclick="showStep('batch')" disabled>
-                        2. Batch Details
+2. Batch Details
                     </button>
                     <button type="button" class="step-pill" id="pillInspect" onclick="showStep('inspect')" disabled>
-                        3. Quality Inspection
+3. Quality Inspection
                     </button>
                 </div>
 
@@ -436,11 +582,11 @@
 
                     <div class="stats-inline">
                         <div class="stat-item">
-                            <small>Pending Transfers</small>
+                            <small>Unchecked Transfers</small>
                             <strong id="totalTransfers">0</strong>
                         </div>
                         <div class="stat-item">
-                            <small>Total Batches</small>
+                            <small>Unchecked Batches</small>
                             <strong id="totalBatches">0</strong>
                         </div>
                     </div>
@@ -462,22 +608,22 @@
                     </button>
                 </div>
 
-                <div class="summary-box">
-                    <div>
-                        <small>Transfer ID</small>
-                        <strong id="detailTransfer">—</strong>
+                <div class="mini-info-grid">
+                    <div class="mini-info-item">
+                        <label>Transfer ID</label>
+                        <div class="mini-info-box" id="detailTransfer">—</div>
                     </div>
-                    <div>
-                        <small>Branch</small>
-                        <strong id="detailBranch">—</strong>
+                    <div class="mini-info-item">
+                        <label>Branch</label>
+                        <div class="mini-info-box" id="detailBranch">—</div>
                     </div>
-                    <div>
-                        <small>Branch Staff (ID / Name)</small>
-                        <strong id="detailBranchStaff">—</strong>
+                    <div class="mini-info-item full">
+                        <label>Branch Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="detailBranchStaff">—</div>
                     </div>
                 </div>
 
-                <h3 id="batchListTitle" style="font-size:14px; color:var(--green); margin:0 0 12px;">
+                <h3 id="batchListTitle" style="font-size:14px; color:var(--green); margin:0 0 10px;">
                     Batches in Transfer
                 </h3>
                 <div id="batchList"></div>
@@ -487,56 +633,48 @@
             <!-- TAB 3: QUALITY INSPECTION FORM -->
             <div id="stepInspect" class="hidden">
                 <div class="panel-header">
-                    <div>
-                        <h2>📋 Quality Check – <span id="formBatch">Batch</span></h2>
-                        <small>Record the inspection result for this batch.</small>
-                    </div>
+                    <h2>📋 Quality Check Detail – <span id="formBatch">Batch</span></h2>
                     <button type="button" class="btn btn-light" onclick="showStep('batch')">
                         ← Back to Batches
                     </button>
                 </div>
 
-                <!-- SUSUNAN BARIS 1: Transfer ID, Branch, Batch, Branch Staff ID/Name, Quality Check Staff ID/Name -->
-                <div class="summary-box">
-                    <div>
-                        <small>Transfer ID</small>
-                        <strong id="formTransfer">—</strong>
+                <div class="mini-info-grid">
+                    <div class="mini-info-item">
+                        <label>Transfer ID</label>
+                        <div class="mini-info-box" id="formTransfer">—</div>
                     </div>
-                    <div>
-                        <small>Branch</small>
-                        <strong id="formBranch">—</strong>
+                    <div class="mini-info-item">
+                        <label>Branch</label>
+                        <div class="mini-info-box" id="formBranch">—</div>
                     </div>
-                    <div>
-                        <small>Batch</small>
-                        <strong id="formBatchSummary">—</strong>
+                    <div class="mini-info-item">
+                        <label>Batch</label>
+                        <div class="mini-info-box" id="formBatchSummary">—</div>
                     </div>
-                    <div>
-                        <small>Branch Staff (ID / Name)</small>
-                        <strong id="formBranchStaff">—</strong>
+                    <div class="mini-info-item">
+                        <label>Branch Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="formBranchStaff">—</div>
                     </div>
-                    <div>
-                        <small>Quality Check Staff (ID / Name)</small>
-                        <strong id="formQCStaff">—</strong>
+                    <div class="mini-info-item">
+                        <label>Quality Check Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="formQCStaff">—</div>
                     </div>
-                </div>
-
-                <!-- SUSUNAN BARIS 2 (BAWAH): Category, Item Name, Quantity Received, Check Date & Time -->
-                <div class="summary-box secondary">
-                    <div>
-                        <small>Category</small>
-                        <strong id="formCategory">—</strong>
+                    <div class="mini-info-item">
+                        <label>Category</label>
+                        <div class="mini-info-box" id="formCategory">—</div>
                     </div>
-                    <div>
-                        <small>Item Name</small>
-                        <strong id="formItem">—</strong>
+                    <div class="mini-info-item">
+                        <label>Item Name</label>
+                        <div class="mini-info-box" id="formItem">—</div>
                     </div>
-                    <div>
-                        <small>Quantity Received</small>
-                        <strong id="formQtyReceivedDisplay">—</strong>
+                    <div class="mini-info-item">
+                        <label>Quantity Received</label>
+                        <div class="mini-info-box" id="formQtyReceivedDisplay">—</div>
                     </div>
-                    <div>
-                        <small>Check Date &amp; Time</small>
-                        <strong id="formCheckDateTime">Not checked yet</strong>
+                    <div class="mini-info-item full">
+                        <label>Check Date &amp; Time</label>
+                        <div class="mini-info-box" id="formCheckDateTime">Not checked yet</div>
                     </div>
                 </div>
 
@@ -576,6 +714,20 @@
 </div>
 
 
+<!-- DOUBLE CONFIRM MODAL -->
+<div id="confirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal">
+        <h3 id="confirmTitle">Confirm Quality Check Result</h3>
+        <p>Please double-check the quantities below before saving. Duplicate submission for the same batch is blocked.</p>
+        <div class="confirm-summary" id="confirmSummary"></div>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-light" id="cancelConfirmBtn">Cancel</button>
+            <button type="button" class="btn" id="proceedConfirmBtn">✓ Confirm &amp; Save</button>
+        </div>
+    </div>
+</div>
+
+
 <script>
 const API = {
     me: '/api/auth/me',
@@ -591,11 +743,13 @@ const BRANCHES = [
     { id: '04', name: 'Jasin', lat: 2.3095, lng: 102.4304 }
 ];
 
+const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 const form = document.getElementById('qualityForm');
 
 let currentStaff = null;
 let transfers = [];
 let qualityRecords = [];
+let batchCacheByTransfer = {};
 let selectedBranchID = null;
 let selectedBranchName = '';
 let selectedTransfer = null;
@@ -603,6 +757,7 @@ let selectedBatch = null;
 let selectedBatches = [];
 let mapInstance = null;
 let markers = {};
+let pendingPayload = null;
 
 
 // ==========================================
@@ -660,6 +815,18 @@ function escapeHTML(value) {
     })[char]);
 }
 
+function isWithinTwoDays(transfer) {
+    const raw = transfer.sentdatetime ?? transfer.SentDateTime ?? transfer.created_at ?? transfer.CreatedAt;
+    if (!raw) return true;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return true;
+    return (Date.now() - date.getTime()) <= TWO_DAYS_MS;
+}
+
+function getRecentTransfers() {
+    return transfers.filter(item => isWithinTwoDays(item));
+}
+
 function formatDateTime(value) {
     if (!value) return '-';
     const date = new Date(value);
@@ -707,6 +874,48 @@ function getBatchRecord(batchID) {
     return qualityRecords.find(r => Number(r.BatchID) === Number(batchID));
 }
 
+async function fetchAndCacheBatches(transferID) {
+    const key = Number(transferID);
+    if (Object.prototype.hasOwnProperty.call(batchCacheByTransfer, key)) {
+        return batchCacheByTransfer[key];
+    }
+    try {
+        const list = await apiFetch(API.batches(key));
+        batchCacheByTransfer[key] = Array.isArray(list) ? list : [];
+        return batchCacheByTransfer[key];
+    } catch (_) {
+        return [];
+    }
+}
+
+async function preloadRecentBatches() {
+    const recent = getRecentTransfers().filter(
+        item => String(item.transferstatus || '').toLowerCase() !== 'completed'
+    );
+    await Promise.all(recent.map(t => fetchAndCacheBatches(t.transfer_id)));
+}
+
+function getBranchUncheckedStats(branchID) {
+    const branchTransfers = getRecentTransfers().filter(item =>
+        normalizeBranch(item.branchid) === branchID &&
+        String(item.transferstatus || '').toLowerCase() !== 'completed'
+    );
+
+    let uncheckedTransfers = 0;
+    let uncheckedBatches = 0;
+
+    branchTransfers.forEach(t => {
+        const batches = batchCacheByTransfer[Number(t.transfer_id)] || [];
+        const rem = batches.filter(b => !isBatchChecked(b.batchid)).length;
+        if (rem > 0) {
+            uncheckedTransfers += 1;
+            uncheckedBatches += rem;
+        }
+    });
+
+    return { uncheckedTransfers, uncheckedBatches };
+}
+
 async function logout(event) {
     if (event) event.preventDefault();
     sessionStorage.removeItem('w2wUser');
@@ -718,7 +927,7 @@ async function logout(event) {
 
 
 // ==========================================
-// 1. INITIALIZE FULL MELAKA MAP
+// 1. INITIALIZE WASTE2WORTH'S BRANCH MAP
 // ==========================================
 function initMap() {
     mapInstance = L.map('melakaMap', {
@@ -742,21 +951,18 @@ function renderMapPins() {
             mapInstance.removeLayer(markers[branch.id]);
         }
 
-        const branchTransfers = transfers.filter(item =>
-            normalizeBranch(item.branchid) === branch.id &&
-            String(item.transferstatus || '').toLowerCase() !== 'completed'
-        );
+        const { uncheckedTransfers, uncheckedBatches } = getBranchUncheckedStats(branch.id);
+        const hasUnchecked = uncheckedBatches > 0;
 
-        const count = branchTransfers.length;
-        const labelText = count === 0
-            ? 'No Transfer'
-            : `${count} ${count === 1 ? 'Transfer' : 'Transfers'}`;
+        const labelText = hasUnchecked
+            ? `${uncheckedTransfers} Unchecked ${uncheckedTransfers === 1 ? 'Transfer' : 'Transfers'} • ${uncheckedBatches} Unchecked ${uncheckedBatches === 1 ? 'Batch' : 'Batches'}`
+            : 'No Unchecked Batches';
 
         const icon = L.divIcon({
             className: '',
-            html: `<div class="branch-pin ${count === 0 ? 'no-transfer' : ''}">${branch.id}</div>`,
-            iconSize: [36, 36],
-            iconAnchor: [18, 18]
+            html: `<div class="branch-pin ${hasUnchecked ? '' : 'no-transfer'}">${branch.id}</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
         });
 
         const marker = L.marker([branch.lat, branch.lng], { icon }).addTo(mapInstance);
@@ -800,7 +1006,7 @@ function showStep(step) {
 
 
 // ==========================================
-// 3. OPEN BRANCH TRANSFERS
+// 3. OPEN BRANCH TRANSFERS (AUTO-HIDE > 2 DAYS)
 // ==========================================
 async function openBranchTransfers(branchID, branchName) {
     selectedBranchID = branchID;
@@ -817,9 +1023,9 @@ async function openBranchTransfers(branchID, branchName) {
     showStep('transfer');
 
     document.getElementById('selectedBranchText').textContent =
-        `Selected Branch: ${branchName} (${branchID})`;
+        `Selected Branch: ${branchName} (${branchID}) • Transfers older than 2 days are hidden`;
 
-    const branchTransfers = transfers.filter(
+    const branchTransfers = getRecentTransfers().filter(
         t => normalizeBranch(t.branchid) === branchID
     );
 
@@ -828,7 +1034,7 @@ async function openBranchTransfers(branchID, branchName) {
     if (!branchTransfers.length) {
         document.getElementById('totalTransfers').textContent = '0';
         document.getElementById('totalBatches').textContent = '0';
-        list.innerHTML = `<div class="empty">No incoming transfers found for <strong>${escapeHTML(branchName)}</strong>.</div>`;
+        list.innerHTML = `<div class="empty">No transfers within the last 2 days for <strong>${escapeHTML(branchName)}</strong>.</div>`;
         return;
     }
 
@@ -836,11 +1042,11 @@ async function openBranchTransfers(branchID, branchName) {
 
     const rows = await Promise.all(branchTransfers.map(async transfer => {
         try {
-            const batches = await apiFetch(API.batches(transfer.transfer_id));
+            const batches = await fetchAndCacheBatches(transfer.transfer_id);
             const checkedCount = batches.filter(b => isBatchChecked(b.batchid)).length;
             const remainingCount = batches.length - checkedCount;
 
-            let status = (checkedCount === batches.length && batches.length > 0)
+            const status = (checkedCount === batches.length && batches.length > 0)
                 ? 'Completed'
                 : checkedCount > 0
                     ? 'In Progress'
@@ -852,9 +1058,10 @@ async function openBranchTransfers(branchID, branchName) {
         }
     }));
 
-    document.getElementById('totalTransfers').textContent = rows.length;
+    document.getElementById('totalTransfers').textContent =
+        rows.filter(r => r.remainingCount > 0).length;
     document.getElementById('totalBatches').textContent =
-        rows.reduce((sum, r) => sum + r.batches.length, 0);
+        rows.reduce((sum, r) => sum + r.remainingCount, 0);
 
     list.innerHTML = rows.map(({ transfer, batches, status, remainingCount, error }) => `
         <div class="transfer-row">
@@ -891,14 +1098,15 @@ async function openBranchTransfers(branchID, branchName) {
 // 4. VIEW BATCHES IN TRANSFER
 // ==========================================
 async function viewBatches(transferID) {
-    const transfer = transfers.find(item => Number(item.transfer_id) === Number(transferID));
+    const transfer = getRecentTransfers().find(item => Number(item.transfer_id) === Number(transferID))
+        || transfers.find(item => Number(item.transfer_id) === Number(transferID));
     if (!transfer) return;
 
     selectedTransfer = transfer;
     selectedBatch = null;
 
     try {
-        selectedBatches = await apiFetch(API.batches(transferID));
+        selectedBatches = await fetchAndCacheBatches(transferID);
     } catch (error) {
         showToast(error.message, true);
         return;
@@ -1001,7 +1209,6 @@ function selectBatch(batchID) {
     const received = Number(selectedBatch.quantityreceived ?? selectedBatch.quantitysent ?? 0);
     const unit = selectedBatch.unit || '';
 
-    // Susunan Baris 1: Transfer ID, Branch, Batch, Branch Staff ID/Name, Quality Check Staff ID/Name
     document.getElementById('formBatch').textContent = `Batch ${selectedBatch.batchid}`;
     document.getElementById('formTransfer').textContent = `#${selectedTransfer.transfer_id}`;
     document.getElementById('formBranch').textContent =
@@ -1010,7 +1217,6 @@ function selectBatch(batchID) {
     document.getElementById('formBranchStaff').textContent = formatBranchStaff(selectedTransfer);
     document.getElementById('formQCStaff').textContent = formatQCStaff(currentStaff);
 
-    // Susunan Baris 2: Category, Item Name, Quantity Received, Check Date & Time
     document.getElementById('formCategory').textContent = category;
     document.getElementById('formItem').textContent = selectedBatch.itemname || '-';
     document.getElementById('formQtyReceivedDisplay').textContent = `${received} ${unit}`.trim();
@@ -1031,17 +1237,74 @@ document.getElementById('passed').addEventListener('input', function () {
     }
 });
 
+document.getElementById('rejected').addEventListener('input', function () {
+    const received = Number(document.getElementById('received').value || 0);
+    const rejected = Number(this.value);
+    if (!Number.isNaN(rejected) && rejected >= 0 && rejected <= received) {
+        document.getElementById('passed').value = +(received - rejected).toFixed(2);
+    }
+});
+
 
 // ==========================================
-// 6. SUBMIT QUALITY CHECK & PREVENT DUPLICATE
+// 6. SUBMIT QUALITY CHECK WITH DOUBLE CONFIRM
 // ==========================================
+function closeConfirmModal() {
+    pendingPayload = null;
+    document.getElementById('confirmModal').classList.add('hidden');
+}
+
+document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
+
+document.getElementById('proceedConfirmBtn').addEventListener('click', async () => {
+    if (!pendingPayload) return;
+
+    const payload = pendingPayload;
+    const checkedBatchID = selectedBatch?.batchid;
+    const currentTransferID = selectedTransfer?.transfer_id;
+    const saveBtn = document.getElementById('saveBtn');
+
+    closeConfirmModal();
+    saveBtn.disabled = true;
+
+    try {
+        await loadQualityRecords();
+        if (checkedBatchID !== undefined && isBatchChecked(checkedBatchID)) {
+            notifyAlreadyChecked(checkedBatchID);
+            await viewBatches(currentTransferID);
+            return;
+        }
+
+        await apiFetch(API.quality, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        delete batchCacheByTransfer[Number(currentTransferID)];
+        await Promise.all([loadQualityRecords(), loadTransfers()]);
+        await preloadRecentBatches();
+        renderMapPins();
+
+        showToast(
+            `✓ Already submitted Quality Check for Batch #${checkedBatchID} (Passed: ${payload.QuantityPassed}, Rejected: ${payload.QuantityRejected}).`
+        );
+
+        await viewBatches(currentTransferID);
+    } catch (error) {
+        showToast(error.message || 'Unable to save Quality Check.', true);
+        saveBtn.disabled = false;
+    }
+});
+
 form.addEventListener('submit', async event => {
     event.preventDefault();
 
     if (!selectedBatch || !selectedTransfer) return;
 
+    await loadQualityRecords();
     if (isBatchChecked(selectedBatch.batchid)) {
         notifyAlreadyChecked(selectedBatch.batchid);
+        await viewBatches(selectedTransfer.transfer_id);
         return;
     }
 
@@ -1054,7 +1317,7 @@ form.addEventListener('submit', async event => {
         return;
     }
 
-    const payload = {
+    pendingPayload = {
         BatchID: Number(selectedBatch.batchid),
         TransferID: Number(selectedTransfer.transfer_id),
         ItemName: selectedBatch.itemname,
@@ -1065,31 +1328,17 @@ form.addEventListener('submit', async event => {
         InspectionNotes: document.getElementById('notes').value.trim()
     };
 
-    const saveBtn = document.getElementById('saveBtn');
-    saveBtn.disabled = true;
+    const unit = selectedBatch.unit || '';
+    document.getElementById('confirmSummary').innerHTML = `
+        <strong>Transfer:</strong> #${escapeHTML(selectedTransfer.transfer_id)} &nbsp;|&nbsp;
+        <strong>Batch:</strong> Batch ${escapeHTML(selectedBatch.batchid)}<br>
+        <strong>Item:</strong> ${escapeHTML(selectedBatch.itemname)} (${escapeHTML(categoryFromItemType(selectedBatch.itemtype))})<br>
+        <strong>Received:</strong> ${escapeHTML(received)} ${escapeHTML(unit)}<br>
+        <strong>Passed:</strong> ${escapeHTML(passed)} ${escapeHTML(unit)} &nbsp;|&nbsp;
+        <strong>Rejected:</strong> ${escapeHTML(rejected)} ${escapeHTML(unit)}
+    `;
 
-    try {
-        await apiFetch(API.quality, {
-            method: 'POST',
-            body: JSON.stringify(payload)
-        });
-
-        const checkedBatchID = selectedBatch.batchid;
-        const currentTransferID = selectedTransfer.transfer_id;
-
-        await Promise.all([loadQualityRecords(), loadTransfers()]);
-        renderMapPins();
-
-        showToast(
-            `✓ Already submitted Quality Check for Batch #${checkedBatchID} (Passed: ${passed}, Rejected: ${rejected}).`
-        );
-
-        await viewBatches(currentTransferID);
-
-    } catch (error) {
-        showToast(error.message || 'Unable to save Quality Check.', true);
-        saveBtn.disabled = false;
-    }
+    document.getElementById('confirmModal').classList.remove('hidden');
 });
 
 
@@ -1145,6 +1394,7 @@ async function initializePage() {
     initMap();
     await loadCurrentStaff();
     await Promise.all([loadQualityRecords(), loadTransfers()]);
+    await preloadRecentBatches();
     renderMapPins();
 }
 
