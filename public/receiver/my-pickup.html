@@ -353,7 +353,7 @@ if (r.pickup_status === 'SCHEDULED') {
 
     whatsapp.innerHTML = `
         <i class="fa-brands fa-whatsapp"></i>
-        Share QR via WhatsApp
+        Share Pickup QR
     `;
 
     whatsapp.addEventListener(
@@ -376,7 +376,13 @@ if (r.pickup_status === 'SCHEDULED') {
         () => cancelPickup(r.pickup_id)
     );
 
-    info.append(whatsapp, cancel);
+    const shareDescription = node(
+    'p',
+    'Share your pickup QR through WhatsApp or other supported applications.',
+    'share-description'
+);
+
+info.append(whatsapp, shareDescription, cancel);
 
 }
 
