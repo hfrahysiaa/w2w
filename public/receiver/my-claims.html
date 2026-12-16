@@ -435,9 +435,7 @@
                 My Pickup
             </a>
 
-            <a href="/login.html">
-                Login Page
-            </a>
+<a href="/receiver/profile.html">My Profile</a>
 
         </nav>
 
@@ -777,6 +775,15 @@
             const isCoffee =
                 claim.WasteType === 'Coffee_Waste';
 
+                const deadline = new Date(claim.ClaimDeadline);
+
+const canSchedulePickup =
+    claim.ClaimStatus === 'Reserved' &&
+    !!claim.ClaimDeadline &&
+    Number.isFinite(deadline.getTime()) &&
+    deadline.getTime() > Date.now();
+
+
             const card = node(
                 'article',
                 undefined,
@@ -1003,25 +1010,52 @@
                 );
 
 
-                // Schedule pickup button
+// Schedule pickup button
 
-            
+const pickupButton = node(
+    'button',
+    canSchedulePickup
+        ? 'Schedule Pickup'
+        : 'Pickup Unavailable'
+);
 
-                const pickupButton = node('button', 'Schedule Pickup');
+pickupButton.disabled = !canSchedulePickup;
 
-                pickupButton.addEventListener('click', () => {
-                    window.location.href =
-                        `/receiver/book-pickup.html?claim=${claim.ClaimID}`;
-                });
+pickupButton.addEventListener('click', () => {
+
+    if (!canSchedulePickup ||
+        deadline.getTime() <= Date.now()) {
+        alert('This claim is no longer eligible for pickup.');
+        renderClaims();
+        return;
+    }
+
+    window.location.href =
+        `/receiver/book-pickup.html?claim=${claim.ClaimID}`;
+});
 
 
-                // QR code button
+// QR code button
 
-                const qrButton = node('button', 'View QR Code', 'qr-button');
+const qrButton = node(
+    'button',
+    'View QR Code',
+    'qr-button'
+);
 
-                qrButton.addEventListener('click', () => {
-                    window.location.href = '/receiver/my-pickup.html';
-                });
+qrButton.disabled = !canSchedulePickup;
+
+qrButton.addEventListener('click', () => {
+
+    if (!canSchedulePickup ||
+        deadline.getTime() <= Date.now()) {
+        alert('This claim has exceeded its pickup deadline.');
+        renderClaims();
+        return;
+    }
+
+    window.location.href = '/receiver/my-pickup.html';
+});
 
 
                 // Cancel claim button

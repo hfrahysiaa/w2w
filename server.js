@@ -20,6 +20,9 @@ const pickupRoutes = require('./pages/api/pickup/pickup');
 const receiverDashboardRoutes = require('./pages/api/receiver/Receiver_Dashboard');
 const receiverFoodRoutes = require('./pages/api/receiver/Receiver_Food');
 const claimsRoutes = require('./pages/api/receiver/claims');
+const { checkExpiredClaims } = claimsRoutes;
+// Receiver Profile
+const profileRoutes = require('./pages/api/receiver/profile');
 
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
@@ -65,6 +68,7 @@ app.use('/api/pickup', pickupRoutes);
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food',receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
+app.use('/api/receiver/profile',profileRoutes);
 app.use('/api/hub/coffee-listing', coffeeListingRoutes);
 app.use('/api/branch/transfer', branchTransferRoutes);
 
@@ -183,10 +187,24 @@ app.get('/api/test-permission', async (req, res) => {
 });
 
 // Start Server
-app.listen(PORT, (err) => {
-    if (err) {
-        console.error('Listen error:', err);
-        process.exit(1);
-    }
-    console.log(`Waste2Worth server running at http://localhost:${PORT}`);
+app.listen(PORT, () => {
+
+    console.log(
+        `Waste2Worth server running at http://localhost:${PORT}`
+    );
+
+    // Check expired claims when server starts
+    checkExpiredClaims();
+
+    // Check expired claims every 1 minute
+    setInterval(() => {
+
+        checkExpiredClaims();
+
+    }, 60 * 1000);
+
+    console.log(
+        'Automatic claim expiry checker started.'
+    );
+
 });

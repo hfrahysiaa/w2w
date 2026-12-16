@@ -1,0 +1,143 @@
+/* ==============================
+   SHARED RECEIVER SIDEBAR
+============================== */
+
+.receiver-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 225px;
+    background: #164638;
+    color: white;
+    padding: 28px 20px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-sizing: border-box;
+}
+
+.receiver-sidebar h2 {
+    font-size: 21px;
+    margin: 0;
+    color: white;
+}
+
+.receiver-sidebar .sidebar-subtitle {
+    font-size: 14px;
+    color: #c0d8cb;
+    margin: 4px 0 24px;
+}
+
+/* PROFILE SECTION */
+
+.receiver-sidebar .sidebar-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 0 24px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ffffff20;
+}
+
+.receiver-sidebar .sidebar-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: white;
+    border: 3px solid #ffffff40;
+    margin-bottom: 12px;
+}
+
+.receiver-sidebar .sidebar-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.receiver-sidebar .sidebar-category {
+    font-size: 13px;
+    color: #c0d8cb;
+    margin: 4px 0 0;
+}
+
+/* NAVIGATION */
+
+.receiver-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.receiver-sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #e0eee5;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin: 0;
+    transition: background 0.2s;
+}
+
+.receiver-sidebar nav a i {
+    width: 18px;
+    text-align: center;
+}
+
+.receiver-sidebar nav a.active,
+.receiver-sidebar nav a:hover {
+    background: #ffffff20;
+    color: white;
+}
+
+/* MOBILE MENU BUTTON */
+
+.receiver-menu-toggle {
+    display: none;
+    background: #164638;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    margin-bottom: 16px;
+}
+
+.receiver-overlay {
+    display: none;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 700px) {
+
+    .receiver-sidebar {
+        position: fixed;
+        width: 225px;
+        height: 100dvh;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+    }
+
+    .receiver-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .receiver-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .receiver-overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #0006;
+        z-index: 999;
+    }
+
+}

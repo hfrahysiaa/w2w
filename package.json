@@ -23,7 +23,8 @@
     "node-cron": "^4.6.0",
     "oracledb": "^26.0.0",
     "pg": "^8.23.1",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6"
   },
   "allowScripts": {
     "bcrypt@6.0.0": true,

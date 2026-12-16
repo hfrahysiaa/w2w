@@ -7,9 +7,7 @@ const maria = require('../../../mariaDB');
 const coffee = require('../../../coffeeDB');
 const { sql, poolPromise } = require('../../../db');
 
-const {
-    syncFoodListingToMariaDB
-} = require('../hub/Food_Listing');
+const {syncFoodListingToMariaDB} = require('../hub/Food_Listing');
 
 const pickupModule = require('../pickup/pickup');
 
@@ -69,6 +67,112 @@ router.use((req, res, next) => {
 
 });
 
+// ======================================
+// FIND EXPIRED RESERVED CLAIMS
+// ======================================
+
+async function findExpiredClaims() {
+
+    const [claims] = await maria.query(`
+        SELECT *
+        FROM Claim
+        WHERE ClaimStatus = 'Reserved'
+        AND ClaimDeadline IS NOT NULL
+        AND ClaimDeadline <= NOW()
+    `);
+
+    return claims;
+}
+
+// ======================================
+// CHECK EXPIRED CLAIMS
+// ======================================
+
+let expiryCheckerRunning = false;
+
+async function checkExpiredClaims() {
+
+    if (expiryCheckerRunning) return;
+
+    expiryCheckerRunning = true;
+
+    try {
+
+        const [claims] = await maria.query(`
+
+            SELECT
+                ClaimID,
+                ReceiverID,
+                WasteType,
+                ClaimDeadline
+
+            FROM Claim
+WHERE ClaimStatus = 'Reserved'
+
+AND CancellationProcessing = 0
+
+AND ClaimDeadline IS NOT NULL
+
+AND ClaimDeadline <= NOW()
+
+        `);
+
+        for (const claim of claims) {
+
+            try {
+
+                const pickupStatuses =
+                    await pickupModule
+                        .getPickupStatusForClaim(
+                            claim.ClaimID
+                        );
+
+                if (pickupStatuses.some(status =>
+                    ['SCHEDULED', 'COMPLETED', 'MISSED']
+                        .includes(status)
+                )) {
+
+                    console.log(
+                        'Pickup review required:',
+                        claim.ClaimID,
+                        pickupStatuses
+                    );
+
+                    continue;
+
+                }
+
+                console.log(
+                    'Eligible for automatic cancellation:',
+                    claim.ClaimID
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Claim pickup verification failed:',
+                    claim.ClaimID,
+                    error.message
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            'Claim expiry checker error:',
+            error.message
+        );
+
+    } finally {
+
+        expiryCheckerRunning = false;
+
+    }
+
+}
 
 // ======================================
 // GET ALL RECEIVER CLAIMS
@@ -79,6 +183,7 @@ router.get('/', async (req, res) => {
     try {
 
         const receiverID = req.session.user.receiverID;
+        const showHistory = req.query.history === 'true';
 
         const [receivers] = await maria.query(`
             SELECT ReceiverName, AccountStatus
@@ -103,6 +208,9 @@ router.get('/', async (req, res) => {
                 c.ClaimTimestamp,
                 c.ClaimPurpose,
                 c.FoodExpiryStatusAtClaim,
+                c.ClaimDeadline,
+c.StatusUpdatedAt,
+c.CancellationReason,
 
                 f.FoodName,
                 f.ExpiryDateTime,
@@ -113,9 +221,20 @@ router.get('/', async (req, res) => {
             LEFT JOIN Surplus_Food_Listing f
                 ON c.FoodID = f.FoodID
 
-            WHERE c.ReceiverID = ?
+WHERE c.ReceiverID = ?
 
-            ORDER BY c.ClaimID DESC
+${showHistory ? '' : `
+    AND (
+        c.ClaimStatus = 'Reserved'
+
+        OR COALESCE(
+            c.StatusUpdatedAt,
+            c.ClaimTimestamp
+        ) >= NOW() - INTERVAL 7 DAY
+    )
+`}
+
+ORDER BY c.ClaimID DESC
         `, [receiverID]);
 
         // Get coffee waste listing IDs
@@ -544,47 +663,87 @@ async function createSurplusFoodClaim(req, res) {
             updateResult.recordset[0].Quantity
         );
 
-        // 11. Insert claim into MariaDB
+// 11. Insert claim into MariaDB
 
-        const expiryStatus = isExpired
-            ? 'Expired'
-            : 'Non_Expired';
+const expiryStatus = isExpired
+    ? 'Expired'
+    : 'Non_Expired';
 
-        const [claimResult] = await mariaConn.query(`
-            INSERT INTO Claim (
+let claimDeadline;
 
-                ReceiverID,
-                ListingID,
-                FoodID,
-                WasteType,
-                ClaimedQuantity,
-                ClaimStatus,
-                ClaimTimestamp,
-                ClaimPurpose,
-                FoodExpiryStatusAtClaim
+if (!isExpired) {
 
-            )
+    claimDeadline = new Date(
+        Math.min(
+            new Date(item.ExpiryDateTime).getTime(),
+            new Date(item.LastPickupTime).getTime()
+        )
+    );
 
-            VALUES (
-                ?,
-                NULL,
-                ?,
-                'Surplus_Food',
-                ?,
-                'Reserved',
-                NOW(),
-                ?,
-                ?
-            )
-        `, [
-            receiverID,
-            foodID,
-            quantity,
-            purpose,
-            expiryStatus
-        ]);
+} else {
 
-        claimID = claimResult.insertId;
+    // Maximum reservation period for eligible recovery food
+    claimDeadline = new Date(
+        Date.now() + 24 * 60 * 60 * 1000
+    );
+
+}
+
+if (
+    !Number.isFinite(claimDeadline.getTime()) ||
+    claimDeadline.getTime() <= Date.now()
+) {
+
+    fail('The collection deadline has passed.', 409);
+
+}
+
+console.log('SURPLUS FOOD DEADLINE TEST:', {
+    foodID,
+    isExpired,
+    claimDeadline
+});
+
+const [claimResult] = await mariaConn.query(`
+    INSERT INTO Claim (
+
+        ReceiverID,
+        ListingID,
+        FoodID,
+        WasteType,
+        ClaimedQuantity,
+        ClaimStatus,
+        ClaimTimestamp,
+        ClaimPurpose,
+FoodExpiryStatusAtClaim,
+ClaimDeadline,
+StatusUpdatedAt
+
+    )
+
+    VALUES (
+        ?,
+        NULL,
+        ?,
+        'Surplus_Food',
+        ?,
+        'Reserved',
+        NOW(),
+        ?,
+        ?,
+        ?,
+        NOW()
+    )
+`, [
+    receiverID,
+    foodID,
+    quantity,
+    purpose,
+    expiryStatus,
+    claimDeadline
+]);
+
+claimID = claimResult.insertId;
 
         // 12. Commit database transactions
 
@@ -745,24 +904,15 @@ async function createCoffeeWasteClaim(req, res) {
 
     try {
 
-        // 1. Connect to databases
+// 1. Connect to databases
 
-        mariaConn = await maria.getConnection();
-console.log('CANCEL COFFEE: Connecting to PostgreSQL...');
+mariaConn = await maria.getConnection();
 
 coffeeConn = await coffee.connect();
 
-console.log('CANCEL COFFEE: PostgreSQL connected.');
+await mariaConn.beginTransaction();
 
-await coffeeConn.query('BEGIN');
-
-coffeeStarted = true;
-
-console.log('CANCEL COFFEE: Transaction started.');
-
-console.log('CANCEL COFFEE: Listing ID:', listingID);
-
-console.log('CANCEL COFFEE: Restoring stock...');
+mariaStarted = true;
 
         // 2. Check receiver account
 
@@ -906,43 +1056,75 @@ console.log('CANCEL COFFEE: Restoring stock...');
 
         // 9. Insert claim into MariaDB
 
-        const expiryStatus = isExpired
-            ? 'Expired'
-            : 'Non_Expired';
+ const expiryStatus = isExpired
+    ? 'Expired'
+    : 'Non_Expired';
 
-        const [claimResult] = await mariaConn.query(`
-            INSERT INTO Claim (
+const maximumDeadline =
+    Date.now() + 24 * 60 * 60 * 1000;
 
-                ReceiverID,
-                ListingID,
-                FoodID,
-                WasteType,
-                ClaimedQuantity,
-                ClaimStatus,
-                ClaimTimestamp,
-                ClaimPurpose,
-                FoodExpiryStatusAtClaim
+const claimDeadline = new Date(
+    isExpired
+        ? maximumDeadline
+        : Math.min(
+            maximumDeadline,
+            new Date(item.expirydatetime).getTime()
+        )
+);
 
-            )
+if (
+    !Number.isFinite(claimDeadline.getTime()) ||
+    claimDeadline.getTime() <= Date.now()
+) {
+    fail('The collection deadline has passed.', 409);
+}
 
-            VALUES (
-                ?,
-                ?,
-                NULL,
-                'Coffee_Waste',
-                ?,
-                'Reserved',
-                NOW(),
-                ?,
-                ?
-            )
-        `, [
-            receiverID,
-            listingID,
-            quantity,
-            purpose,
-            expiryStatus
-        ]);
+console.log('COFFEE WASTE DEADLINE TEST:', {
+    listingID,
+    isExpired,
+    claimDeadline
+});
+
+const [claimResult] = await mariaConn.query(`
+
+    INSERT INTO Claim (
+
+        ReceiverID,
+        ListingID,
+        FoodID,
+        WasteType,
+        ClaimedQuantity,
+        ClaimStatus,
+        ClaimTimestamp,
+        ClaimPurpose,
+        FoodExpiryStatusAtClaim,
+        ClaimDeadline,
+        StatusUpdatedAt
+
+    )
+
+    VALUES (
+        ?,
+        ?,
+        NULL,
+        'Coffee_Waste',
+        ?,
+        'Reserved',
+        NOW(),
+        ?,
+        ?,
+        ?,
+        NOW()
+    )
+
+`, [
+    receiverID,
+    listingID,
+    quantity,
+    purpose,
+    expiryStatus,
+    claimDeadline
+]);
 
         claimID = claimResult.insertId;
 
@@ -1026,10 +1208,14 @@ console.log('CANCEL COFFEE: Restoring stock...');
 // PATCH: CANCEL CLAIM
 // ======================================
 
-router.patch('/:claimID/cancel', async (req, res) => {
+
+async function cancelClaim(
+    req,
+    res,
+    automatic = false
+) {
 
     const receiverID = req.session.user.receiverID;
-
     const claimID = Number(req.params.claimID);
 
     if (
@@ -1050,11 +1236,36 @@ router.patch('/:claimID/cancel', async (req, res) => {
     let coffeeStarted = false;
     let sqlStarted = false;
     let commitAttempted = false;
+    let cancellationLocked = false;
 
     let stockRestored = false;
     let foodID = null;
 
     try {
+        // Prevent duplicate cancellation operations
+const [lockResult] = await maria.query(`
+
+    UPDATE Claim
+
+    SET CancellationProcessing = 1
+
+    WHERE ClaimID = ?
+    AND ReceiverID = ?
+    AND ClaimStatus = 'Reserved'
+    AND CancellationProcessing = 0
+
+`, [claimID, receiverID]);
+
+if (lockResult.affectedRows !== 1) {
+
+    fail(
+        'Claim is unavailable or cancellation is already being processed.',
+        409
+    );
+
+}
+
+cancellationLocked = true;
 
         // 1. Connect to MariaDB
 
@@ -1088,8 +1299,11 @@ router.patch('/:claimID/cancel', async (req, res) => {
                 FoodID,
                 ListingID,
                 WasteType,
-                ClaimedQuantity,
-                ClaimStatus
+ClaimedQuantity,
+ClaimStatus,
+ClaimDeadline,
+(ClaimDeadline IS NOT NULL
+ AND ClaimDeadline <= NOW()) AS DeadlinePassed
 
             FROM Claim
 
@@ -1117,6 +1331,38 @@ router.patch('/:claimID/cancel', async (req, res) => {
                 409
             );
         }
+
+        // Verify automatic cancellation eligibility
+if (automatic && !Number(claim.DeadlinePassed)) {
+
+    fail('Claim deadline has not passed.', 409);
+
+}
+
+// Protect completed and missed pickups
+const pickupStatuses = (
+    await pickupModule.getPickupStatusForClaim(claimID)
+).map(status => String(status).trim().toUpperCase());
+
+if (
+    pickupStatuses.some(status =>
+        ['COMPLETED', 'MISSED'].includes(status)
+    )
+) {
+
+    fail('Pickup has already been finalised.', 409);
+
+}
+
+// Only automatically cancel unbooked claims
+if (
+    automatic &&
+    pickupStatuses.some(status => status !== 'CANCELLED')
+) {
+
+    fail('Pickup requires further review.', 409);
+
+}
 
         const quantity = Number(claim.ClaimedQuantity);
 
@@ -1260,20 +1506,26 @@ router.patch('/:claimID/cancel', async (req, res) => {
         // 7. UPDATE CLAIM STATUS IN MARIADB
         // ======================================
 
-        const [updatedClaim] = await mariaConn.query(`
-            UPDATE Claim
+ const [updatedClaim] = await mariaConn.query(`
+    UPDATE Claim
 
-            SET ClaimStatus = 'Cancelled'
+SET ClaimStatus = 'Cancelled',
+    CancellationProcessing = 0,
+    StatusUpdatedAt = NOW(),
+    CancellationReason = ?
 
-            WHERE ClaimID = ?
+    WHERE ClaimID = ?
 
-            AND ReceiverID = ?
+    AND ReceiverID = ?
 
-            AND ClaimStatus = 'Reserved'
-        `, [
-            claimID,
-            receiverID
-        ]);
+    AND ClaimStatus = 'Reserved'
+`, [
+automatic
+    ? 'Automatically cancelled: claim deadline exceeded.'
+    : 'Cancelled by receiver',
+    claimID,
+    receiverID
+]);
 
         if (updatedClaim.affectedRows !== 1) {
             fail('Claim status has changed.', 409);
@@ -1403,6 +1655,34 @@ router.patch('/:claimID/cancel', async (req, res) => {
 
         console.error('Cancel claim error:', error);
 
+        // Release lock only if no commit was attempted
+if (cancellationLocked && !commitAttempted) {
+
+    try {
+
+        await maria.query(`
+
+            UPDATE Claim
+
+            SET CancellationProcessing = 0
+
+            WHERE ClaimID = ?
+            AND ReceiverID = ?
+            AND ClaimStatus = 'Reserved'
+
+        `, [claimID, receiverID]);
+
+    } catch (unlockError) {
+
+        console.error(
+            'Cancellation unlock failed:',
+            unlockError.message
+        );
+
+    }
+
+}
+
         if (commitAttempted) {
 
             console.error(
@@ -1440,11 +1720,37 @@ router.patch('/:claimID/cancel', async (req, res) => {
 
     }
 
-});
+}
 
+
+
+// ======================================
+// MANUAL CANCELLATION ROUTE
+// ======================================
+
+router.patch('/:claimID/cancel', async (req, res) => {
+
+    if (
+        !req.session?.user ||
+        req.session.user.role !== 'receiver'
+    ) {
+
+        return res.status(401).json({
+            success: false,
+            message: 'Please login as a receiver.'
+        });
+
+    }
+
+    return cancelClaim(req, res, false);
+
+});
 
 // ======================================
 // EXPORT ROUTER
 // ======================================
 
 module.exports = router;
+
+module.exports.checkExpiredClaims =
+    checkExpiredClaims;

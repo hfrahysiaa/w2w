@@ -542,6 +542,191 @@ router.post('/register', async (req, res) => {
 });
 
 // ======================================
+// RECEIVER CHANGE PASSWORD
+// ======================================
+
+router.patch('/change-password', async (req, res) => {
+
+    try {
+
+        const user = req.session?.user;
+
+        // Check receiver authentication
+
+        if (!user || user.role !== 'receiver' || !user.receiverID) {
+
+            return res.status(401).json({
+                success: false,
+                message: 'Please login as a receiver.'
+            });
+
+        }
+
+        const {
+            currentPassword,
+            newPassword,
+            confirmPassword
+        } = req.body || {};
+
+        // Validate required fields
+
+        if (
+            typeof currentPassword !== 'string' ||
+            typeof newPassword !== 'string' ||
+            typeof confirmPassword !== 'string' ||
+            !currentPassword ||
+            !newPassword ||
+            !confirmPassword
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Please fill in all password fields.'
+            });
+
+        }
+
+        // Validate password length
+
+        if (
+            newPassword.length < 8 ||
+            Buffer.byteLength(newPassword, 'utf8') > 72
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters and no more than 72 bytes.'
+            });
+
+        }
+
+        // Confirm new password
+
+        if (newPassword !== confirmPassword) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'New passwords do not match.'
+            });
+
+        }
+
+        // Find logged-in receiver
+
+        const [receivers] = await mariaPool.query(`
+
+            SELECT Password, AccountStatus
+
+            FROM Receiver
+
+            WHERE ReceiverID = ?
+
+        `, [user.receiverID]);
+
+        if (receivers.length !== 1) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Receiver account not found.'
+            });
+
+        }
+
+        const receiver = receivers[0];
+
+        if (
+            String(receiver.AccountStatus)
+                .trim()
+                .toLowerCase() !== 'active'
+        ) {
+
+            return res.status(403).json({
+                success: false,
+                message: 'Your account is inactive.'
+            });
+
+        }
+
+        // Verify current password
+
+        const passwordMatch = await bcrypt.compare(
+            currentPassword,
+            receiver.Password
+        );
+
+        if (!passwordMatch) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Current password is incorrect.'
+            });
+
+        }
+
+        // Prevent reuse of current password
+
+        if (await bcrypt.compare(newPassword, receiver.Password)) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'New password must be different from your current password.'
+            });
+
+        }
+
+        // Hash new password
+
+        const hashedPassword = await bcrypt.hash(
+            newPassword,
+            10
+        );
+
+        // Update MariaDB
+
+        const [result] = await mariaPool.query(`
+
+            UPDATE Receiver
+
+            SET Password = ?
+
+            WHERE ReceiverID = ?
+            AND BINARY Password = BINARY ?
+            AND LOWER(TRIM(AccountStatus)) = 'active'
+
+        `, [
+            hashedPassword,
+            user.receiverID,
+            receiver.Password
+        ]);
+
+        if (result.affectedRows !== 1) {
+
+            return res.status(409).json({
+                success: false,
+                message: 'Account has changed. Please try again.'
+            });
+
+        }
+
+        return res.json({
+            success: true,
+            message: 'Password changed successfully.'
+        });
+
+    } catch (error) {
+
+        console.error('Change password error:', error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to change password.'
+        });
+
+    }
+
+});
+
+// ======================================
 // LOGOUT
 // ======================================
 

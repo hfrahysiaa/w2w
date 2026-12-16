@@ -44,6 +44,31 @@
         .cancel-button { background: white; color: #b83232; border: 1px solid #b83232; margin-top: 10px; }
         .cancel-button:hover:not(:disabled) { background: #fbe4e4; }
 
+        /* WHATSAPP SHARE BUTTON */
+
+.whatsapp-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 14px;
+    background: #218c54;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+}
+
+.whatsapp-button:hover:not(:disabled) {
+    background: #197340;
+}
+
+.pickup-info .cancel-button {
+    width: 100%;
+}
+
         .message { padding: 14px; border-radius: 8px; margin-bottom: 16px; }
         .message.error { background: #fbe4e4; color: #a12626; }
         .message.success { background: #e1f2e5; color: #20613b; }
@@ -56,7 +81,11 @@
             aside nav { display: flex; flex-wrap: wrap; }
             main { margin: 0; padding: 18px; }
         }
-    </style>
+</style>
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 </head>
 <body>
     <aside>
@@ -67,7 +96,7 @@
             <a href="/receiver/my-claims.html">My Claims</a>
             <a href="/receiver/book-pickup.html">Book Pickup</a>
             <a class="active" href="/receiver/my-pickup.html">My Pickup</a>
-            <a href="/login.html">Login Page</a>
+ <a href="/receiver/profile.html">My Profile</a>
         </nav>
     </aside>
 
@@ -134,6 +163,134 @@
             return json;
         }
 
+        // ======================================
+// SHARE PICKUP QR VIA WHATSAPP
+// ======================================
+
+async function sharePickupQR(pickup) {
+
+    if (pickup.pickup_status !== 'SCHEDULED') {
+
+        showMessage(
+            'Only scheduled pickups can be shared.',
+            'error'
+        );
+
+        return;
+
+    }
+
+    const message = [
+        '🌱 Waste2Worth Pickup Confirmation',
+        '',
+        `Item: ${pickup.item_name}`,
+        `Quantity: ${pickup.claimed_quantity} ${pickup.unit || ''}`,
+        `Pickup time: ${formatWhen(pickup.scheduled_pickup_time)}`,
+        `Location: ${pickup.branch_name || 'Not available'}`,
+        `Pickup code: ${pickup.verification_code}`,
+        '',
+        'Please show the QR code to hub staff during collection.',
+        '',
+        'Thank you for reducing waste with Waste2Worth!'
+    ].join('\n');
+
+    try {
+
+        // Retrieve QR image
+
+        const response = await fetch(pickup.qr_image);
+
+        if (!response.ok) {
+
+            throw new Error('Unable to retrieve QR image.');
+
+        }
+
+        const blob = await response.blob();
+
+        const extension =
+            blob.type === 'image/jpeg' ? 'jpg' : 'png';
+
+        const qrFile = new File(
+            [blob],
+            `Waste2Worth-Pickup-${pickup.pickup_id}.${extension}`,
+            {
+                type: blob.type || 'image/png'
+            }
+        );
+
+        // Share QR image on supported mobile devices
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [qrFile] })
+        ) {
+
+            await navigator.share({
+
+                title: 'Waste2Worth Pickup QR',
+                text: message,
+                files: [qrFile]
+
+            });
+
+            return;
+
+        }
+
+        // Desktop fallback: download QR image
+
+        const imageURL = URL.createObjectURL(blob);
+
+        const download = document.createElement('a');
+
+        download.href = imageURL;
+        download.download = qrFile.name;
+
+        document.body.appendChild(download);
+
+        download.click();
+        download.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(imageURL);
+        }, 1000);
+
+        showMessage(
+            'QR image downloaded. Attach it manually in WhatsApp.',
+            'success'
+        );
+
+        // Open WhatsApp with pickup details
+
+        const whatsappURL =
+            'https://wa.me/?text=' +
+            encodeURIComponent(message);
+
+        window.open(
+            whatsappURL,
+            '_blank',
+            'noopener,noreferrer'
+        );
+
+    } catch (error) {
+
+        if (error.name === 'AbortError') {
+
+            return;
+
+        }
+
+        showMessage(
+            'Unable to share QR: ' + error.message,
+            'error'
+        );
+
+    }
+
+}
+
         async function cancelPickup(id) {
             if (!confirm('Cancel this pickup? Your claim stays reserved and you can book a new time.')) return;
             try {
@@ -182,11 +339,46 @@
                         node('span', r.pickup_status, 'badge ' + String(r.pickup_status).toLowerCase())
                     );
 
-                    if (r.pickup_status === 'SCHEDULED') {
-                        const cancel = node('button', 'Cancel pickup', 'cancel-button');
-                        cancel.addEventListener('click', () => cancelPickup(r.pickup_id));
-                        info.append(node('br'), cancel);
-                    }
+if (r.pickup_status === 'SCHEDULED') {
+
+    // WhatsApp share button
+
+    const whatsapp = node(
+        'button',
+        undefined,
+        'whatsapp-button'
+    );
+
+    whatsapp.type = 'button';
+
+    whatsapp.innerHTML = `
+        <i class="fa-brands fa-whatsapp"></i>
+        Share QR via WhatsApp
+    `;
+
+    whatsapp.addEventListener(
+        'click',
+        () => sharePickupQR(r)
+    );
+
+    // Existing cancel pickup button
+
+    const cancel = node(
+        'button',
+        'Cancel pickup',
+        'cancel-button'
+    );
+
+    cancel.type = 'button';
+
+    cancel.addEventListener(
+        'click',
+        () => cancelPickup(r.pickup_id)
+    );
+
+    info.append(whatsapp, cancel);
+
+}
 
                     card.append(img, info);
                     list.append(card);

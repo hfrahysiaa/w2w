@@ -334,53 +334,47 @@
             }
         }
 
-    </style>
+</style>
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet"
+      href="/css/receiver-sidebar.css">
+
 </head>
 
 <body>
 
-    <!-- ==============================
-         SIDEBAR
-    ============================== -->
+<!-- SHARED RECEIVER SIDEBAR -->
 
-    <aside>
+<aside
+    id="receiverSidebar"
+    class="receiver-sidebar">
+</aside>
 
-        <h2>Waste2Worth</h2>
-        <p>Receiver Portal</p>
-
-        <nav>
-
-            <a class="active"
-               href="receiver-dashboard.html">
-                Dashboard
-            </a>
-
-            <a href="my-claims.html">
-                My Claims
-            </a>
-
-            <a href="/receiver/book-pickup.html">
-                Book Pickup
-            </a>
-            
-            <a href="/receiver/my-pickup.html">
-                My Pickup
-            </a>
-
-            <a href="/login.html">
-                Login Page
-            </a>
-
-        </nav>
-
-    </aside>
-
+<div
+    id="receiverOverlay"
+    class="receiver-overlay">
+</div>
 
     <!-- ==============================
          MAIN DASHBOARD
     ============================== -->
 
     <main>
+        <button
+    type="button"
+    id="receiverMenuToggle"
+    class="receiver-menu-toggle"
+    aria-controls="receiverSidebar"
+    aria-expanded="false">
+
+    <i class="fa-solid fa-bars"></i>
+    Menu
+
+</button>
+
 
         <h1 id="welcome">
             Welcome, Receiver!
@@ -1676,24 +1670,8 @@ $('claimForm').addEventListener(
                 dashboard = data;
 
 
-                // ==================================
-                // DISPLAY RECEIVER INFORMATION
-                // ==================================
-
-                $('welcome').textContent =
-
-                    `Welcome, ${
-                        data.receiver?.ReceiverName ||
-                        'Receiver'
-                    }!`;
-
-
-                $('category').textContent =
-
-                    `Receiver category: ${
-                        data.receiver?.ReceiverCategory ||
-                        'Not specified'
-                    }`;
+// Receiver information is now loaded
+// by receiver-sidebar.js
 
 
                 // ==================================
@@ -1799,9 +1777,11 @@ $('claimForm').addEventListener(
         // START DASHBOARD
         // ======================================
 
-        loadDashboard();
+          loadDashboard();
 
     </script>
+
+    <script src="/js/receiver-sidebar.js"></script>
 
 </body>
 </html>

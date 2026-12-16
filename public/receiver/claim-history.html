@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Claim History | Waste2Worth</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f1;
+            color: #174638;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .back-link {
+            color: #174638;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #748078;
+            margin-bottom: 25px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .stat-card p {
+            margin: 0;
+            color: #748078;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            margin-bottom: 0;
+            font-size: 28px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            padding: 13px;
+            border: 1px solid #ccd8cf;
+            border-radius: 9px;
+            background: white;
+            font-size: 14px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .claim-id {
+            font-size: 13px;
+            color: #748078;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 7px 10px;
+            border-radius: 6px;
+        }
+
+        .Completed {
+            background: #e2eee6;
+            color: #26825d;
+        }
+
+        .Cancelled, .No_Show {
+            background: #f9e3e3;
+            color: #b64040;
+        }
+
+        .Reserved {
+            background: #fff2d8;
+            color: #986a20;
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .item-icon {
+            width: 55px;
+            height: 55px;
+            background: #e2eee6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .coffee-icon {
+            background: #eee5d8;
+            color: #89633f;
+        }
+
+        .item-header h3 {
+            margin: 0 0 7px;
+        }
+
+        .item-header p {
+            margin: 0;
+            color: #748078;
+            font-size: 13px;
+        }
+
+        .details {
+            border-top: 1px solid #e5eae6;
+            padding-top: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .reason {
+            background: #fff5df;
+            padding: 12px;
+            border-radius: 8px;
+            color: #88631c;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px;
+            color: #748078;
+            background: white;
+            border-radius: 15px;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+
+            .container {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .history-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="profile.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to My Profile
+    </a>
+
+    <h1>Claim History</h1>
+
+    <p class="subtitle">
+        View your past claims and sustainability contributions.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Claims</p>
+            <h2 id="totalClaims">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed</p>
+            <h2 id="completedClaims">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Cancelled</p>
+            <h2 id="cancelledClaims">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Missed Pickup</p>
+            <h2 id="missedClaims">--</h2>
+        </div>
+
+    </div>
+
+    <div class="filters">
+
+        <input type="search"
+               id="searchInput"
+               aria-label="Search claims"
+               placeholder="Search item name or Claim ID...">
+
+        <select id="statusFilter"
+                aria-label="Filter claim status">
+
+            <option value="All">All Status</option>
+            <option value="Reserved">Reserved</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="No_Show">Missed Pickup</option>
+
+        </select>
+
+        <select id="wasteFilter"
+                aria-label="Filter waste type">
+
+            <option value="All">All Waste Types</option>
+            <option value="Surplus_Food">Surplus Food</option>
+            <option value="Coffee_Waste">Coffee Waste</option>
+
+        </select>
+
+    </div>
+
+    <div id="historyGrid" class="history-grid">
+
+        <div class="empty">Loading claim history...</div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const CLAIM_API = '/api/receiver/claims';
+
+    let allClaims = [];
+
+    function escapeHTML(value) {
+
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+    }
+
+    function formatStatus(status) {
+
+        return status === 'No_Show'
+            ? 'Missed Pickup'
+            : status;
+
+    }
+
+    function formatDate(value) {
+
+        if (!value) return '-';
+
+        const date = new Date(value);
+
+        if (!Number.isFinite(date.getTime())) {
+            return '-';
+        }
+
+        return date.toLocaleString('en-MY', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZone: 'Asia/Kuala_Lumpur'
+        });
+
+    }
+
+    function formatPurpose(value) {
+
+        return String(value || '-')
+            .replace(/_/g, ' ');
+
+    }
+
+    async function loadHistory() {
+
+        try {
+
+            const response = await fetch(
+                CLAIM_API + '?history=true',
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message ||
+                    'Unable to load claim history.'
+                );
+
+            }
+
+            allClaims = result.data || [];
+
+            updateStatistics();
+
+            renderHistory();
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById('historyGrid')
+                .innerHTML = `
+                    <div class="empty">
+                        ${escapeHTML(error.message)}
+                    </div>
+                `;
+
+        }
+
+    }
+
+    function updateStatistics() {
+
+        document.getElementById('totalClaims')
+            .textContent = allClaims.length;
+
+        document.getElementById('completedClaims')
+            .textContent = allClaims.filter(
+                c => c.ClaimStatus === 'Completed'
+            ).length;
+
+        document.getElementById('cancelledClaims')
+            .textContent = allClaims.filter(
+                c => c.ClaimStatus === 'Cancelled'
+            ).length;
+
+        document.getElementById('missedClaims')
+            .textContent = allClaims.filter(
+                c => c.ClaimStatus === 'No_Show'
+            ).length;
+
+    }
+
+    function renderHistory() {
+
+        const search = document
+            .getElementById('searchInput')
+            .value.toLowerCase().trim();
+
+        const status = document
+            .getElementById('statusFilter').value;
+
+        const wasteType = document
+            .getElementById('wasteFilter').value;
+
+        const filtered = allClaims.filter(claim => {
+
+            const matchesSearch = (
+                String(claim.ItemName || '') +
+                ' ' +
+                claim.ClaimID
+            ).toLowerCase().includes(search);
+
+            const matchesStatus =
+                status === 'All' ||
+                claim.ClaimStatus === status;
+
+            const matchesWaste =
+                wasteType === 'All' ||
+                claim.WasteType === wasteType;
+
+            return matchesSearch &&
+                   matchesStatus &&
+                   matchesWaste;
+
+        });
+
+        const grid = document.getElementById(
+            'historyGrid'
+        );
+
+        if (filtered.length === 0) {
+
+            grid.innerHTML = `
+                <div class="empty">
+
+                    <i class="fa-solid fa-clock-rotate-left"
+                       style="font-size:30px"></i>
+
+                    <p>No matching claim records found.</p>
+
+                </div>
+            `;
+
+            return;
+
+        }
+
+        grid.innerHTML = filtered.map(claim => {
+
+            const isCoffee =
+                claim.WasteType === 'Coffee_Waste';
+
+            const quantity = Number(
+                claim.ClaimedQuantity
+            );
+
+            const quantityText = isCoffee
+                ? quantity.toFixed(2) + ' kg'
+                : quantity + ' units';
+
+            const statusClass = [
+                'Reserved',
+                'Completed',
+                'Cancelled',
+                'No_Show'
+            ].includes(claim.ClaimStatus)
+                ? claim.ClaimStatus
+                : '';
+
+            return `
+
+                <div class="history-card">
+
+                    <div class="card-top">
+
+                        <span class="claim-id">
+                            Claim #${escapeHTML(claim.ClaimID)}
+                        </span>
+
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(formatStatus(claim.ClaimStatus))}
+                        </span>
+
+                    </div>
+
+                    <div class="item-header">
+
+                        <div class="item-icon
+                            ${isCoffee ? 'coffee-icon' : ''}">
+
+                            <i class="fa-solid
+                                ${isCoffee
+                                    ? 'fa-mug-hot'
+                                    : 'fa-bread-slice'}">
+                            </i>
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                ${escapeHTML(claim.ItemName)}
+                            </h3>
+
+                            <p>
+                                ${isCoffee
+                                    ? 'Coffee Waste'
+                                    : 'Surplus Food'}
+                                · ${escapeHTML(quantityText)}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="details">
+
+                        <p>
+                            Claim Purpose:
+                            ${escapeHTML(formatPurpose(claim.ClaimPurpose))}
+                        </p>
+
+                        <p>
+                            Claim Date:
+                            ${escapeHTML(formatDate(claim.ClaimTimestamp))}
+                        </p>
+
+                        <p>
+                            Last Updated:
+                            ${escapeHTML(formatDate(claim.StatusUpdatedAt))}
+                        </p>
+
+                        <p>
+                            Expiry Status at Claim:
+                            ${escapeHTML(formatPurpose(claim.FoodExpiryStatusAtClaim))}
+                        </p>
+
+                        ${claim.CancellationReason ? `
+
+                            <div class="reason">
+
+                                Reason:
+                                ${escapeHTML(claim.CancellationReason)}
+
+                            </div>
+
+                        ` : ''}
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join('');
+
+    }
+
+    document.getElementById('searchInput')
+        .addEventListener('input', renderHistory);
+
+    document.getElementById('statusFilter')
+        .addEventListener('change', renderHistory);
+
+    document.getElementById('wasteFilter')
+        .addEventListener('change', renderHistory);
+
+    loadHistory();
+
+</script>
+
+</body>
+
+</html>
