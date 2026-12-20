@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Management | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/admin/module5.css">
+
+    <style>
+        /* Food Management tabs */
+        .food-main { min-width: 0; }
+
+        .food-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 5px;
+            margin: 0 0 20px;
+            background: var(--m5-sage);
+            border: 1px solid var(--m5-border);
+            border-radius: 12px;
+        }
+
+        .food-tab {
+            flex: 1;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--m5-muted);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .food-tab.active {
+            color: var(--m5-green);
+            background: var(--m5-white);
+            box-shadow: var(--m5-shadow);
+        }
+
+        .food-tab-content { display: none; }
+        .food-tab-content.active { display: block; }
+
+        /* Food status */
+        .food-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-available { background: #e8f3e9; color: #39734e; }
+        .status-claimed { background: #e9f0fa; color: #42668e; }
+        .status-expired { background: #fbeaea; color: #a64d48; }
+        .status-discontinued { background: #f0eeee; color: #777; }
+
+        .food-message {
+            display: none;
+            padding: 11px 13px;
+            border-radius: 9px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+
+        .food-message.success {
+            display: block;
+            background: #edf5ee;
+            color: #426b50;
+        }
+
+        .food-message.error {
+            display: block;
+            background: #fbeaea;
+            color: #a64d48;
+        }
+
+        .food-empty {
+            text-align: center;
+            padding: 35px !important;
+            color: var(--m5-muted) !important;
+        }
+
+        .food-section-description {
+            color: var(--m5-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 18px;
+        }
+
+        .food-coming-soon {
+            text-align: center;
+            padding: 55px 20px;
+            background: #fbfcfa;
+            border: 1px solid var(--m5-border);
+            border-radius: 12px;
+        }
+
+        .food-placeholder-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .food-coming-soon h3 {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--m5-green);
+            margin: 0 0 8px;
+        }
+
+        .food-coming-soon p {
+            color: var(--m5-muted);
+            font-size: 13px;
+            max-width: 460px;
+            margin: auto;
+            line-height: 1.7;
+        }
+
+        .food-footnote {
+            margin: 14px 0 0;
+            font-size: 11px;
+            color: var(--m5-muted);
+        }
+
+        .food-item-name {
+            color: var(--m5-text);
+            font-weight: 700;
+        }
+
+        .food-item-id {
+            display: block;
+            color: var(--m5-muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* Action buttons */
+        .food-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .food-action-btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 6px 9px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .food-edit-btn {
+            background: #e8f2ed;
+            color: #23634e;
+        }
+
+        .food-view-btn {
+            background: #edf1f8;
+            color: #46627f;
+        }
+
+        /* Read-only food details modal */
+        .food-details-modal {
+            max-width: 560px;
+        }
+
+        .food-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .food-detail-card {
+            padding: 13px;
+            background: #f7f9f6;
+            border: 1px solid var(--m5-border);
+            border-radius: 9px;
+            min-width: 0;
+        }
+
+        .food-detail-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .food-detail-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--m5-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .food-detail-value {
+            color: var(--m5-text);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 520px) {
+            .food-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .food-detail-card.full-width {
+                grid-column: auto;
+            }
+        }
+
+        .food-discontinue-btn {
+            background: #fff3dc;
+            color: #946b20;
+        }
+
+        .food-delete-btn {
+            background: #fbeaea;
+            color: #a64d48;
+        }
+
+        .food-action-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        /* Edit modal */
+        .food-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(24, 42, 34, .48);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .food-modal-overlay.show {
+            display: flex;
+        }
+
+        .food-modal {
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid var(--m5-border);
+            border-radius: 14px;
+            box-shadow: 0 18px 50px rgba(0,0,0,.16);
+            padding: 25px;
+        }
+
+        .food-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .food-modal-header h2 {
+            font-family: Georgia, serif;
+            font-size: 23px;
+            font-weight: 400;
+            color: var(--m5-green);
+            margin: 0 0 5px;
+        }
+
+        .food-modal-header p {
+            color: var(--m5-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .food-modal-close {
+            border: 0;
+            background: transparent;
+            color: var(--m5-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .food-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .food-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .food-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .food-form-group label {
+            color: var(--m5-text);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .food-form-group input,
+        .food-form-group select,
+        .food-form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--m5-border);
+            border-radius: 8px;
+            padding: 10px 11px;
+            color: var(--m5-text);
+            background: #fff;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .food-form-group textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .food-form-note {
+            color: var(--m5-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .food-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 22px;
+            padding-top: 17px;
+            border-top: 1px solid var(--m5-border);
+        }
+
+        .food-modal-actions button {
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 16px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .food-cancel-btn {
+            background: #edf0ed;
+            color: #52635a;
+        }
+
+        .food-save-btn {
+            background: var(--m5-green);
+            color: #fff;
+        }
+
+        .food-save-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        @media (max-width: 650px) {
+            .food-tabs { flex-direction: column; }
+            .food-tab { width: 100%; }
+            .food-form-grid { grid-template-columns: 1fr; }
+            .food-form-group.full-width { grid-column: auto; }
+            .food-modal { padding: 18px; }
+        }
+        /* Food Directory summary cards */
+        .menu-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        /* Directory heading */
+        .food-panel-head {
+            gap: 15px;
+            align-items: center;
+        }
+
+        .food-panel-head .food-section-description {
+            margin: 5px 0 0;
+        }
+
+        /* Menu status */
+        .status-active {
+            background: #e8f3e9;
+            color: #39734e;
+        }
+
+        /* Reactivate button */
+        .food-reactivate-btn {
+            background: #e8f2ed;
+            color: #23634e;
+        }
+
+        @media (max-width: 650px) {
+            .menu-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .food-panel-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <a href="/admin/admin-profile.html" class="profile">
+            <b id="adminName">Admin</b>
+            <small>Admin</small>
+        </a>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/admin/admin-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/analytics-report.html">
+            📊 <span>Analytics Report</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/tracking-report.html">
+            📍 <span>Tracking Report</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/environmental-impact.html">
+            🌳 <span>Environmental Impact</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/food-management.html" aria-current="page">
+            📦 <span>Food Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/staff-management.html">
+            👥 <span>Staff Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="#" id="logoutBtn">
+            ↪ <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main food-main">
+
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Admin Workspace</small>
+            </div>
+
+            <span class="pill green">FOOD LISTING ADMINISTRATION</span>
+        </div>
+
+
+        <div class="page-heading">
+            <div>
+                <h1>Food Management</h1>
+                <p>Manage the approved food menu and monitor unclaimed and rejected food.</p>
+            </div>
+
+            <button class="btn" id="refreshFoodBtn" type="button">
+                ↻ Refresh Listings
+            </button>
+        </div>
+
+
+        <!-- TAB NAVIGATION -->
+        <div class="food-tabs">
+
+            <button class="food-tab active" data-tab="listings" type="button">
+                🍱 Food Directory
+            </button>
+
+            <button class="food-tab" data-tab="unclaimed" type="button">
+                🕒 Unclaimed Food
+            </button>
+
+            <button class="food-tab" data-tab="rejected" type="button">
+                ⚠️ Rejected Food
+            </button>
+
+        </div>
+
+
+        <!-- TAB 1: FOOD DIRECTORY -->
+        <section class="food-tab-content active" id="tab-listings">
+
+            <!-- MENU SUMMARY -->
+            <div class="stats food-stats menu-stats">
+
+                <div class="stat food-stat">
+                    <p>Total Menu Items</p>
+                    <h2 id="totalMenuItems">0</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Active Items</p>
+                    <h2 id="activeMenuItems">0</h2>
+                </div>
+
+            </div>
+
+            <!-- FOOD DIRECTORY -->
+            <div class="panel food-panel">
+
+                <div class="panel-head food-panel-head">
+                    <div>
+                        <h2>Food Directory</h2>
+                        <p class="food-section-description">
+                            Manage the approved food menu shared by all branches.
+                        </p>
+                    </div>
+
+                    <button class="btn" id="addFoodBtn" type="button">
+                        + Add New Food
+                    </button>
+                </div>
+
+                <!-- SEARCH AND FILTER -->
+                <div class="filters food-filters">
+
+                    <input
+                        type="search"
+                        id="foodSearch"
+                        placeholder="Search food name..."
+                    >
+
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="Surplus Food">Surplus Food</option>
+                        <option value="Coffee Waste">Coffee Waste</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Discontinued">Discontinued</option>
+                    </select>
+
+                </div>
+
+                <div id="foodMessage" class="food-message" role="status"></div>
+
+                <!-- FOOD MENU TABLE -->
+                <div class="table-wrap food-table-wrap">
+
+                    <table class="table food-table">
+
+                        <thead>
+                            <tr>
+                                <th>FOOD NAME</th>
+                                <th>CATEGORY</th>
+                                <th>UNIT</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="foodTableBody">
+                            <tr>
+                                <td colspan="5" class="food-empty">
+                                    Loading food directory...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="food-footnote">
+                    Only approved menu items are managed here.
+                    Branches can select active items when creating donations.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        
+        <!-- TAB 2: UNCLAIMED FOOD -->
+        <section class="food-tab-content" id="tab-unclaimed">
+
+            <div class="stats food-stats">
+
+                <div class="stat food-stat">
+                    <p>Unclaimed Listings</p>
+                    <h2 id="unclaimedCount">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Total Quantity</p>
+                    <h2 id="unclaimedQuantity">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Near Expiry</p>
+                    <h2 id="unclaimedNearExpiry">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Branches Affected</p>
+                    <h2 id="unclaimedBranches">—</h2>
+                </div>
+
+            </div>
+
+            <div class="panel food-panel">
+
+                <div class="panel-head food-panel-head">
+                    <h2>Unclaimed Food Records</h2>
+                    <span class="food-count">Unclaimed food monitoring</span>
+                </div>
+
+                <p class="food-section-description">
+                    Monitor food listings that were not successfully claimed or collected by receivers.
+                </p>
+
+                <div class="food-coming-soon">
+                    <div class="food-placeholder-icon">🕒</div>
+                    <h3>Unclaimed Food Records</h3>
+                    <p>
+                        Unclaimed food records will appear here after connecting the existing claim and pickup databases.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TAB 3: REJECTED FOOD -->
+        <section class="food-tab-content" id="tab-rejected">
+
+            <div class="stats food-stats">
+
+                <div class="stat food-stat">
+                    <p>Rejected Listings</p>
+                    <h2 id="rejectedCount">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Total Rejected Quantity</p>
+                    <h2 id="rejectedQuantity">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Quality Issues</p>
+                    <h2 id="rejectedQuality">—</h2>
+                </div>
+
+                <div class="stat food-stat">
+                    <p>Expiry Issues</p>
+                    <h2 id="rejectedExpiry">—</h2>
+                </div>
+
+            </div>
+
+            <div class="panel food-panel">
+
+                <div class="panel-head food-panel-head">
+                    <h2>Rejected Food Records</h2>
+                    <span class="food-count">Quality check monitoring</span>
+                </div>
+
+                <p class="food-section-description">
+                    Review food rejected during the quality-check process.
+                </p>
+
+                <div class="food-coming-soon">
+                    <div class="food-placeholder-icon">⚠️</div>
+                    <h3>Rejected Food Records</h3>
+                    <p>
+                        Rejected food records will appear here after connecting the existing Quality Check database.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- READ-ONLY FOOD DETAILS MODAL -->
+<div class="food-modal-overlay" id="foodDetailsModal" aria-hidden="true">
+    <div class="food-modal food-details-modal" role="dialog" aria-modal="true"
+         aria-labelledby="foodDetailsTitle">
+        <div class="food-modal-header">
+            <div>
+                <h2 id="foodDetailsTitle">Food Details</h2>
+                <p>View the approved food menu information.</p>
+            </div>
+            <button class="food-modal-close" id="closeFoodDetailsModal"
+                    type="button" aria-label="Close details">&times;</button>
+        </div>
+
+        <div class="food-details-grid">
+            <div class="food-detail-card">
+                <span class="food-detail-label">Food Name</span>
+                <div class="food-detail-value" id="detailsFoodName">—</div>
+            </div>
+            <div class="food-detail-card">
+                <span class="food-detail-label">Category</span>
+                <div class="food-detail-value" id="detailsFoodCategory">—</div>
+            </div>
+            <div class="food-detail-card">
+                <span class="food-detail-label">Unit</span>
+                <div class="food-detail-value" id="detailsFoodUnit">—</div>
+            </div>
+            <div class="food-detail-card">
+                <span class="food-detail-label">Menu Status</span>
+                <div class="food-detail-value" id="detailsFoodStatus">—</div>
+            </div>
+            <div class="food-detail-card full-width">
+                <span class="food-detail-label">Weight per Piece (KG)</span>
+                <div class="food-detail-value" id="detailsFoodWeight">—</div>
+            </div>
+            <div class="food-detail-card full-width">
+                <span class="food-detail-label">Allergen Information</span>
+                <div class="food-detail-value" id="detailsFoodAllergens">—</div>
+            </div>
+        </div>
+
+        <div class="food-modal-actions">
+            <button class="food-cancel-btn" id="doneFoodDetails"
+                    type="button">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD / EDIT FOOD MENU MODAL -->
+<div class="food-modal-overlay" id="foodMenuModal">
+
+    <div class="food-modal">
+
+        <div class="food-modal-header">
+            <div>
+                <h2 id="foodModalTitle">Add New Food</h2>
+                <p id="foodModalDescription">
+                    Add a new approved item to the food directory.
+                </p>
+            </div>
+
+            <button class="food-modal-close" id="closeFoodModal" type="button">
+                &times;
+            </button>
+        </div>
+
+        <form id="foodMenuForm">
+
+            <input type="hidden" id="menuID">
+
+            <div class="food-form-grid">
+
+                <div class="food-form-group full-width">
+                    <label for="foodName">Food Name *</label>
+                    <input
+                        type="text"
+                        id="foodName"
+                        maxlength="100"
+                        placeholder="Enter food name"
+                        required
+                    >
+                </div>
+
+                <div class="food-form-group">
+                    <label for="foodCategory">Category *</label>
+                    <select id="foodCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="Surplus Food">Surplus Food</option>
+                        <option value="Coffee Waste">Coffee Waste</option>
+                    </select>
+                </div>
+
+                <div class="food-form-group">
+                    <label for="foodUnit">Unit *</label>
+                    <select id="foodUnit" required>
+                        <option value="">Select Unit</option>
+                        <option value="PCS">PCS</option>
+                        <option value="KG">KG</option>
+                    </select>
+                </div>
+
+                                
+                <div class="food-form-group full-width">
+                    <label for="weightPerPieceKg">
+                        Weight Per Piece (KG)
+                    </label>
+                    <input
+                        type="number"
+                        id="weightPerPieceKg"
+                        min="0"
+                        step="0.001"
+                        placeholder="e.g. 0.085"
+                    >
+                    <span class="food-form-note" id="weightNote">
+                        Enter the weight of one food item in KG.
+                        Example: 0.085 KG = 85 grams.
+                    </span>
+                </div>
+
+                <div class="food-form-group full-width">
+                    <label for="allergenInfo">
+                        Allergen Information
+                    </label>
+                    <textarea
+                        id="allergenInfo"
+                        maxlength="500"
+                        placeholder="e.g. Wheat, Milk, Eggs, Almonds"
+                    ></textarea>
+                    <span class="food-form-note">
+                        Enter known allergens, separated by commas.
+                    </span>
+                </div>
+
+
+            </div>
+
+            <div class="food-modal-actions">
+
+                <button
+                    class="food-cancel-btn"
+                    id="cancelFoodEdit"
+                    type="button">
+                    Cancel
+                </button>
+
+                <button
+                    class="food-save-btn"
+                    id="saveFoodBtn"
+                    type="submit">
+                    Save Food
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+    // =========================================
+    // ADMIN PROFILE AND LOGOUT
+    // =========================================
+
+    const adminNameElement = document.getElementById('adminName');
+
+    try {
+        const savedUser = JSON.parse(
+            sessionStorage.getItem('w2wUser') || 'null'
+        );
+
+        if (savedUser && (
+            savedUser.fullName ||
+            savedUser.FullName ||
+            savedUser.username
+        )) {
+            adminNameElement.textContent =
+                savedUser.fullName ||
+                savedUser.FullName ||
+                savedUser.username;
+        }
+    } catch (error) {
+        console.warn('Unable to read saved admin profile:', error);
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function(event) {
+        event.preventDefault();
+        sessionStorage.removeItem('w2wUser');
+        window.location.href = '/login.html';
+    });
+
+
+    // =========================================
+    // FOOD DIRECTORY VARIABLES
+    // =========================================
+
+    let foodListings = [];
+
+    const foodTableBody = document.getElementById('foodTableBody');
+    const foodMessage = document.getElementById('foodMessage');
+    const foodMenuModal = document.getElementById('foodMenuModal');
+    const foodMenuForm = document.getElementById('foodMenuForm');
+    const foodDetailsModal = document.getElementById('foodDetailsModal');
+
+    // =========================================
+    // VIEW FOOD DETAILS (READ ONLY)
+    // =========================================
+
+    function openFoodDetailsModal(menuID) {
+        const food = foodListings.find(
+            item => Number(item.menu_id) === Number(menuID)
+        );
+
+        if (!food) {
+            showMessage('Food menu item not found.', 'error');
+            return;
+        }
+
+        document.getElementById('detailsFoodName').textContent =
+            food.food_name || 'Not provided';
+
+        document.getElementById('detailsFoodCategory').textContent =
+            food.food_category || 'Not provided';
+
+        document.getElementById('detailsFoodUnit').textContent =
+            food.unit || 'Not provided';
+
+        document.getElementById('detailsFoodStatus').textContent =
+            food.menu_status || 'Not provided';
+
+        let weightText = 'Not provided';
+
+        if (food.food_category === 'Coffee Waste') {
+            weightText = 'Not applicable (measured directly in KG)';
+        } else if (
+            food.weight_per_piece_kg !== null &&
+            food.weight_per_piece_kg !== undefined &&
+            food.weight_per_piece_kg !== ''
+        ) {
+            const weight = Number(food.weight_per_piece_kg);
+            weightText = Number.isFinite(weight)
+                ? `${weight.toFixed(3)} KG`
+                : String(food.weight_per_piece_kg);
+        }
+
+        document.getElementById('detailsFoodWeight').textContent =
+            weightText;
+
+        document.getElementById('detailsFoodAllergens').textContent =
+            String(food.allergen_info || '').trim() || 'Not provided';
+
+        foodDetailsModal.classList.add('show');
+        foodDetailsModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeFoodDetailsModal() {
+        foodDetailsModal.classList.remove('show');
+        foodDetailsModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeFoodDetailsModal').addEventListener(
+        'click',
+        closeFoodDetailsModal
+    );
+
+    document.getElementById('doneFoodDetails').addEventListener(
+        'click',
+        closeFoodDetailsModal
+    );
+
+    foodDetailsModal.addEventListener('click', function(event) {
+        if (event.target === foodDetailsModal) {
+            closeFoodDetailsModal();
+        }
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && foodDetailsModal.classList.contains('show')) {
+            closeFoodDetailsModal();
+        }
+    });
+
+
+
+    // =========================================
+    // MESSAGE
+    // =========================================
+
+    function showMessage(message, type = 'success') {
+        foodMessage.textContent = message;
+        foodMessage.className = `food-message ${type}`;
+    }
+
+
+    // =========================================
+    // SAFE TEXT DISPLAY
+    // =========================================
+
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[char]);
+    }
+
+
+    // =========================================
+    // STATUS DISPLAY
+    // =========================================
+
+    function getStatusClass(status) {
+        return String(status || '').toLowerCase() === 'active'
+            ? 'status-active'
+            : 'status-discontinued';
+    }
+
+
+    // =========================================
+    // UPDATE SUMMARY CARDS
+    // =========================================
+
+    function updateSummary() {
+        document.getElementById('totalMenuItems').textContent =
+            foodListings.length;
+
+        document.getElementById('activeMenuItems').textContent =
+            foodListings.filter(food =>
+                food.menu_status === 'Active'
+            ).length;
+    }
+
+
+    // =========================================
+    // DISPLAY FOOD DIRECTORY
+    // =========================================
+
+    function displayFoodListings() {
+
+        const searchValue = document.getElementById('foodSearch')
+            .value.toLowerCase().trim();
+
+        const categoryValue = document.getElementById('categoryFilter')
+            .value;
+
+        const statusValue = document.getElementById('statusFilter')
+            .value;
+
+        const filteredFoods = foodListings.filter(food => {
+
+            const name = String(food.food_name || '').toLowerCase();
+
+            return (
+                name.includes(searchValue) &&
+                (!categoryValue || food.food_category === categoryValue) &&
+                (!statusValue || food.menu_status === statusValue)
+            );
+        });
+
+       const foodCountLabel = document.getElementById('foodCountLabel');
+
+        if (foodCountLabel) {
+            foodCountLabel.textContent =
+                `${filteredFoods.length} of ${foodListings.length} menu items`;
+        }
+
+        if (filteredFoods.length === 0) {
+            foodTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="food-empty">
+                        No matching food items found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        foodTableBody.innerHTML = filteredFoods.map(food => {
+
+            const isActive = food.menu_status === 'Active';
+
+            return `
+                <tr>
+                    <td>
+                        <span class="food-item-name">
+                            ${escapeHTML(food.food_name)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(food.food_category)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(food.unit)}
+                    </td>
+
+                    <td>
+                        <span class="food-status ${getStatusClass(food.menu_status)}">
+                            ${escapeHTML(food.menu_status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="food-actions">
+
+                            <button
+                                type="button"
+                                class="food-action-btn food-view-btn"
+                                data-action="view"
+                                data-id="${Number(food.menu_id)}">
+                                View Details
+                            </button>
+
+                            <button
+                                type="button"
+                                class="food-action-btn food-edit-btn"
+                                data-action="edit"
+                                data-id="${Number(food.menu_id)}">
+                                Edit
+                            </button>
+
+                            <button
+                                type="button"
+                                class="food-action-btn ${isActive ? 'food-discontinue-btn' : 'food-reactivate-btn'}"
+                                data-action="${isActive ? 'discontinue' : 'reactivate'}"
+                                data-id="${Number(food.menu_id)}">
+                                ${isActive ? 'Discontinue' : 'Reactivate'}
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+        }).join('');
+    }
+
+
+    // =========================================
+    // LOAD FOOD DIRECTORY FROM SQL SERVER
+    // =========================================
+
+    async function loadListings() {
+
+        foodTableBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="food-empty">
+                    Loading food directory...
+                </td>
+            </tr>
+        `;
+
+        try {
+
+            const response = await fetch('/api/admin/food-management', {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Unable to load food directory.'
+                );
+            }
+
+            foodListings = Array.isArray(result.data)
+                ? result.data
+                : [];
+
+            updateSummary();
+            displayFoodListings();
+
+        } catch (error) {
+
+            console.error('Food Directory Error:', error);
+
+            foodListings = [];
+            updateSummary();
+
+            foodTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="food-empty">
+                        Unable to load food directory.
+                        Please refresh and try again.
+                    </td>
+                </tr>
+            `;
+
+            showMessage(error.message, 'error');
+        }
+    }
+
+
+    // =========================================
+    // OPEN ADD FOOD MODAL
+    // =========================================
+
+    function openAddFoodModal() {
+
+        foodMenuForm.reset();
+        updateWeightField();
+
+        document.getElementById('menuID').value = '';
+
+        document.getElementById('foodModalTitle').textContent =
+            'Add New Food';
+
+        document.getElementById('foodModalDescription').textContent =
+            'Add a new approved item to the food directory.';
+
+        document.getElementById('saveFoodBtn').textContent =
+            'Save Food';
+
+        foodMenuModal.classList.add('show');
+    }
+
+
+    // =========================================
+    // OPEN EDIT FOOD MODAL
+    // =========================================
+
+    function openEditFoodModal(menuID) {
+
+        const food = foodListings.find(
+            item => Number(item.menu_id) === Number(menuID)
+        );
+
+        if (!food) {
+            showMessage('Food menu item not found.', 'error');
+            return;
+        }
+
+        foodMenuForm.reset();
+
+        document.getElementById('menuID').value = food.menu_id;
+        document.getElementById('foodName').value = food.food_name;
+        document.getElementById('foodCategory').value = food.food_category;
+        document.getElementById('foodUnit').value = food.unit;
+
+        document.getElementById('weightPerPieceKg').value =
+        food.weight_per_piece_kg ?? '';
+
+        document.getElementById('allergenInfo').value =
+        food.allergen_info ?? '';
+
+        updateWeightField();
+
+        document.getElementById('foodModalTitle').textContent =
+            'Edit Food Item';
+
+        document.getElementById('foodModalDescription').textContent =
+            'Update the approved food menu details.';
+
+        document.getElementById('saveFoodBtn').textContent =
+            'Save Changes';
+
+        foodMenuModal.classList.add('show');
+    }
+
+
+    // =========================================
+    // CLOSE FOOD MODAL
+    // =========================================
+
+    function closeFoodModal() {
+        foodMenuModal.classList.remove('show');
+        foodMenuForm.reset();
+    }
+
+    document.getElementById('addFoodBtn').addEventListener(
+        'click',
+        openAddFoodModal
+    );
+
+    document.getElementById('closeFoodModal').addEventListener(
+        'click',
+        closeFoodModal
+    );
+
+    document.getElementById('cancelFoodEdit').addEventListener(
+        'click',
+        closeFoodModal
+    );
+
+    foodMenuModal.addEventListener('click', function(event) {
+        if (event.target === foodMenuModal) {
+            closeFoodModal();
+        }
+    });
+
+
+    // =========================================
+    // AUTO-SELECT UNIT BASED ON CATEGORY
+    // =========================================
+
+    
+    function updateWeightField() {
+        const category = document.getElementById('foodCategory').value;
+        const weightField = document.getElementById('weightPerPieceKg');
+        const weightNote = document.getElementById('weightNote');
+
+        if (category === 'Coffee Waste') {
+            weightField.value = '';
+            weightField.disabled = true;
+            weightNote.textContent =
+                'Not applicable. Coffee Waste is already measured in KG.';
+        } else {
+            weightField.disabled = false;
+            weightNote.textContent =
+                'Enter the weight of one food item in KG. Example: 0.085 KG = 85 grams.';
+        }
+    }
+
+    document.getElementById('foodCategory').addEventListener(
+        'change',
+        function() {
+            const unitField = document.getElementById('foodUnit');
+
+            if (this.value === 'Surplus Food') {
+                unitField.value = 'PCS';
+            } else if (this.value === 'Coffee Waste') {
+                unitField.value = 'KG';
+            } else {
+                unitField.value = '';
+            }
+
+            updateWeightField();
+        }
+    );
+
+
+
+    // =========================================
+    // SAVE NEW / EDITED FOOD
+    // =========================================
+
+    foodMenuForm.addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        const menuID = document.getElementById('menuID').value;
+
+        
+        const weightValue = document.getElementById('weightPerPieceKg').value;
+
+        const payload = {
+            food_name: document.getElementById('foodName').value.trim(),
+            food_category: document.getElementById('foodCategory').value,
+            unit: document.getElementById('foodUnit').value,
+            weight_per_piece_kg:
+                weightValue === '' ? null : Number(weightValue),
+            allergen_info:
+                document.getElementById('allergenInfo').value.trim()
+        };
+
+
+        if (!payload.food_name || !payload.food_category || !payload.unit) {
+            showMessage('Please complete all required fields.', 'error');
+            return;
+        }
+
+        const saveButton = document.getElementById('saveFoodBtn');
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+
+        try {
+
+            const isEditing = Boolean(menuID);
+
+            const response = await fetch(
+                isEditing
+                    ? `/api/admin/food-management/${menuID}`
+                    : '/api/admin/food-management',
+                {
+                    method: isEditing ? 'PUT' : 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Unable to save food item.'
+                );
+            }
+
+            closeFoodModal();
+
+            await loadListings();
+
+            showMessage(
+                isEditing
+                    ? 'Food item updated successfully.'
+                    : 'New food item added successfully.',
+                'success'
+            );
+
+        } catch (error) {
+
+            console.error('Save Food Error:', error);
+            showMessage(error.message, 'error');
+
+        } finally {
+
+            saveButton.disabled = false;
+            saveButton.textContent = menuID
+                ? 'Save Changes'
+                : 'Save Food';
+        }
+    });
+
+
+    // =========================================
+    // DISCONTINUE / REACTIVATE FOOD
+    // =========================================
+
+    async function updateFoodStatus(menuID, newStatus) {
+
+        const food = foodListings.find(
+            item => Number(item.menu_id) === Number(menuID)
+        );
+
+        if (!food) return;
+
+        const actionText = newStatus === 'Discontinued'
+            ? 'discontinue'
+            : 'reactivate';
+
+        const confirmed = confirm(
+            `Are you sure you want to ${actionText} "${food.food_name}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await fetch(
+                `/api/admin/food-management/${menuID}/status`,
+                {
+                    method: 'PATCH',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        menu_status: newStatus
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Unable to update food status.'
+                );
+            }
+
+            await loadListings();
+
+            showMessage(
+                `${food.food_name} ${actionText}d successfully.`,
+                'success'
+            );
+
+        } catch (error) {
+
+            console.error('Food Status Error:', error);
+            showMessage(error.message, 'error');
+        }
+    }
+
+
+    // =========================================
+    // FOOD DIRECTORY ACTION BUTTONS
+    // =========================================
+
+    foodTableBody.addEventListener('click', function(event) {
+
+        const button = event.target.closest('button[data-action]');
+
+        if (!button) return;
+
+        const menuID = Number(button.dataset.id);
+        const action = button.dataset.action;
+
+        if (action === 'view') {
+            openFoodDetailsModal(menuID);
+        }
+
+        if (action === 'edit') {
+            openEditFoodModal(menuID);
+        }
+
+        if (action === 'discontinue') {
+            updateFoodStatus(menuID, 'Discontinued');
+        }
+
+        if (action === 'reactivate') {
+            updateFoodStatus(menuID, 'Active');
+        }
+    });
+
+
+    // =========================================
+    // SEARCH AND FILTER
+    // =========================================
+
+    document.getElementById('foodSearch').addEventListener(
+        'input',
+        displayFoodListings
+    );
+
+    document.getElementById('categoryFilter').addEventListener(
+        'change',
+        displayFoodListings
+    );
+
+    document.getElementById('statusFilter').addEventListener(
+        'change',
+        displayFoodListings
+    );
+
+
+    // =========================================
+    // INITIAL LOAD
+    // =========================================
+
+    loadListings();
+
+
+   
+
+</script>
+
+</body>
+</html>

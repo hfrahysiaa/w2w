@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>My Profile | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/admin/module5.css">
+
+    <style>
+        /* PROFILE PAGE STYLES */
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            background: var(--m5-green);
+            color: white;
+            padding: 27px;
+            border-radius: 13px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: white;
+            color: var(--m5-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .profile-name {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .profile-role,
+        .profile-hub {
+            font-size: 13px;
+            color: #d4e9df;
+            margin-bottom: 7px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #dff4e5;
+            color: #237647;
+        }
+
+        .status-inactive {
+            background: #fde8e8;
+            color: #b52b2b;
+        }
+
+        .status-unknown {
+            background: #eeeeee;
+            color: #777777;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px 20px;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .profile-field label {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .profile-field input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #dce5dc;
+            border-radius: 8px;
+            background: #f3f6f2;
+            color: var(--m5-text);
+            font-size: 13px;
+        }
+
+        .profile-notice {
+            background: #edf7f0;
+            border-left: 3px solid #6bc5aa;
+            padding: 13px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .error-message {
+            display: none;
+            background: #fdebea;
+            color: #b64b45;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media(max-width:620px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <!-- ADMIN PROFILE CARD -->
+        <a href="/admin/admin-profile.html"
+           class="profile"
+           style="display:block; color:inherit; text-decoration:none;">
+
+            <b id="sidebarName">Hub Branch Admin</b>
+            <small>Hub Branch Admin</small>
+
+        </a>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn"
+           href="/admin/admin-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn"
+           href="/admin/analytics-report.html">
+            📊 <span>Analytics Report</span>
+        </a>
+
+        <a class="nav-btn"
+           href="/admin/tracking-report.html">
+            📍 <span>Tracking Report</span>
+        </a>
+
+        <a class="nav-btn"
+           href="/admin/environmental-impact.html">
+            🌳 <span>Environmental Impact</span>
+        </a>
+
+        <!-- MY PROFILE -->
+        <a class="nav-btn active"
+           href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <!-- LOGOUT -->
+        <a class="nav-btn logout"
+           href="#"
+           id="logoutBtn">
+            ↪ <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+
+            <div>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Hub Branch Admin Workspace</small>
+            </div>
+
+            <span class="pill green">
+                ADMIN PROFILE
+            </span>
+
+        </div>
+
+
+        <!-- PAGE HEADING -->
+        <div class="page-heading">
+
+            <div>
+                <h1>My Profile</h1>
+
+                <p>
+                    View your personal information, account details
+                    and assigned Hub information.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div id="errorMessage" class="error-message"></div>
+
+
+        <!-- PROFILE HEADER -->
+        <section class="profile-header">
+
+            <div class="avatar" id="avatar">
+                —
+            </div>
+
+            <div>
+
+                <div class="profile-name" id="profileName">
+                    Administrator
+                </div>
+
+                <div class="profile-role">
+                    Hub Branch Admin
+                </div>
+
+                <div class="profile-hub" id="profileHub">
+                    Hub not loaded
+                </div>
+
+                <span id="profileStatus"
+                      class="status-badge status-unknown">
+                    Loading...
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- PERSONAL INFORMATION -->
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Personal Information</h2>
+
+                    <p class="panel-desc">
+                        Your registered personal and contact details.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input type="text" id="phoneNumber" readonly>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Account Information</h2>
+
+                    <p class="panel-desc">
+                        View your staff identification, role
+                        and account status.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label for="staffID">Staff ID</label>
+                    <input type="text" id="staffID" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="role">Role</label>
+                    <input type="text" id="role" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="registrationDate">
+                        Registration Date
+                    </label>
+                    <input type="text"
+                           id="registrationDate"
+                           readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="accountStatus">
+                        Account Status
+                    </label>
+                    <input type="text"
+                           id="accountStatus"
+                           readonly>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HUB INFORMATION -->
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Hub Information</h2>
+
+                    <p class="panel-desc">
+                        Details of the Hub assigned to this Administrator.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label for="hubID">Hub ID</label>
+                    <input type="text" id="hubID" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="hubName">Hub Name</label>
+                    <input type="text" id="hubName" readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="hubLocation">Hub Location</label>
+                    <input type="text"
+                           id="hubLocation"
+                           readonly>
+                </div>
+
+                <div class="profile-field">
+                    <label for="hubType">Hub Type</label>
+                    <input type="text" id="hubType" readonly>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE NOTICE -->
+        <div class="profile-notice">
+
+            Your profile information is managed by the system
+            administrator. Please contact the system administrator
+            if any information needs to be updated.
+
+        </div>
+
+
+        <p class="footer-note">
+            Waste2Worth · Module 5: Waste Tracking and Analytics
+        </p>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ======================================
+// SET FIELD VALUES
+// ======================================
+
+function setField(id, value) {
+
+    document.getElementById(id).value =
+        value ?? 'Not available';
+
+}
+
+function setText(id, value) {
+
+    document.getElementById(id).textContent =
+        value ?? 'Not available';
+
+}
+
+
+// ======================================
+// FORMAT DATE
+// ======================================
+
+function formatDate(value) {
+
+    if (!value) {
+        return 'Not available';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Not available';
+    }
+
+    return date.toLocaleDateString('en-MY', {
+
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Kuala_Lumpur'
+
+    });
+
+}
+
+
+// ======================================
+// GENERATE INITIALS
+// ======================================
+
+function getInitials(name) {
+
+    return String(name || 'Administrator')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join('')
+        .toUpperCase();
+
+}
+
+
+// ======================================
+// DISPLAY ACCOUNT STATUS
+// ======================================
+
+function displayStatus(status) {
+
+    const badge =
+        document.getElementById('profileStatus');
+
+    const normalizedStatus =
+        String(status || '')
+            .trim()
+            .toLowerCase();
+
+    badge.className = 'status-badge';
+
+    if (normalizedStatus === 'active') {
+
+        badge.textContent = '● Active';
+
+        badge.classList.add('status-active');
+
+        setField('accountStatus', 'Active');
+
+    } else if (
+        ['inactive', 'deactivate', 'deactivated', 'disabled']
+            .includes(normalizedStatus)
+    ) {
+
+        badge.textContent = '● Deactivated';
+
+        badge.classList.add('status-inactive');
+
+        setField('accountStatus', 'Deactivated');
+
+    } else {
+
+        badge.textContent = status || 'Unknown';
+
+        badge.classList.add('status-unknown');
+
+        setField(
+            'accountStatus',
+            status || 'Unknown'
+        );
+
+    }
+
+}
+
+
+// ======================================
+// DISPLAY ADMIN PROFILE
+// ======================================
+
+function displayProfile(admin) {
+
+    const name = admin.fullName || 'Administrator';
+
+    // Sidebar
+
+    setText('sidebarName', name);
+
+    // Profile header
+
+    setText('avatar', getInitials(name));
+
+    setText('profileName', name);
+
+    setText(
+        'profileHub',
+        admin.hubName || 'Hub not assigned'
+    );
+
+    // Personal information
+
+    setField('fullName', admin.fullName);
+
+    setField('username', admin.username);
+
+    setField('phoneNumber', admin.phoneNumber);
+
+    // Account information
+
+    setField('staffID', admin.staffID);
+
+    setField('role', admin.role);
+
+    setField(
+        'registrationDate',
+        formatDate(admin.registrationDate)
+    );
+
+    displayStatus(admin.accountStatus);
+
+    // Hub information
+
+    setField('hubID', admin.hubID);
+
+    setField('hubName', admin.hubName);
+
+    setField('hubLocation', admin.location);
+
+    setField('hubType', admin.hubType);
+
+}
+
+
+// ======================================
+// CLEAR PROFILE DATA
+// ======================================
+
+function clearProfile() {
+
+    document.querySelectorAll('input[readonly]')
+        .forEach(input => {
+            input.value = '';
+        });
+
+    setText('sidebarName', 'Hub Branch Admin');
+
+    setText('avatar', '—');
+
+    setText('profileName', 'Profile unavailable');
+
+    setText('profileHub', 'Hub not loaded');
+
+    const badge =
+        document.getElementById('profileStatus');
+
+    badge.className =
+        'status-badge status-unknown';
+
+    badge.textContent = 'Unavailable';
+
+}
+
+
+// ======================================
+// LOAD ADMIN PROFILE
+// ======================================
+
+async function loadProfile() {
+
+    const errorMessage =
+        document.getElementById('errorMessage');
+
+    errorMessage.textContent = '';
+
+    errorMessage.classList.remove('show');
+
+
+    try {
+
+        const response = await fetch(
+            '/api/admin/profile',
+            {
+                method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store'
+            }
+        );
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+
+            throw new Error('Please log in as Admin.');
+
+        }
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message ||
+                'Unable to retrieve Admin profile.'
+            );
+
+        }
+
+        displayProfile(result.data);
+
+    } catch (error) {
+
+        clearProfile();
+
+        errorMessage.textContent = error.message;
+
+        errorMessage.classList.add('show');
+
+        console.error('Admin profile error:', error);
+
+    } finally {
+    }
+
+}
+
+
+// ======================================
+// LOGOUT
+// ======================================
+
+document.getElementById('logoutBtn')
+    .addEventListener('click', (event) => {
+
+        event.preventDefault();
+
+        sessionStorage.removeItem('w2wUser');
+
+        location.href = '/login.html';
+
+    });
+
+
+// ======================================
+// INITIALIZE PROFILE
+// ======================================
+
+document.addEventListener(
+    'DOMContentLoaded',
+    loadProfile
+);
+
+</script>
+
+</body>
+</html>

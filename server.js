@@ -42,6 +42,10 @@ const profileRoutes = require('./pages/api/receiver/profile');
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
 const analyticsRoutes = require('./pages/api/admin/analytics');
+const adminProfileRoutes = require('./pages/api/admin/profile');
+const donationsRoutes = require('./pages/api/admin/donation');
+const staffRoutes = require('./pages/api/admin/staff');
+const foodManagementRoutes = require('./pages/api/admin/food-management');
 
 // ======================================
 // EXPRESS APPLICATION
@@ -102,6 +106,7 @@ app.use('/api/food-listing', foodListingRoutes);
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food', receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
+app.use('/api/receiver/profile', profileRoutes);
 
 // Module 4 - Pickup and Collection & Hub Staff Profile
 app.use('/api/pickup', pickupRoutes);
@@ -110,16 +115,12 @@ app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
 app.use('/api/hub-staff/transfer', require('./pages/api/hub-staff/Hub_Transfer'));
 
 // Module 5 - Waste Tracking and Analytics
-app.use('/api/module5/tracking', trackingRoutes);
-app.use('/api/module5/analytics', analyticsRoutes);
-app.use('/api/pickup', pickupRoutes);
-app.use('/api/receiver/dashboard', receiverDashboardRoutes);
-app.use('/api/receiver/food',receiverFoodRoutes);
-app.use('/api/receiver/claims', claimsRoutes);
-app.use('/api/receiver/profile',profileRoutes);
-app.use('/api/hub/coffee-listing', coffeeListingRoutes);
-app.use('/api/branch/transfer', branchTransferRoutes);
-
+app.use('/api/admin/tracking', trackingRoutes);
+app.use('/api/admin/analytics', analyticsRoutes);
+app.use('/api/admin/profile', adminProfileRoutes);
+app.use('/api/admin/donation', donationsRoutes);
+app.use('/api/admin/staff', staffRoutes);
+app.use('/api/admin/food-management', foodManagementRoutes);
 
 
 // Test Database Connection (SQL Server)
