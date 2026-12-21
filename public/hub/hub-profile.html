@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | Waste2Worth</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/assets/style.css">
+
+<style>
+.layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
+    cursor: pointer;
+}
+
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.sidebar .profile small {
+    font-size: 11.5px;
+}
+
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
+.profile-badge-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--green);
+    border: 1px solid var(--border);
+}
+
+.hero-banner {
+    background: linear-gradient(120deg, #0b4a37 0%, #155b48 100%);
+    color: #ffffff;
+    border-radius: 13px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.avatar-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0b4a37;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hero-meta h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.hero-meta p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #5ce1a6;
+}
+
+.section-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+}
+
+.section-card h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.section-card .section-sub {
+    margin: 0 0 18px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+}
+
+.field-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.field-value {
+    background: #f5f7f6;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text);
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+}
+
+.admin-note {
+    background: #edf6f1;
+    border: 1px solid #cce3d6;
+    color: #164e3b;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    margin-bottom: 18px;
+}
+
+.footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
+            <b id="sidebarName">Quality Check Staff</b>
+            <small id="sidebarRole">Quality Check Staff</small>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-food.html">
+            ➕ <span>Post Surplus Food</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/food-listings.html">
+            📦 <span>Surplus Listings</span>
+        </a>
+
+        <a class="nav-btn active" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
+        </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Hub &amp; Quality Check Workspace</small>
+            </div>
+            <span class="profile-badge-pill">STAFF PROFILE</span>
+        </div>
+
+        <h1>My Profile</h1>
+        <p class="subtitle">
+            View your personal information, account details and assigned hub/branch.
+        </p>
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner">
+            <div class="avatar-circle" id="avatarInitial">S</div>
+            <div class="hero-meta">
+                <h2 id="heroName">Loading...</h2>
+                <p id="heroRoleBranch">Quality Check Staff<br>—</p>
+                <span class="status-chip">
+                    <span class="status-dot"></span>
+                    <span id="heroStatus">Active</span>
+                </span>
+            </div>
+        </section>
+
+        <!-- PERSONAL INFORMATION -->
+        <section class="section-card">
+            <h3>Personal Information</h3>
+            <p class="section-sub">Your registered personal and contact details.</p>
+
+            <div class="info-grid">
+                <div class="field-box">
+                    <label>Full Name</label>
+                    <div class="field-value" id="fullName">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Username</label>
+                    <div class="field-value" id="username">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Phone Number</label>
+                    <div class="field-value" id="phoneNumber">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="section-card">
+            <h3>Account Information</h3>
+            <p class="section-sub">View your staff identification, role and account status.</p>
+
+            <div class="info-grid">
+                <div class="field-box">
+                    <label>Staff ID</label>
+                    <div class="field-value" id="staffId">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Role</label>
+                    <div class="field-value" id="roleLabel">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Registration Date</label>
+                    <div class="field-value" id="registrationDate">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Account Status</label>
+                    <div class="field-value" id="accountStatus">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BRANCH / HUB INFORMATION -->
+        <section class="section-card">
+            <h3>Branch / Hub Information</h3>
+            <p class="section-sub">Details of the hub or branch you are assigned to.</p>
+
+            <div class="info-grid">
+                <div class="field-box">
+                    <label>Branch ID</label>
+                    <div class="field-value" id="branchId">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Branch Name</label>
+                    <div class="field-value" id="branchName">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Branch Location</label>
+                    <div class="field-value" id="branchLocation">—</div>
+                </div>
+
+                <div class="field-box">
+                    <label>Branch Type</label>
+                    <div class="field-value" id="branchType">—</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="admin-note">
+            Your profile information is managed by the system administrator. Please contact the administrator if any information needs to be updated.
+        </div>
+
+        <div class="footer-actions">
+            <a class="btn" href="/hub/hub-dashboard.html">← Back to Dashboard</a>
+            <button type="button" class="btn btn-light" id="refreshBtn" onclick="refreshProfile()">↻ Refresh Profile</button>
+        </div>
+
+    </main>
+</div>
+
+<script>
+const BRANCH_MAP = {
+    '01': { name: 'Hub Durian Tunggal', location: 'Durian Tunggal, Melaka', type: 'hub' },
+    '02': { name: 'Ayer Keroh', location: 'Ayer Keroh, Melaka', type: 'branch' },
+    '03': { name: 'Merlimau', location: 'Merlimau, Melaka', type: 'branch' },
+    '04': { name: 'Jasin', location: 'Jasin, Melaka', type: 'branch' }
+};
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+function formatRoleLabel(role) {
+    const clean = String(role || '').trim();
+    if (clean === 'QualityCheckStaff') return 'Quality Check Staff';
+    if (clean === 'BranchStaff') return 'Branch Staff';
+    return clean || 'Quality Check Staff';
+}
+
+function formatRegDate(value) {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+function renderProfile(user) {
+    const name = user.FullName || user.fullName || user.Username || user.username || 'Staff';
+    const username = user.Username || user.username || '—';
+    const phone = user.PhoneNumber || user.phoneNumber || '—';
+    const staffId = user.StaffID ?? user.staffID ?? user.id ?? '—';
+    const roleText = formatRoleLabel(user.Role || user.role);
+    const status = user.AccountStatus || user.accountStatus || 'Active';
+    const regDate = formatRegDate(user.RegistrationDate || user.registrationDate);
+
+    const rawBranchId = user.BranchID ?? user.branchID ?? user.branchId ?? '';
+    const branchCode = rawBranchId !== '' ? String(rawBranchId).trim().padStart(2, '0') : '';
+    const fallbackBranch = BRANCH_MAP[branchCode] || {};
+
+    const branchIdDisplay = branchCode || '—';
+    const branchNameDisplay = user.BranchName || user.branchName || fallbackBranch.name || '—';
+    const branchLocDisplay = user.BranchLocation || user.branchLocation || fallbackBranch.location || '—';
+    const branchTypeDisplay = user.BranchType || user.branchType || fallbackBranch.type || 'hub';
+
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('sidebarRole').textContent = roleText;
+
+    document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase() || 'S';
+    document.getElementById('heroName').textContent = name;
+    document.getElementById('heroRoleBranch').innerHTML = `${escapeHTML(roleText)}<br>${escapeHTML(branchNameDisplay)}`;
+    document.getElementById('heroStatus').textContent = status;
+
+    document.getElementById('fullName').textContent = name;
+    document.getElementById('username').textContent = username;
+    document.getElementById('phoneNumber').textContent = phone;
+
+    document.getElementById('staffId').textContent = String(staffId);
+    document.getElementById('roleLabel').textContent = roleText;
+    document.getElementById('registrationDate').textContent = regDate;
+    document.getElementById('accountStatus').textContent = status;
+
+    document.getElementById('branchId').textContent = branchIdDisplay;
+    document.getElementById('branchName').textContent = branchNameDisplay;
+    document.getElementById('branchLocation').textContent = branchLocDisplay;
+    document.getElementById('branchType').textContent = branchTypeDisplay;
+}
+
+async function fetchProfileData() {
+    const cached = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cached) {
+        renderProfile(cached);
+    }
+
+    const meRes = await fetch('/api/auth/me', {
+        credentials: 'include',
+        cache: 'no-store'
+    });
+    const meData = await meRes.json().catch(() => null);
+    if (!meRes.ok || meData?.success === false) {
+        throw new Error(meData?.message || 'Not authenticated');
+    }
+
+    const sessionUser = meData?.user || meData?.data || meData || {};
+    sessionStorage.setItem('w2wUser', JSON.stringify(sessionUser));
+    renderProfile(sessionUser);
+
+    try {
+        const profileRes = await fetch('/api/hub/profile', {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (profileRes.ok) {
+            const profileJson = await profileRes.json().catch(() => null);
+            if (profileJson?.success && profileJson?.data) {
+                const merged = { ...sessionUser, ...profileJson.data };
+                sessionStorage.setItem('w2wUser', JSON.stringify(merged));
+                renderProfile(merged);
+            }
+        }
+    } catch (_) {}
+}
+
+async function refreshProfile() {
+    const btn = document.getElementById('refreshBtn');
+    if (btn) btn.disabled = true;
+    try {
+        await fetchProfileData();
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (_) {}
+    window.location.href = '/login.html';
+}
+
+(async function init() {
+    try {
+        await fetchProfileData();
+    } catch (err) {
+        console.error('Profile load failed:', err);
+        window.location.href = '/login.html';
+    }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1773 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Waste2Worth</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green: #174638;
+            --light-green: #e2eee6;
+            --background: #f4f6f2;
+            --muted: #748078;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: #243b31;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            height: 100dvh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--green);
+            color: white;
+            padding: 25px 18px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #b9d5c7;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .sidebar-profile {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #ffffff25;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-profile img {
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #ffffff50;
+        }
+
+        .sidebar-profile h3 {
+            margin: 12px 0 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .sidebar-profile p {
+            font-size: 13px;
+            color: #b9d5c7;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e5f0e9;
+            text-decoration: none;
+            padding: 15px;
+            margin-bottom: 7px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #ffffff20;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .profile-container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e1e7e2;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        /* PROFILE HEADER */
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .avatar {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--light-green);
+        }
+
+        .profile-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .profile-details h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-details p {
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--light-green);
+            color: var(--green);
+            font-size: 12px;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 12px 18px;
+        }
+
+        .btn:hover {
+            background: #23634f;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--green);
+            border: 1px solid var(--green);
+            border-radius: 9px;
+            padding: 11px 18px;
+        }
+
+        /* CLAIM BALANCE */
+
+        .balance-card {
+            background: var(--green);
+            color: white;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .balance-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-top i {
+            font-size: 28px;
+            color: #a7d7b3;
+        }
+
+        .balance-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 18px 0;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: #ffffff25;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: #a7d7b3;
+            border-radius: 20px;
+        }
+
+        .balance-note {
+            font-size: 13px;
+            color: #c5dfd0;
+            margin-top: 14px;
+        }
+
+        /* SUSTAINABILITY */
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .impact-card i {
+            font-size: 27px;
+            color: #26825d;
+            margin-bottom: 15px;
+        }
+
+        .impact-card h2 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .impact-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ACCOUNT MENU */
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid #edf0ed;
+            text-decoration: none;
+            color: var(--green);
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            width: 100%;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-icon {
+            width: 24px;
+            font-size: 19px;
+            text-align: center;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .arrow {
+            color: #9aa89f;
+            font-size: 13px;
+        }
+
+        .logout {
+            color: #b64040;
+        }
+
+        /* MODALS */
+
+        dialog {
+            border: none;
+            border-radius: 18px;
+            padding: 28px;
+            width: min(440px, 92%);
+            margin: auto;
+            color: #243b31;
+        }
+
+        dialog::backdrop {
+            background: #00000065;
+        }
+
+        dialog h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cfd9d2;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #8cb7a2;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .info-row {
+            margin-bottom: 17px;
+        }
+
+        .info-row small {
+            color: var(--muted);
+        }
+
+        .info-row p {
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            padding: 13px;
+            background: #fff3d9;
+            color: #805c20;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 15px;
+        }
+
+        .mobile-header {
+            display: none;
+        }
+
+        .overlay {
+            display: none;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 768px) {
+
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 17px 20px;
+                background: white;
+                border-bottom: 1px solid #e1e7e2;
+                color: var(--green);
+                position: sticky;
+                top: 0;
+                z-index: 90;
+            }
+
+            .mobile-header button {
+                background: none;
+                border: none;
+                font-size: 22px;
+                color: var(--green);
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: #00000055;
+                z-index: 95;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .impact-grid {
+                gap: 12px;
+            }
+
+            .impact-card {
+                padding: 17px;
+            }
+
+            .impact-card h2 {
+                font-size: 25px;
+            }
+        }
+
+        /* PROFILE PICTURE EDITOR */
+
+.picture-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+}
+
+.picture-editor img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #e2eee6;
+}
+
+.picture-editor small {
+    color: #748078;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* COMPLETED CLAIMS CARD */
+
+.completed-card {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.completed-icon {
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
+    background: #e2eee6;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.completed-icon i {
+    font-size: 30px;
+    margin: 0;
+    color: #26825d;
+}
+
+.completed-card small {
+    display: block;
+    color: #748078;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.balance-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #ffffff25;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #c5dfd0;
+}
+
+.balance-info i {
+    margin-top: 3px;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <!-- MOBILE HEADER -->
+
+    <header class="mobile-header">
+        <button onclick="toggleSidebar()"
+                aria-label="Open navigation">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <strong>Waste2Worth</strong>
+
+        <i class="fa-solid fa-leaf"></i>
+    </header>
+
+    <div class="overlay" id="overlay"
+         onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">🌱 Waste2Worth</div>
+        <p class="subtitle">Receiver Portal</p>
+
+        <div class="sidebar-profile">
+
+            <img id="sidebarAvatar"
+                 src="/images/profile/default-avatar.jpg"
+                 alt="Receiver avatar">
+
+            <h3 id="sidebarName">Loading...</h3>
+
+            <p id="sidebarCategory">Receiver</p>
+
+        </div>
+
+        <nav>
+
+            <a class="nav-link"
+               href="/receiver/receiver-dashboard.html">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a class="nav-link"
+               href="/receiver/my-claims.html">
+                <i class="fa-solid fa-box"></i>
+                My Claims
+            </a>
+
+            <a class="nav-link"
+               href="/receiver/book-pickup.html">
+                <i class="fa-solid fa-calendar-days"></i>
+                Book Pickup
+            </a>
+
+            <a class="nav-link"
+               href="/receiver/my-pickup.html">
+                <i class="fa-solid fa-qrcode"></i>
+                My Pickup
+            </a>
+
+            <a class="nav-link active"
+               href="/receiver/profile.html">
+                <i class="fa-solid fa-user"></i>
+                My Profile
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="profile-container">
+
+            <div class="page-header">
+                <h1>My Profile</h1>
+                <p>Manage your account and explore
+                   your sustainability journey.</p>
+            </div>
+
+            <div class="notice" id="notice" hidden></div>
+
+            <!-- PROFILE INFORMATION -->
+
+            <section class="card profile-header">
+
+                <img class="avatar"
+                     id="profileAvatar"
+                     src="/images/profile/default-avatar.svg"
+                     alt="Profile picture">
+
+                <div class="profile-details">
+
+                    <h2 id="displayName">Loading...</h2>
+
+                    <p id="receiverCategory">Receiver</p>
+
+                    <span class="status"
+                          id="accountStatus">Loading</span>
+
+                </div>
+
+                <button class="btn"
+                        onclick="openEditProfile()">
+                    <i class="fa-solid fa-pen"></i>
+                    Edit Profile
+                </button>
+
+            </section>
+
+            <!-- DAILY CLAIM BALANCE -->
+
+            <section class="balance-card">
+
+                <div class="balance-top">
+                    <span>Daily Claim Balance</span>
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+
+                <div class="balance-value"
+                     id="claimBalance">-- / --</div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         id="balanceProgress"></div>
+                </div>
+
+ <p class="balance-note" id="balanceNote">
+    Loading claim balance...
+</p>
+
+<div class="balance-info">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <span>
+        Daily allowance applies only to non-expired
+        surplus food. Expired food and coffee waste
+        do not reduce this allowance.
+    </span>
+
+</div>
+
+            </section>
+
+            <!-- SUSTAINABILITY IMPACT -->
+
+            <h2 class="section-title">
+                My Sustainability Journey
+            </h2>
+
+<div class="impact-grid">
+
+    <!-- FOOD RESCUED -->
+
+    <div class="card impact-card">
+
+        <i class="fa-solid fa-bread-slice"></i>
+
+        <h2 id="foodRescued">--</h2>
+
+        <p>Food units rescued</p>
+
+    </div>
+
+
+    <!-- COFFEE WASTE RECOVERED -->
+
+    <div class="card impact-card">
+
+        <i class="fa-solid fa-mug-hot"></i>
+
+        <h2 id="coffeeRescued">-- kg</h2>
+
+        <p>Coffee waste recovered</p>
+
+    </div>
+
+
+    <!-- COMPLETED CLAIMS -->
+
+    <div class="card impact-card completed-card">
+
+        <div class="completed-icon">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+        </div>
+
+        <div>
+
+            <h2 id="completedClaims">--</h2>
+
+            <p>Completed claims</p>
+
+            <small>
+                Every collection makes a difference.
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+            <!-- ACCOUNT MENU -->
+
+            <h2 class="section-title">My Account</h2>
+
+            <section class="card">
+
+                <button class="menu-item"
+                        onclick="openPersonalInfo()">
+
+                    <i class="fa-regular fa-user menu-icon"></i>
+
+                    <span class="menu-text">
+                        Personal Information
+                    </span>
+
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+
+                </button>
+
+                <a class="menu-item"
+                   href="/receiver/claim-history.html">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+
+                    <span class="menu-text">
+                        Claim History
+                    </span>
+
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+
+                </a>
+
+                <a class="menu-item"
+                   href="/receiver/my-pickup.html">
+
+                    <i class="fa-solid fa-calendar-check menu-icon"></i>
+
+                    <span class="menu-text">
+                        My Pickup
+                    </span>
+
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+
+                </a>
+
+                <button class="menu-item"
+                        onclick="openChangePassword()">
+
+                    <i class="fa-solid fa-lock menu-icon"></i>
+
+                    <span class="menu-text">
+                        Change Password
+                    </span>
+
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+
+                </button>
+
+                <button class="menu-item logout"
+                        onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket menu-icon"></i>
+
+                    <span class="menu-text">Log Out</span>
+
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+
+                </button>
+
+            </section>
+
+            <footer class="footer">
+                🌱 Small actions, meaningful impact.
+                <br><br>
+                Waste2Worth &copy; 2026
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- EDIT PROFILE MODAL -->
+
+    <dialog id="editDialog">
+
+        <h2>Edit Profile</h2>
+
+        <form id="editForm">
+
+            <div class="form-group">
+
+                <label for="editName">Display Name</label>
+
+                <input type="text"
+                       id="editName"
+                       maxlength="100"
+                       required>
+
+            </div>
+
+  <div class="form-group">
+
+    <label>Profile Picture</label>
+
+    <div class="picture-editor">
+
+        <img id="previewAvatar"
+             src="/images/profile/default-avatar.png"
+             alt="Profile picture preview">
+
+        <input type="file"
+               id="editPicture"
+               accept="image/jpeg,image/png,image/webp"
+               hidden>
+
+        <button type="button"
+                class="btn-outline"
+                onclick="document.getElementById('editPicture').click()">
+
+            <i class="fa-solid fa-camera"></i>
+            Change Profile Picture
+
+        </button>
+
+        <small>
+            JPG, PNG or WEBP. Maximum 5 MB.
+        </small>
+
+    </div>
+
+</div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="btn-outline"
+                        onclick="document.getElementById('editDialog').close()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn"
+                        id="saveButton">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- CHANGE PASSWORD MODAL -->
+
+<dialog id="passwordDialog">
+
+    <h2>
+        <i class="fa-solid fa-lock"></i>
+        Change Password
+    </h2>
+
+    <p style="color: var(--muted);
+              font-size: 14px;
+              margin-bottom: 22px;">
+        Keep your account safe and secure.
+    </p>
+
+    <form id="passwordForm">
+
+        <!-- CURRENT PASSWORD -->
+
+        <div class="form-group">
+
+            <label for="currentPassword">
+                Current Password
+            </label>
+
+            <input type="password"
+                   id="currentPassword"
+                   placeholder="Enter current password"
+                   autocomplete="current-password"
+                   required>
+
+        </div>
+
+        <!-- NEW PASSWORD -->
+
+        <div class="form-group">
+
+            <label for="newPassword">
+                New Password
+            </label>
+
+            <input type="password"
+                   id="newPassword"
+                   placeholder="Enter new password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+            <small style="display: block;
+                          color: var(--muted);
+                          margin-top: 8px;">
+                Password must contain at least 8 characters.
+            </small>
+
+        </div>
+
+        <!-- CONFIRM PASSWORD -->
+
+        <div class="form-group">
+
+            <label for="confirmPassword">
+                Confirm New Password
+            </label>
+
+            <input type="password"
+                   id="confirmPassword"
+                   placeholder="Confirm new password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+        </div>
+
+        <!-- SHOW PASSWORD -->
+
+        <label style="display: flex;
+                      align-items: center;
+                      gap: 8px;">
+
+            <input type="checkbox"
+                   id="showPasswords"
+                   style="width: auto;"
+                   onchange="togglePasswords()">
+
+            Show passwords
+
+        </label>
+
+        <!-- ERROR MESSAGE -->
+
+        <p id="passwordMessage"
+           role="alert"
+           style="color: #b64040;
+                  font-size: 13px;
+                  margin-top: 15px;">
+        </p>
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="btn-outline"
+                    onclick="closeChangePassword()">
+
+                Cancel
+
+            </button>
+
+            <button type="submit"
+                    class="btn"
+                    id="passwordSaveButton">
+
+                Update Password
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+    <!-- PERSONAL INFORMATION MODAL -->
+
+    <dialog id="infoDialog">
+
+        <h2>Personal Information</h2>
+
+        <div class="info-row">
+            <small>Username</small>
+            <p id="infoUsername">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Display Name</small>
+            <p id="infoName">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Email</small>
+            <p id="infoEmail">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Phone Number</small>
+            <p id="infoPhone">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Receiver Category</small>
+            <p id="infoCategory">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Organisation Registration No.</small>
+            <p id="infoOrg">-</p>
+        </div>
+
+        <div class="info-row">
+            <small>Member Since</small>
+            <p id="infoCreated">-</p>
+        </div>
+
+        <button class="btn"
+                onclick="document.getElementById('infoDialog').close()">
+            Close
+        </button>
+
+    </dialog>
+
+    <script>
+
+        const PROFILE_API = '/api/receiver/profile';
+
+        const DEFAULT_AVATAR =
+            '/images/profile/default-avatar.svg';
+
+        let currentProfile = null;
+
+        // ======================================
+        // SIDEBAR
+        // ======================================
+
+        function toggleSidebar() {
+
+            document.getElementById('sidebar')
+                .classList.toggle('open');
+
+            document.getElementById('overlay')
+                .classList.toggle('show');
+        }
+
+        function showNotice(message) {
+
+            const notice = document.getElementById('notice');
+
+            notice.textContent = message;
+            notice.hidden = false;
+        }
+
+        function setText(id, value) {
+
+            document.getElementById(id).textContent =
+                value ?? '-';
+        }
+
+        function formatCategory(category) {
+
+            return String(category || 'Receiver')
+                .replaceAll('_', ' ');
+        }
+
+        // ======================================
+        // LOAD RECEIVER PROFILE
+        // ======================================
+
+        async function loadProfile() {
+
+            try {
+
+                const response = await fetch(PROFILE_API, {
+                    credentials: 'same-origin'
+                });
+
+                if (response.status === 401) {
+
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+                        data.message || 'Unable to load profile.'
+                    );
+                }
+
+                currentProfile = data.profile;
+
+                renderProfile(currentProfile);
+
+            } catch (error) {
+
+                console.error(error);
+
+                showNotice(error.message);
+            }
+        }
+
+        // ======================================
+        // DISPLAY PROFILE
+        // ======================================
+
+        function renderProfile(profile) {
+
+            const name =
+                profile.DisplayName ||
+                profile.ReceiverName;
+
+            const category =
+                formatCategory(profile.ReceiverCategory);
+
+            setText('displayName', name);
+            setText('sidebarName', name);
+            setText('receiverCategory', category);
+            setText('sidebarCategory', category);
+            setText('accountStatus', profile.AccountStatus);
+
+            const picture =
+                profile.ProfilePicture || DEFAULT_AVATAR;
+
+            ['profileAvatar', 'sidebarAvatar'].forEach(id => {
+
+                const img = document.getElementById(id);
+
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = DEFAULT_AVATAR;
+                };
+
+                img.src = picture;
+            });
+
+            // Personal information
+
+            setText('infoUsername', profile.ReceiverName);
+            setText('infoName', name);
+            setText('infoEmail', profile.Email);
+            setText('infoPhone', profile.ReceiverPhone);
+            setText('infoCategory', category);
+
+            setText(
+                'infoOrg',
+                profile.OrganizationRegNo || 'Not provided'
+            );
+
+            const created = new Date(profile.CreatedAt);
+
+            setText(
+                'infoCreated',
+                profile.CreatedAt &&
+                Number.isFinite(created.getTime())
+                    ? created.toLocaleDateString('en-MY')
+                    : '-'
+            );
+        }
+
+        // ======================================
+        // EDIT PROFILE
+        // ======================================
+
+function openEditProfile() {
+
+    if (!currentProfile) {
+        alert('Profile is not loaded yet.');
+        return;
+    }
+
+    document.getElementById('editName').value =
+        currentProfile.DisplayName ||
+        currentProfile.ReceiverName;
+
+    document.getElementById('previewAvatar').src =
+        currentProfile.ProfilePicture ||
+        DEFAULT_AVATAR;
+
+    document.getElementById('editPicture').value = '';
+
+    document.getElementById('editDialog').showModal();
+}
+
+// ======================================
+// PREVIEW PROFILE PICTURE
+// ======================================
+
+document.getElementById('editPicture')
+    .addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            alert('Please select a JPG, PNG or WEBP image.');
+
+            this.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            alert('Picture must not exceed 5 MB.');
+
+            this.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+
+            document.getElementById('previewAvatar').src =
+                event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+        document.getElementById('editForm')
+            .addEventListener('submit', async function(event) {
+
+                event.preventDefault();
+
+                const name = document
+                    .getElementById('editName')
+                    .value.trim();
+
+                if (!name || name.length > 100) {
+
+                    alert('Please enter a valid name.');
+                    return;
+                }
+
+                const button =
+                    document.getElementById('saveButton');
+
+                button.disabled = true;
+                button.textContent = 'Saving...';
+
+                try {
+
+                    const response = await fetch(PROFILE_API, {
+
+                        method: 'PUT',
+
+                        credentials: 'same-origin',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            DisplayName: name
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+
+                        throw new Error(
+                            data.message || 'Update failed.'
+                        );
+                    }
+
+                    // Upload selected profile picture
+
+const picture = document
+    .getElementById('editPicture')
+    .files[0];
+
+if (picture) {
+
+    const formData = new FormData();
+
+    formData.append('ProfilePicture', picture);
+
+    const uploadResponse = await fetch(
+        PROFILE_API + '/picture',
+        {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData
+        }
+    );
+
+    const uploadData = await uploadResponse.json();
+
+    if (!uploadResponse.ok || !uploadData.success) {
+
+        throw new Error(
+            'Name saved, but picture upload failed: ' +
+            (uploadData.message || 'Please try again.')
+        );
+    }
+}
+
+                    document.getElementById('editDialog')
+                        .close();
+
+                    await loadProfile();
+
+                    alert('Profile updated successfully.');
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = 'Save Changes';
+                }
+            });
+
+        // ======================================
+        // PERSONAL INFORMATION
+        // ======================================
+
+        function openPersonalInfo() {
+
+            if (!currentProfile) {
+                alert('Profile is not loaded yet.');
+                return;
+            }
+
+            document.getElementById('infoDialog')
+                .showModal();
+        }
+
+        // ======================================
+        // PENDING FEATURES
+        // ======================================
+
+// ======================================
+// CHANGE PASSWORD
+// ======================================
+
+function openChangePassword() {
+
+    document.getElementById('passwordForm').reset();
+
+    document.getElementById('passwordMessage')
+        .textContent = '';
+
+    togglePasswords();
+
+    document.getElementById('passwordDialog')
+        .showModal();
+
+}
+
+function closeChangePassword() {
+
+    document.getElementById('passwordDialog')
+        .close();
+
+}
+
+document.getElementById('passwordDialog')
+    .addEventListener('close', function () {
+
+        document.getElementById('passwordForm').reset();
+
+        document.getElementById('passwordMessage')
+            .textContent = '';
+
+        togglePasswords();
+
+    });
+
+
+// ======================================
+// SHOW / HIDE PASSWORDS
+// ======================================
+
+function togglePasswords() {
+
+    const show = document
+        .getElementById('showPasswords')
+        .checked;
+
+    const type = show ? 'text' : 'password';
+
+    [
+        'currentPassword',
+        'newPassword',
+        'confirmPassword'
+    ].forEach(id => {
+
+        document.getElementById(id).type = type;
+
+    });
+
+}
+
+
+// ======================================
+// SUBMIT CHANGE PASSWORD
+// ======================================
+
+document.getElementById('passwordForm')
+    .addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        const currentPassword = document
+            .getElementById('currentPassword')
+            .value;
+
+        const newPassword = document
+            .getElementById('newPassword')
+            .value;
+
+        const confirmPassword = document
+            .getElementById('confirmPassword')
+            .value;
+
+        const message = document
+            .getElementById('passwordMessage');
+
+        const button = document
+            .getElementById('passwordSaveButton');
+
+        message.textContent = '';
+
+        // Validate password length
+
+        if (newPassword.length < 8) {
+
+            message.textContent =
+                'Password must contain at least 8 characters.';
+
+            return;
+
+        }
+
+        // Check matching passwords
+
+        if (newPassword !== confirmPassword) {
+
+            message.textContent =
+                'New passwords do not match.';
+
+            return;
+
+        }
+
+        // Prevent same password
+
+        if (currentPassword === newPassword) {
+
+            message.textContent =
+                'New password must be different from your current password.';
+
+            return;
+
+        }
+
+        button.disabled = true;
+        button.textContent = 'Updating...';
+
+        try {
+
+            const response = await fetch(
+                '/api/auth/change-password',
+                {
+
+                    method: 'PATCH',
+
+                    credentials: 'same-origin',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        currentPassword,
+                        newPassword,
+                        confirmPassword
+                    })
+
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+
+                window.location.href = '/login.html';
+
+                return;
+
+            }
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.message ||
+                    'Unable to change password.'
+                );
+
+            }
+
+            closeChangePassword();
+
+            alert('Password changed successfully.');
+
+        } catch (error) {
+
+            message.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = 'Update Password';
+
+        }
+
+    });
+
+        // ======================================
+        // LOGOUT
+        // ======================================
+
+        async function logout() {
+
+            const confirmed = confirm(
+                'Are you sure you want to log out?'
+            );
+
+            if (!confirmed) return;
+
+            try {
+
+                const response = await fetch('/api/auth/logout', {
+
+                    method: 'POST',
+
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        'Logout failed. Please try again.'
+                    );
+                }
+
+                window.location.href = '/login.html';
+
+            } catch (error) {
+
+                alert(error.message);
+            }
+        }
+
+        // ======================================
+// LOAD PROFILE STATISTICS
+// ======================================
+
+async function loadStatistics() {
+
+    try {
+
+        const response = await fetch(
+            PROFILE_API + '/statistics',
+            {
+                credentials: 'same-origin'
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message ||
+                'Unable to load profile statistics.'
+            );
+
+        }
+
+
+        // ======================================
+        // DAILY CLAIM BALANCE
+        // ======================================
+
+        const dailyLimit = Number(
+            data.dailyClaimLimit
+        );
+
+        const usedLimit = Number(
+            data.usedClaimLimit
+        );
+
+        const remainingLimit = Number(
+            data.remainingClaimLimit
+        );
+
+        setText(
+            'claimBalance',
+            `${remainingLimit} / ${dailyLimit} units`
+        );
+
+
+        // Calculate remaining percentage
+
+        const percentage = dailyLimit > 0
+            ? Math.min(
+                100,
+                Math.max(
+                    0,
+                    (remainingLimit / dailyLimit) * 100
+                )
+            )
+            : 0;
+
+
+        // Update progress bar
+
+        document.getElementById(
+            'balanceProgress'
+        ).style.width = `${percentage}%`;
+
+
+        // Update balance description
+
+        setText(
+            'balanceNote',
+            `${usedLimit} units claimed today. ` +
+            `Daily limit resets at midnight.`
+        );
+
+
+        // ======================================
+        // SUSTAINABILITY JOURNEY
+        // ======================================
+
+        setText(
+            'foodRescued',
+            Number(data.foodRescued)
+                .toLocaleString('en-MY')
+        );
+
+        setText(
+            'coffeeRescued',
+            `${Number(data.coffeeRescued)
+                .toFixed(2)} kg`
+        );
+
+
+        // Completed claims
+
+        setText(
+            'completedClaims',
+            data.completedClaims
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            'Profile statistics error:',
+            error
+        );
+
+        setText(
+            'balanceNote',
+            'Unable to load claim balance.'
+        );
+
+    }
+
+}
+
+// ======================================
+// INITIALISE PAGE
+// ======================================
+
+loadProfile();
+loadStatistics();
+
+    
+
+    </script>
+
+</body>
+</html>

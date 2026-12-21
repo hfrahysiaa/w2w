@@ -35,10 +35,17 @@ const claimsRoutes = require('./pages/api/receiver/claims');
 
 // Module 4 - Pickup and Collection
 const pickupRoutes = require('./pages/api/pickup/pickup');
+const { checkExpiredClaims } = claimsRoutes;
+// Receiver Profile
+const profileRoutes = require('./pages/api/receiver/profile');
 
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
 const analyticsRoutes = require('./pages/api/admin/analytics');
+const adminProfileRoutes = require('./pages/api/admin/profile');
+const donationsRoutes = require('./pages/api/admin/donation');
+const staffRoutes = require('./pages/api/admin/staff');
+const foodManagementRoutes = require('./pages/api/admin/food-management');
 
 // ======================================
 // EXPRESS APPLICATION
@@ -59,27 +66,16 @@ app.use(express.json());
 // ======================================
 
 app.use(session({
-
     name: 'w2w.sid',
-
     secret: process.env.SESSION_SECRET,
-
     resave: false,
-
     saveUninitialized: false,
-
     cookie: {
-
         httpOnly: true,
-
         secure: false,
-
         sameSite: 'lax',
-
         maxAge: 24 * 60 * 60 * 1000
-
     }
-
 }));
 
 // ======================================
@@ -110,18 +106,24 @@ app.use('/api/food-listing', foodListingRoutes);
 app.use('/api/receiver/dashboard', receiverDashboardRoutes);
 app.use('/api/receiver/food', receiverFoodRoutes);
 app.use('/api/receiver/claims', claimsRoutes);
+app.use('/api/receiver/profile', profileRoutes);
 
-// Module 4 - Pickup and Collection
+// Module 4 - Pickup and Collection & Hub Staff Profile
 app.use('/api/pickup', pickupRoutes);
+app.use('/api/pickup', pickupRoutes);
+app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
+app.use('/api/hub-staff/transfer', require('./pages/api/hub-staff/Hub_Transfer'));
 
 // Module 5 - Waste Tracking and Analytics
-app.use('/api/module5/tracking', trackingRoutes);
-app.use('/api/module5/analytics', analyticsRoutes);
+app.use('/api/admin/tracking', trackingRoutes);
+app.use('/api/admin/analytics', analyticsRoutes);
+app.use('/api/admin/profile', adminProfileRoutes);
+app.use('/api/admin/donation', donationsRoutes);
+app.use('/api/admin/staff', staffRoutes);
+app.use('/api/admin/food-management', foodManagementRoutes);
 
-// ======================================
-// TEST DATABASE CONNECTION (SQL SERVER)
-// ======================================
 
+// Test Database Connection (SQL Server)
 app.get('/api/test-db', async (req, res) => {
 
     try {
@@ -133,13 +135,9 @@ app.get('/api/test-db', async (req, res) => {
         );
 
         res.json({
-
             success: true,
-
             message: 'Database connected successfully!',
-
             database: result.recordset[0].DatabaseName
-
         });
 
     } catch (err) {
@@ -147,11 +145,8 @@ app.get('/api/test-db', async (req, res) => {
         console.error(err);
 
         res.status(500).json({
-
             success: false,
-
             message: 'Database connection failed'
-
         });
 
     }
@@ -195,11 +190,8 @@ app.get('/api/coffee-listing', async (req, res) => {
         `);
 
         return res.json({
-
             success: true,
-
             data: result.rows
-
         });
 
     } catch (error) {
@@ -207,11 +199,8 @@ app.get('/api/coffee-listing', async (req, res) => {
         console.error('Coffee listing error:', error);
 
         return res.status(500).json({
-
             success: false,
-
             message: 'Unable to load coffee waste.'
-
         });
 
     }
@@ -256,9 +245,7 @@ app.get('/api/test-permission', async (req, res) => {
         console.error(error);
 
         res.status(500).json({
-
             message: error.message
-
         });
 
     }

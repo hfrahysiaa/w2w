@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management | Waste2Worth</title>
+
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/admin/module5.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Shared Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <a href="/admin/admin-profile.html" class="profile">
+            <b id="adminName">Admin</b>
+            <small>Admin</small>
+        </a>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/admin/admin-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+        <a class="nav-btn" href="/admin/analytics-report.html">
+            📊 <span>Analytics Report</span>
+        </a>
+        <a class="nav-btn" href="/admin/tracking-report.html">
+            📍 <span>Tracking Report</span>
+        </a>
+        <a class="nav-btn" href="/admin/environmental-impact.html">
+            🌳 <span>Environmental Impact</span>
+        </a>
+                <a class="nav-btn" href="/admin/food-management.html">
+            🍱 <span>Food Management</span>
+        </a>
+        <a class="nav-btn active" href="/admin/staff-management.html" aria-current="page">
+            👥 <span>Staff Management</span>
+        </a>
+        <a class="nav-btn" href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="#" id="logoutBtn">
+            ↪ <span>Logout</span>
+        </a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main staff-main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Admin Workspace</small>
+            </div>
+            <span class="pill green">STAFF ADMINISTRATION</span>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>Staff Management</h1>
+                <p>Manage staff accounts, roles and branch assignments.</p>
+            </div>
+            <button class="btn" onclick="openAddModal()">+ Add New Staff</button>
+        </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="staff-stats stats">
+
+        <div class="staff-stat stat">
+            <p>Total Staff</p>
+            <h2 id="totalStaff">0</h2>
+        </div>
+
+        <div class="staff-stat stat">
+            <p>Administrators</p>
+            <h2 id="adminCount">0</h2>
+        </div>
+
+        <div class="staff-stat stat">
+            <p>Active Accounts</p>
+            <h2 id="activeCount">0</h2>
+        </div>
+
+        <div class="staff-stat stat">
+            <p>Inactive Accounts</p>
+            <h2 id="inactiveCount">0</h2>
+        </div>
+
+    </section>
+
+    <!-- STAFF DIRECTORY -->
+
+    <section class="staff-panel panel">
+
+        <div class="staff-panel-header">
+            <h2>Staff Directory</h2>
+            <span id="staffCountLabel">0 staff records</span>
+        </div>
+
+        <div class="staff-filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search name, username or Branch ID..."
+            >
+
+            <select id="roleFilter">
+                <option value="">All Roles</option>
+                <option value="Admin">Admin</option>
+                <option value="BranchStaff">Branch Staff</option>
+                <option value="HubStaff">Hub Staff</option>
+                <option value="QualityCheckStaff">Quality Check Staff</option>
+            </select>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+
+        </div>
+
+        <div id="pageMessage" class="staff-message"></div>
+
+        <div class="staff-table-wrap table-wrap">
+
+            <table class="staff-table">
+
+                <thead>
+                    <tr>
+                        <th>STAFF</th>
+                        <th>USERNAME</th>
+                        <th>PHONE NUMBER</th>
+                        <th>ROLE</th>
+                        <th>BRANCH</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="staffTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Loading staff records...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    </main>
+</div>
+
+<!-- ADD / EDIT STAFF MODAL -->
+
+<div class="modal-overlay" id="staffModal">
+
+    <div class="staff-modal">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Add New Staff</h2>
+            <button class="close-modal" onclick="closeModal()">×</button>
+        </div>
+
+        <div id="formMessage" class="staff-message"></div>
+
+        <form id="staffForm">
+
+            <input type="hidden" id="staffID">
+
+            <div class="staff-form-grid">
+
+                <div class="form-group full-width">
+                    <label for="fullName">Full Name *</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        maxlength="100"
+                        required
+                        placeholder="Enter full name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input
+                        type="text"
+                        id="username"
+                        maxlength="50"
+                        required
+                        placeholder="Enter username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phoneNumber"
+                        maxlength="20"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="password">Password <span id="passwordRequired">*</span></label>
+                    <input
+                        type="password"
+                        id="password"
+                        minlength="8"
+                        maxlength="72"
+                        placeholder="Enter password"
+                    >
+                    <span class="form-note" id="passwordNote">
+                        Minimum 8 characters.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Staff Role *</label>
+                    <select id="role" required>
+                        <option value="">Select Role</option>
+                        <option value="Admin">Admin</option>
+                        <option value="BranchStaff">Branch Staff</option>
+                        <option value="HubStaff">Hub Staff</option>
+                        <option value="QualityCheckStaff">Quality Check Staff</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="branchID">Branch *</label>
+                    <select id="branchID" required>
+                        <option value="">Loading branches...</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button
+                    type="button"
+                    class="staff-btn secondary-btn"
+                    onclick="closeModal()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="staff-btn primary-btn"
+                    id="saveButton"
+                >
+                    Save Staff
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+    const STAFF_API = '/api/admin/staff';
+
+    // Populate the sidebar name from the existing client-side session display data.
+    try {
+        const savedUser = JSON.parse(sessionStorage.getItem('w2wUser') || '{}');
+        if (savedUser.fullName || savedUser.FullName || savedUser.username) {
+            document.getElementById('adminName').textContent =
+                savedUser.fullName || savedUser.FullName || savedUser.username;
+        }
+    } catch (error) {
+        console.warn('Unable to read saved user display information.');
+    }
+
+
+    let staffRecords = [];
+    let branches = [];
+
+    const staffTableBody = document.getElementById('staffTableBody');
+    const staffModal = document.getElementById('staffModal');
+    const staffForm = document.getElementById('staffForm');
+
+    // ==================================
+    // ESCAPE HTML
+    // ==================================
+
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    // ==================================
+    // API REQUEST HELPER
+    // ==================================
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+                ...(options.body ? { 'Content-Type': 'application/json' } : {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({
+            success: false,
+            message: 'Invalid server response.'
+        }));
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Request failed.');
+        }
+
+        return data;
+    }
+
+    // ==================================
+    // LOAD BRANCHES
+    // ==================================
+
+    async function loadBranches() {
+        const branchSelect = document.getElementById('branchID');
+
+        try {
+            const data = await apiRequest(`${STAFF_API}/branches`);
+
+            branches = data.branches || [];
+
+            branchSelect.innerHTML =
+                '<option value="">Select Branch</option>' +
+                branches.map(branch => `
+                    <option value="${escapeHTML(branch.BranchID)}">
+                        ${escapeHTML(branch.BranchName)}
+                        (${escapeHTML(branch.BranchID)})
+                    </option>
+                `).join('');
+
+        } catch (error) {
+            branchSelect.innerHTML =
+                '<option value="">Unable to load branches</option>';
+
+            showPageMessage(error.message, 'error');
+        }
+    }
+
+    // ==================================
+    // LOAD STAFF
+    // ==================================
+
+    async function loadStaff() {
+        try {
+            const data = await apiRequest(STAFF_API);
+
+            staffRecords = data.staff || [];
+
+            updateStatistics();
+            renderStaff();
+
+        } catch (error) {
+            staffTableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            showPageMessage(error.message, 'error');
+        }
+    }
+
+    // ==================================
+    // UPDATE SUMMARY CARDS
+    // ==================================
+
+    function updateStatistics() {
+        document.getElementById('totalStaff').textContent =
+            staffRecords.length;
+
+        document.getElementById('adminCount').textContent =
+            staffRecords.filter(s => s.Role === 'Admin').length;
+
+        document.getElementById('activeCount').textContent =
+            staffRecords.filter(s => s.AccountStatus === 'Active').length;
+
+        document.getElementById('inactiveCount').textContent =
+            staffRecords.filter(s => s.AccountStatus === 'Inactive').length;
+    }
+
+    // ==================================
+    // DISPLAY STAFF TABLE
+    // ==================================
+
+    function renderStaff() {
+        const search = document.getElementById('searchInput')
+            .value.trim().toLowerCase();
+
+        const role = document.getElementById('roleFilter').value;
+        const status = document.getElementById('statusFilter').value;
+
+        const filtered = staffRecords.filter(staff => {
+            const branch = branches.find(
+                b => b.BranchID === staff.BranchID
+            );
+
+            const branchName = branch ? branch.BranchName : '';
+
+            const matchesSearch =
+                String(staff.FullName).toLowerCase().includes(search) ||
+                String(staff.Username).toLowerCase().includes(search) ||
+                String(staff.BranchID).toLowerCase().includes(search) ||
+                branchName.toLowerCase().includes(search);
+
+            return matchesSearch &&
+                (!role || staff.Role === role) &&
+                (!status || staff.AccountStatus === status);
+        });
+
+        document.getElementById('staffCountLabel').textContent =
+            `${filtered.length} staff records`;
+
+        if (filtered.length === 0) {
+            staffTableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        No staff records found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        staffTableBody.innerHTML = filtered.map(staff => {
+            const branch = branches.find(
+                b => b.BranchID === staff.BranchID
+            );
+
+            const branchName = branch
+                ? branch.BranchName
+                : `Branch ${staff.BranchID}`;
+
+            const statusClass = staff.AccountStatus === 'Active'
+                ? 'status-active'
+                : 'status-inactive';
+
+            const roleName = {
+                Admin: 'Admin',
+                BranchStaff: 'Branch Staff',
+                HubStaff: 'Hub Staff',
+                QualityCheckStaff: 'Quality Check Staff'
+            }[staff.Role] || staff.Role;
+
+            return `
+                <tr>
+                    <td>
+                        <div class="staff-name">
+                            ${escapeHTML(staff.FullName)}
+                        </div>
+                        <div class="staff-subtext">
+                            ID: ${escapeHTML(staff.StaffID)}
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(staff.Username)}</td>
+
+                    <td>${escapeHTML(staff.PhoneNumber || '-')}</td>
+
+                    <td>
+                        <span class="role-label">
+                            ${escapeHTML(roleName)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(branchName)}
+                        <div class="staff-subtext">
+                            ${escapeHTML(staff.BranchID)}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="status-label ${statusClass}">
+                            ${escapeHTML(staff.AccountStatus)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="action-group">
+
+                            <button
+                                class="action-btn edit-btn"
+                                onclick="editStaff(${Number(staff.StaffID)})"
+                            >
+                                Edit
+                            </button>
+
+                            <button
+                                class="action-btn toggle-btn"
+                                onclick="toggleStatus(${Number(staff.StaffID)})"
+                            >
+                                ${staff.AccountStatus === 'Active'
+                                    ? 'Deactivate'
+                                    : 'Activate'}
+                            </button>
+
+                            <button
+                                class="action-btn delete-btn"
+                                onclick="deleteStaff(${Number(staff.StaffID)})"
+                            >
+                                Delete
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // ==================================
+    // OPEN ADD MODAL
+    // ==================================
+
+    function openAddModal() {
+        staffForm.reset();
+
+        document.getElementById('staffID').value = '';
+        document.getElementById('modalTitle').textContent =
+            'Add New Staff';
+
+        document.getElementById('password').required = true;
+        document.getElementById('passwordRequired').style.display = 'inline';
+        document.getElementById('passwordNote').textContent =
+            'Minimum 8 characters.';
+
+        document.getElementById('saveButton').textContent =
+            'Create Staff Account';
+
+        clearFormMessage();
+        staffModal.classList.add('show');
+    }
+
+    // ==================================
+    // OPEN EDIT MODAL
+    // ==================================
+
+    function editStaff(id) {
+        const staff = staffRecords.find(
+            s => Number(s.StaffID) === Number(id)
+        );
+
+        if (!staff) return;
+
+        staffForm.reset();
+
+        document.getElementById('staffID').value = staff.StaffID;
+        document.getElementById('fullName').value = staff.FullName;
+        document.getElementById('username').value = staff.Username;
+        document.getElementById('phoneNumber').value =
+            staff.PhoneNumber || '';
+
+        document.getElementById('role').value = staff.Role;
+        document.getElementById('branchID').value = staff.BranchID;
+
+        document.getElementById('password').value = '';
+        document.getElementById('password').required = false;
+        document.getElementById('passwordRequired').style.display = 'none';
+        document.getElementById('passwordNote').textContent =
+            'Leave blank to keep the current password.';
+
+        document.getElementById('modalTitle').textContent =
+            'Edit Staff Details';
+
+        document.getElementById('saveButton').textContent =
+            'Save Changes';
+
+        clearFormMessage();
+        staffModal.classList.add('show');
+    }
+
+    // ==================================
+    // CLOSE MODAL
+    // ==================================
+
+    function closeModal() {
+        staffModal.classList.remove('show');
+        staffForm.reset();
+        clearFormMessage();
+    }
+
+    // ==================================
+    // SAVE STAFF
+    // ==================================
+
+    staffForm.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const id = document.getElementById('staffID').value;
+        const password = document.getElementById('password').value;
+
+        const payload = {
+            fullName: document.getElementById('fullName').value.trim(),
+            username: document.getElementById('username').value.trim(),
+            phoneNumber: document.getElementById('phoneNumber').value.trim(),
+            role: document.getElementById('role').value,
+            branchID: document.getElementById('branchID').value
+        };
+
+        if (!id || password) {
+            payload.password = password;
+        }
+
+        if (!id && !password) {
+            showFormMessage('Please enter a password.', 'error');
+            return;
+        }
+
+        if (password && password.length < 8) {
+            showFormMessage(
+                'Password must contain at least 8 characters.',
+                'error'
+            );
+            return;
+        }
+
+        const saveButton = document.getElementById('saveButton');
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+
+        try {
+            const url = id
+                ? `${STAFF_API}/${encodeURIComponent(id)}`
+                : STAFF_API;
+
+            const method = id ? 'PUT' : 'POST';
+
+            const data = await apiRequest(url, {
+                method,
+                body: JSON.stringify(payload)
+            });
+
+            closeModal();
+            await loadStaff();
+
+            showPageMessage(data.message, 'success');
+
+        } catch (error) {
+            showFormMessage(error.message, 'error');
+
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = id
+                ? 'Save Changes'
+                : 'Create Staff Account';
+        }
+    });
+
+    // ==================================
+    // ACTIVATE / DEACTIVATE
+    // ==================================
+
+    async function toggleStatus(id) {
+        const staff = staffRecords.find(
+            s => Number(s.StaffID) === Number(id)
+        );
+
+        if (!staff) return;
+
+        const newStatus = staff.AccountStatus === 'Active'
+            ? 'Inactive'
+            : 'Active';
+
+        if (!confirm(
+            `Are you sure you want to ${newStatus.toLowerCase()} ${staff.FullName}'s account?`
+        )) return;
+
+        try {
+            const data = await apiRequest(
+                `${STAFF_API}/${id}/status`,
+                {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        accountStatus: newStatus
+                    })
+                }
+            );
+
+            await loadStaff();
+            showPageMessage(data.message, 'success');
+
+        } catch (error) {
+            showPageMessage(error.message, 'error');
+        }
+    }
+
+    // ==================================
+    // DELETE STAFF
+    // ==================================
+
+    async function deleteStaff(id) {
+        const staff = staffRecords.find(
+            s => Number(s.StaffID) === Number(id)
+        );
+
+        if (!staff) return;
+
+        const confirmed = confirm(
+            `Delete ${staff.FullName}'s account?\n\n` +
+            'This action cannot be undone. If the account is linked to other records, deletion will be rejected.'
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const data = await apiRequest(`${STAFF_API}/${id}`, {
+                method: 'DELETE'
+            });
+
+            await loadStaff();
+            showPageMessage(data.message, 'success');
+
+        } catch (error) {
+            showPageMessage(error.message, 'error');
+        }
+    }
+
+    // ==================================
+    // MESSAGES
+    // ==================================
+
+    function showPageMessage(message, type) {
+        const element = document.getElementById('pageMessage');
+
+        element.textContent = message;
+        element.className = `staff-message ${type}`;
+
+        if (type === 'success') {
+            setTimeout(() => {
+                element.className = 'staff-message';
+            }, 4000);
+        }
+    }
+
+    function showFormMessage(message, type) {
+        const element = document.getElementById('formMessage');
+
+        element.textContent = message;
+        element.className = `staff-message ${type}`;
+    }
+
+    function clearFormMessage() {
+        const element = document.getElementById('formMessage');
+
+        element.textContent = '';
+        element.className = 'staff-message';
+    }
+
+    // ==================================
+    // SEARCH AND FILTER EVENTS
+    // ==================================
+
+    document.getElementById('searchInput')
+        .addEventListener('input', renderStaff);
+
+    document.getElementById('roleFilter')
+        .addEventListener('change', renderStaff);
+
+    document.getElementById('statusFilter')
+        .addEventListener('change', renderStaff);
+
+    // ======================================
+    // LOGOUT
+    // ======================================
+
+    document.getElementById('logoutBtn').addEventListener('click', (event) => {
+        event.preventDefault();
+
+        sessionStorage.removeItem('w2wUser');
+
+        location.href = '/login.html';
+    });
+
+    // ==================================
+    // INITIALIZE PAGE
+    // ==================================
+
+    async function initializePage() {
+        await loadBranches();
+        await loadStaff();
+    }
+
+    initializePage();
+
+</script>
+
+</body>
+</html>

@@ -55,14 +55,14 @@
 
             <form id="completeForm">
                 <div class="grid">
-                    <div class="field"><label for="weight">Weight collected (kg)</label>
-                        <input id="weight" type="number" min="0.01" max="10000" step="0.01" required></div>
+                    <div class="field"><label for="weight" id="weightLabel">Quantity collected (pcs)</label>
+                        <input id="weight" type="number" min="1" max="10000" step="1" required></div>
                     <div class="field"><label for="collector">Collector name</label>
                         <input id="collector" type="text" maxlength="100"></div>
                 </div>
                 <div class="field"><label for="remarks">Remarks (optional)</label>
                     <textarea id="remarks" maxlength="500"></textarea></div>
-                <p class="demo-notice">The weight is sent to the Tracking report to calculate waste diverted and carbon savings.</p>
+                <p class="demo-notice" id="trackingNote">The quantity is sent to the Tracking report to calculate waste diverted and carbon savings.</p>
                 <div class="actions"><button class="btn" id="completeBtn" type="submit">Confirm pickup complete</button></div>
             </form>
         </section>
@@ -92,6 +92,25 @@
         });
     }
 
+    // Makanan = pcs, serbuk kopi = kg
+    function unitOf(p) { return p.waste_type === 'Coffee Waste' ? 'kg' : 'pcs'; }
+
+    function setupQuantityField(p) {
+        const input = document.getElementById('weight');
+        const label = document.getElementById('weightLabel');
+        const note = document.getElementById('trackingNote');
+        if (unitOf(p) === 'kg') {
+            label.textContent = 'Weight collected (kg)';
+            input.min = '0.01'; input.max = '10000'; input.step = '0.01';
+            note.textContent = 'The weight is sent to the Tracking report to calculate waste diverted and carbon savings.';
+        } else {
+            label.textContent = 'Quantity collected (pcs)';
+            input.min = '1'; input.max = String(Math.max(1, Number(p.claimed_quantity) || 10000)); input.step = '1';
+            note.textContent = 'The number of pieces is sent to the Tracking report. Carbon savings are estimated automatically.';
+        }
+        input.value = p.claimed_quantity || '';
+    }
+
     function renderDetail(p) {
         const box = document.getElementById('detail');
         box.innerHTML = '';
@@ -100,7 +119,7 @@
             ['Status', p.pickup_status],
             ['Receiver', p.receiver_name],
             ['Item', p.item_name],
-            ['Claimed quantity', `${p.claimed_quantity} ${p.unit || ''}`.trim()],
+            ['Claimed quantity', `${p.claimed_quantity} ${unitOf(p)}`],
             ['Waste type', p.waste_type],
             ['Booked slot', formatWhen(p.scheduled_pickup_time)],
             ['Branch', p.branch_name || '-']
@@ -131,11 +150,13 @@
             renderDetail(current);
             document.getElementById('resultPanel').classList.remove('hidden');
             document.getElementById('collector').value = current.receiver_name || '';
-            document.getElementById('weight').value = current.unit === 'kg' ? current.claimed_quantity : '';
+            setupQuantityField(current);
 
             const waiting = current.pickup_status === 'SCHEDULED';
             document.getElementById('completeBtn').disabled = !waiting;
-            if (waiting) showMessage('Code verified. Weigh the item and confirm below.', 'success');
+            if (waiting) showMessage(unitOf(current) === 'kg'
+                ? 'Code verified. Weigh the item and confirm below.'
+                : 'Code verified. Count the pieces and confirm below.', 'success');
             else showMessage(`This pickup is already ${current.pickup_status}. It cannot be collected again.`, 'error');
         } catch (e) {
             current = null;
@@ -189,7 +210,7 @@
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    weight_kg: document.getElementById('weight').value,
+                    quantity: document.getElementById('weight').value,
                     collector_name: document.getElementById('collector').value,
                     remarks: document.getElementById('remarks').value,
                     staff_id: user.staffID

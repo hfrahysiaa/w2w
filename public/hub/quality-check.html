@@ -1,480 +1,1310 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Quality Check | Waste2Worth</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
-.source-options {
+.layout {
     display: flex;
-    gap: 15px;
-    margin: 20px 0;
-    flex-wrap: wrap;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
 }
 
-.source-card {
-    flex: 1;
-    min-width: 220px;
-    padding: 18px;
-    border: 1px solid #dce5dc;
-    border-radius: 12px;
-    background: white;
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
     cursor: pointer;
 }
 
-.source-card:hover {
-    border-color: #17634f;
-}
-
-.source-card.selected {
-    border: 2px solid #17634f;
-    background: #edf7f1;
-}
-
-.source-card h3 {
-    margin: 0 0 8px;
-    color: #075c4b;
-}
-
-.source-card p {
-    margin: 0;
-    color: #718078;
-    font-size: 14px;
-}
-
-.source-section {
-    display: none;
-    margin-top: 20px;
-}
-
-.source-section.show {
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
     display: block;
 }
 
-.demo-note {
-    background: #fff8e8;
-    border-left: 4px solid #e5ad42;
-    padding: 12px;
-    margin: 15px 0;
-    border-radius: 6px;
-    color: #70551c;
-    font-size: 13px;
+.sidebar .profile small {
+    font-size: 11.5px;
 }
 
-.field input:read-only {
-    background: #f1f4f1;
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
+/* Gaya khusus komponen Quality Check (tidak meng-override sidebar & layout style.css) */
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.panel-header h2 {
+    margin: 0;
+}
+
+.panel-header small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* TOAST NOTIFICATION */
+.toast-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #e7f5ed;
+    border-left: 3px solid var(--green);
+    color: var(--green);
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.toast-banner.show {
+    display: flex;
+}
+
+.toast-banner.error {
+    background: #fdebea;
+    border-left-color: #b64b45;
+    color: #b64b45;
+}
+
+/* WASTE2WORTH'S BRANCH MAP */
+.map-container {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+#melakaMap {
+    height: 480px;
+    width: 100%;
+    z-index: 1;
+    background: var(--sage);
+}
+
+.branch-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 12px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.branch-pin.no-transfer {
+    background: var(--muted);
+}
+
+.branch-pin:hover {
+    transform: scale(1.15);
+    background: #0e4939;
+}
+
+.leaflet-tooltip.branch-tooltip {
+    background: var(--text);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-tooltip.branch-tooltip::before {
+    border-top-color: var(--text);
+}
+
+/* STEP NAVIGATION BAR */
+.step-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.step-pill {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.step-pill.active {
+    background: var(--green);
+    color: #ffffff;
+    border-color: var(--green);
+}
+
+.step-pill:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
+/* STATS INLINE */
+.stats-inline {
+    display: flex;
+    gap: 18px;
+}
+
+.stat-item {
+    border-left: 1px solid var(--border);
+    padding-left: 14px;
+}
+
+.stat-item small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.stat-item strong {
+    font-size: 18px;
+    color: var(--green);
+}
+
+/* TRANSFER ROWS */
+.transfer-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.8fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #ffffff;
+}
+
+.transfer-row h3 {
+    color: var(--green);
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+
+.transfer-row p,
+.transfer-row small {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.transfer-row strong.val {
+    font-size: 12px;
+    color: var(--text);
+}
+
+/* KOTAK KECIL SEAKAN SURPLUS INFORMATION */
+.mini-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin-bottom: 16px;
+}
+
+.mini-info-item label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.mini-info-box {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--cream);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.mini-info-item.full {
+    grid-column: 1 / -1;
+}
+
+/* BATCH CARDS */
+.batch-card {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.batch-card:hover {
+    border-color: var(--green);
+    background: var(--sage);
+}
+
+.batch-card.checked-locked {
+    background: var(--cream);
+    border-color: var(--border);
+    cursor: default;
+}
+
+.batch-card.checked-locked:hover {
+    background: var(--cream);
+    border-color: var(--border);
+}
+
+.batch-card strong {
+    font-size: 13px;
+    color: var(--green);
+}
+
+.batch-card span.sub {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.result-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.readonly-field {
+    background: var(--sage) !important;
+    color: var(--text);
+    cursor: not-allowed;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+.required {
+    color: #b64b45;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* DOUBLE CONFIRM MODAL */
+.confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.confirm-modal {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.confirm-modal h3 {
+    margin: 0 0 6px;
+    color: var(--green);
+    font-size: 16px;
+}
+
+.confirm-modal p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.confirm-summary {
+    background: var(--sage);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+@media (max-width: 850px) {
+    .transfer-row,
+    .batch-card,
+    .mini-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 </head>
 
 <body>
-
 <div class="layout">
 
-<aside class="sidebar">
-    <div class="logo">Waste2Worth
-        <small>GIVING WASTE A PURPOSE</small>
-    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    <div class="profile">
-        <b>Hub Staff</b>
-        <small>Hub Staff Workspace</small>
-    </div>
-
-    <div class="nav-label">MAIN MENU</div>
-
-    <a class="nav-btn" href="/hub/hub-dashboard.html">🏠 <span>Dashboard</span></a>
-    <a class="nav-btn active" href="/hub/quality-check.html">🔍 <span>Quality Check</span></a>
-    <a class="nav-btn" href="/hub/post-food.html">➕ <span>Post Surplus Food</span></a>
-    <a class="nav-btn" href="/hub/food-listings.html">📦 <span>Surplus Listings</span></a>
-
-    <a class="nav-btn logout" href="/">↪ <span>Back to Homepage</span></a>
-</aside>
-
-<main class="main">
-
-    <div class="topbar">
-        <div>
-            <b>Waste2Worth Management</b><br>
-            <small>Hub Staff Workspace</small>
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
         </div>
-        <span class="tag">LIVE DATABASE</span>
-    </div>
 
-    <h1>Quality Check</h1>
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
+            <b id="staffName">Quality Check Staff</b>
+            <small id="loggedInStaff">Quality Check Staff</small>
+        </div>
 
-    <p class="subtitle">
-        Inspect incoming branch transfers or add surplus items from your hub.
-    </p>
+        <div class="nav-label">MAIN MENU</div>
 
-    <div class="notice">
-        Quantity Received must equal Quantity Passed plus Quantity Rejected.
-        Only passed food can be published in Surplus Listings.
-    </div>
+        <a class="nav-btn" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
 
-    <div class="panel">
+        <a class="nav-btn active" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
 
-        <h2>Select Item Source</h2>
+        <a class="nav-btn" href="/hub/post-food.html">
+            ➕ <span>Post Surplus Food</span>
+        </a>
 
-        <p class="subtitle">
-            Choose where the item comes from before performing quality inspection.
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/food-listings.html">
+            📦 <span>Surplus Listings</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b>
+                <br>
+                <small>Quality Check Workspace</small>
+            </div>
+            <span class="tag">LIVE DATABASE</span>
+        </div>
+
+        <!-- HEADER -->
+        <h1>Quality Check</h1>
+        <p class="subtitle" id="mapInstructionText">
+            Hover a branch pin on the map to check unchecked transfers &amp; batches, or click a pin to inspect batches.
         </p>
 
-        <div class="source-options">
-
-            <div class="source-card" id="transferCard"
-                 onclick="selectSource('transfer')">
-                <h3>🚚 Incoming Branch Transfer</h3>
-                <p>Select an item sent from a branch.</p>
-            </div>
-
-            <div class="source-card" id="hubCard"
-                 onclick="selectSource('hub')">
-                <h3>🏢 Add Hub Item</h3>
-                <p>Manually add food or coffee waste from your hub.</p>
-            </div>
-
+        <!-- NOTIFICATION BANNER -->
+        <div id="toastBanner" class="toast-banner" role="status">
+            <span id="toastText"></span>
+            <button type="button" class="btn btn-light" style="padding:5px 10px;" onclick="hideToast()">✕</button>
         </div>
 
-        <!-- INCOMING BRANCH TRANSFER -->
 
-        <div class="source-section" id="transferSection">
-
-            <h2>Incoming Branch Transfer</h2>
-
-            <div class="demo-note">
-                Demo data is currently displayed because the Branch database
-                is not connected yet. This dropdown will be connected to
-                Branch_Transfer_Item later.
+        <!-- VIEW 1: WASTE2WORTH'S BRANCH MAP -->
+        <section class="panel" id="mapViewSection">
+            <div class="panel-header">
+                <h2>📍 Waste2Worth's Branch Map</h2>
             </div>
 
-            <div class="field">
-                <label>Select Incoming Transfer *</label>
-
-                <select id="transferSelect" onchange="selectTransfer()">
-                    <option value="">-- Select Incoming Item --</option>
-                    <option value="201"
-                        data-name="Nasi Lemak"
-                        data-category="Food"
-                        data-quantity="30">
-                        TRF-201 - Nasi Lemak (30 units)
-                    </option>
-                    <option value="202"
-                        data-name="Coffee Grounds"
-                        data-category="Coffee"
-                        data-quantity="10">
-                        TRF-202 - Coffee Grounds (10 units)
-                    </option>
-                </select>
+            <div class="map-container">
+                <div id="melakaMap"></div>
             </div>
+        </section>
 
-        </div>
 
-        <!-- HUB OWN ITEM -->
+        <!-- VIEW 2: WORKSPACE VIEW (TRANSFER -> BATCH -> INSPECTION) -->
+        <section class="panel hidden" id="workspaceViewSection">
 
-        <div class="source-section" id="hubSection">
-            <h2>Add Item from Hub</h2>
-
-            <p class="subtitle">
-                Enter the details of food or coffee waste collected by your hub.
-            </p>
-        </div>
-
-    </div>
-
-    <!-- QUALITY CHECK FORM -->
-
-    <div class="panel" id="inspectionPanel" style="display:none;">
-
-        <h2>Quality Inspection Form</h2>
-
-        <form id="qualityForm">
-
-            <div class="grid">
-
-                <div class="field">
-                    <label>Item Name *</label>
-                    <input type="text" id="itemName"
-                        placeholder="e.g. Sandwich" required>
+            <div class="step-bar">
+                <div class="step-pills">
+                    <button type="button" class="step-pill active" id="pillTransfer" onclick="showStep('transfer')">
+1. Transfer List
+                    </button>
+                    <button type="button" class="step-pill" id="pillBatch" onclick="showStep('batch')" disabled>
+2. Batch Details
+                    </button>
+                    <button type="button" class="step-pill" id="pillInspect" onclick="showStep('inspect')" disabled>
+3. Quality Inspection
+                    </button>
                 </div>
 
-                <div class="field">
-                    <label>Item Category *</label>
-                    <select id="category" required>
-                        <option value="">Select Category</option>
-                        <option value="Food">Food</option>
-                        <option value="Coffee">Coffee</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label>Quantity Received *</label>
-                    <input type="number" id="received"
-                        min="1" required placeholder="Enter quantity">
-                </div>
-
-                <div class="field">
-                    <label>Quantity Passed *</label>
-                    <input type="number" id="passed"
-                        min="0" required placeholder="Enter quantity">
-                </div>
-
-                <div class="field">
-                    <label>Quantity Rejected *</label>
-                    <input type="number" id="rejected"
-                        min="0" required placeholder="Enter quantity">
-                </div>
-
-                <div class="field">
-                    <label>Transfer ID</label>
-                    <input type="number" id="transferID"
-                        readonly placeholder="Hub item - No transfer ID">
-                </div>
-
-                <div class="field">
-                    <label>Staff ID *</label>
-                    <input type="number" id="staffID"
-                        min="1" required readonly>
-                </div>
-
-            </div>
-
-            <div class="actions">
-
-                <button type="submit" class="btn">
-                    Save Quality Check
+                <button type="button" class="btn btn-light" onclick="backToMap()">
+                    ← Back to Map
                 </button>
-
-                <button type="reset" class="btn btn-light">
-                    Clear Form
-                </button>
-
             </div>
 
-        </form>
 
-        <p id="message" class="subtitle"></p>
+            <!-- TAB 1: TRANSFER LIST -->
+            <div id="stepTransfer">
+                <div class="panel-header">
+                    <div>
+                        <h2>🚚 Transfer List</h2>
+                        <small id="selectedBranchText">Selected Branch: —</small>
+                    </div>
 
-    </div>
+                    <div class="stats-inline">
+                        <div class="stat-item">
+                            <small>Unchecked Transfers</small>
+                            <strong id="totalTransfers">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <small>Unchecked Batches</small>
+                            <strong id="totalBatches">0</strong>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- QUALITY CHECK RECORDS -->
+                <div id="transferList"></div>
+            </div>
 
-    <div class="panel">
 
-        <h2>Quality Check Records</h2>
+            <!-- TAB 2: BATCH DETAILS -->
+            <div id="stepBatch" class="hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2>📦 Batch Details</h2>
+                        <small id="batchHeading">Select an unchecked batch to inspect.</small>
+                    </div>
+                    <button type="button" class="btn btn-light" onclick="showStep('transfer')">
+                        ← Back to Transfer List
+                    </button>
+                </div>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Quality ID</th>
-                        <th>Item Name</th>
-                        <th>Category</th>
-                        <th>Received</th>
-                        <th>Passed</th>
-                        <th>Rejected</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+                <div class="mini-info-grid">
+                    <div class="mini-info-item">
+                        <label>Transfer ID</label>
+                        <div class="mini-info-box" id="detailTransfer">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Branch</label>
+                        <div class="mini-info-box" id="detailBranch">—</div>
+                    </div>
+                    <div class="mini-info-item full">
+                        <label>Branch Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="detailBranchStaff">—</div>
+                    </div>
+                </div>
 
-                <tbody id="records">
-                    <tr>
-                        <td colspan="7">Loading records...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                <h3 id="batchListTitle" style="font-size:14px; color:var(--green); margin:0 0 10px;">
+                    Batches in Transfer
+                </h3>
+                <div id="batchList"></div>
+            </div>
 
-    </div>
 
-</main>
+            <!-- TAB 3: QUALITY INSPECTION FORM -->
+            <div id="stepInspect" class="hidden">
+                <div class="panel-header">
+                    <h2>📋 Quality Check Detail – <span id="formBatch">Batch</span></h2>
+                    <button type="button" class="btn btn-light" onclick="showStep('batch')">
+                        ← Back to Batches
+                    </button>
+                </div>
+
+                <div class="mini-info-grid">
+                    <div class="mini-info-item">
+                        <label>Transfer ID</label>
+                        <div class="mini-info-box" id="formTransfer">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Branch</label>
+                        <div class="mini-info-box" id="formBranch">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Batch</label>
+                        <div class="mini-info-box" id="formBatchSummary">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Branch Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="formBranchStaff">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Quality Check Staff (ID / Name)</label>
+                        <div class="mini-info-box" id="formQCStaff">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Category</label>
+                        <div class="mini-info-box" id="formCategory">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Item Name</label>
+                        <div class="mini-info-box" id="formItem">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Quantity Received</label>
+                        <div class="mini-info-box" id="formQtyReceivedDisplay">—</div>
+                    </div>
+                    <div class="mini-info-item full">
+                        <label>Check Date &amp; Time</label>
+                        <div class="mini-info-box" id="formCheckDateTime">Not checked yet</div>
+                    </div>
+                </div>
+
+                <form id="qualityForm">
+                    <div class="grid">
+                        <div class="field full">
+                            <label for="received">Quantity Received <span class="required">*</span></label>
+                            <input type="number" id="received" class="readonly-field" min="0" readonly required>
+                        </div>
+
+                        <div class="field">
+                            <label for="passed">Quantity Passed <span class="required">*</span></label>
+                            <input type="number" id="passed" min="0" step="any" placeholder="Enter quantity" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="rejected">Quantity Rejected <span class="required">*</span></label>
+                            <input type="number" id="rejected" min="0" step="any" placeholder="Enter quantity" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="notes">Inspection Notes</label>
+                            <textarea id="notes" placeholder="Add notes (optional)..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="actions" style="justify-content:flex-end;">
+                        <button type="button" class="btn btn-light" onclick="showStep('batch')">✕ Cancel</button>
+                        <button type="submit" class="btn" id="saveBtn">✓ Save Result</button>
+                    </div>
+                </form>
+            </div>
+
+        </section>
+
+    </main>
 </div>
 
 
-//lastest
+<!-- DOUBLE CONFIRM MODAL -->
+<div id="confirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal">
+        <h3 id="confirmTitle">Confirm Quality Check Result</h3>
+        <p>Please double-check the quantities below before saving. Duplicate submission for the same batch is blocked.</p>
+        <div class="confirm-summary" id="confirmSummary"></div>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-light" id="cancelConfirmBtn">Cancel</button>
+            <button type="button" class="btn" id="proceedConfirmBtn">✓ Confirm &amp; Save</button>
+        </div>
+    </div>
+</div>
 
 
 <script>
+const API = {
+    me: '/api/auth/me',
+    transfers: '/api/branch/transfer',
+    batches: id => `/api/branch/transfer/${encodeURIComponent(id)}/batches`,
+    quality: '/api/quality-check'
+};
+
+const BRANCHES = [
+    { id: '01', name: 'Hub Durian Tunggal', lat: 2.3135, lng: 102.2830 },
+    { id: '02', name: 'Ayer Keroh', lat: 2.2756, lng: 102.2878 },
+    { id: '03', name: 'Merlimau', lat: 2.1449, lng: 102.4267 },
+    { id: '04', name: 'Jasin', lat: 2.3095, lng: 102.4304 }
+];
+
+const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 const form = document.getElementById('qualityForm');
-const message = document.getElementById('message');
 
-let selectedSource = '';
+let currentStaff = null;
+let transfers = [];
+let qualityRecords = [];
+let batchCacheByTransfer = {};
+let selectedBranchID = null;
+let selectedBranchName = '';
+let selectedTransfer = null;
+let selectedBatch = null;
+let selectedBatches = [];
+let mapInstance = null;
+let markers = {};
+let pendingPayload = null;
 
-// Get logged-in staff information
-let currentUser = {};
 
-try {
-    currentUser = JSON.parse(
-        sessionStorage.getItem('w2wUser')
-    ) || {};
-} catch (error) {
-    currentUser = {};
+// ==========================================
+// HELPERS & TOAST NOTIFICATIONS
+// ==========================================
+function showToast(text, isError = false) {
+    const banner = document.getElementById('toastBanner');
+    const label = document.getElementById('toastText');
+    label.textContent = text;
+    banner.className = isError ? 'toast-banner show error' : 'toast-banner show';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-const staffID = Number(currentUser.staffID || 0);
-document.getElementById('staffID').value = staffID;
-
-
-// Select item source
-function selectSource(source) {
-
-    selectedSource = source;
-
-    document.getElementById('transferCard')
-        .classList.toggle('selected', source === 'transfer');
-
-    document.getElementById('hubCard')
-        .classList.toggle('selected', source === 'hub');
-
-    document.getElementById('transferSection')
-        .classList.toggle('show', source === 'transfer');
-
-    document.getElementById('hubSection')
-        .classList.toggle('show', source === 'hub');
-
-    document.getElementById('inspectionPanel').style.display = 'none';
-
-    form.reset();
-
-    document.getElementById('staffID').value = staffID;
-    document.getElementById('transferSelect').value = '';
-
-    document.getElementById('itemName').readOnly = false;
-    document.getElementById('category').disabled = false;
-    document.getElementById('received').readOnly = false;
-
-    document.getElementById('transferID').value = '';
-
-    message.textContent = '';
-
-    if (source === 'hub') {
-        document.getElementById('inspectionPanel').style.display = 'block';
-    }
+function hideToast() {
+    document.getElementById('toastBanner').classList.remove('show');
 }
 
+async function apiFetch(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: 'include',
+        ...options,
+        headers: {
+            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(options.headers || {})
+        }
+    });
 
-// Select incoming transfer from dropdown
-function selectTransfer() {
+    const result = await response.json();
 
-    const select = document.getElementById('transferSelect');
-    const option = select.options[select.selectedIndex];
-
-    if (!option.value) {
-        document.getElementById('inspectionPanel').style.display = 'none';
-        return;
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || `Request failed (${response.status})`);
     }
 
-    document.getElementById('itemName').value = option.dataset.name;
-    document.getElementById('category').value = option.dataset.category;
-    document.getElementById('received').value = option.dataset.quantity;
-    document.getElementById('transferID').value = option.value;
-
-    // Auto-filled transfer information
-    document.getElementById('itemName').readOnly = true;
-    document.getElementById('category').disabled = true;
-    document.getElementById('received').readOnly = true;
-
-    document.getElementById('inspectionPanel').style.display = 'block';
-
-    document.getElementById('passed').value = '';
-    document.getElementById('rejected').value = '';
-
-    message.textContent = '';
+    return result;
 }
 
-
-// Display quality status
-function statusBadge(status) {
-
-    let css = 'status-yellow';
-
-    if (status === 'Passed') {
-        css = 'status-green';
-    } else if (status === 'Rejected') {
-        css = 'status-red';
-    }
-
-    return `<span class="status ${css}">${escapeHTML(status)}</span>`;
+function normalizeBranch(value) {
+    return String(value ?? '').trim().padStart(2, '0');
 }
 
+function categoryFromItemType(itemType) {
+    const value = String(itemType || '').trim().toLowerCase();
+    if (value === 'surplus food' || value === 'food') return 'Food';
+    if (value === 'coffee waste' || value === 'coffee') return 'Coffee';
+    return itemType || '';
+}
 
-// Protect displayed text
 function escapeHTML(value) {
-
     return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
-        "'": '&#39;'
+        "'": '&#039;'
     })[char]);
 }
 
+function isWithinTwoDays(transfer) {
+    const raw = transfer.sentdatetime ?? transfer.SentDateTime ?? transfer.created_at ?? transfer.CreatedAt;
+    if (!raw) return true;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return true;
+    return (Date.now() - date.getTime()) <= TWO_DAYS_MS;
+}
 
-// Load quality check records from database
-async function loadRecords() {
+function getRecentTransfers() {
+    return transfers.filter(item => isWithinTwoDays(item));
+}
 
-    const recordsTable = document.getElementById('records');
-
-    try {
-
-        recordsTable.innerHTML =
-            '<tr><td colspan="7">Loading records...</td></tr>';
-
-        const response = await fetch('/api/quality-check');
-
-        if (!response.ok) {
-            throw new Error('Unable to retrieve quality check records.');
-        }
-
-        const result = await response.json();
-
-        const records = Array.isArray(result)
-            ? result
-            : (result.data || result.recordset || []);
-
-        recordsTable.innerHTML =
-            records.map(item => `
-                <tr>
-                    <td>#QC${escapeHTML(item.QualityID)}</td>
-                    <td>${escapeHTML(item.ItemName)}</td>
-                    <td>${escapeHTML(item.Category)}</td>
-                    <td>${escapeHTML(item.QuantityReceived)}</td>
-                    <td>${escapeHTML(item.QuantityPassed)}</td>
-                    <td>${escapeHTML(item.QuantityRejected)}</td>
-                    <td>${statusBadge(item.QualityStatus)}</td>
-                </tr>
-            `).join('') ||
-            '<tr><td colspan="7" class="empty">No records available.</td></tr>';
-
-    } catch (error) {
-
-        recordsTable.innerHTML =
-            '<tr><td colspan="7" class="empty">Unable to load records.</td></tr>';
-
-        console.error('Load Records Error:', error);
-    }
+function formatDateTime(value) {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '-';
+    return date.toLocaleString('en-MY', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
 }
 
 
-// Submit quality check
-form.addEventListener('submit', async function(event) {
+const STAFF_NAMES = {
+    1: 'Arfah',
+    2: 'Basyi',
+    4: 'Hifzhan'
+};
 
-    event.preventDefault();
+function formatBranchStaff(transfer) {
+    const id = transfer.staffid ?? transfer.staff_id ?? transfer.BranchStaffID ?? transfer.branchstaffid;
+    const apiName = transfer.staffname ?? transfer.staff_name ?? transfer.fullname ?? transfer.FullName ?? transfer.branchstaff_name;
+    const name = apiName || (id ? STAFF_NAMES[Number(id)] : null);
 
-    if (!selectedSource) {
-        message.textContent = 'Please select an item source first.';
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+    return 'Not specified';
+}
+
+function formatQCStaff(staff) {
+    if (!staff) return '-';
+    const id = staff.staffID ?? staff.StaffID;
+    const name = staff.fullName || staff.username || 'Quality Check Staff';
+    return id ? `ID #${id} - ${name}` : name;
+}
+
+function isBatchChecked(batchID) {
+    return qualityRecords.some(r => Number(r.BatchID) === Number(batchID));
+}
+
+function getBatchRecord(batchID) {
+    return qualityRecords.find(r => Number(r.BatchID) === Number(batchID));
+}
+
+async function fetchAndCacheBatches(transferID) {
+    const key = Number(transferID);
+    if (Object.prototype.hasOwnProperty.call(batchCacheByTransfer, key)) {
+        return batchCacheByTransfer[key];
+    }
+    try {
+        const list = await apiFetch(API.batches(key));
+        batchCacheByTransfer[key] = Array.isArray(list) ? list : [];
+        return batchCacheByTransfer[key];
+    } catch (_) {
+        return [];
+    }
+}
+
+async function preloadRecentBatches() {
+    const recent = getRecentTransfers().filter(
+        item => String(item.transferstatus || '').toLowerCase() !== 'completed'
+    );
+    await Promise.all(recent.map(t => fetchAndCacheBatches(t.transfer_id)));
+}
+
+function getBranchUncheckedStats(branchID) {
+    const branchTransfers = getRecentTransfers().filter(item =>
+        normalizeBranch(item.branchid) === branchID &&
+        String(item.transferstatus || '').toLowerCase() !== 'completed'
+    );
+
+    let uncheckedTransfers = 0;
+    let uncheckedBatches = 0;
+
+    branchTransfers.forEach(t => {
+        const batches = batchCacheByTransfer[Number(t.transfer_id)] || [];
+        const rem = batches.filter(b => !isBatchChecked(b.batchid)).length;
+        if (rem > 0) {
+            uncheckedTransfers += 1;
+            uncheckedBatches += rem;
+        }
+    });
+
+    return { uncheckedTransfers, uncheckedBatches };
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) {}
+    window.location.href = '/login.html';
+}
+
+
+// ==========================================
+// 1. INITIALIZE WASTE2WORTH'S BRANCH MAP
+// ==========================================
+function initMap() {
+    mapInstance = L.map('melakaMap', {
+        center: [2.255, 102.345],
+        zoom: 11,
+        scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(mapInstance);
+
+    renderMapPins();
+}
+
+function renderMapPins() {
+    if (!mapInstance) return;
+
+    BRANCHES.forEach(branch => {
+        if (markers[branch.id]) {
+            mapInstance.removeLayer(markers[branch.id]);
+        }
+
+        const { uncheckedTransfers, uncheckedBatches } = getBranchUncheckedStats(branch.id);
+        const hasUnchecked = uncheckedBatches > 0;
+
+        const labelText = hasUnchecked
+            ? `${uncheckedTransfers} Unchecked ${uncheckedTransfers === 1 ? 'Transfer' : 'Transfers'} • ${uncheckedBatches} Unchecked ${uncheckedBatches === 1 ? 'Batch' : 'Batches'}`
+            : 'No Unchecked Batches';
+
+        const icon = L.divIcon({
+            className: '',
+            html: `<div class="branch-pin ${hasUnchecked ? '' : 'no-transfer'}">${branch.id}</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+        });
+
+        const marker = L.marker([branch.lat, branch.lng], { icon }).addTo(mapInstance);
+
+        marker.bindTooltip(
+            `<strong>${branch.id} — ${branch.name}</strong><br>${labelText} (Click to open)`,
+            {
+                direction: 'top',
+                offset: [0, -16],
+                className: 'branch-tooltip'
+            }
+        );
+
+        marker.on('click', () => openBranchTransfers(branch.id, branch.name));
+        markers[branch.id] = marker;
+    });
+}
+
+
+// ==========================================
+// 2. VIEW SWITCHING (MAP <-> WORKSPACE)
+// ==========================================
+function backToMap() {
+    document.getElementById('workspaceViewSection').classList.add('hidden');
+    document.getElementById('mapViewSection').classList.remove('hidden');
+    document.getElementById('mapInstructionText').classList.remove('hidden');
+    setTimeout(() => {
+        if (mapInstance) mapInstance.invalidateSize();
+    }, 100);
+}
+
+function showStep(step) {
+    document.getElementById('stepTransfer').classList.toggle('hidden', step !== 'transfer');
+    document.getElementById('stepBatch').classList.toggle('hidden', step !== 'batch');
+    document.getElementById('stepInspect').classList.toggle('hidden', step !== 'inspect');
+
+    document.getElementById('pillTransfer').classList.toggle('active', step === 'transfer');
+    document.getElementById('pillBatch').classList.toggle('active', step === 'batch');
+    document.getElementById('pillInspect').classList.toggle('active', step === 'inspect');
+}
+
+
+// ==========================================
+// 3. OPEN BRANCH TRANSFERS (AUTO-HIDE > 2 DAYS)
+// ==========================================
+async function openBranchTransfers(branchID, branchName) {
+    selectedBranchID = branchID;
+    selectedBranchName = branchName;
+    selectedTransfer = null;
+    selectedBatch = null;
+
+    document.getElementById('mapViewSection').classList.add('hidden');
+    document.getElementById('workspaceViewSection').classList.remove('hidden');
+    document.getElementById('mapInstructionText').classList.add('hidden');
+
+    document.getElementById('pillBatch').disabled = true;
+    document.getElementById('pillInspect').disabled = true;
+    showStep('transfer');
+
+    document.getElementById('selectedBranchText').textContent =
+        `Selected Branch: ${branchName} (${branchID}) • Transfers older than 2 days are hidden`;
+
+    const branchTransfers = getRecentTransfers().filter(
+        t => normalizeBranch(t.branchid) === branchID
+    );
+
+    const list = document.getElementById('transferList');
+
+    if (!branchTransfers.length) {
+        document.getElementById('totalTransfers').textContent = '0';
+        document.getElementById('totalBatches').textContent = '0';
+        list.innerHTML = `<div class="empty">No transfers within the last 2 days for <strong>${escapeHTML(branchName)}</strong>.</div>`;
         return;
     }
 
-    if (!staffID) {
-        message.textContent =
-            'Unable to identify logged-in Staff ID. Please log in again.';
+    list.innerHTML = '<div class="empty">Loading transfers...</div>';
+
+    const rows = await Promise.all(branchTransfers.map(async transfer => {
+        try {
+            const batches = await fetchAndCacheBatches(transfer.transfer_id);
+            const checkedCount = batches.filter(b => isBatchChecked(b.batchid)).length;
+            const remainingCount = batches.length - checkedCount;
+
+            const status = (checkedCount === batches.length && batches.length > 0)
+                ? 'Completed'
+                : checkedCount > 0
+                    ? 'In Progress'
+                    : (transfer.transferstatus || 'Sent');
+
+            return { transfer, batches, status, remainingCount };
+        } catch (err) {
+            return { transfer, batches: [], status: 'Error', remainingCount: 0, error: true };
+        }
+    }));
+
+    document.getElementById('totalTransfers').textContent =
+        rows.filter(r => r.remainingCount > 0).length;
+    document.getElementById('totalBatches').textContent =
+        rows.reduce((sum, r) => sum + r.remainingCount, 0);
+
+    list.innerHTML = rows.map(({ transfer, batches, status, remainingCount, error }) => `
+        <div class="transfer-row">
+            <div>
+                <h3>Transfer #${escapeHTML(transfer.transfer_id)}</h3>
+                <p>📅 ${escapeHTML(formatDateTime(transfer.sentdatetime))} • Branch: ${escapeHTML(transfer.branchname || branchName)}</p>
+                <p style="margin-top:4px;">👤 Sent by: <strong>${escapeHTML(formatBranchStaff(transfer))}</strong></p>
+            </div>
+
+            <div>
+                <small>Number of Batches</small><br>
+                <strong class="val">${batches.length} Batches (${remainingCount} unchecked)</strong>
+            </div>
+
+            <div>
+                <small>Status</small><br>
+                <span class="status ${status === 'Completed' ? 'status-green' : status === 'In Progress' ? 'status-yellow' : 'status-yellow'}">
+                    ${escapeHTML(error ? 'Unable to load' : status)}
+                </span>
+            </div>
+
+            <button type="button"
+                class="btn"
+                ${error ? 'disabled' : ''}
+                onclick="viewBatches(${Number(transfer.transfer_id)})">
+                View Batches ›
+            </button>
+        </div>
+    `).join('');
+}
+
+
+// ==========================================
+// 4. VIEW BATCHES IN TRANSFER
+// ==========================================
+async function viewBatches(transferID) {
+    const transfer = getRecentTransfers().find(item => Number(item.transfer_id) === Number(transferID))
+        || transfers.find(item => Number(item.transfer_id) === Number(transferID));
+    if (!transfer) return;
+
+    selectedTransfer = transfer;
+    selectedBatch = null;
+
+    try {
+        selectedBatches = await fetchAndCacheBatches(transferID);
+    } catch (error) {
+        showToast(error.message, true);
+        return;
+    }
+
+    document.getElementById('pillBatch').disabled = false;
+    document.getElementById('pillInspect').disabled = true;
+    showStep('batch');
+
+    document.getElementById('detailTransfer').textContent = `#${transfer.transfer_id}`;
+    document.getElementById('detailBranch').textContent =
+        `${transfer.branchname || selectedBranchName} (${normalizeBranch(transfer.branchid)})`;
+    document.getElementById('detailBranchStaff').textContent = formatBranchStaff(transfer);
+    document.getElementById('batchHeading').textContent =
+        `Select an unchecked batch from Transfer #${transfer.transfer_id}.`;
+    document.getElementById('batchListTitle').textContent =
+        `Batches in Transfer #${transfer.transfer_id}`;
+
+    const batchList = document.getElementById('batchList');
+
+    if (!selectedBatches.length) {
+        batchList.innerHTML = '<div class="empty">No batches found for this transfer.</div>';
+        return;
+    }
+
+    batchList.innerHTML = selectedBatches.map(batch => {
+        const record = getBatchRecord(batch.batchid);
+        const quantity = batch.quantityreceived ?? batch.quantitysent ?? 0;
+
+        if (record) {
+            return `
+                <div class="batch-card checked-locked" onclick="notifyAlreadyChecked(${Number(batch.batchid)})">
+                    <div>
+                        <strong>Batch ${escapeHTML(batch.batchid)}</strong>
+                        <span class="sub">✓ Checked (Already Submitted)</span>
+                    </div>
+
+                    <div>
+                        <strong>${escapeHTML(batch.itemname)}</strong>
+                        <span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span>
+                    </div>
+
+                    <div>
+                        <strong>${escapeHTML(quantity)} ${escapeHTML(batch.unit || '')}</strong>
+                    </div>
+
+                    <div class="result-badges">
+                        <span class="status status-green">Passed: ${escapeHTML(record.QuantityPassed)}</span>
+                        <span class="status status-red">Rejected: ${escapeHTML(record.QuantityRejected)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="batch-card" onclick="selectBatch(${Number(batch.batchid)})">
+                <div>
+                    <strong>Batch ${escapeHTML(batch.batchid)}</strong>
+                    <span class="sub">Click to inspect</span>
+                </div>
+
+                <div>
+                    <strong>${escapeHTML(batch.itemname)}</strong>
+                    <span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span>
+                </div>
+
+                <div>
+                    <strong>${escapeHTML(quantity)} ${escapeHTML(batch.unit || '')}</strong>
+                </div>
+
+                <div>
+                    <span class="status status-yellow">Unchecked</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function notifyAlreadyChecked(batchID) {
+    showToast(`✓ Quality Check already submitted for Batch #${batchID}. Duplicate submission is locked.`);
+}
+
+
+// ==========================================
+// 5. OPEN QUALITY INSPECTION FORM
+// ==========================================
+function selectBatch(batchID) {
+    if (isBatchChecked(batchID)) {
+        notifyAlreadyChecked(batchID);
+        return;
+    }
+
+    selectedBatch = selectedBatches.find(b => Number(b.batchid) === Number(batchID));
+    if (!selectedBatch || !selectedTransfer) return;
+
+    document.getElementById('pillInspect').disabled = false;
+    showStep('inspect');
+
+    const category = categoryFromItemType(selectedBatch.itemtype);
+    const received = Number(selectedBatch.quantityreceived ?? selectedBatch.quantitysent ?? 0);
+    const unit = selectedBatch.unit || '';
+
+    document.getElementById('formBatch').textContent = `Batch ${selectedBatch.batchid}`;
+    document.getElementById('formTransfer').textContent = `#${selectedTransfer.transfer_id}`;
+    document.getElementById('formBranch').textContent =
+        `${selectedTransfer.branchname || selectedBranchName} (${normalizeBranch(selectedTransfer.branchid)})`;
+    document.getElementById('formBatchSummary').textContent = `Batch ${selectedBatch.batchid}`;
+    document.getElementById('formBranchStaff').textContent = formatBranchStaff(selectedTransfer);
+    document.getElementById('formQCStaff').textContent = formatQCStaff(currentStaff);
+
+    document.getElementById('formCategory').textContent = category;
+    document.getElementById('formItem').textContent = selectedBatch.itemname || '-';
+    document.getElementById('formQtyReceivedDisplay').textContent = `${received} ${unit}`.trim();
+    document.getElementById('formCheckDateTime').textContent = 'Not checked yet';
+
+    document.getElementById('received').value = received;
+    document.getElementById('passed').value = '';
+    document.getElementById('rejected').value = '';
+    document.getElementById('notes').value = '';
+    document.getElementById('saveBtn').disabled = false;
+}
+
+document.getElementById('passed').addEventListener('input', function () {
+    const received = Number(document.getElementById('received').value || 0);
+    const passed = Number(this.value);
+    if (!Number.isNaN(passed) && passed >= 0 && passed <= received) {
+        document.getElementById('rejected').value = +(received - passed).toFixed(2);
+    }
+});
+
+document.getElementById('rejected').addEventListener('input', function () {
+    const received = Number(document.getElementById('received').value || 0);
+    const rejected = Number(this.value);
+    if (!Number.isNaN(rejected) && rejected >= 0 && rejected <= received) {
+        document.getElementById('passed').value = +(received - rejected).toFixed(2);
+    }
+});
+
+
+// ==========================================
+// 6. SUBMIT QUALITY CHECK WITH DOUBLE CONFIRM
+// ==========================================
+function closeConfirmModal() {
+    pendingPayload = null;
+    document.getElementById('confirmModal').classList.add('hidden');
+}
+
+document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
+
+document.getElementById('proceedConfirmBtn').addEventListener('click', async () => {
+    if (!pendingPayload) return;
+
+    const payload = pendingPayload;
+    const checkedBatchID = selectedBatch?.batchid;
+    const currentTransferID = selectedTransfer?.transfer_id;
+    const saveBtn = document.getElementById('saveBtn');
+
+    closeConfirmModal();
+    saveBtn.disabled = true;
+
+    try {
+        await loadQualityRecords();
+        if (checkedBatchID !== undefined && isBatchChecked(checkedBatchID)) {
+            notifyAlreadyChecked(checkedBatchID);
+            await viewBatches(currentTransferID);
+            return;
+        }
+
+        await apiFetch(API.quality, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        delete batchCacheByTransfer[Number(currentTransferID)];
+        await Promise.all([loadQualityRecords(), loadTransfers()]);
+        await preloadRecentBatches();
+        renderMapPins();
+
+        showToast(
+            `✓ Already submitted Quality Check for Batch #${checkedBatchID} (Passed: ${payload.QuantityPassed}, Rejected: ${payload.QuantityRejected}).`
+        );
+
+        await viewBatches(currentTransferID);
+    } catch (error) {
+        showToast(error.message || 'Unable to save Quality Check.', true);
+        saveBtn.disabled = false;
+    }
+});
+
+form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (!selectedBatch || !selectedTransfer) return;
+
+    await loadQualityRecords();
+    if (isBatchChecked(selectedBatch.batchid)) {
+        notifyAlreadyChecked(selectedBatch.batchid);
+        await viewBatches(selectedTransfer.transfer_id);
         return;
     }
 
@@ -482,120 +1312,94 @@ form.addEventListener('submit', async function(event) {
     const passed = Number(document.getElementById('passed').value);
     const rejected = Number(document.getElementById('rejected').value);
 
-    if (received !== passed + rejected) {
-        message.textContent =
-            'Error: Quantity Received must equal Passed + Rejected.';
+    if (passed < 0 || rejected < 0 || Math.abs((passed + rejected) - received) > 0.0001) {
+        showToast('Quantity Passed + Quantity Rejected must equal Quantity Received.', true);
         return;
     }
 
-    if (received <= 0 || passed < 0 || rejected < 0) {
-        message.textContent = 'Please enter valid quantities.';
-        return;
-    }
-
-    if (passed > received || rejected > received) {
-        message.textContent = 'Invalid quantity entered.';
-        return;
-    }
-
-    const transferValue =
-        document.getElementById('transferID').value;
-
-    if (selectedSource === 'transfer' && !transferValue) {
-        message.textContent = 'Please select an incoming transfer.';
-        return;
-    }
-
-    // Automatically determine Quality Status
-    let qualityStatus;
-
-    if (passed === received && rejected === 0) {
-        qualityStatus = 'Passed';
-    } else if (passed === 0 && rejected === received) {
-        qualityStatus = 'Rejected';
-    } else {
-        qualityStatus = 'Partially Passed';
-    }
-
-    const payload = {
-        ItemName: document.getElementById('itemName').value.trim(),
-        Category: document.getElementById('category').value,
+    pendingPayload = {
+        BatchID: Number(selectedBatch.batchid),
+        TransferID: Number(selectedTransfer.transfer_id),
+        ItemName: selectedBatch.itemname,
+        Category: categoryFromItemType(selectedBatch.itemtype),
         QuantityReceived: received,
         QuantityPassed: passed,
         QuantityRejected: rejected,
-        QualityStatus: qualityStatus,
-        InspectionNotes: null,
-        StaffID: staffID,
-        TransferID: selectedSource === 'transfer'
-            ? Number(transferValue)
-            : null
+        InspectionNotes: document.getElementById('notes').value.trim()
     };
 
-    try {
+    const unit = selectedBatch.unit || '';
+    document.getElementById('confirmSummary').innerHTML = `
+        <strong>Transfer:</strong> #${escapeHTML(selectedTransfer.transfer_id)} &nbsp;|&nbsp;
+        <strong>Batch:</strong> Batch ${escapeHTML(selectedBatch.batchid)}<br>
+        <strong>Item:</strong> ${escapeHTML(selectedBatch.itemname)} (${escapeHTML(categoryFromItemType(selectedBatch.itemtype))})<br>
+        <strong>Received:</strong> ${escapeHTML(received)} ${escapeHTML(unit)}<br>
+        <strong>Passed:</strong> ${escapeHTML(passed)} ${escapeHTML(unit)} &nbsp;|&nbsp;
+        <strong>Rejected:</strong> ${escapeHTML(rejected)} ${escapeHTML(unit)}
+    `;
 
-        message.textContent = 'Saving Quality Check...';
+    document.getElementById('confirmModal').classList.remove('hidden');
+});
 
-        const response = await fetch('/api/quality-check', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        });
 
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                result.message || 'Failed to save quality check.'
-            );
-        }
-
-        message.textContent =
-            'Quality check saved successfully!';
-
-        form.reset();
-
-        document.getElementById('staffID').value = staffID;
-
-        document.getElementById('inspectionPanel').style.display = 'none';
-
-        if (selectedSource === 'transfer') {
-            document.getElementById('transferSelect').value = '';
-        }
-
-        await loadRecords();
-
-    } catch (error) {
-
-        message.textContent = error.message;
-        console.error('Quality Check Error:', error);
+// ==========================================
+// 7. LOAD STAFF & DATA
+// ==========================================
+async function loadCurrentStaff() {
+    const cachedUser = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cachedUser) {
+        currentStaff = cachedUser;
+        document.getElementById('staffName').textContent =
+            cachedUser.fullName || cachedUser.username || 'Quality Check Staff';
+        document.getElementById('loggedInStaff').textContent =
+            cachedUser.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (cachedUser.role || 'Staff');
     }
 
-});
-
-
-// Clear form
-form.addEventListener('reset', function() {
-
-    setTimeout(() => {
-
-        document.getElementById('staffID').value = staffID;
-
-        if (selectedSource === 'hub') {
-            document.getElementById('transferID').value = '';
+    try {
+        const result = await apiFetch(API.me);
+        if (result.user) {
+            currentStaff = result.user;
+            sessionStorage.setItem('w2wUser', JSON.stringify(result.user));
+            document.getElementById('staffName').textContent =
+                currentStaff.fullName || currentStaff.username || 'Quality Check Staff';
+            document.getElementById('loggedInStaff').textContent =
+                currentStaff.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (currentStaff.role || 'Staff');
         }
+    } catch (e) {
+        if (!currentStaff) {
+            console.warn('Session check warning:', e.message);
+        }
+    }
+}
 
-    }, 0);
+async function loadQualityRecords() {
+    try {
+        const result = await apiFetch(API.quality);
+        qualityRecords = Array.isArray(result.data) ? result.data : [];
+    } catch (e) {
+        console.warn('Quality records load warning:', e.message);
+    }
+}
 
-});
+async function loadTransfers() {
+    try {
+        const result = await apiFetch(API.transfers);
+        transfers = Array.isArray(result) ? result : [];
+    } catch (e) {
+        console.warn('Transfers load warning:', e.message);
+    }
+}
 
+async function initializePage() {
+    initMap();
+    await loadCurrentStaff();
+    await Promise.all([loadQualityRecords(), loadTransfers()]);
+    await preloadRecentBatches();
+    renderMapPins();
+}
 
-// Load records when page opens
-loadRecords();
-
+initializePage();
 </script>
-
 
 </body>
 </html>

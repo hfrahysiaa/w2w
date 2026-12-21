@@ -13,8 +13,9 @@
 
     // Alamat halaman Donate. Kosong = belum dibina (butang memaparkan mesej).
     var LINKS = {
-        donateFood: '/hub-staff/donate-food.html',
-        donateCoffee: '/hub-staff/donate-coffee.html'
+        // Halaman posting milik pasukan QC (satu pelaksanaan sahaja)
+        donateFood: '/hub/post-food.html',
+        donateCoffee: '/hub/post-coffee.html'
     };
 
     // ---------------------------------------------------------
@@ -53,12 +54,11 @@
     // Sidebar
     // ---------------------------------------------------------
     var MENU = [
-        { icon: '👤', label: 'My Profile',            href: '/hub-staff/hub-staff-profile.html', soon: 'My Profile' },
+        { icon: '👤', label: 'My Profile',            href: '/hub-staff/hub-staff-profile.html' },
         { icon: '🏠', label: 'Dashboard',             href: '/hub-staff/hub-staff-dashboard.html' },
         { icon: '✅', label: 'Verify Pickup',         href: '/hub-staff/verify-pickup.html' },
         { icon: '📦', label: 'Pickup Management',     href: '/hub-staff/pickup-management.html' },
-        { icon: '🍞', label: 'Donate Food',           href: LINKS.donateFood,   donate: 'food' },
-        { icon: '☕', label: 'Donate Coffee Grounds', href: LINKS.donateCoffee, donate: 'coffee' }
+        { icon: '🚚', label: 'Send to QC',            href: '/hub-staff/send-to-qc.html' }
     ];
 
     function el(tag, className, text) {

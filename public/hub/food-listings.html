@@ -1,13 +1,109 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Surplus Listings | Waste2Worth</title>
+<title>Surplus Listings &amp; Lifecycle | Waste2Worth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 
 <style>
+.layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
+    cursor: pointer;
+}
+
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.sidebar .profile small {
+    font-size: 11.5px;
+}
+
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
 .listing-photo {
     width: 75px;
     height: 65px;
@@ -33,6 +129,15 @@
     color: #174f3e;
 }
 
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.clickable-row:hover {
+    background: #f4f9f6;
+}
+
 .item-type {
     display: inline-block;
     padding: 5px 10px;
@@ -42,12 +147,169 @@
     font-size: 12px;
 }
 
+.item-type.coffee-pill {
+    background: #f3ebe4;
+    color: #6c4a33;
+}
+
 .empty {
     text-align: center;
     padding: 25px;
     color: #829087;
 }
 
+/* TRACKING VIEW MATCHING TRANSFER DETAILS STYLE */
+.detail-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.detail-section-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+}
+
+.detail-section-card h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.detail-section-sub {
+    margin: 0 0 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+/* HORIZONTAL 1-2-3 STEPPER WITH CONNECTING LINE */
+.progress-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.progress-track::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 16.66%;
+    right: 16.66%;
+    height: 2px;
+    background: #dce5df;
+    z-index: 0;
+}
+
+.progress-track-fill {
+    position: absolute;
+    top: 17px;
+    left: 16.66%;
+    height: 2px;
+    background: #1b6e4b;
+    z-index: 1;
+}
+
+.progress-step {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.progress-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: #ffffff;
+    border: 1.5px solid #cbd6d0;
+    color: #7c8b83;
+}
+
+.progress-circle.done {
+    background: #1b6e4b;
+    border-color: #1b6e4b;
+    color: #ffffff;
+}
+
+.progress-circle.current {
+    background: #ffffff;
+    border-color: #1b6e4b;
+    color: #1b6e4b;
+    border-width: 2px;
+}
+
+.progress-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+
+.progress-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.progress-meta strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.info-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.info-field-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-field-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.info-field-value {
+    background: #f5f7f6;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+@media (max-width: 860px) {
+    .progress-track,
+    .info-fields-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-track::before,
+    .progress-track-fill {
+        display: none;
+    }
+}
 </style>
 </head>
 
@@ -62,9 +324,9 @@
         <small>GIVING WASTE A PURPOSE</small>
     </div>
 
-    <div class="profile">
-        <b>Hub Staff</b>
-        <small>Hub Staff Workspace</small>
+    <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
+        <b id="sidebarName">Quality Check Staff</b>
+        <small id="sidebarRole">Quality Check Staff</small>
     </div>
 
     <div class="nav-label">MAIN MENU</div>
@@ -78,15 +340,23 @@
     </a>
 
     <a class="nav-btn" href="/hub/post-food.html">
-        ➕ <span>Post Surplus Item</span>
+        ➕ <span>Post Surplus Food</span>
+    </a>
+
+    <a class="nav-btn" href="/hub/post-coffee.html">
+        ➕ <span>Post Coffee</span>
     </a>
 
     <a class="nav-btn active" href="/hub/food-listings.html">
         📦 <span>Surplus Listings</span>
     </a>
 
-    <a class="nav-btn logout" href="/">
-        ↪ <span>Back to Homepage</span>
+    <a class="nav-btn" href="/hub/hub-profile.html">
+        👤 <span>My Profile</span>
+    </a>
+
+    <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+        ↪ <span>Logout</span>
     </a>
 
 </aside>
@@ -101,155 +371,167 @@
             <small>Hub Staff Workspace</small>
         </div>
 
-        <span class="tag">LIVE DATABASE</span>
+        <span class="tag" id="topbarTag">LIVE DATABASE</span>
 
     </div>
 
 
-    <h1>Surplus Listings</h1>
+    <!-- ===================================== -->
+    <!-- VIEW 1: SURPLUS LISTINGS              -->
+    <!-- ===================================== -->
+    <div id="listingsView">
 
-    <p class="subtitle">
-        View and manage surplus food and coffee waste published by your hub.
-    </p>
-
-
-    <!-- SUMMARY CARDS -->
-
-    <div class="stats">
-
-        <div class="card">
-            <div class="stat-title">Total Listings</div>
-            <div class="stat-number" id="totalListings">0</div>
-        </div>
-
-        <div class="card">
-            <div class="stat-title">Available</div>
-            <div class="stat-number" id="availableListings">0</div>
-        </div>
-
-        <div class="card">
-            <div class="stat-title">Claimed</div>
-            <div class="stat-number" id="claimedListings">0</div>
-        </div>
-
-        <div class="card">
-            <div class="stat-title">Completed</div>
-            <div class="stat-number" id="completedListings">0</div>
-        </div>
-
-    </div>
-
-
-    <!-- ALL SURPLUS ITEMS -->
-
-    <div class="panel">
-
-        <h2>All Surplus Items</h2>
+        <h1>Surplus Listings</h1>
 
         <p class="subtitle">
-            Food and coffee waste items that have passed quality inspection.
+            View and manage surplus food and coffee waste published by your hub.
         </p>
 
+        <!-- SUMMARY CARDS -->
+        <div class="stats">
 
-        <!-- SEARCH AND FILTER -->
+            <div class="card">
+                <div class="stat-title">Total Surplus Food Available</div>
+                <div class="stat-number" id="foodAvailableCount">0</div>
+            </div>
 
-        <div class="grid">
+            <div class="card">
+                <div class="stat-title">Total Coffee Waste Available</div>
+                <div class="stat-number" id="coffeeAvailableCount">0</div>
+            </div>
 
-            <div class="field">
+            <div class="card">
+                <div class="stat-title">Claimed</div>
+                <div class="stat-number" id="claimedCount">0</div>
+            </div>
 
-                <label>Search Item</label>
+            <div class="card">
+                <div class="stat-title">Completed</div>
+                <div class="stat-number" id="completedCount">0</div>
+            </div>
 
-                <input
-                    type="text"
-                    id="searchItem"
-                    placeholder="Search by item name..."
+        </div>
+
+        <!-- ALL SURPLUS ITEMS -->
+        <div class="panel">
+
+            <h2>All Surplus Items</h2>
+
+            <p class="subtitle">
+                Food and coffee ground waste items that have passed quality inspection. Click any item to view its tracking &amp; lifecycle.
+            </p>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="grid">
+
+                <div class="field">
+                    <label>Search Item</label>
+                    <input
+                        type="text"
+                        id="searchItem"
+                        placeholder="Search by item name, ID, or QC ID..."
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Filter Item Type</label>
+                    <select id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="Food">Food</option>
+                        <option value="Coffee">Coffee</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="actions">
+                <button
+                    type="button"
+                    class="btn btn-light"
+                    onclick="loadListings()"
                 >
+                    ↻ Refresh Listings
+                </button>
+            </div>
+
+            <br>
+
+            <!-- LISTING TABLE -->
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Item ID</th>
+                            <th>Item Name</th>
+                            <th>Item Type</th>
+                            <th>Quantity</th>
+                            <th>Last Pickup</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listingRecords">
+                        <tr>
+                            <td colspan="7">
+                                Loading surplus listings...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
 
             </div>
 
-
-            <div class="field">
-
-                <label>Filter Item Type</label>
-
-                <select id="typeFilter">
-
-                    <option value="">All Types</option>
-
-                    <option value="Food">Food</option>
-
-                    <option value="Coffee">Coffee</option>
-
-                </select>
-
-            </div>
+            <p id="message" class="subtitle"></p>
 
         </div>
 
+    </div>
 
-        <!-- ACTION BUTTONS -->
 
-        <div class="actions">
+    <!-- ===================================== -->
+    <!-- VIEW 2: SURPLUS TRACKING & LIFECYCLE  -->
+    <!-- ===================================== -->
+    <div id="trackingView" style="display:none;">
 
-            <button
-                class="btn btn-light"
-                onclick="loadListings()"
-            >
-                ↻ Refresh Listings
+        <h1>Surplus Tracking &amp; Lifecycle</h1>
+
+        <p class="subtitle">
+            Track surplus food &amp; coffee waste from quality inspection, posting, to receiver collection.
+        </p>
+
+        <div class="detail-actions">
+            <button type="button" class="btn" id="backToListingsBtn">
+                ← Back to Surplus Listings
             </button>
-
-
-            <a
-                href="/hub/post-food.html"
-                class="btn"
-            >
-                + Post New Item
-            </a>
-
+            <button type="button" class="btn btn-light" id="refreshSelectedItemBtn">
+                ↻ Refresh Details
+            </button>
         </div>
 
+        <!-- LIFECYCLE CARD (1 - 2 - 3) -->
+        <section class="detail-section-card">
 
-        <br>
+            <h2>Surplus Tracking &amp; Lifecycle</h2>
+            <p class="detail-section-sub">Track surplus food &amp; coffee waste from quality inspection, posting, to receiver collection.</p>
 
+            <div class="progress-track" id="detailProgressTrack"></div>
 
-        <!-- LISTING TABLE -->
+        </section>
 
-        <div class="table-wrap">
+        <!-- SURPLUS INFORMATION CARD -->
+        <section class="detail-section-card">
 
-            <table>
+            <h2>Surplus Information</h2>
+            <p class="detail-section-sub">Details of the selected surplus food or coffee waste item.</p>
 
-                <thead>
+            <div class="info-fields-grid" id="detailInfoGrid"></div>
 
-                    <tr>
-                        <th>Photo</th>
-                        <th>Item ID</th>
-                        <th>Item Name</th>
-                        <th>Item Type</th>
-                        <th>Quantity</th>
-                        <th>Expiry Date</th>
-                        <th>Last Pickup</th>
-                        <th>Status</th>
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="listingRecords">
-
-                    <tr>
-                        <td colspan="8">
-                            Loading surplus listings...
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-        <p id="message" class="subtitle"></p>
+        </section>
 
     </div>
 
@@ -261,97 +543,193 @@
 <script>
 
 let allListings = [];
+let qcMap = new Map();
+let transferMap = new Map();
+let claimByFoodMap = new Map();
+let claimByCoffeeMap = new Map();
+let trackingByFoodMap = new Map();
+let selectedItemKey = null;
+
+const STAFF_NAMES = {
+    1: 'Arfah',
+    2: 'Basyi',
+    4: 'Hifzhan'
+};
 
 
 // ===================================
-// ESCAPE HTML
+// CURRENT STAFF & LOGOUT
+// ===================================
+
+function applyStaffSidebar(user) {
+    if (!user) return;
+    document.getElementById('sidebarName').textContent =
+        user.fullName || user.FullName || user.username || user.Username || 'Quality Check Staff';
+    document.getElementById('sidebarRole').textContent =
+        (user.role || user.Role) === 'QualityCheckStaff'
+            ? 'Quality Check Staff'
+            : (user.role || user.Role || 'Quality Check Staff');
+}
+
+async function loadCurrentUser() {
+    const cached = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cached) {
+        applyStaffSidebar(cached);
+    }
+
+    try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+            const user = data.user || data.data || data;
+            sessionStorage.setItem('w2wUser', JSON.stringify(user));
+            applyStaffSidebar(user);
+        }
+    } catch (_) {}
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (_) {}
+    window.location.href = '/login.html';
+}
+
+
+// ===================================
+// HELPERS
 // ===================================
 
 function escapeHTML(value) {
-
     return String(value ?? '').replace(/[&<>"']/g, char => ({
-
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
-
     })[char]);
-
 }
 
-
-// ===================================
-// FORMAT DATE
-// ===================================
-
-function formatDate(value) {
-
-    if (!value) return '—';
-
-    const date = new Date(value);
-
-    if (isNaN(date.getTime())) return '—';
-
-    return date.toLocaleString();
-
+function extractArray(result) {
+    if (!result) return [];
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result.data)) return result.data;
+    if (Array.isArray(result.recordset)) return result.recordset;
+    return [];
 }
 
-
-// ===================================
-// STATUS BADGE
-// ===================================
-
-function statusBadge(status) {
-
-    let css = 'status-yellow';
-
-    if (status === 'Available') css = 'status-green';
-
-    if (status === 'Expired') css = 'status-red';
-
-    if (status === 'Completed') css = 'status-green';
-
-    return `
-        <span class="status ${css}">
-            ${escapeHTML(status || 'Unknown')}
-        </span>
-    `;
-
-}
-
-
-// ===================================
-// ITEM PHOTO
-// ===================================
-
-function displayPhoto(photo) {
-
-    if (!photo) {
-
-        return `
-            <div class="no-photo">
-                No Photo
-            </div>
-        `;
-
+function isCoffeeGroundItem(name, category = '') {
+    const catClean = String(category || '').toLowerCase().trim();
+    if (catClean === 'food' || catClean === 'surplus food') {
+        return false;
     }
 
-    // Only allow local upload paths or HTTPS image URLs
+    const clean = String(name || '')
+        .toLowerCase()
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    if (!clean) return catClean === 'coffee' || catClean === 'coffee waste';
+
+    const foodExcludeKeywords = [
+        'bun', 'roti', 'cake', 'cheesecake', 'donut', 'doughnut',
+        'croissant', 'muffin', 'eclair', 'roll', 'pavlova', 'sandwich',
+        'latte', 'espresso', 'americano', 'cappuccino', 'mocha', 'drink', 'beverage'
+    ];
+
+    if (foodExcludeKeywords.some(word => clean.includes(word))) {
+        return false;
+    }
+
+    return clean.includes('coffee ground') || clean === 'coffee grounds' || clean === 'used coffee';
+}
+
+function parseWallClockDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) {
+        return isNaN(value.getTime()) ? null : value;
+    }
+
+    const str = String(value).trim();
+    // Buang 'Z' atau offset supaya JavaScript tidak menambah +8 jam lagi
+    const clean = str.replace(' ', 'T').replace(/(?:Z|[+-]\d{2}:?\d{2})$/i, '');
+    const date = new Date(clean + 'Z');
+    return isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+    const date = parseWallClockDate(value);
+    if (!date) return '—';
+    return date.toLocaleString('en-MY', { timeZone: 'UTC' });
+}
+
+function formatShortDateTime(value) {
+    const date = parseWallClockDate(value);
+    if (!date) return '—';
+    return date.toLocaleString('en-MY', {
+        timeZone: 'UTC',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
+}
+
+function formatStaffDisplay(id, name) {
+    const resolvedName = name || (id ? STAFF_NAMES[Number(id)] : null);
+    if (id && resolvedName) return `ID #${id} - ${resolvedName}`;
+    if (id) return `ID #${id}`;
+    if (resolvedName) return String(resolvedName);
+    return '—';
+}
+
+function formatIdValue(val) {
+    if (val === null || val === undefined || val === '' || val === '—') return '—';
+    return String(val);
+}
+
+function isItemAvailableForCount(item) {
+    const st = String(item.status || '').trim().toLowerCase();
+    if (item.category === 'Coffee') {
+        return st === 'available' || st === 'expired';
+    }
+    return st === 'available';
+}
+
+function statusBadge(item) {
+    const rawStatus = item.status || 'Unknown';
+    const lower = String(rawStatus).trim().toLowerCase();
+    let css = 'status-yellow';
+    let label = rawStatus;
+
+    if (lower === 'available' || lower === 'completed' || lower === 'collected') {
+        css = 'status-green';
+    } else if (lower === 'claimed' || lower === 'reserved') {
+        css = 'status-yellow';
+    } else if (lower === 'expired') {
+        if (item.category === 'Coffee') {
+            css = 'status-yellow';
+            label = 'Expired (Still Claimable)';
+        } else {
+            css = 'status-red';
+        }
+    }
+
+    return `<span class="status ${css}">${escapeHTML(label)}</span>`;
+}
+
+function displayPhoto(photo) {
+    if (!photo) {
+        return `<div class="no-photo">No Photo</div>`;
+    }
+
     const safePhoto = String(photo);
-
-    if (
-        !safePhoto.startsWith('/uploads/') &&
-        !safePhoto.startsWith('https://')
-    ) {
-
-        return `
-            <div class="no-photo">
-                No Photo
-            </div>
-        `;
-
+    if (!safePhoto.startsWith('/uploads/') && !safePhoto.startsWith('https://')) {
+        return `<div class="no-photo">No Photo</div>`;
     }
 
     return `
@@ -362,166 +740,403 @@ function displayPhoto(photo) {
             onerror="this.outerHTML='<div class=&quot;no-photo&quot;>No Photo</div>'"
         >
     `;
-
 }
 
 
 // ===================================
-// LOAD DATA FROM SQL SERVER
+// NORMALIZE FOOD & COFFEE RECORDS
+// ===================================
+
+function normalizeFoodRecord(item) {
+    const rawName = item.FoodName || item.foodname || item.ItemName || 'Surplus Food';
+    const rawCategory = item.FoodCategory || item.foodcategory || item.Category || 'Food';
+    const isGround = isCoffeeGroundItem(rawName, rawCategory);
+    const qty = Number(item.Quantity ?? item.quantity ?? 0);
+    const unit = item.Unit || item.unit || (isGround ? 'kg' : 'PCS');
+    const id = item.FoodID ?? item.foodid ?? item.ListingID ?? '-';
+    const qcId = item.QualityID ?? item.qualityid ?? null;
+    const qc = qcId ? (qcMap.get(Number(qcId)) || {}) : {};
+    const transferId = qc.TransferID ?? item.TransferID ?? item.transfer_id ?? null;
+    const transfer = transferId ? (transferMap.get(Number(transferId)) || {}) : {};
+    const claim = claimByFoodMap.get(Number(id)) || null;
+    const tracking = trackingByFoodMap.get(Number(id)) || null;
+
+    const claimStatusLower = String(claim?.ClaimStatus || '').trim().toLowerCase();
+    const resolvedStatus = claim
+        ? (claimStatusLower === 'completed' ? 'Completed' : 'Reserved')
+        : (item.FoodStatus || item.status || 'Available');
+
+    return {
+        key: `food-${id}`,
+        photo: item.FoodPhoto || item.foodphoto || (isGround ? '/uploads/Coffee Ground.jpg' : ''),
+        id,
+        name: rawName,
+        category: isGround ? 'Coffee' : 'Food',
+        quantity: Number.isFinite(qty) ? `${qty} ${unit}` : '—',
+        transferId: transferId ?? '—',
+        batchId: qc.BatchID ?? item.BatchID ?? '—',
+        qcId: qcId ?? '—',
+        qcStatus: qc.QualityStatus || item.QualityStatus || 'Passed',
+        qcTime: tracking?.QCDateTime || qc.CheckDateTime || qc.QualityCheckDateTime || null,
+        qcStaff: formatStaffDisplay(qc.StaffID ?? item.QCStaffID, qc.CheckedByName ?? item.CheckedByName),
+        postedTime: tracking?.PostDateTime || item.PostDateTime || item.postdatetime || item.CreatedAt || null,
+        postStaff: formatStaffDisplay(item.StaffID ?? item.PostedByStaffID, item.PostedByName ?? item.StaffName),
+        branchStaff: formatStaffDisplay(
+            transfer.staffid ?? transfer.staff_id ?? item.BranchStaffID,
+            transfer.staffname ?? transfer.staff_name ?? transfer.fullname ?? item.BranchStaffName
+        ),
+        claimTime: claim
+            ? (claimStatusLower === 'completed'
+                ? (claim.StatusUpdatedAt || claim.ClaimTimestamp)
+                : claim.ClaimTimestamp)
+            : (tracking?.CollectDateTime || item.ClaimTimestamp || null),
+        claimedBy: claim
+            ? (claim.ReceiverName || `Receiver #${claim.ReceiverID}`)
+            : (item.ReceiverName || (item.ReceiverID ? `Receiver #${item.ReceiverID}` : null)),
+        prepDate: item.PreparationDateTime || item.preparationdatetime || '',
+        expiryDate: item.ExpiryDateTime || item.expirydatetime || '',
+        lastPickup: item.LastPickupTime || item.lastpickuptime || '',
+        status: resolvedStatus
+    };
+}
+
+function normalizeCoffeeRecord(item) {
+    const rawName = item.ItemName || item.itemname || 'Coffee Grounds';
+    const isGround = isCoffeeGroundItem(rawName, 'Coffee') || !rawName;
+    const weight = Number(item.weight_kg ?? item.Weight_KG ?? item.quantity ?? 0);
+    const id = item.coffeeid ?? item.CoffeeID ?? '-';
+    const qcId = item.qualityid ?? item.QualityID ?? null;
+    const qc = qcId ? (qcMap.get(Number(qcId)) || {}) : {};
+    const transferId = qc.TransferID ?? item.transfer_id ?? item.TransferID ?? null;
+    const transfer = transferId ? (transferMap.get(Number(transferId)) || {}) : {};
+    const claim = claimByCoffeeMap.get(Number(id)) || null;
+
+    const claimStatusLower = String(claim?.ClaimStatus || '').trim().toLowerCase();
+    const resolvedStatus = claim
+        ? (claimStatusLower === 'completed' ? 'Completed' : 'Reserved')
+        : (item.coffeestatus || item.CoffeeStatus || item.Status || 'Available');
+
+    return {
+        key: `coffee-${id}`,
+        photo: item.CoffeePhoto || item.coffeephoto || '/uploads/Coffee Ground.jpg',
+        id,
+        name: isGround ? rawName : 'Coffee Grounds',
+        category: 'Coffee',
+        quantity: Number.isFinite(weight) ? `${weight} kg` : '—',
+        transferId: transferId ?? '—',
+        batchId: item.batchid ?? item.BatchID ?? qc.BatchID ?? '—',
+        qcId: qcId ?? '—',
+        qcStatus: qc.QualityStatus || 'Passed',
+        qcTime: qc.CheckDateTime || qc.QualityCheckDateTime || null,
+        qcStaff: formatStaffDisplay(qc.StaffID, qc.CheckedByName),
+        postedTime:
+            item.postdatetime ||
+            item.PostDateTime ||
+            item.CreatedAt ||
+            item.created_at ||
+            null,
+        postStaff: formatStaffDisplay(item.staffid ?? item.StaffID, item.staffname ?? item.PostedByName),
+        branchStaff: formatStaffDisplay(
+            transfer.staffid ?? transfer.staff_id,
+            transfer.staffname ?? transfer.staff_name ?? transfer.fullname
+        ),
+        claimTime: claim
+            ? (claimStatusLower === 'completed'
+                ? (claim.StatusUpdatedAt || claim.ClaimTimestamp)
+                : claim.ClaimTimestamp)
+            : (item.ClaimTimestamp || null),
+        claimedBy: claim
+            ? (claim.ReceiverName || `Receiver #${claim.ReceiverID}`)
+            : (item.ReceiverName || (item.ReceiverID ? `Receiver #${item.ReceiverID}` : null)),
+        prepDate: item.preparationdatetime || item.PreparationDateTime || '',
+        expiryDate: item.expirydatetime || item.ExpiryDateTime || '',
+        lastPickup: item.lastpickuptime || item.LastPickupTime || '',
+        status: resolvedStatus
+    };
+}
+
+
+// ===================================
+// SWITCH VIEWS (LISTINGS <-> TRACKING)
+// ===================================
+
+function openTrackingView(item) {
+    if (!item) return;
+    selectedItemKey = item.key;
+
+    document.getElementById('listingsView').style.display = 'none';
+    document.getElementById('trackingView').style.display = 'block';
+    document.getElementById('topbarTag').textContent = 'SURPLUS TRACKING';
+
+    const stLower = String(item.status || '').trim().toLowerCase();
+    const isClaimedDone = ['claimed', 'completed', 'collected'].includes(stLower);
+    const isReserved = stLower === 'reserved';
+    const isThirdDone = isClaimedDone || isReserved;
+
+    const step3Title = isClaimedDone
+        ? 'Claimed & Collected'
+        : (isReserved
+            ? 'Reserved for Pickup'
+            : (item.category === 'Coffee' && stLower === 'expired'
+                ? 'Expired • Still Claimable'
+                : 'Waiting for Claim'));
+
+    const step3Meta = isThirdDone
+        ? `${escapeHTML(formatShortDateTime(item.claimTime))}<br>By: <strong>${escapeHTML(item.claimedBy || 'Receiver')}</strong>`
+        : `${item.category === 'Coffee' && stLower === 'expired' ? 'Past Expiry (Open for Claim)' : 'Pending'}<br>Receiver: <strong>${item.category === 'Coffee' ? 'Composter / Recycler / Individual' : 'NGO / Individual'}</strong>`;
+
+    const fillWidth = isThirdDone ? '66.66%' : '33.33%';
+
+    document.getElementById('detailProgressTrack').innerHTML = `
+        <div class="progress-track-fill" style="width:${fillWidth};"></div>
+
+        <div class="progress-step">
+            <div class="progress-circle done">1</div>
+            <div class="progress-label">Quality Checked</div>
+            <div class="progress-meta">
+                ${escapeHTML(formatShortDateTime(item.qcTime))}<br>
+                By: <strong>${escapeHTML(item.qcStaff)}</strong> (${escapeHTML(item.qcStatus)})
+            </div>
+        </div>
+
+        <div class="progress-step">
+            <div class="progress-circle done">2</div>
+            <div class="progress-label">Posted Online</div>
+            <div class="progress-meta">
+                ${escapeHTML(formatShortDateTime(item.postedTime))}<br>
+                By: <strong>${escapeHTML(item.postStaff)}</strong>
+            </div>
+        </div>
+
+        <div class="progress-step">
+            <div class="progress-circle ${isThirdDone ? 'done' : 'current'}">3</div>
+            <div class="progress-label">${escapeHTML(step3Title)}</div>
+            <div class="progress-meta">${step3Meta}</div>
+        </div>
+    `;
+
+    document.getElementById('detailInfoGrid').innerHTML = `
+        <div class="info-field-box">
+            <label>Category</label>
+            <div class="info-field-value">${escapeHTML(item.category)}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Item Name</label>
+            <div class="info-field-value">${escapeHTML(item.name)}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Item ID</label>
+            <div class="info-field-value">${escapeHTML(formatIdValue(item.id))}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Transfer ID</label>
+            <div class="info-field-value">${escapeHTML(formatIdValue(item.transferId))}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Batch ID</label>
+            <div class="info-field-value">${escapeHTML(formatIdValue(item.batchId))}</div>
+        </div>
+        <div class="info-field-box">
+            <label>QC ID</label>
+            <div class="info-field-value">${escapeHTML(formatIdValue(item.qcId))}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Quantity</label>
+            <div class="info-field-value">${escapeHTML(item.quantity)}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Post Staff</label>
+            <div class="info-field-value">${escapeHTML(item.postStaff)}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Branch Staff</label>
+            <div class="info-field-value">${escapeHTML(item.branchStaff)}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Preparation DateTime</label>
+            <div class="info-field-value">${escapeHTML(formatDate(item.prepDate))}</div>
+        </div>
+        <div class="info-field-box">
+            <label>Expiry Date</label>
+            <div class="info-field-value">${escapeHTML(formatDate(item.expiryDate))}</div>
+        </div>
+    `;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToListingsView() {
+    selectedItemKey = null;
+    document.getElementById('trackingView').style.display = 'none';
+    document.getElementById('listingsView').style.display = 'block';
+    document.getElementById('topbarTag').textContent = 'LIVE DATABASE';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('backToListingsBtn').addEventListener('click', backToListingsView);
+
+document.getElementById('refreshSelectedItemBtn').addEventListener('click', async function () {
+    await loadListings();
+    if (selectedItemKey) {
+        const updated = allListings.find(i => i.key === selectedItemKey);
+        if (updated) openTrackingView(updated);
+    }
+});
+
+
+// ===================================
+// LOAD DATA FROM DATABASE
 // ===================================
 
 async function loadListings() {
-
     const message = document.getElementById('message');
-
     message.textContent = 'Loading surplus listings...';
 
     try {
+        const [allFoodRes, availFoodRes, coffeeRes, qcRes, transferRes, claimRes, trackingRes] = await Promise.all([
+            fetch('/api/food-listing/all', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/food-listing', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/hub/coffee-listing', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/quality-check', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/branch/transfer', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/receiver/claims/lifecycle', { credentials: 'include' }).catch(() => ({ ok: false })),
+            fetch('/api/food-listing/tracking', { credentials: 'include' }).catch(() => ({ ok: false }))
+        ]);
 
-        const response = await fetch('/api/food-listing');
-
-        if (!response.ok) {
-
+        if (!allFoodRes.ok && !availFoodRes.ok && !coffeeRes.ok) {
             throw new Error('Unable to retrieve surplus listings.');
-
         }
 
-        const result = await response.json();
+        const qcList = qcRes.ok ? extractArray(await qcRes.json()) : [];
+        const transferList = transferRes.ok ? extractArray(await transferRes.json()) : [];
+        const claimList = claimRes.ok ? extractArray(await claimRes.json()) : [];
+        const trackingList = trackingRes.ok ? extractArray(await trackingRes.json()) : [];
 
-        allListings = Array.isArray(result)
-            ? result
-            : (result.data || result.recordset || []);
+        qcMap = new Map(qcList.map(q => [Number(q.QualityID), q]));
+        transferMap = new Map(transferList.map(t => [Number(t.transfer_id ?? t.TransferID), t]));
+        trackingByFoodMap = new Map(trackingList.map(tr => [Number(tr.FoodID), tr]));
 
+        claimByFoodMap = new Map();
+        claimByCoffeeMap = new Map();
+        claimList.forEach(c => {
+            if (c.WasteType === 'Surplus_Food' && c.FoodID != null) {
+                const foodKey = Number(c.FoodID);
+                if (!claimByFoodMap.has(foodKey)) claimByFoodMap.set(foodKey, c);
+            } else if (c.WasteType === 'Coffee_Waste' && c.ListingID != null) {
+                const coffeeKey = Number(c.ListingID);
+                if (!claimByCoffeeMap.has(coffeeKey)) claimByCoffeeMap.set(coffeeKey, c);
+            }
+        });
+
+        const allFoodRaw = allFoodRes.ok ? extractArray(await allFoodRes.json()) : [];
+        const availFoodRaw = availFoodRes.ok ? extractArray(await availFoodRes.json()) : [];
+        const foodRaw = allFoodRaw.length > 0 ? allFoodRaw : availFoodRaw;
+        const coffeeRaw = coffeeRes.ok ? extractArray(await coffeeRes.json()) : [];
+
+        const foodList = foodRaw.map(normalizeFoodRecord);
+        const coffeeGroundList = coffeeRaw
+            .filter(c => {
+                const label = c.ItemName || c.itemname || c.targetcategory || 'Coffee Grounds';
+                return isCoffeeGroundItem(label, c.targetcategory || 'Coffee') || !c.ItemName;
+            })
+            .map(normalizeCoffeeRecord);
+
+        allListings = [...foodList, ...coffeeGroundList];
 
         // UPDATE SUMMARY CARDS
+        document.getElementById('foodAvailableCount').textContent =
+            allListings.filter(item => item.category === 'Food' && isItemAvailableForCount(item)).length;
 
-        document.getElementById('totalListings').textContent =
-            allListings.length;
+        document.getElementById('coffeeAvailableCount').textContent =
+            allListings.filter(item => item.category === 'Coffee' && isItemAvailableForCount(item)).length;
 
-        document.getElementById('availableListings').textContent =
-            allListings.filter(item =>
-                item.FoodStatus === 'Available'
-            ).length;
+        document.getElementById('claimedCount').textContent =
+            allListings.filter(item => {
+                const s = String(item.status || '').toLowerCase();
+                return s === 'claimed' || s === 'reserved';
+            }).length;
 
-        document.getElementById('claimedListings').textContent =
-            allListings.filter(item =>
-                item.FoodStatus === 'Claimed'
-            ).length;
-
-        document.getElementById('completedListings').textContent =
-            allListings.filter(item =>
-                item.FoodStatus === 'Completed'
-            ).length;
-
+        document.getElementById('completedCount').textContent =
+            allListings.filter(item => {
+                const s = String(item.status || '').toLowerCase();
+                return s === 'completed' || s === 'collected';
+            }).length;
 
         message.textContent = '';
-
         renderListings();
 
-    } catch (error) {
+        if (selectedItemKey) {
+            const updated = allListings.find(i => i.key === selectedItemKey);
+            if (updated) openTrackingView(updated);
+        }
 
+    } catch (error) {
         message.textContent = error.message;
 
         document.getElementById('listingRecords').innerHTML = `
             <tr>
-                <td colspan="8" class="empty">
+                <td colspan="7" class="empty">
                     Unable to load surplus listings.
                     Please check your server.
                 </td>
             </tr>
         `;
-
     }
-
 }
 
 
 // ===================================
-// SEARCH AND FILTER
+// SEARCH, FILTER & ROW CLICK
 // ===================================
 
 function renderListings() {
-
-    const keyword = document
-        .getElementById('searchItem')
-        .value
-        .toLowerCase();
-
-    const type = document
-        .getElementById('typeFilter')
-        .value;
-
+    const keyword = document.getElementById('searchItem').value.trim().toLowerCase();
+    const type = document.getElementById('typeFilter').value;
 
     const filtered = allListings.filter(item => {
+        const matchesName =
+            String(item.name || '').toLowerCase().includes(keyword) ||
+            String(item.id || '').toLowerCase().includes(keyword.replace(/^#/, '')) ||
+            String(item.qcId || '').toLowerCase().includes(keyword.replace(/^#/, ''));
 
-        const matchesName = String(item.FoodName || '')
-            .toLowerCase()
-            .includes(keyword);
-
-        const matchesType =
-            !type || item.FoodCategory === type;
+        const matchesType = !type || item.category === type;
 
         return matchesName && matchesType;
-
     });
 
-
-    // DISPLAY LISTINGS
-
     document.getElementById('listingRecords').innerHTML =
-
         filtered.map(item => `
-
-            <tr>
-
+            <tr class="clickable-row" data-key="${escapeHTML(item.key)}">
+                <td>${displayPhoto(item.photo)}</td>
+                <td>#${escapeHTML(item.id)}</td>
+                <td><span class="item-name">${escapeHTML(item.name)}</span></td>
                 <td>
-                    ${displayPhoto(item.FoodPhoto)}
-                </td>
-
-                <td>
-                    #${escapeHTML(item.FoodID)}
-                </td>
-
-                <td>
-                    <span class="item-name">
-                        ${escapeHTML(item.FoodName)}
+                    <span class="item-type ${item.category === 'Coffee' ? 'coffee-pill' : ''}">
+                        ${escapeHTML(item.category)}
                     </span>
                 </td>
-
-                <td>
-                    <span class="item-type">
-                        ${escapeHTML(item.FoodCategory)}
-                    </span>
-                </td>
-
-                <td>
-                    ${escapeHTML(item.Quantity)}
-                </td>
-
-                <td>
-                    ${formatDate(item.ExpiryDateTime)}
-                </td>
-
-                <td>
-                    ${formatDate(item.LastPickupTime)}
-                </td>
-
-                <td>
-                    ${statusBadge(item.FoodStatus)}
-                </td>
-
+                <td>${escapeHTML(item.quantity)}</td>
+                <td>${formatDate(item.lastPickup)}</td>
+                <td>${statusBadge(item)}</td>
             </tr>
-
         `).join('') ||
-
         `
             <tr>
-                <td colspan="8" class="empty">
+                <td colspan="7" class="empty">
                     No surplus items found.
                 </td>
             </tr>
         `;
 
+    document.querySelectorAll('#listingRecords tr.clickable-row').forEach(row => {
+        row.addEventListener('click', function () {
+            const key = this.dataset.key;
+            const found = allListings.find(i => i.key === key);
+            if (found) {
+                openTrackingView(found);
+            }
+        });
+    });
 }
 
 
@@ -529,20 +1144,15 @@ function renderListings() {
 // EVENT LISTENERS
 // ===================================
 
-document
-    .getElementById('searchItem')
-    .addEventListener('input', renderListings);
-
-
-document
-    .getElementById('typeFilter')
-    .addEventListener('change', renderListings);
+document.getElementById('searchItem').addEventListener('input', renderListings);
+document.getElementById('typeFilter').addEventListener('change', renderListings);
 
 
 // ===================================
 // INITIAL LOAD
 // ===================================
 
+loadCurrentUser();
 loadListings();
 
 </script>

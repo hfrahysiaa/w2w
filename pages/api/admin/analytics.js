@@ -3,7 +3,9 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../../../postgresDB');
 
-// Generate an analytics report manually
+// =====================================================
+// POST: Generate an analytics report manually
+// =====================================================
 router.post('/generate', async (req, res) => {
     try {
         const {
@@ -11,13 +13,31 @@ router.post('/generate', async (req, res) => {
             period_start_date,
             period_end_date,
             staff_id
-        } = req.body;
+        } = req.body || {};
 
-        if (!report_type || !period_start_date ||
-            !period_end_date || !staff_id) {
+        if (
+            !report_type ||
+            !period_start_date ||
+            !period_end_date ||
+            !staff_id
+        ) {
             return res.status(400).json({
                 success: false,
                 message: 'Please provide report type, start date, end date and staff ID.'
+            });
+        }
+
+        // Validate report type
+        const validReportTypes = [
+            'Monthly Report',
+            'Weekly Report',
+            'Custom Report'
+        ];
+
+        if (!validReportTypes.includes(report_type)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid report type.'
             });
         }
 
@@ -28,17 +48,27 @@ router.post('/generate', async (req, res) => {
             });
         }
 
-        // Calculate analytics from tracking_report
+        // Calculate pickup analytics only.
+        // Quality Check records are excluded to prevent double-counting.
         const summary = await pool.query(
-            `SELECT
+            `
+            SELECT
                 COALESCE(SUM(
-                    CASE WHEN type = 'Coffee Waste'
-                    THEN actual_quantity ELSE 0 END
+                    CASE
+                        WHEN type = 'Coffee Waste'
+                         AND quantity_unit = 'kg'
+                        THEN actual_quantity
+                        ELSE 0
+                    END
                 ), 0) AS total_coffee_waste,
 
                 COALESCE(SUM(
-                    CASE WHEN type = 'Surplus Food'
-                    THEN actual_quantity ELSE 0 END
+                    CASE
+                        WHEN type = 'Surplus Food'
+                         AND quantity_unit IN ('pcs', 'units')
+                        THEN actual_quantity
+                        ELSE 0
+                    END
                 ), 0) AS total_surplus_food,
 
                 COUNT(*) FILTER (
@@ -49,14 +79,19 @@ router.post('/generate', async (req, res) => {
                     WHERE diversion_status = 'Not Diverted'
                 ) AS failed_pickup_count
 
-             FROM tracking_report
-             WHERE tracking_date_time >= $1::date
-               AND tracking_date_time < ($2::date + INTERVAL '1 day')`,
+            FROM tracking_report
+
+            WHERE pickup_id IS NOT NULL
+              AND tracking_date_time >= $1::date
+              AND tracking_date_time < ($2::date + INTERVAL '1 day');
+            `,
             [period_start_date, period_end_date]
         );
 
+        // Save generated report
         const result = await pool.query(
-            `INSERT INTO analytics_report (
+            `
+            INSERT INTO analytics_report (
                 report_type,
                 period_start_date,
                 period_end_date,
@@ -67,7 +102,8 @@ router.post('/generate', async (req, res) => {
                 staff_id
             )
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            RETURNING *`,
+            RETURNING *;
+            `,
             [
                 report_type,
                 period_start_date,
@@ -80,55 +116,65 @@ router.post('/generate', async (req, res) => {
             ]
         );
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: 'Analytics report generated successfully.',
             report: result.rows[0]
         });
 
-    } catch (err) {
-        console.error('Analytics report error:', err);
+    } catch (error) {
+        console.error('Analytics report error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'Failed to generate analytics report.'
         });
     }
 });
 
-// Retrieve all analytics reports
+
+// =====================================================
+// GET: Retrieve all analytics reports
+// =====================================================
 router.get('/', async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT *
-             FROM analytics_report
-             ORDER BY generated_at DESC`
+            `
+            SELECT *
+            FROM analytics_report
+            ORDER BY generated_at DESC;
+            `
         );
 
-        res.json({
+        return res.status(200).json({
             success: true,
             reports: result.rows
         });
 
-    } catch (err) {
-        console.error('Retrieve analytics reports error:', err);
+    } catch (error) {
+        console.error('Retrieve analytics reports error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'Failed to retrieve analytics reports.'
         });
     }
 });
 
-// Retrieve one analytics report
+
+// =====================================================
+// GET: Retrieve one analytics report
+// =====================================================
 router.get('/:report_id', async (req, res) => {
     try {
         const { report_id } = req.params;
 
         const result = await pool.query(
-            `SELECT *
-             FROM analytics_report
-             WHERE report_id = $1`,
+            `
+            SELECT *
+            FROM analytics_report
+            WHERE report_id = $1;
+            `,
             [report_id]
         );
 
@@ -139,15 +185,15 @@ router.get('/:report_id', async (req, res) => {
             });
         }
 
-        res.json({
+        return res.status(200).json({
             success: true,
             report: result.rows[0]
         });
 
-    } catch (err) {
-        console.error('Retrieve analytics report error:', err);
+    } catch (error) {
+        console.error('Retrieve analytics report error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: 'Failed to retrieve analytics report.'
         });

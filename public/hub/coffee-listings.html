@@ -5,9 +5,126 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coffee Waste Listings | Waste2Worth</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/style.css">
 
     <style>
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        .sidebar .logo {
+            font-size: 20px;
+            line-height: 1.2;
+        }
+
+        .sidebar .logo small {
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar .profile {
+            cursor: pointer;
+        }
+
+        .sidebar .profile b {
+            font-size: 13.5px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .sidebar .profile small {
+            font-size: 11.5px;
+        }
+
+        .sidebar .nav-label {
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+        }
+
+        .sidebar .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 190px;
+                min-width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                width: calc(100% - 190px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 62px;
+                min-width: 62px;
+            }
+
+            .sidebar .nav-btn {
+                justify-content: center;
+                padding: 13px 3px;
+                font-size: 17px;
+            }
+
+            .sidebar .nav-btn span {
+                display: none;
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px);
+            }
+        }
+
+        .listing-photo {
+            width: 75px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 1px solid #dce7df;
+        }
+
+        .no-photo {
+            width: 75px;
+            height: 65px;
+            border-radius: 9px;
+            background: #edf3ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #66816e;
+            font-size: 12px;
+        }
+
         .item-name {
             font-weight: 600;
             color: #174f3e;
@@ -17,8 +134,8 @@
             display: inline-block;
             padding: 5px 10px;
             border-radius: 20px;
-            background: #edf5ed;
-            color: #27664d;
+            background: #f3ebe4;
+            color: #6c4a33;
             font-size: 12px;
         }
 
@@ -34,8 +151,6 @@
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
-
     <aside class="sidebar">
 
         <div class="logo">
@@ -43,9 +158,9 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
-            <b>Hub Staff</b>
-            <small>Hub Staff Workspace</small>
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
+            <b id="sidebarName">Quality Check Staff</b>
+            <small id="sidebarRole">Quality Check Staff</small>
         </div>
 
         <div class="nav-label">MAIN MENU</div>
@@ -59,170 +174,106 @@
         </a>
 
         <a class="nav-btn" href="/hub/post-food.html">
-            ➕ <span>Post Surplus Item</span>
+            ➕ <span>Post Surplus Food</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/post-coffee.html">
+            ➕ <span>Post Coffee</span>
         </a>
 
         <a class="nav-btn" href="/hub/food-listings.html">
             📦 <span>Surplus Listings</span>
         </a>
 
-        <a class="nav-btn" href="/hub/post-coffee.html">
-            ➕ <span>Post Coffee Waste</span>
-        </a>
-
         <a class="nav-btn active" href="/hub/coffee-listings.html">
             ☕ <span>Coffee Waste Listings</span>
         </a>
 
-        <a class="nav-btn logout" href="/">
-            ↪ <span>Back to Homepage</span>
+        <a class="nav-btn" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
         </a>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
-
     <main class="main">
 
         <div class="topbar">
-
             <div>
                 <b>Waste2Worth Management</b><br>
                 <small>Hub Staff Workspace</small>
             </div>
-
             <span class="tag">LIVE DATABASE</span>
-
         </div>
 
         <h1>Coffee Waste Listings</h1>
 
         <p class="subtitle">
-            View and manage coffee waste listings published by your hub.
+            View coffee waste listings published by your hub.
         </p>
-
-        <!-- SUMMARY CARDS -->
-
-        <div class="stats">
-
-            <div class="card">
-                <div class="stat-title">Total Listings</div>
-                <div class="stat-number" id="totalListings">0</div>
-            </div>
-
-            <div class="card">
-                <div class="stat-title">Available</div>
-                <div class="stat-number" id="availableListings">0</div>
-            </div>
-
-            <div class="card">
-                <div class="stat-title">Reserved</div>
-                <div class="stat-number" id="reservedListings">0</div>
-            </div>
-
-            <div class="card">
-                <div class="stat-title">Collected</div>
-                <div class="stat-number" id="collectedListings">0</div>
-            </div>
-
-        </div>
-
-        <!-- COFFEE WASTE LISTING PANEL -->
 
         <div class="panel">
 
-            <h2>All Coffee Waste Listings</h2>
-
-            <p class="subtitle">
-                View coffee waste records stored in the PostgreSQL database.
-            </p>
-
-            <!-- SEARCH AND FILTER -->
+            <h2>All Coffee Waste Items</h2>
 
             <div class="grid">
-
                 <div class="field">
-
-                    <label for="searchItem">Search Coffee Waste</label>
-
+                    <label>Search Item</label>
                     <input
                         type="text"
                         id="searchItem"
-                        placeholder="Search by Coffee ID or category..."
+                        placeholder="Search by item name..."
                     >
-
                 </div>
 
                 <div class="field">
-
-                    <label for="statusFilter">Filter Status</label>
-
+                    <label>Filter Status</label>
                     <select id="statusFilter">
-
                         <option value="">All Statuses</option>
                         <option value="Available">Available</option>
-                        <option value="Reserved">Reserved</option>
-                        <option value="Collected">Collected</option>
+                        <option value="Claimed">Claimed</option>
+                        <option value="Completed">Completed</option>
                         <option value="Expired">Expired</option>
-
                     </select>
-
                 </div>
-
             </div>
 
-            <!-- ACTION BUTTONS -->
-
             <div class="actions">
-
                 <button
+                    type="button"
                     class="btn btn-light"
                     onclick="loadListings()"
                 >
                     ↻ Refresh Listings
                 </button>
-
-                <a href="/hub/post-coffee.html" class="btn">
-                    + Post Coffee Waste
-                </a>
-
             </div>
 
             <br>
 
-            <!-- LISTING TABLE -->
-
             <div class="table-wrap">
-
                 <table>
-
                     <thead>
-
                         <tr>
+                            <th>Photo</th>
                             <th>Coffee ID</th>
-                            <th>Weight (KG)</th>
-                            <th>Preparation Date</th>
+                            <th>Item Name</th>
+                            <th>Weight</th>
                             <th>Expiry Date</th>
-                            <th>Target Category</th>
-                            <th>Quality ID</th>
-                            <th>Staff ID</th>
                             <th>Status</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="listingRecords">
-
                         <tr>
-                            <td colspan="8" class="empty">
+                            <td colspan="6">
                                 Loading coffee waste listings...
                             </td>
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
 
             <p id="message" class="subtitle"></p>
@@ -237,282 +288,168 @@
 
 let allListings = [];
 
-// ===================================
-// ESCAPE HTML
-// ===================================
+function applyStaffSidebar(user) {
+    if (!user) return;
+    document.getElementById('sidebarName').textContent =
+        user.fullName || user.FullName || user.username || user.Username || 'Quality Check Staff';
+    document.getElementById('sidebarRole').textContent =
+        (user.role || user.Role) === 'QualityCheckStaff'
+            ? 'Quality Check Staff'
+            : (user.role || user.Role || 'Quality Check Staff');
+}
+
+async function loadCurrentUser() {
+    const cached = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cached) {
+        applyStaffSidebar(cached);
+    }
+
+    try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+            const user = data.user || data.data || data;
+            sessionStorage.setItem('w2wUser', JSON.stringify(user));
+            applyStaffSidebar(user);
+        }
+    } catch (_) {}
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (_) {}
+    window.location.href = '/login.html';
+}
 
 function escapeHTML(value) {
-
     return String(value ?? '').replace(/[&<>"']/g, char => ({
-
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
-
     })[char]);
-
 }
-
-// ===================================
-// FORMAT DATE
-// ===================================
 
 function formatDate(value) {
-
     if (!value) return '—';
-
     const date = new Date(value);
-
     if (isNaN(date.getTime())) return '—';
-
     return date.toLocaleString('en-MY');
-
 }
-
-// ===================================
-// FORMAT WEIGHT
-// ===================================
-
-function formatWeight(value) {
-
-    if (value === null || value === undefined || value === '') {
-        return '—';
-    }
-
-    const weight = Number(value);
-
-    if (!Number.isFinite(weight)) return '—';
-
-    return weight.toFixed(2) + ' kg';
-
-}
-
-// ===================================
-// STATUS BADGE
-// ===================================
 
 function statusBadge(status) {
-
+    const raw = status || 'Unknown';
+    const lower = String(raw).trim().toLowerCase();
     let css = 'status-yellow';
-
-    if (status === 'Available') {
-        css = 'status-green';
-    }
-
-    if (status === 'Reserved') {
-        css = 'status-yellow';
-    }
-
-    if (status === 'Collected') {
-        css = 'status-green';
-    }
-
-    if (status === 'Expired') {
-        css = 'status-red';
-    }
+    if (lower === 'available' || lower === 'completed') css = 'status-green';
+    if (lower === 'expired') css = 'status-red';
 
     return `
         <span class="status ${css}">
-            ${escapeHTML(status || 'Unknown')}
+            ${escapeHTML(raw)}
         </span>
     `;
-
 }
 
-// ===================================
-// UPDATE SUMMARY CARDS
-// ===================================
+function displayPhoto(photo) {
+    if (!photo) {
+        return `<div class="no-photo">No Photo</div>`;
+    }
 
-function updateSummary() {
+    const safePhoto = String(photo);
+    if (!safePhoto.startsWith('/uploads/') && !safePhoto.startsWith('https://')) {
+        return `<div class="no-photo">No Photo</div>`;
+    }
 
-    document.getElementById('totalListings').textContent =
-        allListings.length;
-
-    document.getElementById('availableListings').textContent =
-        allListings.filter(item =>
-            item.coffeestatus === 'Available'
-        ).length;
-
-    document.getElementById('reservedListings').textContent =
-        allListings.filter(item =>
-            item.coffeestatus === 'Reserved'
-        ).length;
-
-    document.getElementById('collectedListings').textContent =
-        allListings.filter(item =>
-            item.coffeestatus === 'Collected'
-        ).length;
-
+    return `
+        <img
+            src="${escapeHTML(safePhoto)}"
+            class="listing-photo"
+            alt="Coffee waste photo"
+            onerror="this.outerHTML='<div class=&quot;no-photo&quot;>No Photo</div>'"
+        >
+    `;
 }
-
-// ===================================
-// LOAD DATA FROM POSTGRESQL API
-// ===================================
 
 async function loadListings() {
-
     const message = document.getElementById('message');
-
     message.textContent = 'Loading coffee waste listings...';
 
     try {
-
-        const response = await fetch('/api/hub/coffee-listing');
+        const response = await fetch('/api/hub/coffee-listing', { credentials: 'include' });
 
         if (!response.ok) {
-
             throw new Error('Unable to retrieve coffee waste listings.');
-
         }
 
         const result = await response.json();
-
         allListings = Array.isArray(result)
             ? result
-            : result.data;
-
-        if (!Array.isArray(allListings)) {
-            throw new Error('Invalid API response.');
-        }
-
-        updateSummary();
-
-        renderListings();
+            : (result.data || result.recordset || []);
 
         message.textContent = '';
-
+        renderListings();
     } catch (error) {
-
-        console.error(error);
-
-        allListings = [];
-
-        updateSummary();
-
         message.textContent = error.message;
-
         document.getElementById('listingRecords').innerHTML = `
             <tr>
-                <td colspan="8" class="empty">
-                    Unable to load coffee waste listings.
-                    Please check your server and database connection.
+                <td colspan="6" class="empty">
+                    Unable to load coffee waste listings. Please check your server.
                 </td>
             </tr>
         `;
-
     }
-
 }
-
-// ===================================
-// SEARCH AND FILTER
-// ===================================
 
 function renderListings() {
-
-    const keyword = document
-        .getElementById('searchItem')
-        .value
-        .trim()
-        .toLowerCase();
-
-    const status = document
-        .getElementById('statusFilter')
-        .value;
+    const keyword = document.getElementById('searchItem').value.trim().toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
 
     const filtered = allListings.filter(item => {
-
-        const matchesID = String(item.coffeeid ?? '')
-            .toLowerCase()
-            .includes(keyword.replace(/^#/, ''));
-
-        const matchesCategory = String(item.targetcategory ?? '')
-            .toLowerCase()
-            .includes(keyword);
-
-        const matchesStatus =
-            !status || item.coffeestatus === status;
-
-        return (matchesID || matchesCategory) && matchesStatus;
-
+        const name = String(item.ItemName || item.itemname || 'Used Coffee Grounds').toLowerCase();
+        const status = String(item.coffeestatus || item.CoffeeStatus || item.Status || '');
+        const matchesName = !keyword || name.includes(keyword);
+        const matchesStatus = !statusFilter || status.toLowerCase() === statusFilter.toLowerCase();
+        return matchesName && matchesStatus;
     });
 
-    // DISPLAY COFFEE WASTE LISTINGS
-
     document.getElementById('listingRecords').innerHTML =
+        filtered.map(item => {
+            const id = item.coffeeid ?? item.CoffeeID ?? '-';
+            const name = item.ItemName || item.itemname || 'Used Coffee Grounds';
+            const weight = item.weight_kg ?? item.Weight_KG ?? item.quantity ?? 0;
+            const expiry = item.expirydatetime || item.ExpiryDateTime || null;
+            const status = item.coffeestatus || item.CoffeeStatus || item.Status || 'Available';
+            const photo = item.CoffeePhoto || item.coffeephoto || '/uploads/Coffee Ground.jpg';
 
-        filtered.map(item => `
-
-            <tr>
-
-                <td>
-                    <span class="item-name">
-                        #${escapeHTML(item.coffeeid)}
-                    </span>
-                </td>
-
-                <td>
-                    ${formatWeight(item.weight_kg)}
-                </td>
-
-                <td>
-                    ${formatDate(item.preparationdatetime)}
-                </td>
-
-                <td>
-                    ${formatDate(item.expirydatetime)}
-                </td>
-
-                <td>
-                    <span class="item-type">
-                        ${escapeHTML(item.targetcategory)}
-                    </span>
-                </td>
-
-                <td>
-                    ${escapeHTML(item.qualityid)}
-                </td>
-
-                <td>
-                    ${escapeHTML(item.staffid)}
-                </td>
-
-                <td>
-                    ${statusBadge(item.coffeestatus)}
-                </td>
-
-            </tr>
-
-        `).join('') ||
-
+            return `
+                <tr>
+                    <td>${displayPhoto(photo)}</td>
+                    <td>#${escapeHTML(id)}</td>
+                    <td><span class="item-name">${escapeHTML(name)}</span></td>
+                    <td><span class="item-type">${escapeHTML(weight)} kg</span></td>
+                    <td>${formatDate(expiry)}</td>
+                    <td>${statusBadge(status)}</td>
+                </tr>
+            `;
+        }).join('') ||
         `
             <tr>
-                <td colspan="8" class="empty">
-                    No coffee waste listings found.
+                <td colspan="6" class="empty">
+                    No coffee waste items found.
                 </td>
             </tr>
         `;
-
 }
 
-// ===================================
-// EVENT LISTENERS
-// ===================================
+document.getElementById('searchItem').addEventListener('input', renderListings);
+document.getElementById('statusFilter').addEventListener('change', renderListings);
 
-document
-    .getElementById('searchItem')
-    .addEventListener('input', renderListings);
-
-document
-    .getElementById('statusFilter')
-    .addEventListener('change', renderListings);
-
-// ===================================
-// INITIAL LOAD
-// ===================================
-
+loadCurrentUser();
 loadListings();
 
 </script>

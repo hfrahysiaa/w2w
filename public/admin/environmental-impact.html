@@ -16,7 +16,7 @@
 
 <div class="layout">
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="logo">
@@ -24,39 +24,52 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
-            <b id="adminName">Hub Branch Admin</b>
-            <small>Admin Workspace</small>
-        </div>
+        <a href="/admin/admin-profile.html"
+           class="profile"
+           style="display:block; color:inherit; text-decoration:none;">
+
+            <b id="adminName">Admin</b>
+            <small>Admin</small>
+
+        </a>
 
         <div class="nav-label">MAIN MENU</div>
 
-        <a class="nav-btn" href="/admin/admin-dashboard.html">
+        <a class="nav-btn"
+           href="/admin/admin-dashboard.html">
             🏠 <span>Dashboard</span>
         </a>
 
-        <a class="nav-btn" href="/admin/analytics-report.html">
+        <a class="nav-btn"
+           href="/admin/analytics-report.html">
             📊 <span>Analytics Report</span>
         </a>
 
-        <a class="nav-btn" href="/admin/tracking-report.html">
+        <a class="nav-btn"
+           href="/admin/tracking-report.html">
             📍 <span>Tracking Report</span>
         </a>
 
-        <a class="nav-btn active" href="/admin/environmental-impact.html">
+        <a class="nav-btn active"
+           href="/admin/environmental-impact.html">
             🌳 <span>Environmental Impact</span>
         </a>
 
-        <div class="nav-label">ACCOUNT</div>
+        <a class="nav-btn"
+           href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
 
-        <a class="nav-btn logout" href="#" id="logoutBtn">
+        <a class="nav-btn logout"
+           href="#"
+           id="logoutBtn">
             ↪ <span>Logout</span>
         </a>
 
     </aside>
 
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
     <main class="main">
 
         <div class="topbar">
@@ -64,7 +77,7 @@
             <div>
                 <b>Waste2Worth Management</b>
                 <br>
-                <small>Hub Branch Admin Workspace</small>
+                <small>Admin Workspace</small>
             </div>
 
             <span class="pill green">LIVE DATABASE DATA</span>
@@ -72,47 +85,25 @@
         </div>
 
 
-        <!-- Page Heading -->
+        <!-- PAGE HEADING -->
         <div class="page-heading">
-
             <div>
                 <h1>Environmental Impact</h1>
-
-                <p>
-                    Understand the environmental contribution of
-                    diverted coffee waste and surplus food.
-                </p>
             </div>
-
         </div>
 
 
-        <!-- Information Notice -->
-        <div class="notice">
+        <!-- ENVIRONMENTAL IMPACT SUMMARY -->
+        <section class="eco-summary-grid">
 
-            <b>Environmental impact calculation:</b>
-
-            Figures are calculated using successfully diverted waste
-            records retrieved from the Module 5 PostgreSQL database.
-            Carbon savings represent estimated values recorded by
-            the system. Tree-equivalent conversion has not yet been
-            established.
-
-        </div>
-
-
-        <!-- Impact Summary -->
-        <div class="impact-hero">
-
+            <!-- WASTE DIVERSION SUMMARY -->
             <section class="panel">
 
                 <h2>Waste Diversion Summary</h2>
 
                 <p class="panel-desc">
-                    Total quantities from successfully diverted
-                    tracking records.
+                    Successfully diverted waste recorded by the Hub.
                 </p>
-
 
                 <div class="metric-list">
 
@@ -127,7 +118,7 @@
                     </div>
 
                     <div class="metric-row">
-                        <span>Total recorded quantity</span>
+                        <span>Successful diversion records</span>
                         <strong id="total">—</strong>
                     </div>
 
@@ -141,85 +132,223 @@
             </section>
 
 
-            <!-- Tree Visualization -->
-            <div class="tree-stage">
+            <!-- ACTIVE PICKUP DAYS TREE -->
+            <section class="eco-tree-card" aria-live="polite">
 
-                <div class="tree-icon" aria-hidden="true">
-                    🌳
+                <div class="eco-tree-topline">
+
+                    <span class="eco-kicker">
+                        WASTE2WORTH ACTIVE PICKUP DAYS
+                    </span>
+
+                    <span class="eco-status" id="ecoStatus">
+                        Loading...
+                    </span>
+
                 </div>
 
-                <div class="tree-caption">
-                    Small actions, meaningful impact
+                <div class="eco-tree-visual"
+                     id="treeIcon"
+                     aria-hidden="true">
+                    🌰
                 </div>
 
-                <small>
-                    Tree-equivalent visualization concept
-                    <br>
-                    Conversion methodology to be confirmed
-                </small>
+                <h2 id="treeStageName">Seed</h2>
 
-            </div>
+                <p id="treeStageDescription">
+                    Your environmental impact tree is getting ready to grow.
+                </p>
 
-        </div>
+                <div class="eco-streak-count">
+
+                    <strong id="currentStreak">—</strong>
+
+                    <span>active pickup days</span>
+
+                </div>
+
+                <div class="eco-next-stage">
+
+                    <div class="eco-next-stage-label">
+
+                        <span id="treeProgressLabel">
+                            Progress to Sprout
+                        </span>
+
+                        <strong id="treeProgressValue">0%</strong>
+
+                    </div>
+
+                    <div class="eco-progress-track">
+                        <span id="treeProgressBar"></span>
+                    </div>
+
+                </div>
+
+                <p class="eco-recovery-message"
+                   id="ecoRecoveryMessage">
+
+                    Pickup activity days help your environmental impact tree grow.
+
+                </p>
+
+            </section>
+
+        </section>
 
 
-        <!-- Waste Stream Comparison -->
-        <section class="panel">
+        <!-- MONTHLY PICKUP ACTIVITY CALENDAR -->
+        <section class="panel eco-calendar-panel">
 
-            <div class="panel-head">
+            <div class="panel-head eco-calendar-header">
 
                 <div>
-                    <h2>Waste Stream Comparison</h2>
+
+                    <h2>Monthly Pickup Activity Calendar</h2>
 
                     <p class="panel-desc">
-                        Percentage contribution of each diverted
-                        waste type to the total recorded quantity.
+                        Each green day represents at least one scheduled or completed pickup activity.
                     </p>
+
+                </div>
+
+                <div class="eco-month-controls">
+
+                    <button class="btn secondary"
+                            type="button"
+                            id="previousMonth"
+                            aria-label="Previous month">
+                        ‹
+                    </button>
+
+                    <strong id="calendarMonthLabel">—</strong>
+
+                    <button class="btn secondary"
+                            type="button"
+                            id="nextMonth"
+                            aria-label="Next month">
+                        ›
+                    </button>
+
                 </div>
 
             </div>
 
 
-            <!-- Coffee Waste -->
-            <div style="margin:16px 0">
+            <!-- CALENDAR WEEKDAYS -->
+            <div class="eco-calendar-weekdays">
 
-                <div class="metric-row">
-                    <span>Coffee waste</span>
-                    <strong id="coffeePercent">—</strong>
-                </div>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
 
-                <div class="progress">
-                    <span id="coffeeBar" style="width:0%"></span>
+            </div>
+
+
+            <!-- CALENDAR DAYS -->
+            <div class="eco-calendar-days" id="ecoCalendarDays">
+
+                <div class="eco-calendar-loading">
+                    Loading pickup activity...
                 </div>
 
             </div>
 
 
-            <!-- Surplus Food -->
-            <div style="margin:16px 0">
+            <!-- CALENDAR LEGEND -->
+            <div class="eco-calendar-legend">
 
-                <div class="metric-row">
-                    <span>Surplus food</span>
-                    <strong id="foodPercent">—</strong>
-                </div>
+                <span>
+                    <i class="eco-legend-dot achieved"></i>
+                    Active pickup day
+                </span>
 
-                <div class="progress">
-                    <span id="foodBar" style="width:0%"></span>
-                </div>
+                <span>
+                    <i class="eco-legend-dot missed"></i>
+                    No pickup activity
+                </span>
+
+                <span>
+                    <i class="eco-legend-dot today"></i>
+                    Today
+                </span>
 
             </div>
 
         </section>
 
 
-        <p class="footer-note">
+        <!-- TREE GROWTH MILESTONES -->
+        <section class="panel eco-milestones-panel">
 
-            Environmental figures are retrieved from Module 5
-            tracking records. Only records marked Diverted are
-            included. Carbon savings are estimates, and tree
-            equivalents are not presented as measured results.
+            <div class="panel-head">
 
-        </p>
+                <div>
+
+                    <h2>Tree Growth Milestones</h2>
+
+                    <p class="panel-desc">
+                        Reach more active pickup days to unlock each growth stage.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="eco-milestones">
+
+                <div class="eco-milestone" id="milestone7">
+
+                    <span class="eco-milestone-icon">🌱</span>
+
+                    <strong>Sprout</strong>
+
+                    <small>7 active pickup days</small>
+
+                    <span class="eco-milestone-state">
+                        Locked
+                    </span>
+
+                </div>
+
+
+                <div class="eco-milestone" id="milestone30">
+
+                    <span class="eco-milestone-icon">🪴</span>
+
+                    <strong>Sapling</strong>
+
+                    <small>30 active pickup days</small>
+
+                    <span class="eco-milestone-state">
+                        Locked
+                    </span>
+
+                </div>
+
+
+                <div class="eco-milestone" id="milestone100">
+
+                    <span class="eco-milestone-icon">🌳</span>
+
+                    <strong>Mature Tree</strong>
+
+                    <small>100 active pickup days</small>
+
+                    <span class="eco-milestone-state">
+                        Locked
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
 
     </main>
 
@@ -247,14 +376,438 @@ document.getElementById('adminName').textContent =
 
 
 // ======================================
-// FORMAT NUMBERS
+// FORMAT NUMBERS AND MALAYSIA DATES
 // ======================================
 
 function formatNumber(value) {
 
-    return Number(value || 0).toFixed(2);
+    return Number(value || 0).toLocaleString('en-MY', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
 
 }
+
+const ECO_TIME_ZONE = 'Asia/Kuala_LUMPUR';
+
+let activePickupDates = new Set();
+
+let calendarViewDate = new Date();
+
+
+// ======================================
+// MALAYSIA DATE HELPER
+// ======================================
+
+function malaysiaDateKey(value) {
+
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+
+        timeZone: ECO_TIME_ZONE,
+
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+
+    }).formatToParts(date);
+
+    const part = type =>
+        parts.find(item => item.type === type)?.value;
+
+    return `${part('year')}-${part('month')}-${part('day')}`;
+
+}
+
+
+// ======================================
+// ACTIVE PICKUP DAYS CALCULATION
+// ======================================
+
+function getCurrentStreak(dateSet) {
+
+    // Each unique pickup date counts as one Active Pickup Day.
+    // Dates without pickup activity do not break the progress.
+
+    return {
+        count: dateSet.size
+    };
+
+}
+
+
+// ======================================
+// TREE GROWTH STAGES
+// ======================================
+
+function getTreeStage(activeDays) {
+
+    if (activeDays >= 100) {
+
+        return {
+            name: 'Mature Tree',
+            icon: '🌳',
+
+            description:
+                'Your Hub has reached 100 active pickup days. Your tree is fully grown!',
+
+            nextMilestone: null,
+            previousMilestone: 100
+        };
+
+    }
+
+
+    if (activeDays >= 30) {
+
+        return {
+            name: 'Sapling',
+            icon: '🪴',
+
+            description:
+                'Your regular pickup activities are helping your environmental impact tree grow.',
+
+            nextMilestone: 100,
+            previousMilestone: 30
+        };
+
+    }
+
+
+    if (activeDays >= 7) {
+
+        return {
+            name: 'Sprout',
+            icon: '🌱',
+
+            description:
+                'Your Hub has reached 7 active pickup days. Keep growing!',
+
+            nextMilestone: 30,
+            previousMilestone: 7
+        };
+
+    }
+
+
+    if (activeDays >= 1) {
+
+        return {
+            name: 'Seed',
+            icon: '🌰',
+
+            description:
+                'Your environmental impact tree has started growing.',
+
+            nextMilestone: 7,
+            previousMilestone: 0
+        };
+
+    }
+
+
+    return {
+        name: 'Resting Tree',
+        icon: '🍂',
+
+        description:
+            'Your tree is waiting for pickup activity.',
+
+        nextMilestone: 7,
+        previousMilestone: 0
+    };
+
+}
+
+
+// ======================================
+// UPDATE MILESTONE STATUS
+// ======================================
+
+function updateMilestone(id, unlocked) {
+
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.classList.toggle('unlocked', unlocked);
+
+    const state = element.querySelector('.eco-milestone-state');
+
+    if (state) {
+
+        state.textContent = unlocked ? 'Unlocked' : 'Locked';
+
+    }
+
+}
+
+
+// ======================================
+// UPDATE TREE AND PROGRESS
+// ======================================
+
+function updateEcoStreak() {
+
+    const activeDays = getCurrentStreak(activePickupDates).count;
+
+    const stage = getTreeStage(activeDays);
+
+
+    document.getElementById('treeIcon').textContent =
+        stage.icon;
+
+    document.getElementById('treeStageName').textContent =
+        stage.name;
+
+    document.getElementById('treeStageDescription').textContent =
+        stage.description;
+
+    document.getElementById('currentStreak').textContent =
+        activeDays;
+
+    document.getElementById('ecoStatus').textContent =
+        activeDays > 0 ? 'Growing' : 'Waiting for activity';
+
+
+    // Calculate progress to the next milestone.
+
+    const progress = stage.nextMilestone
+
+        ? Math.max(0, Math.min(
+
+            ((activeDays - stage.previousMilestone) /
+            (stage.nextMilestone - stage.previousMilestone)) * 100,
+
+            100
+
+        ))
+
+        : 100;
+
+
+    const nextLabel = stage.nextMilestone
+
+        ? `Progress to ${
+            stage.nextMilestone === 7
+                ? 'Sprout'
+                : stage.nextMilestone === 30
+                    ? 'Sapling'
+                    : 'Mature Tree'
+        }`
+
+        : 'All growth stages unlocked';
+
+
+    document.getElementById('treeProgressLabel').textContent =
+        nextLabel;
+
+    document.getElementById('treeProgressValue').textContent =
+        `${Math.round(progress)}%`;
+
+    document.getElementById('treeProgressBar').style.width =
+        `${progress}%`;
+
+
+    document.getElementById('ecoRecoveryMessage').textContent =
+
+        'Every date with scheduled, completed or missed pickup activity counts as one Active Pickup Day. Days without pickup activity do not interrupt your progress.';
+
+
+    // Update milestone status.
+
+    updateMilestone('milestone7', activeDays >= 7);
+
+    updateMilestone('milestone30', activeDays >= 30);
+
+    updateMilestone('milestone100', activeDays >= 100);
+
+}
+
+
+// ======================================
+// RENDER MONTHLY PICKUP CALENDAR
+// ======================================
+
+function renderEcoCalendar() {
+
+    const year = calendarViewDate.getFullYear();
+
+    const month = calendarViewDate.getMonth();
+
+
+    document.getElementById('calendarMonthLabel').textContent =
+
+        calendarViewDate.toLocaleDateString('en-MY', {
+
+            month: 'long',
+            year: 'numeric'
+
+        });
+
+
+    const firstDay = new Date(year, month, 1);
+
+    const daysInMonth =
+        new Date(year, month + 1, 0).getDate();
+
+    const leadingDays =
+        (firstDay.getDay() + 6) % 7;
+
+
+    const today = malaysiaDateKey(new Date());
+
+    const container =
+        document.getElementById('ecoCalendarDays');
+
+
+    container.innerHTML = '';
+
+
+    // Empty spaces before the first day.
+
+    for (let i = 0; i < leadingDays; i++) {
+
+        const blank = document.createElement('span');
+
+        blank.className = 'eco-calendar-blank';
+
+        container.appendChild(blank);
+
+    }
+
+
+    // Render each day of the month.
+
+    for (let day = 1; day <= daysInMonth; day++) {
+
+        const dateKey =
+
+            `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+
+        const cell = document.createElement('div');
+
+
+        const isFuture = dateKey > today;
+
+        const achieved = activePickupDates.has(dateKey);
+
+
+        cell.className = 'eco-calendar-day';
+
+
+        if (achieved) {
+            cell.classList.add('achieved');
+        }
+
+        if (dateKey === today) {
+            cell.classList.add('today');
+        }
+
+        if (isFuture) {
+            cell.classList.add('future');
+        }
+
+
+        // Day number.
+
+        const number = document.createElement('span');
+
+        number.textContent = day;
+
+        cell.appendChild(number);
+
+
+        // Activity marker.
+
+        const marker = document.createElement('small');
+
+        marker.textContent = achieved
+            ? '✓'
+            : (isFuture ? '' : '•');
+
+        cell.appendChild(marker);
+
+
+        // Tooltip description.
+
+        const description = achieved
+
+            ? `${dateKey}: active pickup day`
+
+            : (isFuture
+
+                ? `${dateKey}: future date`
+
+                : `${dateKey}: no pickup activity`);
+
+
+        cell.title = description;
+
+        cell.setAttribute('aria-label', description);
+
+
+        container.appendChild(cell);
+
+    }
+
+}
+
+
+// ======================================
+// CALENDAR MONTH NAVIGATION
+// ======================================
+
+document.getElementById('previousMonth').addEventListener('click', () => {
+
+    calendarViewDate = new Date(
+
+        calendarViewDate.getFullYear(),
+
+        calendarViewDate.getMonth() - 1,
+
+        1
+
+    );
+
+    renderEcoCalendar();
+
+});
+
+
+document.getElementById('nextMonth').addEventListener('click', () => {
+
+    const next = new Date(
+
+        calendarViewDate.getFullYear(),
+
+        calendarViewDate.getMonth() + 1,
+
+        1
+
+    );
+
+
+    const now = new Date();
+
+
+    if (next <= new Date(now.getFullYear(), now.getMonth(), 1)) {
+
+        calendarViewDate = next;
+
+        renderEcoCalendar();
+
+    }
+
+});
 
 
 // ======================================
@@ -265,116 +818,273 @@ async function loadEnvironmentalImpact() {
 
     try {
 
-        const response = await fetch('/api/module5/tracking');
+        // =====================================
+        // 1. LOAD MODULE 5 TRACKING DATA
+        // =====================================
 
-        const result = await response.json();
+        const trackingResponse =
+            await fetch('/api/admin/tracking');
 
-        if (!response.ok || !result.success) {
+        const trackingResult =
+            await trackingResponse.json();
+
+
+        if (!trackingResponse.ok || !trackingResult.success) {
 
             throw new Error(
-                result.message || 'Unable to retrieve tracking records.'
+
+                trackingResult.message ||
+                'Unable to retrieve tracking records.'
+
             );
 
         }
 
 
-        // Get tracking records from API response
-        const records = result.data || [];
+        const records = trackingResult.data || [];
 
 
-        // Only include successfully diverted records
-        const divertedRecords = records.filter(record =>
+        const pickupRecords = records.filter(record =>
+
+            record.pickup_id !== null &&
+            record.pickup_id !== undefined
+
+        );
+
+
+        const divertedRecords = pickupRecords.filter(record =>
+
             record.diversion_status === 'Diverted'
+
         );
 
 
-        // Calculate coffee waste
-        const coffeeWaste = divertedRecords
-            .filter(record => record.type === 'Coffee Waste')
-            .reduce(
-                (total, record) =>
-                    total + Number(record.actual_quantity || 0),
-                0
-            );
+        const coffeeRecords = divertedRecords.filter(record =>
+
+            record.type === 'Coffee Waste'
+
+        );
 
 
-        // Calculate surplus food
-        const surplusFood = divertedRecords
-            .filter(record => record.type === 'Surplus Food')
-            .reduce(
-                (total, record) =>
-                    total + Number(record.actual_quantity || 0),
-                0
-            );
+        const foodRecords = divertedRecords.filter(record =>
+
+            record.type === 'Surplus Food'
+
+        );
 
 
-        // Calculate total diverted waste
-        const totalWaste = coffeeWaste + surplusFood;
+        // Calculate diverted coffee waste.
 
+        const coffeeWaste = coffeeRecords.reduce(
 
-        // Calculate estimated carbon savings
-        const carbonSavings = divertedRecords.reduce(
             (total, record) =>
-                total + Number(record.estimated_carbon_savings || 0),
+
+                total + Number(record.actual_quantity || 0),
+
             0
+
         );
 
 
-        // Display summary figures
+        // Calculate diverted surplus food.
+
+        const surplusFood = foodRecords.reduce(
+
+            (total, record) =>
+
+                total + Number(record.actual_quantity || 0),
+
+            0
+
+        );
+
+
+        // Calculate estimated carbon savings.
+
+        const carbonSavings = divertedRecords.reduce(
+
+            (total, record) =>
+
+                total + Number(record.estimated_carbon_savings || 0),
+
+            0
+
+        );
+
+
+        // Display waste diversion summary.
+
         document.getElementById('coffee').textContent =
-            formatNumber(coffeeWaste) + ' kg';
+
+            `${formatNumber(coffeeWaste)} kg`;
+
 
         document.getElementById('food').textContent =
-            formatNumber(surplusFood) + ' kg';
+
+            `${formatNumber(surplusFood)} kg`;
+
 
         document.getElementById('total').textContent =
-            formatNumber(totalWaste) + ' kg';
+
+            `${divertedRecords.length.toLocaleString()} records`;
+
 
         document.getElementById('carbon').textContent =
-            formatNumber(carbonSavings) + ' kg CO₂e';
+
+            `${formatNumber(carbonSavings)} kg CO₂e`;
 
 
-        // Calculate waste stream percentages
-        const coffeePercentage = totalWaste > 0
-            ? (coffeeWaste / totalWaste) * 100
-            : 0;
+        // =====================================
+        // 2. LOAD PICKUP MODULE DATA
+        // =====================================
 
-        const foodPercentage = totalWaste > 0
-            ? (surplusFood / totalWaste) * 100
-            : 0;
+        const pickupResponse =
+            await fetch('/api/pickup/list');
 
-
-        // Display percentages
-        document.getElementById('coffeePercent').textContent =
-            coffeePercentage.toFixed(1) + '%';
-
-        document.getElementById('foodPercent').textContent =
-            foodPercentage.toFixed(1) + '%';
+        const pickupResult =
+            await pickupResponse.json();
 
 
-        // Update progress bars
-        document.getElementById('coffeeBar').style.width =
-            coffeePercentage + '%';
+        if (!pickupResponse.ok || !pickupResult.success) {
 
-        document.getElementById('foodBar').style.width =
-            foodPercentage + '%';
+            throw new Error(
+
+                pickupResult.message ||
+                'Unable to retrieve pickup activity.'
+
+            );
+
+        }
+
+
+        const pickupList = pickupResult.data || [];
+
+
+        // Set automatically removes duplicate dates.
+
+        const activeDates = new Set();
+
+
+        pickupList.forEach(pickup => {
+
+            const status = String(
+
+                pickup.pickup_status || ''
+
+            ).toUpperCase();
+
+
+            // Only these statuses count as pickup activity.
+
+            // CANCELLED pickups do not count.
+
+            if (![
+
+                'SCHEDULED',
+                'COMPLETED',
+                'MISSED'
+
+            ].includes(status)) {
+
+                return;
+
+            }
+
+
+            // =================================
+            // SCHEDULED PICKUP DATE
+            // =================================
+
+            if (pickup.scheduled_pickup_time) {
+
+                const scheduledDate = malaysiaDateKey(
+
+                    pickup.scheduled_pickup_time
+
+                );
+
+
+                if (scheduledDate) {
+
+                    activeDates.add(scheduledDate);
+
+                }
+
+            }
+
+
+            // =================================
+            // ACTUAL COMPLETED PICKUP DATE
+            // =================================
+
+            // If the actual completion date is different
+            // from the scheduled date, both dates count.
+
+            if (
+
+                status === 'COMPLETED' &&
+                pickup.actual_pickup_time
+
+            ) {
+
+                const actualDate = malaysiaDateKey(
+
+                    pickup.actual_pickup_time
+
+                );
+
+
+                if (actualDate) {
+
+                    activeDates.add(actualDate);
+
+                }
+
+            }
+
+        });
+
+
+        // Update global active pickup dates.
+
+        activePickupDates = activeDates;
+
+
+        // =====================================
+        // 3. UPDATE TREE AND CALENDAR
+        // =====================================
+
+        updateEcoStreak();
+
+        renderEcoCalendar();
 
 
     } catch (error) {
 
         console.error('Environmental impact error:', error);
 
-        document.getElementById('coffee').textContent = 'Unavailable';
 
-        document.getElementById('food').textContent = 'Unavailable';
+        // Display error message.
 
-        document.getElementById('total').textContent = 'Unavailable';
+        document.getElementById('ecoStatus').textContent =
+            'Data unavailable';
 
-        document.getElementById('carbon').textContent = 'Unavailable';
 
-        document.getElementById('coffeePercent').textContent = '—';
+        document.getElementById('treeStageDescription').textContent =
 
-        document.getElementById('foodPercent').textContent = '—';
+            'Unable to load pickup activity. Please check the Pickup API.';
+
+
+        document.getElementById('ecoCalendarDays').innerHTML =
+
+            '<div class="eco-calendar-loading">Unable to load pickup activity.</div>';
+
+
+        ['coffee', 'food', 'total', 'carbon'].forEach(id => {
+
+            document.getElementById(id).textContent = 'Unavailable';
+
+        });
 
     }
 
