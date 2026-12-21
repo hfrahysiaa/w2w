@@ -110,7 +110,7 @@ function convertDate(value) {
 
 // ===================================
 // SYNCHRONISATION FUNCTION
-// SQL Server -> MariaDB (tanpa PostDateTime)
+// SQL Server -> MariaDB (tanpa LastPickupTime & PostDateTime)
 // ===================================
 
 async function syncFoodListingToMariaDB(foodId = null) {
@@ -122,7 +122,7 @@ async function syncFoodListingToMariaDB(foodId = null) {
             SELECT 
                 FoodID, FoodName, FoodCategory, Quantity, 
                 FoodSafetyTag, AllergenInfo, FoodPhoto, 
-                PreparationDateTime, ExpiryDateTime, LastPickupTime, 
+                PreparationDateTime, ExpiryDateTime,
                 FoodStatus, QualityID, StaffID
             FROM Surplus_Food_Listing
         `;
@@ -141,9 +141,9 @@ async function syncFoodListingToMariaDB(foodId = null) {
             INSERT INTO Surplus_Food_Listing (
                 FoodID, FoodName, FoodCategory, Quantity,
                 FoodSafetyTag, AllergenInfo, FoodPhoto,
-                PreparationDateTime, ExpiryDateTime, LastPickupTime,
+                PreparationDateTime, ExpiryDateTime,
                 FoodStatus, QualityID, StaffID
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 FoodName = VALUES(FoodName),
                 FoodCategory = VALUES(FoodCategory),
@@ -153,7 +153,6 @@ async function syncFoodListingToMariaDB(foodId = null) {
                 FoodPhoto = VALUES(FoodPhoto),
                 PreparationDateTime = VALUES(PreparationDateTime),
                 ExpiryDateTime = VALUES(ExpiryDateTime),
-                LastPickupTime = VALUES(LastPickupTime),
                 FoodStatus = VALUES(FoodStatus),
                 QualityID = VALUES(QualityID),
                 StaffID = VALUES(StaffID)
@@ -170,7 +169,6 @@ async function syncFoodListingToMariaDB(foodId = null) {
                 row.FoodPhoto,
                 row.PreparationDateTime,
                 row.ExpiryDateTime,
-                row.LastPickupTime,
                 row.FoodStatus,
                 row.QualityID,
                 row.StaffID
@@ -330,6 +328,40 @@ router.get('/', async (req, res) => {
     }
 });
 
+// ===================================
+// GET FOOD MENU CATALOG (SQL Server)
+// ===================================
+
+router.get('/food-menu', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request().query(`
+            SELECT
+                MenuID,
+                FoodName,
+                FoodCategory,
+                Unit,
+                MenuStatus,
+                WeightPerPieceKg,
+                AllergenInfo
+            FROM dbo.Food_Menu
+            ORDER BY MenuID ASC
+        `);
+
+        res.json({
+            success: true,
+            data: result.recordset
+        });
+    } catch (err) {
+        console.error('Error retrieving Food_Menu:', err);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve Food_Menu.'
+        });
+    }
+});
+
+
 router.get('/:id', async (req, res) => {
     try {
         const foodId = Number(req.params.id);
@@ -397,9 +429,10 @@ router.post(
                 FoodPhoto,
                 PreparationDateTime,
                 ExpiryDateTime,
-                LastPickupTime,
                 QualityID,
-                StaffID
+                StaffID,
+                WeightPerPiece,
+                QuantityUnit
             } = req.body;
 
             if (!FoodName || !FoodCategory || !QualityID || !StaffID) {
@@ -497,7 +530,6 @@ router.post(
 
             const preparationDate = convertDate(PreparationDateTime);
             const expiryDate = convertDate(ExpiryDateTime);
-            const pickupDate = convertDate(LastPickupTime);
 
             if (
                 expiryDate &&
@@ -510,16 +542,13 @@ router.post(
                 });
             }
 
-            if (
-                pickupDate &&
-                expiryDate &&
-                pickupDate > expiryDate
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Last pickup time cannot be later than expiry time.'
-                });
-            }
+            const weightPerPiece =
+                WeightPerPiece !== undefined &&
+                WeightPerPiece !== null &&
+                WeightPerPiece !== '' &&
+                Number.isFinite(Number(WeightPerPiece))
+                    ? Number(WeightPerPiece)
+                    : null;
 
             const result = await pool.request()
                 .input('FoodName', sql.VarChar(255), FoodName)
@@ -530,9 +559,10 @@ router.post(
                 .input('FoodPhoto', sql.VarChar(500), foodPhoto)
                 .input('PreparationDateTime', sql.DateTime, preparationDate)
                 .input('ExpiryDateTime', sql.DateTime, expiryDate)
-                .input('LastPickupTime', sql.DateTime, pickupDate)
                 .input('QualityID', sql.Int, qualityID)
                 .input('StaffID', sql.Int, staffID)
+                .input('WeightPerPiece', sql.Decimal(10, 3), weightPerPiece)
+                .input('QuantityUnit', sql.VarChar(10), QuantityUnit || 'PCS')
                 .query(`
                     INSERT INTO Surplus_Food_Listing (
                         FoodName,
@@ -543,11 +573,12 @@ router.post(
                         FoodPhoto,
                         PreparationDateTime,
                         ExpiryDateTime,
-                        LastPickupTime,
                         FoodStatus,
                         QualityID,
                         StaffID,
-                        PostDateTime
+                        PostDateTime,
+                        WeightPerPiece,
+                        QuantityUnit
                     )
                     OUTPUT INSERTED.*
                     VALUES (
@@ -559,11 +590,12 @@ router.post(
                         @FoodPhoto,
                         @PreparationDateTime,
                         @ExpiryDateTime,
-                        @LastPickupTime,
                         'Available',
                         @QualityID,
                         @StaffID,
-                      DATEADD(HOUR, 8, GETUTCDATE())
+                        DATEADD(HOUR, 8, GETUTCDATE()),
+                        @WeightPerPiece,
+                        @QuantityUnit
                     )
                 `);
 

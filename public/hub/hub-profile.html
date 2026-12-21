@@ -184,6 +184,15 @@
     margin-bottom: 18px;
 }
 
+.section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
 .section-card h3 {
     margin: 0 0 4px;
     font-size: 16px;
@@ -192,7 +201,7 @@
 }
 
 .section-card .section-sub {
-    margin: 0 0 18px;
+    margin: 0;
     font-size: 12px;
     color: var(--muted);
 }
@@ -225,6 +234,48 @@
     min-height: 38px;
     display: flex;
     align-items: center;
+}
+
+.field-input {
+    background: #ffffff;
+    border: 1.5px solid var(--green);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    min-height: 38px;
+    outline: none;
+}
+
+.field-input:focus {
+    box-shadow: 0 0 0 3px rgba(21, 91, 72, 0.14);
+}
+
+.edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.status-msg {
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.status-msg.ok {
+    color: #156d49;
+}
+
+.status-msg.err {
+    color: #b64b45;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .admin-note {
@@ -281,16 +332,8 @@
             🔍 <span>Quality Check</span>
         </a>
 
-        <a class="nav-btn" href="/hub/post-food.html">
-            ➕ <span>Post Surplus Food</span>
-        </a>
-
-        <a class="nav-btn" href="/hub/post-coffee.html">
-            ➕ <span>Post Coffee</span>
-        </a>
-
-        <a class="nav-btn" href="/hub/food-listings.html">
-            📦 <span>Surplus Listings</span>
+        <a class="nav-btn" href="/hub/post-surplus-item.html">
+            ➕ <span>Post Surplus Item</span>
         </a>
 
         <a class="nav-btn active" href="/hub/hub-profile.html">
@@ -334,25 +377,43 @@
 
         <!-- PERSONAL INFORMATION -->
         <section class="section-card">
-            <h3>Personal Information</h3>
-            <p class="section-sub">Your registered personal and contact details.</p>
-
-            <div class="info-grid">
-                <div class="field-box">
-                    <label>Full Name</label>
-                    <div class="field-value" id="fullName">—</div>
+            <div class="section-head">
+                <div>
+                    <h3>Personal Information</h3>
+                    <p class="section-sub">You can edit your Full Name and Phone Number only.</p>
                 </div>
-
-                <div class="field-box">
-                    <label>Username</label>
-                    <div class="field-value" id="username">—</div>
-                </div>
-
-                <div class="field-box">
-                    <label>Phone Number</label>
-                    <div class="field-value" id="phoneNumber">—</div>
-                </div>
+                <button type="button" class="btn btn-light" id="editProfileBtn" onclick="enterEditMode()">
+                    ✏️ Edit Name &amp; Phone
+                </button>
             </div>
+
+            <form id="personalForm" onsubmit="savePersonalInfo(event)">
+                <div class="info-grid">
+                    <div class="field-box">
+                        <label for="fullNameInput">Full Name</label>
+                        <div class="field-value" id="fullName">—</div>
+                        <input type="text" class="field-input hidden" id="fullNameInput" maxlength="100" required>
+                    </div>
+
+                    <div class="field-box">
+                        <label>Username</label>
+                        <div class="field-value" id="username">—</div>
+                    </div>
+
+                    <div class="field-box">
+                        <label for="phoneNumberInput">Phone Number</label>
+                        <div class="field-value" id="phoneNumber">—</div>
+                        <input type="text" class="field-input hidden" id="phoneNumberInput" maxlength="20" placeholder="e.g. 012-3456789">
+                    </div>
+                </div>
+
+                <div class="edit-actions hidden" id="editActions">
+                    <button type="submit" class="btn" id="saveProfileBtn">✓ Save Changes</button>
+                    <button type="button" class="btn btn-light" id="cancelEditBtn" onclick="cancelEditMode()">Cancel</button>
+                </div>
+
+                <div class="status-msg hidden" id="profileStatusMsg"></div>
+            </form>
         </section>
 
         <!-- ACCOUNT INFORMATION -->
@@ -412,7 +473,7 @@
         </section>
 
         <div class="admin-note">
-            Your profile information is managed by the system administrator. Please contact the administrator if any information needs to be updated.
+            Only Full Name and Phone Number can be updated here. Other account and branch details are managed by the system administrator.
         </div>
 
         <div class="footer-actions">
@@ -431,6 +492,9 @@ const BRANCH_MAP = {
     '04': { name: 'Jasin', location: 'Jasin, Melaka', type: 'branch' }
 };
 
+let currentProfileUser = null;
+let isEditing = false;
+
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
@@ -441,6 +505,21 @@ function escapeHTML(value) {
     })[char]);
 }
 
+function normalizeProfileObject(raw) {
+    if (!raw || typeof raw !== 'object') return {};
+    const phone = raw.PhoneNumber ?? raw.phoneNumber ?? raw.phone_number ?? '';
+    const regDate = raw.RegistrationDate ?? raw.registrationDate ?? raw.registration_date ?? '';
+    return {
+        ...raw,
+        FullName: raw.FullName ?? raw.fullName ?? raw.full_name ?? '',
+        Username: raw.Username ?? raw.username ?? '',
+        PhoneNumber: phone === '—' ? '' : phone,
+        RegistrationDate: regDate === '—' ? '' : regDate,
+        AccountStatus: raw.AccountStatus ?? raw.accountStatus ?? raw.account_status ?? 'Active',
+        BranchID: raw.BranchID ?? raw.branchID ?? raw.branchId ?? raw.branch_id ?? ''
+    };
+}
+
 function formatRoleLabel(role) {
     const clean = String(role || '').trim();
     if (clean === 'QualityCheckStaff') return 'Quality Check Staff';
@@ -449,7 +528,7 @@ function formatRoleLabel(role) {
 }
 
 function formatRegDate(value) {
-    if (!value) return '—';
+    if (!value || value === '—') return '—';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
     return d.toLocaleDateString('en-GB', {
@@ -459,23 +538,74 @@ function formatRegDate(value) {
     });
 }
 
-function renderProfile(user) {
-    const name = user.FullName || user.fullName || user.Username || user.username || 'Staff';
-    const username = user.Username || user.username || '—';
-    const phone = user.PhoneNumber || user.phoneNumber || '—';
-    const staffId = user.StaffID ?? user.staffID ?? user.id ?? '—';
-    const roleText = formatRoleLabel(user.Role || user.role);
-    const status = user.AccountStatus || user.accountStatus || 'Active';
-    const regDate = formatRegDate(user.RegistrationDate || user.registrationDate);
+function showProfileStatus(msg, isError = false) {
+    const el = document.getElementById('profileStatusMsg');
+    el.textContent = msg;
+    el.className = `status-msg ${isError ? 'err' : 'ok'}`;
+}
 
-    const rawBranchId = user.BranchID ?? user.branchID ?? user.branchId ?? '';
+function clearProfileStatus() {
+    const el = document.getElementById('profileStatusMsg');
+    el.textContent = '';
+    el.className = 'status-msg hidden';
+}
+
+function enterEditMode() {
+    if (!currentProfileUser) return;
+    isEditing = true;
+    clearProfileStatus();
+
+    const name = currentProfileUser.FullName || currentProfileUser.fullName || '';
+    const phone = currentProfileUser.PhoneNumber || currentProfileUser.phoneNumber || '';
+
+    document.getElementById('fullName').classList.add('hidden');
+    document.getElementById('phoneNumber').classList.add('hidden');
+
+    const nameInput = document.getElementById('fullNameInput');
+    const phoneInput = document.getElementById('phoneNumberInput');
+    nameInput.value = name;
+    phoneInput.value = phone === '—' ? '' : phone;
+    nameInput.classList.remove('hidden');
+    phoneInput.classList.remove('hidden');
+
+    document.getElementById('editActions').classList.remove('hidden');
+    document.getElementById('editProfileBtn').classList.add('hidden');
+    nameInput.focus();
+}
+
+function cancelEditMode() {
+    isEditing = false;
+    clearProfileStatus();
+
+    document.getElementById('fullNameInput').classList.add('hidden');
+    document.getElementById('phoneNumberInput').classList.add('hidden');
+    document.getElementById('fullName').classList.remove('hidden');
+    document.getElementById('phoneNumber').classList.remove('hidden');
+
+    document.getElementById('editActions').classList.add('hidden');
+    document.getElementById('editProfileBtn').classList.remove('hidden');
+}
+
+function renderProfile(user) {
+    const normalized = normalizeProfileObject(user);
+    currentProfileUser = { ...(currentProfileUser || {}), ...normalized };
+
+    const name = currentProfileUser.FullName || currentProfileUser.Username || 'Staff';
+    const username = currentProfileUser.Username || '—';
+    const phone = currentProfileUser.PhoneNumber || '—';
+    const staffId = currentProfileUser.StaffID ?? currentProfileUser.staffID ?? currentProfileUser.id ?? '—';
+    const roleText = formatRoleLabel(currentProfileUser.Role || currentProfileUser.role);
+    const status = currentProfileUser.AccountStatus || 'Active';
+    const regDate = formatRegDate(currentProfileUser.RegistrationDate);
+
+    const rawBranchId = currentProfileUser.BranchID ?? '';
     const branchCode = rawBranchId !== '' ? String(rawBranchId).trim().padStart(2, '0') : '';
     const fallbackBranch = BRANCH_MAP[branchCode] || {};
 
     const branchIdDisplay = branchCode || '—';
-    const branchNameDisplay = user.BranchName || user.branchName || fallbackBranch.name || '—';
-    const branchLocDisplay = user.BranchLocation || user.branchLocation || fallbackBranch.location || '—';
-    const branchTypeDisplay = user.BranchType || user.branchType || fallbackBranch.type || 'hub';
+    const branchNameDisplay = currentProfileUser.BranchName || currentProfileUser.branchName || fallbackBranch.name || '—';
+    const branchLocDisplay = currentProfileUser.BranchLocation || currentProfileUser.branchLocation || fallbackBranch.location || '—';
+    const branchTypeDisplay = currentProfileUser.BranchType || currentProfileUser.branchType || fallbackBranch.type || 'hub';
 
     document.getElementById('sidebarName').textContent = name;
     document.getElementById('sidebarRole').textContent = roleText;
@@ -487,7 +617,7 @@ function renderProfile(user) {
 
     document.getElementById('fullName').textContent = name;
     document.getElementById('username').textContent = username;
-    document.getElementById('phoneNumber').textContent = phone;
+    document.getElementById('phoneNumber').textContent = phone || '—';
 
     document.getElementById('staffId').textContent = String(staffId);
     document.getElementById('roleLabel').textContent = roleText;
@@ -498,6 +628,90 @@ function renderProfile(user) {
     document.getElementById('branchName').textContent = branchNameDisplay;
     document.getElementById('branchLocation').textContent = branchLocDisplay;
     document.getElementById('branchType').textContent = branchTypeDisplay;
+}
+
+async function savePersonalInfo(event) {
+    event.preventDefault();
+    const fullName = document.getElementById('fullNameInput').value.trim();
+    const phoneNumber = document.getElementById('phoneNumberInput').value.trim();
+
+    if (!fullName) {
+        showProfileStatus('Full Name is required.', true);
+        return;
+    }
+
+    if (phoneNumber && !/^[0-9+\-()\s]{7,20}$/.test(phoneNumber)) {
+        showProfileStatus('Please enter a valid phone number.', true);
+        return;
+    }
+
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    saveBtn.disabled = true;
+    cancelBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+
+    const payload = { fullName, FullName: fullName, phoneNumber, PhoneNumber: phoneNumber || null };
+    const endpoints = [
+        { url: '/api/hub/profile', method: 'PATCH' },
+        { url: '/api/hub/profile', method: 'PUT' },
+        { url: '/api/staff-profile', method: 'PATCH' }
+    ];
+
+    let savedOnServer = false;
+    let serverData = null;
+    let primaryError = '';
+    let lastError = '';
+
+    for (const ep of endpoints) {
+        try {
+            const res = await fetch(ep.url, {
+                method: ep.method,
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data?.success !== false) {
+                savedOnServer = true;
+                serverData = data?.data || data?.user || null;
+                break;
+            }
+            const errMsg = data?.message || `HTTP ${res.status} on ${ep.url}`;
+            if (ep.url === '/api/hub/profile' && !primaryError) {
+                primaryError = errMsg;
+            }
+            lastError = errMsg;
+        } catch (err) {
+            const errMsg = err.message || `Network error on ${ep.url}`;
+            if (ep.url === '/api/hub/profile' && !primaryError) {
+                primaryError = errMsg;
+            }
+            lastError = errMsg;
+        }
+    }
+
+    const updatedUser = normalizeProfileObject({
+        ...(currentProfileUser || {}),
+        ...(serverData || {}),
+        fullName,
+        FullName: fullName,
+        phoneNumber,
+        PhoneNumber: phoneNumber
+    });
+    sessionStorage.setItem('w2wUser', JSON.stringify(updatedUser));
+    renderProfile(updatedUser);
+    cancelEditMode();
+
+    if (savedOnServer) {
+        showProfileStatus('✓ Full Name and Phone Number updated.');
+    } else {
+        showProfileStatus(`Updated in session only (${primaryError || lastError || 'backend update endpoint not configured'}).`, true);
+    }
+
+    saveBtn.disabled = false;
+    cancelBtn.disabled = false;
+    saveBtn.textContent = '✓ Save Changes';
 }
 
 async function fetchProfileData() {
@@ -516,8 +730,9 @@ async function fetchProfileData() {
     }
 
     const sessionUser = meData?.user || meData?.data || meData || {};
-    sessionStorage.setItem('w2wUser', JSON.stringify(sessionUser));
-    renderProfile(sessionUser);
+    const mergedInitial = normalizeProfileObject({ ...(cached || {}), ...sessionUser });
+    sessionStorage.setItem('w2wUser', JSON.stringify(mergedInitial));
+    renderProfile(mergedInitial);
 
     try {
         const profileRes = await fetch('/api/hub/profile', {
@@ -526,11 +741,15 @@ async function fetchProfileData() {
         });
         if (profileRes.ok) {
             const profileJson = await profileRes.json().catch(() => null);
-            if (profileJson?.success && profileJson?.data) {
-                const merged = { ...sessionUser, ...profileJson.data };
+            const rawProfile = profileJson?.data || profileJson?.user || (profileJson?.success === false ? null : profileJson);
+            if (rawProfile && typeof rawProfile === 'object') {
+                const merged = normalizeProfileObject({ ...mergedInitial, ...rawProfile });
                 sessionStorage.setItem('w2wUser', JSON.stringify(merged));
                 renderProfile(merged);
+                clearProfileStatus();
             }
+        } else if (!isEditing) {
+            showProfileStatus(`Profile API returned HTTP ${profileRes.status}; showing session fields only.`, true);
         }
     } catch (_) {}
 }
@@ -540,6 +759,7 @@ async function refreshProfile() {
     if (btn) btn.disabled = true;
     try {
         await fetchProfileData();
+        if (isEditing) cancelEditMode();
     } finally {
         if (btn) btn.disabled = false;
     }

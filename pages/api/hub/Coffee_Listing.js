@@ -83,12 +83,6 @@ function quantitiesMatch(batch, quality) {
     return true;
 }
 
-function parseOptionalTimestamp(value) {
-    if (!value) return null;
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
-
 
 // ======================================
 // GET ALL COFFEE WASTE LISTINGS
@@ -108,6 +102,10 @@ router.get('/', async (req, res) => {
         const result = await coffeePool.query(`
             SELECT
                 c.*,
+                to_char(
+                    c.postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
+                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
+                ) AS postdatetime_kl,
                 b.itemname,
                 b.itemtype,
                 b.unit,
@@ -156,13 +154,15 @@ router.get('/eligible-batches', async (req, res) => {
                 b.quantityreceived,
                 b.unit,
 
-                b.preparationdatetime
-                    AT TIME ZONE 'Asia/Kuala_Lumpur'
-                    AS preparationdatetime,
+                to_char(
+                    b.preparationdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
+                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
+                ) AS preparationdatetime,
 
-                b.expirydatetime
-                    AT TIME ZONE 'Asia/Kuala_Lumpur'
-                    AS expirydatetime,
+                to_char(
+                    b.expirydatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
+                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
+                ) AS expirydatetime,
 
                 t.branchid,
                 br.branchname
@@ -317,6 +317,10 @@ router.get('/:id', async (req, res) => {
         const result = await coffeePool.query(`
             SELECT
                 c.*,
+                to_char(
+                    c.postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
+                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
+                ) AS postdatetime_kl,
                 b.itemname,
                 br.branchname
 
@@ -363,16 +367,11 @@ router.post('/', async (req, res) => {
     try {
         const {
             batchid,
-            qualityid,
-            postdatetime,
-            PostDateTime,
-            lastpickuptime
+            qualityid
         } = req.body || {};
 
         const batchID = Number(batchid);
         const qualityID = Number(qualityid);
-        const postedAtISO = parseOptionalTimestamp(postdatetime || PostDateTime);
-        const lastPickupISO = parseOptionalTimestamp(lastpickuptime);
 
         const staffID = Number(req.session?.user?.staffID);
 
@@ -551,7 +550,6 @@ router.post('/', async (req, res) => {
                 available_weight_kg,
                 preparationdatetime,
                 expirydatetime,
-                lastpickuptime,
                 postdatetime,
                 coffeestatus,
                 qualityid,
@@ -564,11 +562,7 @@ router.post('/', async (req, res) => {
                 $2,
                 b.preparationdatetime,
                 b.expirydatetime,
-                COALESCE($5::timestamptz, b.expirydatetime),
-                COALESCE(
-                    $6::timestamptz,
-                    (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')
-                ),
+                (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur'),
                 'Available',
                 $3,
                 $4
@@ -581,14 +575,17 @@ router.post('/', async (req, res) => {
                 (clock_timestamp() AT TIME ZONE
                 'Asia/Kuala_Lumpur')
 
-            RETURNING *
+            RETURNING
+                *,
+                to_char(
+                    postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
+                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
+                ) AS postdatetime_kl
         `, [
             batchID,
             approvedWeight,
             qualityID,
-            staffID,
-            lastPickupISO,
-            postedAtISO
+            staffID
         ]);
 
         if (result.rows.length === 0) {

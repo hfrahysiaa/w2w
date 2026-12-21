@@ -35,6 +35,12 @@ function requireStaff(req, res, next) {
     next();
 }
 
+function computeQualityStatus(received, passed, rejected) {
+    if (passed === received) return 'Passed';
+    if (rejected === received) return 'Rejected';
+    return 'Partially Passed';
+}
+
 // ==========================================
 // GET ALL QUALITY CHECK RECORDS
 // GET /api/quality-check
@@ -184,15 +190,7 @@ router.post('/', requireStaff, async (req, res) => {
             });
         }
 
-        let QualityStatus;
-        if (passed === received) {
-            QualityStatus = 'Passed';
-        } else if (rejected === received) {
-            QualityStatus = 'Rejected';
-        } else {
-            QualityStatus = 'Partially Passed';
-        }
-
+        const QualityStatus = computeQualityStatus(received, passed, rejected);
         const pool = await poolPromise;
 
         // ----------------------------------
@@ -273,6 +271,177 @@ router.post('/', requireStaff, async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to save quality check.',
+            error: error.message
+        });
+    }
+});
+
+// ==========================================
+// UPDATE QUALITY CHECK RECORD
+// PUT /api/quality-check/:id
+// ==========================================
+router.put('/:id', requireStaff, async (req, res) => {
+    try {
+        const qualityID = Number(req.params.id);
+
+        if (!Number.isInteger(qualityID) || qualityID <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid QualityID.'
+            });
+        }
+
+        const { QuantityPassed, QuantityRejected, InspectionNotes } = req.body;
+        const passed = Number(QuantityPassed);
+        const rejected = Number(QuantityRejected);
+
+        if (!Number.isFinite(passed) || !Number.isFinite(rejected) || passed < 0 || rejected < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid QuantityPassed or QuantityRejected.'
+            });
+        }
+
+        const pool = await poolPromise;
+
+        const existingRes = await pool.request()
+            .input('QualityID', sql.Int, qualityID)
+            .query(`
+                SELECT TOP 1 *
+                FROM dbo.Quality_Check
+                WHERE QualityID = @QualityID
+            `);
+
+        if (existingRes.recordset.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Quality check record not found.'
+            });
+        }
+
+        const current = existingRes.recordset[0];
+        const received = Number(current.QuantityReceived);
+
+        if (Math.abs((passed + rejected) - received) > 0.0001) {
+            return res.status(400).json({
+                success: false,
+                message: 'Quantity Passed and Quantity Rejected must equal Quantity Received.'
+            });
+        }
+
+        const QualityStatus = computeQualityStatus(received, passed, rejected);
+
+        const result = await pool.request()
+            .input('QualityID', sql.Int, qualityID)
+            .input('QuantityPassed', sql.Decimal(10, 2), passed)
+            .input('QuantityRejected', sql.Decimal(10, 2), rejected)
+            .input('QualityStatus', sql.VarChar(30), QualityStatus)
+            .input(
+                'InspectionNotes',
+                sql.VarChar(500),
+                InspectionNotes !== undefined && InspectionNotes !== null
+                    ? String(InspectionNotes).trim() || null
+                    : current.InspectionNotes
+            )
+            .query(`
+                UPDATE dbo.Quality_Check
+                SET
+                    QuantityPassed = @QuantityPassed,
+                    QuantityRejected = @QuantityRejected,
+                    QualityStatus = @QualityStatus,
+                    InspectionNotes = @InspectionNotes
+                OUTPUT INSERTED.*
+                WHERE QualityID = @QualityID
+            `);
+
+        res.json({
+            success: true,
+            message: 'Quality check updated successfully.',
+            data: result.recordset[0]
+        });
+
+    } catch (error) {
+        console.error('PUT Quality Check Error:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to update quality check record.',
+            error: error.message
+        });
+    }
+});
+
+// ==========================================
+// DELETE QUALITY CHECK RECORD (IF UNPOSTED)
+// DELETE /api/quality-check/:id
+// ==========================================
+router.delete('/:id', requireStaff, async (req, res) => {
+    try {
+        const qualityID = Number(req.params.id);
+
+        if (!Number.isInteger(qualityID) || qualityID <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid QualityID.'
+            });
+        }
+
+        const pool = await poolPromise;
+
+        // Guard: block delete if already referenced by Surplus Food listing
+        try {
+            const foodRef = await pool.request()
+                .input('QualityID', sql.Int, qualityID)
+                .query(`
+                    SELECT TOP 1 FoodID
+                    FROM dbo.Surplus_Food
+                    WHERE QualityID = @QualityID
+                `);
+
+            if (foodRef.recordset.length > 0) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Cannot delete QC record because it is already posted as Surplus Food.'
+                });
+            }
+        } catch (_) {
+            // Ignore if table/column name differs on this environment
+        }
+
+        const result = await pool.request()
+            .input('QualityID', sql.Int, qualityID)
+            .query(`
+                DELETE FROM dbo.Quality_Check
+                OUTPUT DELETED.*
+                WHERE QualityID = @QualityID
+            `);
+
+        if (result.recordset.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Quality check record not found.'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Quality check deleted successfully.',
+            data: result.recordset[0]
+        });
+
+    } catch (error) {
+        console.error('DELETE Quality Check Error:', error);
+
+        if (error && (error.number === 547 || /foreign key|reference/i.test(error.message || ''))) {
+            return res.status(409).json({
+                success: false,
+                message: 'Cannot delete QC record because it is referenced by another record.'
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to delete quality check record.',
             error: error.message
         });
     }

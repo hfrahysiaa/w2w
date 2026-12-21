@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post Surplus Item | Waste2Worth</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<style>
+.layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.sidebar .logo small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+}
+
+.sidebar .profile {
+    cursor: pointer;
+}
+
+.sidebar .profile b {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.sidebar .profile small {
+    font-size: 11.5px;
+}
+
+.sidebar .nav-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+}
+
+.sidebar .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+    }
+
+    .sidebar .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .sidebar .nav-btn span {
+        display: none;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+    }
+}
+
+.kpi-two-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.kpi-two-grid .card {
+    margin-bottom: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.panel-header h2 {
+    margin: 0;
+}
+
+.panel-header small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.step-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.step-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.step-sep {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    user-select: none;
+}
+
+.step-pill {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.step-pill:not(:disabled):hover {
+    border-color: var(--green);
+    background: var(--sage);
+}
+
+.step-pill.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+
+.step-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.branch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.branch-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.branch-card:hover,
+.branch-card.selected {
+    border: 2px solid var(--green);
+    background: var(--sage);
+}
+
+.branch-card h3 {
+    color: var(--green);
+    font-family: Georgia, serif;
+    font-size: 22px;
+    margin: 0 0 4px;
+}
+
+.branch-card p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+.branch-card small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.transfer-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: white;
+    transition: 0.2s;
+}
+
+.transfer-row:hover {
+    border-color: var(--green);
+    background: var(--cream);
+}
+
+.transfer-row h3 {
+    color: var(--green);
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.transfer-row p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.badge-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.coffee-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f3ebe4;
+    color: #6c4a33;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.shared-bar {
+    background: var(--sage);
+    border-left: 3px solid var(--green);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.staff-info-card {
+    background: #ffffff;
+    border: 1px solid #dce5dc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+.staff-info-card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    margin: 0;
+}
+
+.staff-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.staff-info-pill {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+.staff-info-pill span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+.staff-info-pill strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.bulk-item-card {
+    display: grid;
+    grid-template-columns: 74px 1.35fr 1.15fr 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: white;
+}
+
+.bulk-item-card.is-coffee {
+    border-left: 4px solid #7a5238;
+}
+
+.bulk-item-card.is-food {
+    border-left: 4px solid var(--green);
+}
+
+.item-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--sage);
+}
+
+.item-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--green);
+    margin: 0 0 4px;
+}
+
+.item-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0;
+}
+
+.menu-attr-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.menu-attr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #f2f7f4;
+    border: 1px solid #d4e3da;
+    color: var(--text);
+    font-size: 11.5px;
+}
+
+.auto-dates {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.55;
+}
+
+.auto-dates span.tag-auto {
+    display: inline-block;
+    background: #e7f5ed;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-top: 5px;
+}
+
+.item-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.item-inputs label {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 2px;
+    display: block;
+}
+
+.item-inputs select,
+.item-inputs input {
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    width: 100%;
+    background: white;
+}
+
+.message {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.message-success {
+    color: #287653;
+}
+
+.message-error {
+    color: #b64b45;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 43, 34, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.modal-box {
+    background: white;
+    border-radius: 14px;
+    max-width: 500px;
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.modal-box h3 {
+    margin: 0 0 8px;
+    color: var(--green);
+    font-family: Georgia, serif;
+    font-size: 20px;
+}
+
+.modal-box p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.modal-summary {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.modal-summary ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+@media (max-width: 1080px) {
+    .staff-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 960px) {
+    .branch-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .bulk-item-card,
+    .transfer-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .kpi-two-grid,
+    .branch-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            Waste2Worth
+            <small>GIVING WASTE A PURPOSE</small>
+        </div>
+
+        <div class="profile" onclick="window.location.href='/hub/hub-profile.html'" title="View My Profile">
+            <b id="sidebarName">Quality Check Staff</b>
+            <small id="sidebarRole">Quality Check Staff</small>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-btn" href="/hub/hub-dashboard.html">
+            🏠 <span>Dashboard</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/quality-check.html">
+            🔍 <span>Quality Check</span>
+        </a>
+
+        <a class="nav-btn active" href="/hub/post-surplus-item.html">
+            ➕ <span>Post Surplus Item</span>
+        </a>
+
+        <a class="nav-btn" href="/hub/hub-profile.html">
+            👤 <span>My Profile</span>
+        </a>
+
+        <a class="nav-btn logout" href="/login.html" onclick="logout(event)">
+            ↪ <span>Logout</span>
+        </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <b>Waste2Worth Management</b><br>
+                <small>Quality Check Workspace</small>
+            </div>
+            <span class="tag">LIVE DATABASE</span>
+        </div>
+
+        <h1>Post Surplus Item</h1>
+        <p class="subtitle">
+            Select a branch and transfer to post both approved surplus food and coffee waste batches together in one flow.
+        </p>
+
+        <!-- 2 KPI CARDS -->
+        <div class="kpi-two-grid">
+            <div class="card">
+                <div class="stat-title">Ready Surplus Item</div>
+                <div class="stat-number" id="kpiReadySurplus">—</div>
+                <div class="stat-note" id="kpiReadyBreakdown">Approved food &amp; coffee batches waiting to post</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-title">Posted Today</div>
+                <div class="stat-number" id="kpiPostedToday">—</div>
+                <div class="stat-note" id="kpiPostedBreakdown">Surplus food &amp; coffee listings posted today</div>
+            </div>
+        </div>
+
+        <!-- CLICKABLE STEP MAPPING -->
+        <div class="step-bar">
+            <div class="step-pills" role="navigation" aria-label="Posting steps">
+                <button type="button" class="step-pill active" id="pillBranch">1. Select Branch</button>
+                <span class="step-sep">&gt;</span>
+                <button type="button" class="step-pill" id="pillTransfer" disabled>2. Select Transfer</button>
+                <span class="step-sep">&gt;</span>
+                <button type="button" class="step-pill" id="pillPost" disabled>3. Post Surplus Item</button>
+            </div>
+        </div>
+
+        <!-- STEP 1 -->
+        <section class="panel" id="branchSection">
+            <div class="panel-header">
+                <h2>📍 Select Branch</h2>
+                <small>Choose a branch to view transfers with ready food &amp; coffee batches</small>
+            </div>
+            <div class="branch-grid" id="branchGrid">
+                <p class="empty">Loading branches...</p>
+            </div>
+        </section>
+
+        <section class="panel" id="initialPromptSection">
+            <div class="empty" style="padding: 18px;">
+                👆 Select a branch card above to view transfers with QC-passed surplus food and coffee waste.
+            </div>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="panel hidden" id="transferSection">
+            <div class="panel-header">
+                <div>
+                    <h2>🚚 Ready Transfers</h2>
+                    <small id="selectedBranchText">Selected Branch: —</small>
+                </div>
+            </div>
+            <div class="notice">
+                Select a transfer below to review food and coffee waste batches before posting.
+            </div>
+            <div id="transferList"></div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="panel hidden" id="postFormSection">
+            <div class="panel-header">
+                <div>
+                    <h2 id="postFormTitle">📦 Post Surplus Item</h2>
+                    <small id="postFormSubtitle">Food → Surplus_Food_Listing (Food_Menu) • Coffee → coffee_waste_listing</small>
+                </div>
+                <button type="button" class="btn btn-light" id="backToTransfersBtn">
+                    ← Back to Transfers
+                </button>
+            </div>
+
+            <form id="postSurplusForm">
+                <div class="shared-bar">
+                    <div class="staff-info-card">
+                        <div class="staff-info-card-title">📋 Transfer &amp; Staff Info</div>
+                        <div class="staff-info-grid">
+                            <div class="staff-info-pill">
+                                <span>Branch</span>
+                                <strong id="metaBranch">—</strong>
+                            </div>
+                            <div class="staff-info-pill">
+                                <span>Branch Staff</span>
+                                <strong id="metaBranchStaff">—</strong>
+                            </div>
+                            <div class="staff-info-pill">
+                                <span>Post Staff</span>
+                                <strong id="metaPostStaff">—</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="postItemsContainer"></div>
+
+                <div class="actions" style="justify-content:flex-end;">
+                    <button type="button" class="btn btn-light" id="cancelPostBtn">Cancel</button>
+                    <button type="submit" class="btn" id="postAllBtn">✓ Post All Surplus Items</button>
+                </div>
+            </form>
+
+            <p id="message" class="message"></p>
+        </section>
+    </main>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-backdrop hidden" id="confirmPostModal">
+    <div class="modal-box">
+        <h3>Confirm Post Surplus Item</h3>
+        <p>Please review the items below before posting to their respective tables.</p>
+        <div class="modal-summary" id="confirmModalSummary"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-light" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn" id="modalConfirmBtn">✓ Confirm &amp; Post</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let transfers = [];
+let qualityRecords = [];
+let foodListings = [];
+let coffeeListings = [];
+let foodMenuMap = new Map();
+let batchCacheByTransfer = {};
+
+let selectedBranchID = null;
+let selectedBranchName = '';
+let selectedTransferGroup = null;
+let pendingPayloads = null;
+let isSubmitting = false;
+
+const BRANCHES = [
+    { id: '01', name: 'Hub Durian Tunggal' },
+    { id: '02', name: 'Ayer Keroh' },
+    { id: '03', name: 'Merlimau' },
+    { id: '04', name: 'Jasin' }
+];
+
+const STAFF_NAMES = { 1: 'Arfah', 2: 'Basyi', 4: 'Hifzhan' };
+const DEFAULT_BRANCH_STAFF = { '02': { id: 4, name: 'Hifzhan' } };
+
+const FOOD_PHOTO_MAP = {
+    'chocolate croissant': '/uploads/croissant chocolate.jpg',
+    'pavlova': '/uploads/pavlova.webp',
+    'biscoff cheesecake': '/uploads/Biscoff Cheesecake.jpg',
+    'tiramisu donut': '/uploads/Tiramisu Donut.jpg',
+    'strawberry donut': '/uploads/Strawberry Donut.jpg',
+    'almond croissant': '/uploads/Almond Croissant.jpg',
+    'blueberry muffin': '/uploads/Blueberry Muffins.jpg',
+    'cinnamon roll': '/uploads/Cinnamon Role.jpg',
+    'chocolate eclair': '/uploads/Chocolate Eclair.jpg',
+    'matcha cheesecake': '/uploads/Matcha Cheesecake.jpg',
+    'sandwich': '/uploads/food-1795441417073.jpg'
+};
+
+const FALLBACK_FOOD_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="10" fill="#eaf3ed"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="28">🍱</text></svg>`
+);
+const FALLBACK_COFFEE_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="10" fill="#f3ebe4"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="28">☕</text></svg>`
+);
+
+function escapeHTML(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+}
+
+function extractArray(res) {
+    if (!res) return [];
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res.data)) return res.data;
+    if (Array.isArray(res.recordset)) return res.recordset;
+    return [];
+}
+
+function normalizeNameKey(name) {
+    return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
+function getAutoFoodPhoto(foodName) {
+    const key = normalizeNameKey(foodName);
+    for (const [kw, path] of Object.entries(FOOD_PHOTO_MAP)) {
+        if (key.includes(kw)) return path;
+    }
+    return '/uploads/pavlova.webp';
+}
+
+function isCoffeeRecord(item) {
+    const cat = String(item.Category || item.category || item.targetcategory || '').trim().toLowerCase();
+    const name = String(item.ItemName || item.itemname || item.FoodName || '').trim().toLowerCase();
+    return cat.includes('coffee') || name.includes('coffee') || name.includes('ground');
+}
+
+function normalizeBranchID(val) {
+    const digits = String(val ?? '').replace(/\D/g, '');
+    return digits ? digits.padStart(2, '0') : '';
+}
+
+function resolveBranchID(t) {
+    const byId = normalizeBranchID(t.branchid ?? t.BranchID);
+    if (['01', '02', '03', '04'].includes(byId)) return byId;
+    const name = String(t.branchname ?? t.BranchName ?? '').toLowerCase();
+    if (name.includes('durian')) return '01';
+    if (name.includes('ayer keroh')) return '02';
+    if (name.includes('merlimau')) return '03';
+    if (name.includes('jasin')) return '04';
+    return '';
+}
+
+function formatBranchStaff(t, branchID = '') {
+    const id = t?.staffid ?? t?.staff_id ?? t?.BranchStaffID ?? t?.branchstaffid;
+    const apiName = t?.staffname ?? t?.staff_name ?? t?.fullname ?? t?.FullName;
+    const name = apiName || (id ? STAFF_NAMES[Number(id)] : null);
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+    const fb = DEFAULT_BRANCH_STAFF[branchID];
+    return fb ? `ID #${fb.id} - ${fb.name}` : 'Not assigned';
+}
+
+function formatPostStaff(user) {
+    const id = user?.staffID ?? user?.staffid;
+    const name = user?.fullName || user?.username || (id ? STAFF_NAMES[Number(id)] : null);
+    if (id && name) return `ID #${id} - ${name}`;
+    if (id) return `ID #${id}`;
+    if (name) return String(name);
+    return 'Not assigned';
+}
+
+function parseDateSafe(val) {
+    if (!val) return null;
+    if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
+    const s = String(val).trim();
+    // Jika format datetime-local tanpa timezone (YYYY-MM-DDTHH:mm), anggap waktu tempatan
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+        const d = new Date(s);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function toInputDateTime(val) {
+    const d = parseDateSafe(val);
+    if (!d) return '';
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+}
+
+function formatReadableDateTime(val) {
+    if (!val) return '-';
+    const d = parseDateSafe(val);
+    if (!d) return String(val);
+    return d.toLocaleString('en-MY', {
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: 'numeric', minute: '2-digit', hour12: true
+    });
+}
+
+function isToday(val) {
+    const d = parseDateSafe(val);
+    if (!d) return false;
+    const now = new Date();
+    const sameLocal =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+    if (sameLocal) return true;
+    // Fallback jika nilai UTC/offset berbeza pada hari yang sama di KL
+    const klFormatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+    return klFormatter.format(d) === klFormatter.format(now);
+}
+
+function showMessage(text, type) {
+    const el = document.getElementById('message');
+    el.textContent = text;
+    el.className = type === 'success' ? 'message message-success' : 'message message-error';
+}
+
+function setActiveStep(step) {
+    document.getElementById('pillBranch').classList.toggle('active', step === 'branch');
+    document.getElementById('pillTransfer').classList.toggle('active', step === 'transfer');
+    document.getElementById('pillPost').classList.toggle('active', step === 'post');
+}
+
+function goToStep(step) {
+    if (step === 'branch') {
+        document.getElementById('branchSection').classList.remove('hidden');
+        document.getElementById('transferSection').classList.add('hidden');
+        document.getElementById('postFormSection').classList.add('hidden');
+        document.getElementById('initialPromptSection').classList.toggle('hidden', Boolean(selectedBranchID));
+        setActiveStep('branch');
+        return;
+    }
+
+    if (step === 'transfer' && selectedBranchID) {
+        renderTransferListForBranch();
+        return;
+    }
+
+    if (step === 'post' && selectedTransferGroup) {
+        document.getElementById('branchSection').classList.add('hidden');
+        document.getElementById('transferSection').classList.add('hidden');
+        document.getElementById('postFormSection').classList.remove('hidden');
+        setActiveStep('post');
+        document.getElementById('postFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+document.getElementById('pillBranch').addEventListener('click', () => goToStep('branch'));
+document.getElementById('pillTransfer').addEventListener('click', () => {
+    if (!document.getElementById('pillTransfer').disabled) goToStep('transfer');
+});
+document.getElementById('pillPost').addEventListener('click', () => {
+    if (!document.getElementById('pillPost').disabled) goToStep('post');
+});
+
+async function loadCurrentUser() {
+    const cached = JSON.parse(sessionStorage.getItem('w2wUser') || 'null');
+    if (cached) {
+        currentUser = cached;
+        document.getElementById('sidebarName').textContent = cached.fullName || cached.username || 'Quality Check Staff';
+        document.getElementById('sidebarRole').textContent = cached.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (cached.role || 'Staff');
+    }
+    const res = await fetch('/api/auth/me', { credentials: 'include' });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.success === false) {
+        throw new Error(data?.message || 'Unable to verify staff session.');
+    }
+    currentUser = data?.user || data?.data || data;
+    if (!currentUser?.staffID) throw new Error('Staff session not found.');
+    sessionStorage.setItem('w2wUser', JSON.stringify(currentUser));
+    document.getElementById('sidebarName').textContent = currentUser.fullName || currentUser.username || 'Quality Check Staff';
+    document.getElementById('sidebarRole').textContent = currentUser.role === 'QualityCheckStaff' ? 'Quality Check Staff' : (currentUser.role || 'Staff');
+}
+
+async function loadFoodMenuCatalog() {
+    const endpoints = [
+        '/api/food-menu',
+        '/api/hub/food-menu',
+        '/api/food-listing/food-menu'
+    ];
+    for (const url of endpoints) {
+        try {
+            const res = await fetch(url, { credentials: 'include' });
+            if (res.ok) {
+                const rows = extractArray(await res.json().catch(() => null));
+                foodMenuMap = new Map();
+                rows.forEach(row => {
+                    const key = normalizeNameKey(
+                        row.FoodName ?? row.food_name ?? row.foodname ?? row.ItemName ?? ''
+                    );
+                    if (key) {
+                        foodMenuMap.set(key, {
+                            menuId: row.MenuID ?? row.menu_id ?? row.menuid ?? null,
+                            foodName: row.FoodName ?? row.food_name ?? row.foodname ?? '',
+                            unit: row.Unit ?? row.unit ?? 'PCS',
+                            menuStatus: row.MenuStatus ?? row.menu_status ?? 'Active',
+                            weightPerPieceKg:
+                                row.WeightPerPieceKg ??
+                                row.weight_per_piece_kg ??
+                                row.WeightPerPiece ??
+                                null,
+                            allergenInfo:
+                                row.AllergenInfo ??
+                                row.allergen_info ??
+                                row.allergeninfo ??
+                                ''
+                        });
+                    }
+                });
+                if (foodMenuMap.size > 0) return;
+            }
+        } catch (_) {}
+    }
+}
+
+function findFoodMenuMatch(itemName) {
+    const key = normalizeNameKey(itemName);
+    if (!key || !foodMenuMap.size) return null;
+    if (foodMenuMap.has(key)) return foodMenuMap.get(key);
+    for (const [menuKey, entry] of foodMenuMap.entries()) {
+        if (key.includes(menuKey) || menuKey.includes(key)) return entry;
+    }
+    return null;
+}
+
+async function fetchBatchDetailsForTransfers(ids) {
+    await Promise.all(ids.map(async id => {
+        if (!id || batchCacheByTransfer[id]) return;
+        try {
+            const res = await fetch(`/api/branch/transfer/${encodeURIComponent(id)}/batches`, { credentials: 'include' });
+            batchCacheByTransfer[id] = res.ok ? extractArray(await res.json().catch(() => null)) : [];
+        } catch (_) {
+            batchCacheByTransfer[id] = [];
+        }
+    }));
+}
+
+async function refreshAllData() {
+    const [transferRes, qcRes, allFoodRes, availFoodRes, trackFoodRes, coffeeRes] = await Promise.all([
+        fetch('/api/branch/transfer', { credentials: 'include' }),
+        fetch('/api/quality-check', { credentials: 'include' }),
+        fetch('/api/food-listing/all', { credentials: 'include' }).catch(() => ({ ok: false })),
+        fetch('/api/food-listing', { credentials: 'include' }).catch(() => ({ ok: false })),
+        fetch('/api/food-listing/tracking', { credentials: 'include' }).catch(() => ({ ok: false })),
+        fetch('/api/hub/coffee-listing', { credentials: 'include' }).catch(() => ({ ok: false }))
+    ]);
+
+    if (!transferRes.ok) throw new Error('Unable to load branch transfers.');
+    if (!qcRes.ok) throw new Error('Unable to load quality check records.');
+
+    transfers = extractArray(await transferRes.json().catch(() => null));
+    qualityRecords = extractArray(await qcRes.json().catch(() => null));
+    coffeeListings = coffeeRes.ok ? extractArray(await coffeeRes.json().catch(() => null)) : [];
+
+    const allRows = allFoodRes.ok ? extractArray(await allFoodRes.json().catch(() => null)) : [];
+    const availRows = availFoodRes.ok ? extractArray(await availFoodRes.json().catch(() => null)) : [];
+    const trackRows = trackFoodRes.ok ? extractArray(await trackFoodRes.json().catch(() => null)) : [];
+
+    const mergedFood = new Map();
+    [...availRows, ...allRows, ...trackRows].forEach(item => {
+        const key = item.QualityID != null ? `qc-${item.QualityID}` : (item.FoodID != null ? `food-${item.FoodID}` : Math.random().toString());
+        mergedFood.set(key, { ...(mergedFood.get(key) || {}), ...item });
+    });
+    foodListings = Array.from(mergedFood.values());
+
+    await loadFoodMenuCatalog();
+
+    const transferIDs = [...new Set([
+        ...qualityRecords.map(q => Number(q.TransferID)),
+        ...transfers.map(t => Number(t.transfer_id ?? t.TransferID))
+    ].filter(id => id > 0))];
+    await fetchBatchDetailsForTransfers(transferIDs);
+
+    const eligibleFood = getEligibleItems('food');
+    const eligibleCoffee = getEligibleItems('coffee');
+
+    document.getElementById('kpiReadySurplus').textContent = eligibleFood.length + eligibleCoffee.length;
+    document.getElementById('kpiReadyBreakdown').textContent =
+        `${eligibleFood.length} Food • ${eligibleCoffee.length} Coffee ready to post`;
+
+    const foodToday = foodListings.filter(i => isToday(i.PostDateTime || i.CreatedAt)).length;
+    const coffeeToday = coffeeListings.filter(i => isToday(i.postdatetime || i.PostDateTime || i.CreatedAt)).length;
+
+    document.getElementById('kpiPostedToday').textContent = foodToday + coffeeToday;
+    document.getElementById('kpiPostedBreakdown').textContent =
+        `${foodToday} Food • ${coffeeToday} Coffee posted today`;
+
+    renderBranches();
+}
+
+function getEligibleItems(kind) {
+    const isCoffeeTarget = kind === 'coffee';
+
+    const postedFoodQC = new Set(foodListings.filter(l => l.QualityID != null).map(l => Number(l.QualityID)));
+    const postedCoffeeQC = new Set(coffeeListings.filter(l => (l.qualityid ?? l.QualityID) != null).map(l => Number(l.qualityid ?? l.QualityID)));
+
+    const postedFoodBatch = new Set();
+    foodListings.forEach(l => {
+        if (l.BatchID != null) postedFoodBatch.add(Number(l.BatchID));
+        const mq = qualityRecords.find(q => Number(q.QualityID) === Number(l.QualityID));
+        if (mq?.BatchID) postedFoodBatch.add(Number(mq.BatchID));
+    });
+
+    const postedCoffeeBatch = new Set();
+    coffeeListings.forEach(l => {
+        const b = l.batchid ?? l.BatchID;
+        if (b != null) postedCoffeeBatch.add(Number(b));
+        const q = l.qualityid ?? l.QualityID;
+        const mq = qualityRecords.find(item => Number(item.QualityID) === Number(q));
+        if (mq?.BatchID) postedCoffeeBatch.add(Number(mq.BatchID));
+    });
+
+    const filtered = qualityRecords.filter(item => {
+        const status = String(item.QualityStatus || '').trim().toLowerCase();
+        const isCoffee = isCoffeeRecord(item);
+        if (isCoffeeTarget !== isCoffee) return false;
+        if (Number(item.QuantityPassed) <= 0 || status === 'rejected') return false;
+
+        const qid = Number(item.QualityID);
+        const bid = item.BatchID ? Number(item.BatchID) : null;
+
+        if (isCoffeeTarget) {
+            return !postedCoffeeQC.has(qid) && (!bid || !postedCoffeeBatch.has(bid));
+        }
+        return !postedFoodQC.has(qid) && (!bid || !postedFoodBatch.has(bid));
+    });
+
+    const map = new Map();
+    filtered
+        .sort((a, b) => Number(b.QualityID) - Number(a.QualityID))
+        .forEach(item => {
+            const key = item.BatchID ? `batch-${item.BatchID}` : `qc-${item.QualityID}`;
+            if (!map.has(key)) map.set(key, item);
+        });
+    return Array.from(map.values());
+}
+
+function findBatchFromTransfer(qc, transferID) {
+    const inTransfer = batchCacheByTransfer[transferID] || [];
+    if (qc.BatchID) {
+        const hit = inTransfer.find(b => Number(b.batchid ?? b.BatchID) === Number(qc.BatchID));
+        if (hit) return hit;
+    }
+    const all = Object.values(batchCacheByTransfer).flat();
+    if (qc.BatchID) {
+        const hit = all.find(b => Number(b.batchid ?? b.BatchID) === Number(qc.BatchID));
+        if (hit) return hit;
+    }
+    return {};
+}
+
+function enrichItem(qc, transferID, kind) {
+    const batch = findBatchFromTransfer(qc, transferID);
+    const isCoffee = kind === 'coffee';
+    const itemName = qc.ItemName || batch.itemname || batch.ItemName || (isCoffee ? 'Used Coffee Grounds' : 'Surplus Food');
+    const menuRef = !isCoffee ? findFoodMenuMatch(itemName) : null;
+
+    const prepDate = batch.preparationdatetime || batch.PreparationDateTime || qc.PreparationDateTime || '';
+    const expiryDate = batch.expirydatetime || batch.ExpiryDateTime || qc.ExpiryDateTime || '';
+
+    return {
+        ...qc,
+        postKind: isCoffee ? 'coffee' : 'food',
+        ItemName: itemName,
+        BatchID: qc.BatchID || batch.batchid || batch.BatchID || null,
+        Unit: isCoffee ? 'kg' : (menuRef?.unit || batch.unit || batch.Unit || qc.Unit || 'PCS'),
+        AutoPrepDateTime: prepDate,
+        AutoExpiryDateTime: expiryDate,
+        PhotoPath: isCoffee ? '/uploads/Coffee Ground.jpg' : getAutoFoodPhoto(itemName),
+        MenuWeightPerPieceKg: menuRef?.weightPerPieceKg ?? null,
+        MenuAllergenInfo: menuRef?.allergenInfo ?? ''
+    };
+}
+
+function getTransferGroupsForBranch(branchID) {
+    const foodItems = getEligibleItems('food');
+    const coffeeItems = getEligibleItems('coffee');
+    const branchTransfers = transfers.filter(t => resolveBranchID(t) === branchID);
+    const groups = [];
+    const matchedQCs = new Set();
+
+    branchTransfers.forEach(transfer => {
+        const tID = Number(transfer.transfer_id ?? transfer.TransferID);
+        const fInT = foodItems.filter(q => Number(q.TransferID) === tID).map(q => {
+            matchedQCs.add(Number(q.QualityID));
+            return enrichItem(q, tID, 'food');
+        });
+        const cInT = coffeeItems.filter(q => Number(q.TransferID) === tID).map(q => {
+            matchedQCs.add(Number(q.QualityID));
+            return enrichItem(q, tID, 'coffee');
+        });
+
+        const combined = [...fInT, ...cInT];
+        if (combined.length > 0) {
+            groups.push({
+                transfer: { ...transfer, transfer_id: tID },
+                foodCount: fInT.length,
+                coffeeCount: cInT.length,
+                items: combined
+            });
+        }
+    });
+
+    if (branchID === '02') {
+        const leftover = [
+            ...foodItems.filter(q => !matchedQCs.has(Number(q.QualityID))).map(q => ({ qc: q, kind: 'food' })),
+            ...coffeeItems.filter(q => !matchedQCs.has(Number(q.QualityID))).map(q => ({ qc: q, kind: 'coffee' }))
+        ];
+        const byTid = {};
+        leftover.forEach(({ qc, kind }) => {
+            const tid = Number(qc.TransferID || 0);
+            if (!byTid[tid]) byTid[tid] = [];
+            byTid[tid].push(enrichItem(qc, tid, kind));
+        });
+        Object.entries(byTid).forEach(([tid, items]) => {
+            const existing = transfers.find(t => Number(t.transfer_id) === Number(tid));
+            groups.push({
+                transfer: existing || {
+                    transfer_id: Number(tid),
+                    branchid: '02',
+                    branchname: 'Ayer Keroh',
+                    staffid: DEFAULT_BRANCH_STAFF['02'].id,
+                    staffname: DEFAULT_BRANCH_STAFF['02'].name,
+                    sentdatetime: items[0].CheckDateTime
+                },
+                foodCount: items.filter(i => i.postKind === 'food').length,
+                coffeeCount: items.filter(i => i.postKind === 'coffee').length,
+                items
+            });
+        });
+    }
+
+    return groups;
+}
+
+function renderBranches() {
+    const grid = document.getElementById('branchGrid');
+    grid.innerHTML = BRANCHES.map(b => {
+        const groups = getTransferGroupsForBranch(b.id);
+        const total = groups.reduce((s, g) => s + g.items.length, 0);
+        const active = selectedBranchID === b.id;
+        return `
+            <button type="button" class="branch-card ${active ? 'selected' : ''}" data-id="${b.id}" data-name="${escapeHTML(b.name)}">
+                <h3>${b.id}</h3>
+                <p>${escapeHTML(b.name)}</p>
+                <small>${groups.length === 0 ? 'No Ready Transfer' : `${groups.length} Ready Transfer${groups.length > 1 ? 's' : ''} • ${total} Item${total > 1 ? 's' : ''}`}</small>
+            </button>
+        `;
+    }).join('');
+
+    grid.querySelectorAll('.branch-card').forEach(card => {
+        card.addEventListener('click', function () {
+            selectedBranchID = this.dataset.id;
+            selectedBranchName = this.dataset.name;
+            selectedTransferGroup = null;
+            renderBranches();
+            renderTransferListForBranch();
+        });
+    });
+}
+
+function renderTransferListForBranch() {
+    document.getElementById('initialPromptSection').classList.add('hidden');
+    document.getElementById('branchSection').classList.add('hidden');
+    document.getElementById('transferSection').classList.remove('hidden');
+    document.getElementById('postFormSection').classList.add('hidden');
+    document.getElementById('pillTransfer').disabled = false;
+    document.getElementById('pillPost').disabled = true;
+    setActiveStep('transfer');
+
+    document.getElementById('selectedBranchText').textContent = `Selected Branch: ${selectedBranchName} (${selectedBranchID})`;
+    const groups = getTransferGroupsForBranch(selectedBranchID);
+    const listEl = document.getElementById('transferList');
+
+    if (!groups.length) {
+        listEl.innerHTML = `<div class="empty">No approved surplus food or coffee transfers waiting to post for <strong>${escapeHTML(selectedBranchName)}</strong>.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = groups.map(g => {
+        const t = g.transfer;
+        const names = g.items.map(i => escapeHTML(i.ItemName)).join(', ');
+        return `
+            <div class="transfer-row">
+                <div>
+                    <h3>Transfer #${escapeHTML(t.transfer_id)} — ${escapeHTML(selectedBranchName)}</h3>
+                    <p>👤 Branch Staff: <strong>${escapeHTML(formatBranchStaff(t, selectedBranchID))}</strong> • 📅 Sent: ${escapeHTML(formatReadableDateTime(t.sentdatetime))}</p>
+                    <p style="margin-top:4px; color:var(--text);">Items: ${names}</p>
+                </div>
+                <div class="badge-row">
+                    ${g.foodCount ? `<span class="status status-green">${g.foodCount} Food</span>` : ''}
+                    ${g.coffeeCount ? `<span class="coffee-badge">${g.coffeeCount} Coffee</span>` : ''}
+                </div>
+                <button type="button" class="btn select-transfer-btn" data-transfer-id="${Number(t.transfer_id)}">Select Transfer →</button>
+            </div>
+        `;
+    }).join('');
+
+    listEl.querySelectorAll('.select-transfer-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const g = groups.find(x => Number(x.transfer.transfer_id) === Number(this.dataset.transferId));
+            if (g) openPostForm(g);
+        });
+    });
+
+    document.getElementById('transferSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openPostForm(group) {
+    selectedTransferGroup = group;
+    const t = group.transfer;
+
+    document.getElementById('branchSection').classList.add('hidden');
+    document.getElementById('transferSection').classList.add('hidden');
+    document.getElementById('postFormSection').classList.remove('hidden');
+    document.getElementById('pillPost').disabled = false;
+    setActiveStep('post');
+
+    document.getElementById('postFormTitle').textContent =
+        `📦 Post Surplus Item — Transfer #${t.transfer_id} (${group.foodCount} Food, ${group.coffeeCount} Coffee)`;
+    document.getElementById('metaBranch').textContent = `${selectedBranchName} (${selectedBranchID})`;
+    document.getElementById('metaBranchStaff').textContent = formatBranchStaff(t, selectedBranchID);
+    document.getElementById('metaPostStaff').textContent = formatPostStaff(currentUser);
+
+    const container = document.getElementById('postItemsContainer');
+    container.innerHTML = group.items.map((item, idx) => {
+        const isCoffee = item.postKind === 'coffee';
+        const hasAutoPrep = Boolean(toInputDateTime(item.AutoPrepDateTime));
+        const hasAutoExpiry = Boolean(toInputDateTime(item.AutoExpiryDateTime));
+        const fallbackImg = isCoffee ? FALLBACK_COFFEE_SVG : FALLBACK_FOOD_SVG;
+
+        const weightDisplay = (item.MenuWeightPerPieceKg !== null && item.MenuWeightPerPieceKg !== undefined && item.MenuWeightPerPieceKg !== '')
+            ? `${escapeHTML(item.MenuWeightPerPieceKg)} kg/pc`
+            : '-';
+        const allergenDisplay = item.MenuAllergenInfo
+            ? escapeHTML(item.MenuAllergenInfo)
+            : '-';
+
+        return `
+            <div class="bulk-item-card ${isCoffee ? 'is-coffee' : 'is-food'}" data-index="${idx}" data-kind="${item.postKind}">
+                <img src="${escapeHTML(item.PhotoPath)}" alt="${escapeHTML(item.ItemName)}" class="item-thumb"
+                     onerror="this.onerror=null; this.src='${fallbackImg}';">
+
+                <div>
+                    <div class="item-title">
+                        ${isCoffee ? '☕' : '🍱'} Batch #${escapeHTML(item.BatchID ?? '-')} — ${escapeHTML(item.ItemName)}
+                    </div>
+                    <div class="item-meta">QC: <strong>#QC${escapeHTML(item.QualityID)}</strong> • Table: <strong>${isCoffee ? 'coffee_waste_listing' : 'Surplus_Food_Listing'}</strong></div>
+                    <div class="item-meta" style="color:var(--green); font-weight:bold;">
+                        Passed: ${escapeHTML(item.QuantityPassed)} ${escapeHTML(item.Unit)}
+                    </div>
+                    ${!isCoffee ? `
+                        <div class="menu-attr-bar">
+                            <span class="menu-attr-chip">⚖️ Weight/pc: <strong>${weightDisplay}</strong></span>
+                            <span class="menu-attr-chip">⚠️ Allergen: <strong>${allergenDisplay}</strong></span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="auto-dates">
+                    ${hasAutoPrep && hasAutoExpiry ? `
+                        <div><strong>Prep:</strong> ${escapeHTML(formatReadableDateTime(item.AutoPrepDateTime))}</div>
+                        <div><strong>Expiry:</strong> ${escapeHTML(formatReadableDateTime(item.AutoExpiryDateTime))}</div>
+                        <span class="tag-auto">✓ Auto-Filled from Transfer</span>
+                        <input type="hidden" class="item-prep" value="${escapeHTML(toInputDateTime(item.AutoPrepDateTime))}">
+                        <input type="hidden" class="item-expiry" value="${escapeHTML(toInputDateTime(item.AutoExpiryDateTime))}">
+                    ` : `
+                        <div style="margin-bottom:6px;">
+                            <label style="font-size:11px; font-weight:bold;">Prep Date &amp; Time *</label>
+                            <input type="datetime-local" class="item-prep" value="${escapeHTML(toInputDateTime(item.AutoPrepDateTime))}" required style="padding:6px; font-size:11px; width:100%; border:1px solid #dce5dc; border-radius:6px;">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:bold;">Expiry Date &amp; Time *</label>
+                            <input type="datetime-local" class="item-expiry" value="${escapeHTML(toInputDateTime(item.AutoExpiryDateTime))}" required style="padding:6px; font-size:11px; width:100%; border:1px solid #dce5dc; border-radius:6px;">
+                        </div>
+                    `}
+                </div>
+
+                <div class="item-inputs">
+                    ${isCoffee ? `
+                        <div>
+                            <label>Recommended Use *</label>
+                            <select class="item-target" required>
+                                <option value="Composting & Gardening">Composting &amp; Gardening</option>
+                                <option value="Odour Absorber & Cleaning">Odour Absorber &amp; Cleaning</option>
+                                <option value="Craft & Scrub DIY">Craft &amp; Scrub DIY</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Storage / Notes *</label>
+                            <input type="text" class="item-notes" value="Store in cool, dry container" required>
+                        </div>
+                    ` : `
+                        <div>
+                            <label>Food Safety Tag *</label>
+                            <select class="item-safety" required>
+                                <option value="Freshly Prepared">Freshly Prepared</option>
+                                <option value="Ready to Eat">Ready to Eat</option>
+                                <option value="Keep Refrigerated">Keep Refrigerated</option>
+                            </select>
+                        </div>
+                    `}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    document.getElementById('postAllBtn').textContent = `✓ Post All ${group.items.length} Surplus Item${group.items.length > 1 ? 's' : ''}`;
+    showMessage('', 'success');
+    document.getElementById('postFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('backToTransfersBtn').addEventListener('click', renderTransferListForBranch);
+document.getElementById('cancelPostBtn').addEventListener('click', renderTransferListForBranch);
+
+function drawDashedLine(doc, x1, y1, x2, y2, dash = 1.6, gap = 1.6) {
+    doc.setDrawColor(168, 174, 171);
+    doc.setLineWidth(0.3);
+    for (let x = x1; x < x2; x += dash + gap) {
+        doc.line(x, y1, Math.min(x + dash, x2), y2);
+    }
+}
+
+function downloadFoodLabelsPDF(postedFoods, transferID) {
+    if (!postedFoods.length || !window.jspdf?.jsPDF) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 106] });
+
+    postedFoods.forEach((item, idx) => {
+        if (idx > 0) doc.addPage([80, 106], 'portrait');
+
+        // Outer dashed border (receipt label look)
+        doc.setDrawColor(165, 170, 168);
+        doc.setLineDashPattern([1.6, 1.6], 0);
+        doc.setLineWidth(0.35);
+        doc.rect(4.5, 4.5, 71, 97);
+        doc.setLineDashPattern([], 0);
+
+        // Brand header
+        doc.setFont('times', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(18, 86, 62);
+        doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.2);
+        doc.setTextColor(105, 115, 110);
+        doc.text(`SURPLUS FOOD LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
+        drawDashedLine(doc, 8.5, 23, 71.5, 23);
+
+        // Item Name
+        let y = 29;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('ITEM NAME', 8.5, y);
+
+        y += 5.2;
+        doc.setFontSize(10.5);
+        doc.setTextColor(22, 30, 26);
+        const titleLines = doc.splitTextToSize(`${item.FoodName} (${item.Quantity} ${item.QuantityUnit || 'PCS'})`, 62);
+        doc.text(titleLines, 8.5, y);
+        y += titleLines.length * 4.6 + 3;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        // Prep Date & Time
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('PREPARATION DATE & TIME', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(9.2);
+        doc.setTextColor(22, 30, 26);
+        doc.text(formatReadableDateTime(item.PreparationDateTime), 8.5, y);
+        y += 3.6;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        // Expiry Date & Time
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('EXPIRY DATE & TIME', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(9.2);
+        doc.setTextColor(186, 36, 26);
+        doc.text(formatReadableDateTime(item.ExpiryDateTime), 8.5, y);
+        y += 3.6;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        // Allergen Information
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('ALLERGEN INFORMATION', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(9.2);
+        doc.setTextColor(22, 30, 26);
+        const allergenText = item.AllergenInfo && String(item.AllergenInfo).trim() !== ''
+            ? String(item.AllergenInfo).trim()
+            : 'None';
+        const allergenLines = doc.splitTextToSize(allergenText, 62);
+        doc.text(allergenLines, 8.5, y);
+        y += allergenLines.length * 4.2 + 2;
+
+        if (item.WeightPerPiece != null && item.WeightPerPiece !== '') {
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(80, 90, 86);
+            doc.text(`Weight/pc: ${item.WeightPerPiece} kg`, 8.5, y);
+            y += 3.5;
+        }
+
+        drawDashedLine(doc, 8.5, 91, 71.5, 91);
+
+        // Footer
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.6);
+        doc.setTextColor(115, 122, 118);
+        doc.text('Please check the expiry date before consumption.', 40, 95.3, { align: 'center' });
+        doc.setFontSize(6.2);
+        doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
+    });
+
+    doc.save(`Waste2Worth_Food_Labels_Transfer_${transferID}.pdf`);
+}
+
+function downloadCoffeeLabelsPDF(postedCoffees, transferID) {
+    if (!postedCoffees.length || !window.jspdf?.jsPDF) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 106] });
+
+    postedCoffees.forEach((item, idx) => {
+        if (idx > 0) doc.addPage([80, 106], 'portrait');
+
+        doc.setDrawColor(165, 170, 168);
+        doc.setLineDashPattern([1.6, 1.6], 0);
+        doc.setLineWidth(0.35);
+        doc.rect(4.5, 4.5, 71, 97);
+        doc.setLineDashPattern([], 0);
+
+        doc.setFont('times', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(108, 74, 51);
+        doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.2);
+        doc.setTextColor(105, 115, 110);
+        doc.text(`COFFEE WASTE LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
+        drawDashedLine(doc, 8.5, 23, 71.5, 23);
+
+        let y = 29;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('ITEM NAME', 8.5, y);
+
+        y += 5.2;
+        doc.setFontSize(10.5);
+        doc.setTextColor(22, 30, 26);
+        const titleLines = doc.splitTextToSize(`${item.itemname} (${item.weight_kg} kg)`, 62);
+        doc.text(titleLines, 8.5, y);
+        y += titleLines.length * 4.6 + 3;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('RECOMMENDED USE', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(9.2);
+        doc.setTextColor(22, 30, 26);
+        doc.text(String(item.targetcategory || '-'), 8.5, y);
+        y += 3.6;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('EXPIRY DATE & TIME', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(9.2);
+        doc.setTextColor(186, 36, 26);
+        doc.text(formatReadableDateTime(item.expirydatetime), 8.5, y);
+        y += 3.6;
+        drawDashedLine(doc, 8.5, y, 71.5, y);
+
+        y += 5.8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(105, 115, 110);
+        doc.text('STORAGE NOTES', 8.5, y);
+
+        y += 4.8;
+        doc.setFontSize(8.8);
+        doc.setTextColor(22, 30, 26);
+        const notesLines = doc.splitTextToSize(String(item.notes || '-'), 62);
+        doc.text(notesLines, 8.5, y);
+
+        drawDashedLine(doc, 8.5, 91, 71.5, 91);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.2);
+        doc.setTextColor(115, 122, 118);
+        doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
+    });
+
+    doc.save(`Waste2Worth_Coffee_Labels_Transfer_${transferID}.pdf`);
+}
+
+const confirmModal = document.getElementById('confirmPostModal');
+const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+const modalCancelBtn = document.getElementById('modalCancelBtn');
+
+document.getElementById('postSurplusForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (isSubmitting || !selectedTransferGroup) return;
+
+    const postTimestamp = new Date().toISOString();
+    const cards = Array.from(document.querySelectorAll('.bulk-item-card'));
+    const jobs = [];
+
+    for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const item = selectedTransferGroup.items[i];
+        const prep = card.querySelector('.item-prep').value;
+        const expiry = card.querySelector('.item-expiry').value;
+
+        if (!prep || !expiry) {
+            showMessage(`Missing Preparation or Expiry Date for ${item.ItemName}.`, 'error');
+            return;
+        }
+        if (new Date(expiry) < new Date(prep)) {
+            showMessage(`Expiry date cannot be earlier than preparation date for ${item.ItemName}.`, 'error');
+            return;
+        }
+
+        if (item.postKind === 'coffee') {
+            const weight = Number(item.QuantityPassed);
+            const batchIdNum = item.BatchID != null && item.BatchID !== '-' ? Number(item.BatchID) : null;
+            jobs.push({
+                kind: 'coffee',
+                endpoint: '/api/hub/coffee-listing',
+                payload: {
+                    batchid: batchIdNum,
+                    itemname: item.ItemName,
+                    weight_kg: weight,
+                    available_weight_kg: weight,
+                    targetcategory: card.querySelector('.item-target').value,
+                    notes: card.querySelector('.item-notes').value.trim() || 'Store in cool, dry container',
+                    coffeephoto: item.PhotoPath,
+                    preparationdatetime: prep,
+                    expirydatetime: expiry,
+                    postdatetime: postTimestamp,
+                    coffeestatus: 'Available',
+                    qualityid: Number(item.QualityID),
+                    staffid: Number(currentUser.staffID)
+                }
+            });
+        } else {
+            const menuMatch = findFoodMenuMatch(item.ItemName);
+            const weightPerPiece = item.MenuWeightPerPieceKg ?? menuMatch?.weightPerPieceKg ?? null;
+            const allergenFromMenu = item.MenuAllergenInfo || menuMatch?.allergenInfo || null;
+            jobs.push({
+                kind: 'food',
+                endpoint: '/api/food-listing',
+                payload: {
+                    BatchID: item.BatchID != null && item.BatchID !== '-' ? Number(item.BatchID) : null,
+                    FoodName: item.ItemName,
+                    FoodCategory: 'Food',
+                    Quantity: Number(item.QuantityPassed),
+                    QuantityUnit: item.Unit || 'PCS',
+                    WeightPerPiece: weightPerPiece != null && weightPerPiece !== '' ? Number(weightPerPiece) : null,
+                    FoodSafetyTag: card.querySelector('.item-safety').value,
+                    AllergenInfo: allergenFromMenu,
+                    FoodPhoto: getAutoFoodPhoto(item.ItemName),
+                    PreparationDateTime: prep,
+                    ExpiryDateTime: expiry,
+                    QualityID: Number(item.QualityID),
+                    StaffID: Number(currentUser.staffID)
+                }
+            });
+        }
+    }
+
+    pendingPayloads = jobs;
+    document.getElementById('confirmModalSummary').innerHTML = `
+        <div><strong>Branch:</strong> ${escapeHTML(selectedBranchName)} (${escapeHTML(selectedBranchID)})</div>
+        <div><strong>Transfer ID:</strong> #${escapeHTML(selectedTransferGroup.transfer.transfer_id)}</div>
+        <div><strong>Post Staff:</strong> ${escapeHTML(formatPostStaff(currentUser))}</div>
+        <ul>${jobs.map(j => j.kind === 'coffee'
+            ? `<li><strong>[Coffee]</strong> ${escapeHTML(j.payload.itemname)} (${escapeHTML(j.payload.weight_kg)} kg)</li>`
+            : `<li><strong>[Food]</strong> ${escapeHTML(j.payload.FoodName)} (${escapeHTML(j.payload.Quantity)} ${escapeHTML(j.payload.QuantityUnit)})</li>`
+        ).join('')}</ul>
+    `;
+    confirmModal.classList.remove('hidden');
+});
+
+modalCancelBtn.addEventListener('click', () => {
+    if (isSubmitting) return;
+    pendingPayloads = null;
+    confirmModal.classList.add('hidden');
+});
+
+modalConfirmBtn.addEventListener('click', async function () {
+    if (isSubmitting || !pendingPayloads || !selectedTransferGroup) return;
+    isSubmitting = true;
+    modalConfirmBtn.disabled = true;
+    modalCancelBtn.disabled = true;
+    modalConfirmBtn.textContent = 'Posting...';
+    document.getElementById('postAllBtn').disabled = true;
+
+    const postedFoods = [];
+    const postedCoffees = [];
+    let postedCount = 0;
+
+    try {
+        for (const job of pendingPayloads) {
+            const res = await fetch(job.endpoint, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(job.payload)
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok || data?.success === false) {
+                throw new Error(data?.message || data?.error || `Failed to post ${job.kind} item.`);
+            }
+            postedCount += 1;
+            if (job.kind === 'food') postedFoods.push(job.payload);
+            if (job.kind === 'coffee') postedCoffees.push(job.payload);
+        }
+
+        const tid = selectedTransferGroup.transfer.transfer_id;
+        confirmModal.classList.add('hidden');
+        pendingPayloads = null;
+
+        if (postedFoods.length > 0) downloadFoodLabelsPDF(postedFoods, tid);
+        if (postedCoffees.length > 0) downloadCoffeeLabelsPDF(postedCoffees, tid);
+        showMessage(`✓ Posted ${postedCount} surplus item(s) from Transfer #${tid}.`, 'success');
+
+        await refreshAllData();
+        renderTransferListForBranch();
+    } catch (err) {
+        confirmModal.classList.add('hidden');
+        showMessage(err.message || 'Unable to complete posting.', 'error');
+    } finally {
+        isSubmitting = false;
+        modalConfirmBtn.disabled = false;
+        modalCancelBtn.disabled = false;
+        modalConfirmBtn.textContent = '✓ Confirm & Post';
+        document.getElementById('postAllBtn').disabled = false;
+    }
+});
+
+async function initializePage() {
+    try {
+        await loadCurrentUser();
+        await refreshAllData();
+    } catch (err) {
+        alert(err.message || 'Unable to initialize Post Surplus Item page.');
+        window.location.href = '/login.html';
+    }
+}
+
+async function logout(event) {
+    if (event) event.preventDefault();
+    sessionStorage.removeItem('w2wUser');
+    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch (_) {}
+    window.location.href = '/login.html';
+}
+
+initializePage();
+</script>
+</body>
+</html>

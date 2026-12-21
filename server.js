@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const fs = require('fs');
 const session = require('express-session');
 const express = require('express');
 const cors = require('cors');
@@ -38,6 +39,16 @@ const pickupRoutes = require('./pages/api/pickup/pickup');
 const { checkExpiredClaims } = claimsRoutes;
 // Receiver Profile
 const profileRoutes = require('./pages/api/receiver/profile');
+
+// Hub Staff Profile (auto-detect lokasi fail jika ada)
+const hubProfileCandidates = [
+    path.join(__dirname, 'pages/api/hub-staff/Hub_Profile.js'),
+    path.join(__dirname, 'pages/api/hub/Hub_Profile.js'),
+    path.join(__dirname, 'routes/hub/Hub_Profile.js'),
+    path.join(__dirname, 'Hub_Profile.js')
+];
+const hubProfilePath = hubProfileCandidates.find((p) => fs.existsSync(p));
+const hubProfileRoutes = hubProfilePath ? require(hubProfilePath) : null;
 
 // Module 5 - Waste Tracking and Analytics
 const trackingRoutes = require('./pages/api/admin/tracking');
@@ -110,7 +121,11 @@ app.use('/api/receiver/profile', profileRoutes);
 
 // Module 4 - Pickup and Collection & Hub Staff Profile
 app.use('/api/pickup', pickupRoutes);
-app.use('/api/pickup', pickupRoutes);
+if (hubProfileRoutes) {
+    app.use('/api/hub/profile', hubProfileRoutes);
+} else {
+    console.warn('[warn] Hub_Profile.js not found; /api/hub/profile not mounted.');
+}
 app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
 app.use('/api/hub-staff/transfer', require('./pages/api/hub-staff/Hub_Transfer'));
 
@@ -122,35 +137,23 @@ app.use('/api/admin/donation', donationsRoutes);
 app.use('/api/admin/staff', staffRoutes);
 app.use('/api/admin/food-management', foodManagementRoutes);
 
-
 // Test Database Connection (SQL Server)
 app.get('/api/test-db', async (req, res) => {
-
     try {
-
         const pool = await poolPromise;
-
-        const result = await pool.request().query(
-            'SELECT DB_NAME() AS DatabaseName'
-        );
-
+        const result = await pool.request().query('SELECT DB_NAME() AS DatabaseName');
         res.json({
             success: true,
             message: 'Database connected successfully!',
             database: result.recordset[0].DatabaseName
         });
-
     } catch (err) {
-
         console.error(err);
-
         res.status(500).json({
             success: false,
             message: 'Database connection failed'
         });
-
     }
-
 });
 
 // ======================================
@@ -158,18 +161,14 @@ app.get('/api/test-db', async (req, res) => {
 // ======================================
 
 app.get('/api/coffee-listing', async (req, res) => {
-
     try {
-
         const result = await coffeePool.query(`
-
             SELECT
                 coffeeid,
                 weight_kg,
                 preparationdatetime,
                 expirydatetime,
                 coffeestatus,
-
                 CASE
                     WHEN expirydatetime <=
                         (CURRENT_TIMESTAMP
@@ -177,34 +176,23 @@ app.get('/api/coffee-listing', async (req, res) => {
                     THEN 'Expired'
                     ELSE 'Non-Expired'
                 END AS "ExpiryStatus"
-
             FROM public.coffee_waste_listing
-
             WHERE weight_kg > 0
-
-            AND LOWER(TRIM(coffeestatus))
-                IN ('available', 'expired')
-
+            AND LOWER(TRIM(coffeestatus)) IN ('available', 'expired')
             ORDER BY expirydatetime ASC
-
         `);
 
         return res.json({
             success: true,
             data: result.rows
         });
-
     } catch (error) {
-
         console.error('Coffee listing error:', error);
-
         return res.status(500).json({
             success: false,
             message: 'Unable to load coffee waste.'
         });
-
     }
-
 });
 
 // ======================================
@@ -212,44 +200,21 @@ app.get('/api/coffee-listing', async (req, res) => {
 // ======================================
 
 app.get('/api/test-permission', async (req, res) => {
-
     try {
-
         const pool = await poolPromise;
-
         const result = await pool.request().query(`
-
             SELECT
                 DB_NAME() AS DatabaseName,
                 ORIGINAL_LOGIN() AS LoginName,
                 USER_NAME() AS DatabaseUser,
-
-                HAS_PERMS_BY_NAME(
-                    'dbo.Surplus_Food_Listing',
-                    'OBJECT',
-                    'SELECT'
-                ) AS CanSelect,
-
-                HAS_PERMS_BY_NAME(
-                    'dbo.Surplus_Food_Listing',
-                    'OBJECT',
-                    'UPDATE'
-                ) AS CanUpdate
-
+                HAS_PERMS_BY_NAME('dbo.Surplus_Food_Listing', 'OBJECT', 'SELECT') AS CanSelect,
+                HAS_PERMS_BY_NAME('dbo.Surplus_Food_Listing', 'OBJECT', 'UPDATE') AS CanUpdate
         `);
-
         res.json(result.recordset);
-
     } catch (error) {
-
         console.error(error);
-
-        res.status(500).json({
-            message: error.message
-        });
-
+        res.status(500).json({ message: error.message });
     }
-
 });
 
 // ======================================
@@ -257,17 +222,9 @@ app.get('/api/test-permission', async (req, res) => {
 // ======================================
 
 app.listen(PORT, (err) => {
-
     if (err) {
-
         console.error('Listen error:', err);
-
         process.exit(1);
-
     }
-
-    console.log(
-        `Waste2Worth server running at http://localhost:${PORT}`
-    );
-
+    console.log(`Waste2Worth server running at http://localhost:${PORT}`);
 });
