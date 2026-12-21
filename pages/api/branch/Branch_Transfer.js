@@ -23,11 +23,13 @@ function normalizeBranch(value) {
 }
 
 function malaysiaDate(value) {
+
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
         return new Date(NaN);
     }
 
     return new Date(value + ':00+08:00');
+
 }
 
 
@@ -109,8 +111,11 @@ router.get('/:id/batches', async (req, res) => {
         const result = await coffeePool.query(`
 
             SELECT *
+
             FROM public.batch
+
             WHERE transferid = $1
+
             ORDER BY batchid ASC
 
         `, [transferID]);
@@ -132,30 +137,427 @@ router.get('/:id/batches', async (req, res) => {
 
 
 // ======================================
+// GET TRANSFER TRACKING INFORMATION
+// POSTGRESQL + SQL SERVER INTEGRATION
+// ======================================
+
+router.get('/:id/tracking', async (req, res) => {
+
+    try {
+
+        res.set('Cache-Control', 'no-store');
+
+        const transferID = Number(req.params.id);
+
+        const user = req.session?.user;
+
+
+        // ==================================
+        // VALIDATE TRANSFER ID
+        // ==================================
+
+        if (
+            !validID(transferID) ||
+            transferID > 2147483647
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid Transfer ID.'
+            });
+
+        }
+
+
+        // ==================================
+        // VERIFY STAFF SESSION
+        // ==================================
+
+        if (!user || !validID(user.staffID)) {
+
+            return res.status(401).json({
+                success: false,
+                message: 'Please log in as Branch Staff.'
+            });
+
+        }
+
+
+        // ==================================
+        // CONNECT TO SQL SERVER
+        // ==================================
+
+        const sqlPool = await poolPromise;
+
+
+        // ==================================
+        // VERIFY STAFF INFORMATION
+        // ==================================
+
+        const staffResult = await sqlPool.request()
+
+            .input('StaffID', sql.Int, Number(user.staffID))
+
+            .query(`
+
+                SELECT
+                    StaffID,
+                    Role,
+                    BranchID,
+                    AccountStatus
+
+                FROM dbo.Staff
+
+                WHERE StaffID = @StaffID
+
+            `);
+
+        const staff = staffResult.recordset[0];
+
+        if (
+            !staff ||
+            normalize(staff.Role).replace(/\s+/g, '') !== 'branchstaff' ||
+            normalize(staff.AccountStatus) !== 'active' ||
+            !staff.BranchID
+        ) {
+
+            return res.status(403).json({
+                success: false,
+                message: 'Active Branch Staff access required.'
+            });
+
+        }
+
+        const branchID = normalizeBranch(staff.BranchID);
+
+
+        // ==================================
+        // GET TRANSFER INFORMATION
+        // FROM POSTGRESQL
+        // ==================================
+
+        const transferResult = await coffeePool.query(`
+
+            SELECT
+                t.transfer_id,
+                t.sentdatetime,
+                t.transferstatus,
+                t.branchid,
+                t.staffid,
+                br.branchname
+
+            FROM public.branch_transfer t
+
+            JOIN public.branch br
+                ON t.branchid = br.branchid
+
+            WHERE t.transfer_id = $1
+
+            AND t.branchid = $2
+
+        `, [transferID, branchID]);
+
+        if (transferResult.rows.length === 0) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Transfer not found for your branch.'
+            });
+
+        }
+
+        const transfer = transferResult.rows[0];
+
+
+        // ==================================
+        // GET BATCH INFORMATION
+        // FROM POSTGRESQL
+        // ==================================
+
+        const batchResult = await coffeePool.query(`
+
+            SELECT
+                batchid,
+                transferid,
+                itemname,
+                itemtype,
+                quantitysent,
+                quantityreceived,
+                unit,
+                preparationdatetime,
+                expirydatetime
+
+            FROM public.batch
+
+            WHERE transferid = $1
+
+            ORDER BY batchid ASC
+
+        `, [transferID]);
+
+        const batches = batchResult.rows;
+
+
+        // ==================================
+        // GET QUALITY CHECK INFORMATION
+        // FROM SQL SERVER
+        // ==================================
+
+        const qualityResult = await sqlPool.request()
+
+            .input('TransferID', sql.Int, transferID)
+
+            .query(`
+
+                SELECT
+                    QualityID,
+                    TransferID,
+                    BatchID,
+                    QuantityReceived,
+                    QuantityPassed,
+                    QuantityRejected,
+                    QualityStatus,
+                    CheckDateTime
+
+                FROM dbo.Quality_Check
+
+                WHERE TransferID = @TransferID
+
+                AND BatchID IS NOT NULL
+
+                ORDER BY
+                    CheckDateTime DESC,
+                    QualityID DESC
+
+            `);
+
+
+        // ==================================
+        // MAP LATEST QUALITY CHECK
+        // TO EACH BATCH
+        // ==================================
+
+        const qualityMap = new Map();
+
+        for (const record of qualityResult.recordset) {
+
+            const batchID = Number(record.BatchID);
+
+            if (!qualityMap.has(batchID)) {
+
+                qualityMap.set(batchID, record);
+
+            }
+
+        }
+
+
+        // ==================================
+        // COMBINE POSTGRESQL AND SQL SERVER
+        // ==================================
+
+        const trackingBatches = batches.map(batch => {
+
+            const qualityCheck = qualityMap.get(
+                Number(batch.batchid)
+            );
+
+            let quantitiesReconciled = false;
+
+            if (qualityCheck) {
+
+                const values = [
+
+                    qualityCheck.QuantityReceived,
+                    qualityCheck.QuantityPassed,
+                    qualityCheck.QuantityRejected
+
+                ];
+
+                if (
+
+                    values.every(value =>
+
+                        value !== null &&
+                        value !== undefined &&
+                        value !== '' &&
+                        Number.isFinite(Number(value)) &&
+                        Number(value) >= 0
+
+                    )
+
+                ) {
+
+                    const received = Number(values[0]);
+
+                    const passed = Number(values[1]);
+
+                    const rejected = Number(values[2]);
+
+                    quantitiesReconciled =
+
+                        Math.abs(
+                            received - passed - rejected
+                        ) < 0.000001;
+
+                }
+
+            }
+
+            return {
+
+                ...batch,
+
+                qualityID:
+
+                    qualityCheck?.QualityID ?? null,
+
+                qualityStatus:
+
+                    qualityCheck?.QualityStatus ?? null,
+
+                qualityReceived:
+
+                    qualityCheck?.QuantityReceived ?? null,
+
+                quantityPassed:
+
+                    qualityCheck?.QuantityPassed ?? null,
+
+                quantityRejected:
+
+                    qualityCheck?.QuantityRejected ?? null,
+
+                checkDateTime:
+
+                    qualityCheck?.CheckDateTime ?? null,
+
+                inspectionRecorded:
+
+                    Boolean(qualityCheck),
+
+                quantitiesReconciled
+
+            };
+
+        });
+
+
+        // ==================================
+        // CALCULATE TRACKING PROGRESS
+        // ==================================
+
+        const totalBatches = trackingBatches.length;
+
+        const receivedBatches = trackingBatches.filter(batch =>
+
+            batch.quantityreceived !== null &&
+            batch.quantityreceived !== undefined
+
+        ).length;
+
+        const checkedBatches = trackingBatches.filter(batch =>
+
+            batch.inspectionRecorded
+
+        ).length;
+
+        const reconciledBatches = trackingBatches.filter(batch =>
+
+            batch.quantitiesReconciled
+
+        ).length;
+
+        const inspectionProgress = totalBatches > 0
+
+            ? Math.round(
+                (checkedBatches / totalBatches) * 100
+            )
+
+            : 0;
+
+        const allInspectionsRecorded =
+
+            totalBatches > 0 &&
+            checkedBatches === totalBatches;
+
+
+        // ==================================
+        // RETURN TRACKING INFORMATION
+        // ==================================
+
+        return res.status(200).json({
+
+            success: true,
+
+            data: {
+
+                transfer,
+
+                totalBatches,
+
+                receivedBatches,
+
+                checkedBatches,
+
+                reconciledBatches,
+
+                inspectionProgress,
+
+                allInspectionsRecorded,
+
+                batches: trackingBatches
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Transfer tracking error:',
+            error.message
+        );
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: 'Failed to retrieve transfer tracking.'
+
+        });
+
+    }
+
+});
+
+
+// ======================================
 // CREATE NEW BRANCH TRANSFER
 // ======================================
 
 router.post('/', async (req, res) => {
 
     let client;
+
     let transactionStarted = false;
 
     try {
 
-        const {
-            branchid,
-            staffid,
-            batches
-        } = req.body || {};
+        const { batches } = req.body || {};
 
 
         // ==================================
         // VERIFY STAFF IDENTITY
         // ==================================
 
-const staffID = Number(req.session?.user?.staffID);
+        const staffID = Number(
+            req.session?.user?.staffID
+        );
 
-const branchID = normalizeBranch(req.session?.user?.branchID);
+        const branchID = normalizeBranch(
+            req.session?.user?.branchID
+        );
 
         if (!validID(staffID)) {
 
@@ -172,9 +574,11 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
         // ==================================
 
         if (
+
             !Array.isArray(batches) ||
             batches.length === 0 ||
             batches.length > 100
+
         ) {
 
             return res.status(400).json({
@@ -194,10 +598,12 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
         for (const batch of batches) {
 
             if (!batch || typeof batch !== 'object') {
+
                 return res.status(400).json({
                     success: false,
                     message: 'Invalid batch information.'
                 });
+
             }
 
             const itemName = String(
@@ -240,8 +646,10 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             // Validate item type
 
             if (
+
                 !['Coffee Waste', 'Surplus Food']
                     .includes(itemType)
+
             ) {
 
                 return res.status(400).json({
@@ -255,13 +663,16 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             // Validate quantity
 
             if (
+
                 !Number.isFinite(quantity) ||
                 quantity <= 0 ||
                 quantity > 99999999.99 ||
+
                 Math.abs(
                     quantity * 100 -
                     Math.round(quantity * 100)
                 ) > 0.00001
+
             ) {
 
                 return res.status(400).json({
@@ -272,7 +683,7 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             }
 
 
-            // Validate unit
+            // Validate measurement unit
 
             if (!['KG', 'PCS'].includes(unit)) {
 
@@ -284,8 +695,10 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             }
 
             if (
+
                 itemType === 'Coffee Waste' &&
                 unit !== 'KG'
+
             ) {
 
                 return res.status(400).json({
@@ -296,8 +709,10 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             }
 
             if (
+
                 unit === 'PCS' &&
                 !Number.isInteger(quantity)
+
             ) {
 
                 return res.status(400).json({
@@ -317,29 +732,37 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
                 malaysiaDate(expiry);
 
             if (
+
                 Number.isNaN(preparationDate.getTime()) ||
                 Number.isNaN(expiryDate.getTime()) ||
                 preparationDate > new Date() ||
                 expiryDate <= preparationDate ||
                 expiryDate <= new Date()
+
             ) {
 
                 return res.status(400).json({
                     success: false,
-                    message:
-                        'Invalid preparation or expiry date.'
+                    message: 'Invalid preparation or expiry date.'
                 });
 
             }
 
 
+            // Store validated batch
+
             validatedBatches.push({
 
                 itemname: itemName,
+
                 itemtype: itemType,
+
                 quantitysent: quantity,
+
                 unit: unit,
+
                 preparationdatetime: preparation,
+
                 expirydatetime: expiry
 
             });
@@ -387,20 +810,21 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             .replace(/\s+/g, '');
 
         if (
+
             role !== 'branchstaff' ||
             normalize(staff.AccountStatus) !== 'active'
+
         ) {
 
             return res.status(403).json({
                 success: false,
-                message:
-                    'Only active Branch Staff can create transfers.'
+                message: 'Only active Branch Staff can create transfers.'
             });
 
         }
 
 
-        // Verify staff branch ownership
+        // Verify assigned branch
 
         if (
             normalizeBranch(staff.BranchID) !== branchID
@@ -408,8 +832,7 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
 
             return res.status(403).json({
                 success: false,
-                message:
-                    'You are not assigned to this branch.'
+                message: 'You are not assigned to this branch.'
             });
 
         }
@@ -432,7 +855,10 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
 
         const branchResult = await client.query(`
 
-            SELECT branchid, branchname, branchtype
+            SELECT
+                branchid,
+                branchname,
+                branchtype
 
             FROM public.branch
 
@@ -530,11 +956,17 @@ const branchID = normalizeBranch(req.session?.user?.branchID);
             `, [
 
                 transferID,
+
                 batch.itemname,
+
                 batch.itemtype,
+
                 batch.quantitysent,
+
                 batch.unit,
+
                 batch.preparationdatetime,
+
                 batch.expirydatetime
 
             ]);

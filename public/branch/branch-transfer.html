@@ -4,7 +4,9 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Branch Transfer | Waste2Worth</title>
 
@@ -66,8 +68,6 @@
             margin-bottom: 18px;
             font-size: 18px;
         }
-
-        /* AUTOMATICALLY ASSIGNED FIELDS */
 
         .field input[readonly] {
             background: #EEF3EF;
@@ -136,6 +136,10 @@
             color: #155746;
         }
 
+        /* ======================================
+           MESSAGES
+        ====================================== */
+
         .message-success {
             color: #167044;
             font-weight: 600;
@@ -144,6 +148,11 @@
         .message-error {
             color: #B42318;
             font-weight: 600;
+        }
+
+        .message-loading {
+            color: #788B80;
+            font-size: 13px;
         }
 
         .small-note {
@@ -155,6 +164,20 @@
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+        }
+
+        /* ======================================
+           CONNECTION STATUS
+        ====================================== */
+
+        .connection-error {
+            background: #FDECEC !important;
+            color: #B42318 !important;
+        }
+
+        .connection-success {
+            background: #EAF4EE !important;
+            color: #155746 !important;
         }
 
     </style>
@@ -189,7 +212,7 @@
             <div class="profile-details">
 
                 <b id="sidebarName">
-                    Branch Staff
+                    Loading...
                 </b>
 
                 <small id="sidebarRole">
@@ -197,7 +220,7 @@
                 </small>
 
                 <small id="sidebarBranch">
-                    Branch not assigned
+                    Loading branch...
                 </small>
 
             </div>
@@ -243,8 +266,7 @@
         <!-- BACK TO HOMEPAGE -->
 
         <a class="nav-btn logout"
-           href="/"
-           onclick="logout()">
+           href="/">
 
             <span>← Back to Homepage</span>
 
@@ -258,6 +280,8 @@
 
     <main class="main">
 
+        <!-- TOP BAR -->
+
         <div class="topbar">
 
             <div>
@@ -270,11 +294,16 @@
 
             </div>
 
-            <span class="tag">
-                BRANCH TRANSFER
+            <span class="tag"
+                  id="connectionStatus">
+
+                CONNECTING...
+
             </span>
 
         </div>
+
+        <!-- PAGE TITLE -->
 
         <h1>Create Branch Transfer</h1>
 
@@ -322,9 +351,7 @@
 
                 <div class="grid">
 
-                    <!-- ======================================
-                         ITEM NAME DROPDOWN
-                    ======================================= -->
+                    <!-- ITEM NAME DROPDOWN -->
 
                     <div class="field">
 
@@ -337,7 +364,9 @@
                         <select id="itemName" required>
 
                             <option value="">
+
                                 Select Item Name
+
                             </option>
 
                             <!-- DESSERTS AND PASTRIES -->
@@ -345,43 +374,63 @@
                             <optgroup label="Desserts and Pastries">
 
                                 <option value="Chocolate Croissant">
+
                                     Chocolate Croissant
+
                                 </option>
 
                                 <option value="Pavlova">
+
                                     Pavlova
+
                                 </option>
 
                                 <option value="Biscoff Cheesecake">
+
                                     Biscoff Cheesecake
+
                                 </option>
 
                                 <option value="Tiramisu Donut">
+
                                     Tiramisu Donut
+
                                 </option>
 
                                 <option value="Strawberry Donut">
+
                                     Strawberry Donut
+
                                 </option>
 
                                 <option value="Almond Croissant">
+
                                     Almond Croissant
+
                                 </option>
 
                                 <option value="Blueberry Muffin">
+
                                     Blueberry Muffin
+
                                 </option>
 
                                 <option value="Cinnamon Roll">
+
                                     Cinnamon Roll
+
                                 </option>
 
                                 <option value="Chocolate Éclair">
+
                                     Chocolate Éclair
+
                                 </option>
 
                                 <option value="Matcha Cheesecake">
+
                                     Matcha Cheesecake
+
                                 </option>
 
                             </optgroup>
@@ -391,7 +440,9 @@
                             <optgroup label="Coffee Waste">
 
                                 <option value="Used Coffee Grounds">
+
                                     Used Coffee Grounds
+
                                 </option>
 
                             </optgroup>
@@ -400,9 +451,7 @@
 
                     </div>
 
-                    <!-- ======================================
-                         AUTOMATIC ITEM TYPE
-                    ======================================= -->
+                    <!-- AUTOMATIC ITEM TYPE -->
 
                     <div class="field">
 
@@ -425,9 +474,7 @@
 
                     </div>
 
-                    <!-- ======================================
-                         QUANTITY
-                    ======================================= -->
+                    <!-- QUANTITY SENT -->
 
                     <div class="field">
 
@@ -455,9 +502,7 @@
 
                     </div>
 
-                    <!-- ======================================
-                         AUTOMATIC UNIT
-                    ======================================= -->
+                    <!-- AUTOMATIC UNIT -->
 
                     <div class="field">
 
@@ -480,9 +525,7 @@
 
                     </div>
 
-                    <!-- ======================================
-                         PREPARATION DATE
-                    ======================================= -->
+                    <!-- PREPARATION DATE -->
 
                     <div class="field">
 
@@ -498,9 +541,7 @@
 
                     </div>
 
-                    <!-- ======================================
-                         EXPIRY DATE
-                    ======================================= -->
+                    <!-- EXPIRY DATE -->
 
                     <div class="field">
 
@@ -523,7 +564,9 @@
                 <div class="actions">
 
                     <button type="submit"
-                            class="btn">
+                            class="btn"
+                            id="addBatchButton"
+                            disabled>
 
                         + Add Batch
 
@@ -682,7 +725,9 @@
 // API CONFIGURATION
 // ======================================
 
-const API = '/api/branch/transfer';
+const PROFILE_API = '/api/branch/profile';
+
+const TRANSFER_API = '/api/branch/transfer';
 
 const $ = id => document.getElementById(id);
 
@@ -693,6 +738,8 @@ let currentUser = null;
 let branchID = '';
 
 let busy = false;
+
+let profileLoaded = false;
 
 
 // ======================================
@@ -777,25 +824,6 @@ const itemCatalog = {
 
 
 // ======================================
-// CURRENT LOGGED-IN USER
-// ======================================
-
-try {
-
-    currentUser = JSON.parse(
-
-        sessionStorage.getItem('w2wUser') || 'null'
-
-    );
-
-} catch (error) {
-
-    currentUser = null;
-
-}
-
-
-// ======================================
 // DISPLAY MESSAGE
 // ======================================
 
@@ -811,112 +839,423 @@ function showMessage(id, text, type = 'error') {
 
 
 // ======================================
-// CHECK STAFF SESSION
+// CONNECTION STATUS
+// ======================================
+
+function setConnectionStatus(text, type) {
+
+    const element = $('connectionStatus');
+
+    element.textContent = text;
+
+    element.classList.remove(
+
+        'connection-error',
+
+        'connection-success'
+
+    );
+
+    if (type === 'success') {
+
+        element.classList.add('connection-success');
+
+    } else if (type === 'error') {
+
+        element.classList.add('connection-error');
+
+    }
+
+}
+
+
+// ======================================
+// FORMAT BRANCH NAME
+// ======================================
+
+function capitalize(value) {
+
+    return String(value || '')
+
+        .toLowerCase()
+
+        .replace(
+
+            /\b\w/g,
+
+            letter => letter.toUpperCase()
+
+        );
+
+}
+
+
+// ======================================
+// LOAD AUTHENTICATED STAFF PROFILE
+// ======================================
+
+async function loadStaffProfile() {
+
+    profileLoaded = false;
+
+    currentUser = null;
+
+    branchID = '';
+
+    $('staffID').value = '';
+
+    $('branchName').value = '';
+
+    $('addBatchButton').disabled = true;
+
+    $('submitButton').disabled = true;
+
+    setConnectionStatus('CONNECTING...', 'loading');
+
+    showMessage(
+
+        'transferMessage',
+
+        'Loading staff profile...',
+
+        'loading'
+
+    );
+
+    try {
+
+        // GET PROFILE FROM LIVE API
+
+        const response = await fetch(PROFILE_API, {
+
+            method: 'GET',
+
+            credentials: 'same-origin',
+
+            cache: 'no-store'
+
+        });
+
+        const result = await response.json()
+
+            .catch(() => null);
+
+        // VALIDATE API RESPONSE
+
+        if (
+
+            !response.ok ||
+
+            !result ||
+
+            result.success !== true ||
+
+            !result.data
+
+        ) {
+
+            throw new Error(
+
+                result?.message ||
+
+                'Unable to retrieve staff profile.'
+
+            );
+
+        }
+
+        const profile = result.data;
+
+        // ======================================
+        // VERIFY STAFF ROLE
+        // ======================================
+
+        const role = String(
+
+            profile.role || ''
+
+        )
+
+            .trim()
+
+            .toLowerCase()
+
+            .replace(/\s+/g, '');
+
+        if (role !== 'branchstaff') {
+
+            throw new Error(
+
+                'Please log in as Branch Staff.'
+
+            );
+
+        }
+
+        // ======================================
+        // VERIFY ACCOUNT STATUS
+        // ======================================
+
+        const accountStatus = String(
+
+            profile.accountStatus || ''
+
+        )
+
+            .trim()
+
+            .toLowerCase();
+
+        if (accountStatus !== 'active') {
+
+            throw new Error(
+
+                'Your staff account is not active.'
+
+            );
+
+        }
+
+        // ======================================
+        // VERIFY STAFF ID
+        // ======================================
+
+        const staffID = Number(profile.staffID);
+
+        if (
+
+            !Number.isSafeInteger(staffID) ||
+
+            staffID <= 0
+
+        ) {
+
+            throw new Error(
+
+                'Invalid staff identification.'
+
+            );
+
+        }
+
+        // ======================================
+        // VERIFY BRANCH ID
+        // ======================================
+
+        const assignedBranch = String(
+
+            profile.branchID ?? ''
+
+        )
+
+            .trim()
+
+            .padStart(2, '0');
+
+        if (
+
+            !Object.hasOwn(branches, assignedBranch) ||
+
+            assignedBranch === '01'
+
+        ) {
+
+            throw new Error(
+
+                'No valid source branch is assigned to your account.'
+
+            );
+
+        }
+
+        // ======================================
+        // STORE AUTHENTICATED STAFF
+        // ======================================
+
+        currentUser = profile;
+
+        branchID = assignedBranch;
+
+        profileLoaded = true;
+
+        const assignedBranchName =
+
+            profile.branchName
+
+                ? capitalize(profile.branchName)
+
+                : branches[branchID];
+
+        // ======================================
+        // UPDATE SIDEBAR
+        // ======================================
+
+        $('sidebarName').textContent =
+
+            profile.fullName || 'Branch Staff';
+
+        $('sidebarRole').textContent =
+
+            'Branch Staff';
+
+        $('sidebarBranch').textContent =
+
+            assignedBranchName;
+
+        // ======================================
+        // STORE TRANSFER INFORMATION
+        // ======================================
+
+        $('staffID').value = staffID;
+
+        $('branchName').value = assignedBranchName;
+
+        // ======================================
+        // ENABLE FORM
+        // ======================================
+
+        $('addBatchButton').disabled = false;
+
+        setConnectionStatus(
+
+            'LIVE DATABASE',
+
+            'success'
+
+        );
+
+        $('transferMessage').textContent = '';
+
+        renderBatches();
+
+        return true;
+
+    } catch (error) {
+
+        // RESET PROFILE IF CONNECTION FAILS
+
+        currentUser = null;
+
+        branchID = '';
+
+        profileLoaded = false;
+
+        $('staffID').value = '';
+
+        $('branchName').value = '';
+
+        $('sidebarName').textContent =
+
+            'Branch Staff';
+
+        $('sidebarRole').textContent =
+
+            'Branch Staff';
+
+        $('sidebarBranch').textContent =
+
+            'Branch not assigned';
+
+        $('addBatchButton').disabled = true;
+
+        $('submitButton').disabled = true;
+
+        setConnectionStatus(
+
+            'PROFILE UNAVAILABLE',
+
+            'error'
+
+        );
+
+        showMessage(
+
+            'transferMessage',
+
+            error.message,
+
+            'error'
+
+        );
+
+        console.error(
+
+            'Staff profile error:',
+
+            error
+
+        );
+
+        return false;
+
+    }
+
+}
+
+
+// ======================================
+// CHECK AUTHENTICATED STAFF
 // ======================================
 
 function checkSession() {
 
+    if (
+
+        !profileLoaded ||
+
+        !currentUser ||
+
+        !branchID
+
+    ) {
+
+        return false;
+
+    }
+
     const staffID = Number(
 
-        currentUser?.staffID ??
-
-        currentUser?.StaffID
+        currentUser.staffID
 
     );
 
     const role = String(
 
-        currentUser?.role ??
+        currentUser.role || ''
 
-        currentUser?.Role ??
+    )
 
-        ''
-
-    ).trim().toLowerCase().replace(/\s+/g, '');
-
-    if (
-
-        !Number.isInteger(staffID) ||
-
-        staffID <= 0 ||
-
-        role !== 'branchstaff'
-
-    ) {
-
-        showMessage(
-
-            'transferMessage',
-
-            'Please log in as Branch Staff.'
-
-        );
-
-        return false;
-
-    }
-
-    const rawBranchID =
-
-        currentUser.branchID ??
-
-        currentUser.branchid ??
-
-        currentUser.BranchID ??
-
-        currentUser.branchId ??
-
-        '';
-
-    branchID = String(rawBranchID)
         .trim()
-        .padStart(2, '0');
 
-    if (
+        .toLowerCase()
 
-        !Object.hasOwn(branches, branchID) ||
+        .replace(/\s+/g, '');
 
-        branchID === '01'
+    const accountStatus = String(
 
-    ) {
+        currentUser.accountStatus || ''
 
-        showMessage(
+    )
 
-            'transferMessage',
+        .trim()
 
-            'No valid source branch is assigned to this staff account.'
+        .toLowerCase();
 
-        );
+    return (
 
-        return false;
+        Number.isSafeInteger(staffID) &&
 
-    }
+        staffID > 0 &&
 
-    // SIDEBAR INFORMATION
+        role === 'branchstaff' &&
 
-    $('sidebarName').textContent =
+        accountStatus === 'active' &&
 
-        currentUser.fullName ||
+        Object.hasOwn(branches, branchID) &&
 
-        currentUser.FullName ||
+        branchID !== '01'
 
-        'Branch Staff';
-
-    $('sidebarRole').textContent =
-
-        'Branch Staff';
-
-    $('sidebarBranch').textContent =
-
-        branches[branchID];
-
-    // HIDDEN TRANSFER INFORMATION
-
-    $('staffID').value = staffID;
-
-    $('branchName').value = branches[branchID];
-
-    return true;
+    );
 
 }
 
@@ -988,8 +1327,6 @@ function updateItemInformation() {
 
     }
 
-    // GET ITEM FROM CATALOG
-
     const selectedItem = itemCatalog[itemName];
 
     // AUTOMATIC ITEM TYPE
@@ -1002,7 +1339,9 @@ function updateItemInformation() {
 
     quantity.disabled = false;
 
-    // COFFEE WASTE QUANTITY
+    // ======================================
+    // COFFEE WASTE
+    // ======================================
 
     if (selectedItem.unit === 'KG') {
 
@@ -1020,7 +1359,9 @@ function updateItemInformation() {
 
     }
 
-    // SURPLUS FOOD QUANTITY
+    // ======================================
+    // SURPLUS FOOD
+    // ======================================
 
     else {
 
@@ -1058,29 +1399,35 @@ $('itemName').addEventListener(
 // RESET BATCH FORM
 // ======================================
 
-$('batchForm').addEventListener('reset', function() {
+$('batchForm').addEventListener(
 
-    $('itemType').value = '';
+    'reset',
 
-    $('unit').value = '';
+    function() {
 
-    $('quantity').disabled = true;
+        $('itemType').value = '';
 
-    $('quantity').min = '0.01';
+        $('unit').value = '';
 
-    $('quantity').step = '0.01';
+        $('quantity').disabled = true;
 
-    $('quantity').max = '99999999.99';
+        $('quantity').min = '0.01';
 
-    $('quantity').placeholder = 'Enter quantity';
+        $('quantity').step = '0.01';
 
-    $('quantityNote').textContent =
+        $('quantity').max = '99999999.99';
 
-        'Select an item first.';
+        $('quantity').placeholder = 'Enter quantity';
 
-    $('batchMessage').textContent = '';
+        $('quantityNote').textContent =
 
-});
+            'Select an item first.';
+
+        $('batchMessage').textContent = '';
+
+    }
+
+);
 
 
 // ======================================
@@ -1089,14 +1436,32 @@ $('batchForm').addEventListener('reset', function() {
 
 function malaysiaDate(value) {
 
+    if (!value) {
+
+        return new Date(NaN);
+
+    }
+
     return new Date(value + ':00+08:00');
 
 }
 
 
+// ======================================
+// FORMAT DATE
+// ======================================
+
 function formatDate(value) {
 
-    return malaysiaDate(value).toLocaleString('en-MY', {
+    const date = malaysiaDate(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return '—';
+
+    }
+
+    return date.toLocaleString('en-MY', {
 
         timeZone: 'Asia/Kuala_Lumpur'
 
@@ -1109,262 +1474,318 @@ function formatDate(value) {
 // ADD BATCH
 // ======================================
 
-$('batchForm').addEventListener('submit', function(event) {
+$('batchForm').addEventListener(
 
-    event.preventDefault();
+    'submit',
 
-    if (busy) return;
+    function(event) {
 
-    // GET SELECTED ITEM
+        event.preventDefault();
 
-    const itemName = $('itemName').value.trim();
+        if (busy) return;
 
-    // VALIDATE ITEM CATALOG
+        // VERIFY STAFF PROFILE
 
-    if (!Object.hasOwn(itemCatalog, itemName)) {
+        if (!checkSession()) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Staff authentication required.'
+
+            );
+
+            return;
+
+        }
+
+        // GET SELECTED ITEM
+
+        const itemName = $('itemName').value.trim();
+
+        // VALIDATE ITEM CATALOG
+
+        if (!Object.hasOwn(itemCatalog, itemName)) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Please select a valid item.'
+
+            );
+
+            return;
+
+        }
+
+        // GET ITEM INFORMATION
+
+        const selectedItem = itemCatalog[itemName];
+
+        const itemType = selectedItem.type;
+
+        const unit = selectedItem.unit;
+
+        const quantity = Number(
+
+            $('quantity').value
+
+        );
+
+        const preparation =
+
+            $('preparationDateTime').value;
+
+        const expiry =
+
+            $('expiryDateTime').value;
+
+
+        // ======================================
+        // VALIDATE ITEM INFORMATION
+        // ======================================
+
+        if (
+
+            !itemName ||
+
+            !['Coffee Waste', 'Surplus Food']
+                .includes(itemType) ||
+
+            !['KG', 'PCS'].includes(unit) ||
+
+            !Number.isFinite(quantity) ||
+
+            quantity <= 0 ||
+
+            quantity > 99999999.99 ||
+
+            !preparation ||
+
+            !expiry
+
+        ) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Please complete all batch information.'
+
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // VALIDATE COFFEE UNIT
+        // ======================================
+
+        if (
+
+            itemType === 'Coffee Waste' &&
+
+            unit !== 'KG'
+
+        ) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Coffee waste must be measured in KG.'
+
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // VALIDATE PIECE QUANTITY
+        // ======================================
+
+        if (
+
+            unit === 'PCS' &&
+
+            !Number.isInteger(quantity)
+
+        ) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Quantity in PCS must be a whole number.'
+
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // VALIDATE COFFEE DECIMAL QUANTITY
+        // ======================================
+
+        if (
+
+            unit === 'KG' &&
+
+            Math.abs(
+
+                quantity * 100 -
+
+                Math.round(quantity * 100)
+
+            ) > 0.00001
+
+        ) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Coffee waste quantity can only have up to two decimal places.'
+
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // VALIDATE PREPARATION AND EXPIRY
+        // ======================================
+
+        const preparationDate =
+
+            malaysiaDate(preparation);
+
+        const expiryDate =
+
+            malaysiaDate(expiry);
+
+        if (
+
+            Number.isNaN(preparationDate.getTime()) ||
+
+            Number.isNaN(expiryDate.getTime())
+
+        ) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Invalid preparation or expiry date.'
+
+            );
+
+            return;
+
+        }
+
+
+        // PREPARATION CANNOT BE IN THE FUTURE
+
+        if (preparationDate > new Date()) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Preparation date cannot be in the future.'
+
+            );
+
+            return;
+
+        }
+
+
+        // EXPIRY MUST BE AFTER PREPARATION
+
+        if (expiryDate <= preparationDate) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Expiry date must be later than preparation date.'
+
+            );
+
+            return;
+
+        }
+
+
+        // PREVENT EXPIRED ITEMS
+
+        if (expiryDate <= new Date()) {
+
+            showMessage(
+
+                'batchMessage',
+
+                'Expired items cannot be transferred.'
+
+            );
+
+            return;
+
+        }
+
+
+        // ======================================
+        // ADD BATCH TO TEMPORARY ARRAY
+        // ======================================
+
+        batches.push({
+
+            itemname: itemName,
+
+            itemtype: itemType,
+
+            quantitysent: quantity,
+
+            unit: unit,
+
+            preparationdatetime: preparation,
+
+            expirydatetime: expiry
+
+        });
+
+
+        // UPDATE BATCH DISPLAY
+
+        renderBatches();
+
+        $('batchForm').reset();
 
         showMessage(
 
             'batchMessage',
 
-            'Please select a valid item from the dropdown.'
+            'Batch added successfully!',
+
+            'success'
 
         );
 
-        return;
-
     }
 
-    // GET AUTOMATIC ITEM INFORMATION
-
-    const selectedItem = itemCatalog[itemName];
-
-    const itemType = selectedItem.type;
-
-    const unit = selectedItem.unit;
-
-    const quantity = Number($('quantity').value);
-
-    const preparation = $('preparationDateTime').value;
-
-    const expiry = $('expiryDateTime').value;
-
-
-    // ======================================
-    // VALIDATE ITEM INFORMATION
-    // ======================================
-
-    if (
-
-        !itemName ||
-
-        !['Coffee Waste', 'Surplus Food'].includes(itemType) ||
-
-        !['KG', 'PCS'].includes(unit) ||
-
-        !Number.isFinite(quantity) ||
-
-        quantity <= 0 ||
-
-        quantity > 99999999.99 ||
-
-        !preparation ||
-
-        !expiry
-
-    ) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Please complete all batch information.'
-
-        );
-
-        return;
-
-    }
-
-
-    // ======================================
-    // VALIDATE COFFEE UNIT
-    // ======================================
-
-    if (itemType === 'Coffee Waste' && unit !== 'KG') {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Coffee waste must be measured in KG.'
-
-        );
-
-        return;
-
-    }
-
-
-    // ======================================
-    // VALIDATE PIECE QUANTITY
-    // ======================================
-
-    if (unit === 'PCS' && !Number.isInteger(quantity)) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Quantity in PCS must be a whole number.'
-
-        );
-
-        return;
-
-    }
-
-
-    // ======================================
-    // VALIDATE COFFEE DECIMAL QUANTITY
-    // ======================================
-
-    if (
-
-        unit === 'KG' &&
-
-        Math.abs(quantity * 100 - Math.round(quantity * 100)) > 0.00001
-
-    ) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Coffee waste quantity can only have up to two decimal places.'
-
-        );
-
-        return;
-
-    }
-
-
-    // ======================================
-    // VALIDATE DATES
-    // ======================================
-
-    const preparationDate = malaysiaDate(preparation);
-
-    const expiryDate = malaysiaDate(expiry);
-
-    if (
-
-        Number.isNaN(preparationDate.getTime()) ||
-
-        Number.isNaN(expiryDate.getTime())
-
-    ) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Invalid preparation or expiry date.'
-
-        );
-
-        return;
-
-    }
-
-    // PREPARATION DATE VALIDATION
-
-    if (preparationDate > new Date()) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Preparation date cannot be in the future.'
-
-        );
-
-        return;
-
-    }
-
-    // EXPIRY MUST BE AFTER PREPARATION
-
-    if (expiryDate <= preparationDate) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Expiry date must be later than preparation date.'
-
-        );
-
-        return;
-
-    }
-
-    // PREVENT EXPIRED ITEMS
-
-    if (expiryDate <= new Date()) {
-
-        showMessage(
-
-            'batchMessage',
-
-            'Expired items cannot be transferred.'
-
-        );
-
-        return;
-
-    }
-
-
-    // ======================================
-    // ADD BATCH TO TEMPORARY ARRAY
-    // ======================================
-
-    batches.push({
-
-        itemname: itemName,
-
-        itemtype: itemType,
-
-        quantitysent: quantity,
-
-        unit: unit,
-
-        preparationdatetime: preparation,
-
-        expirydatetime: expiry
-
-    });
-
-
-    // UPDATE DISPLAY
-
-    renderBatches();
-
-    $('batchForm').reset();
-
-    showMessage(
-
-        'batchMessage',
-
-        'Batch added successfully!',
-
-        'success'
-
-    );
-
-});
+);
 
 
 // ======================================
@@ -1417,9 +1838,17 @@ function renderBatches() {
 
             quantityDisplay,
 
-            formatDate(batch.preparationdatetime),
+            formatDate(
 
-            formatDate(batch.expirydatetime)
+                batch.preparationdatetime
+
+            ),
+
+            formatDate(
+
+                batch.expirydatetime
+
+            )
 
         ];
 
@@ -1443,11 +1872,13 @@ function renderBatches() {
 
         button.disabled = busy;
 
-        button.addEventListener('click', () => {
+        button.addEventListener(
 
-            removeBatch(index);
+            'click',
 
-        });
+            () => removeBatch(index)
+
+        );
 
         actionCell.appendChild(button);
 
@@ -1479,7 +1910,13 @@ function removeBatch(index) {
 
 function clearAllBatches() {
 
-    if (busy || batches.length === 0) return;
+    if (
+
+        busy ||
+
+        batches.length === 0
+
+    ) return;
 
     if (!confirm('Remove all added batches?')) {
 
@@ -1510,27 +1947,51 @@ function updateSummary() {
 
     batches.forEach(batch => {
 
+        const quantity = Number(
+
+            batch.quantitysent
+
+        ) || 0;
+
         // TOTAL COFFEE WASTE
 
-        if (batch.itemtype === 'Coffee Waste') {
+        if (
 
-            coffeeKG += batch.quantitysent;
+            batch.itemtype === 'Coffee Waste' &&
+
+            batch.unit === 'KG'
+
+        ) {
+
+            coffeeKG += quantity;
 
         }
 
         // TOTAL FOOD PIECES
 
-        else if (batch.unit === 'PCS') {
+        else if (
 
-            foodPCS += batch.quantitysent;
+            batch.itemtype === 'Surplus Food' &&
+
+            batch.unit === 'PCS'
+
+        ) {
+
+            foodPCS += quantity;
 
         }
 
         // TOTAL FOOD WEIGHT
 
-        else if (batch.unit === 'KG') {
+        else if (
 
-            foodKG += batch.quantitysent;
+            batch.itemtype === 'Surplus Food' &&
+
+            batch.unit === 'KG'
+
+        ) {
+
+            foodKG += quantity;
 
         }
 
@@ -1548,6 +2009,8 @@ function updateSummary() {
 
         `${foodPCS} PCS / ${foodKG.toFixed(2)} KG`;
 
+    // ENABLE SUBMIT BUTTON ONLY IF AUTHENTICATED
+
     $('submitButton').disabled =
 
         busy ||
@@ -1555,6 +2018,18 @@ function updateSummary() {
         batches.length === 0 ||
 
         !checkSession();
+
+    $('addBatchButton').disabled =
+
+        busy ||
+
+        !checkSession();
+
+    $('clearAllButton').disabled =
+
+        busy ||
+
+        batches.length === 0;
 
 }
 
@@ -1565,9 +2040,29 @@ function updateSummary() {
 
 async function submitTransfer() {
 
-    if (busy || !checkSession()) return;
+    if (busy) return;
 
+    // ======================================
+    // VERIFY AUTHENTICATION
+    // ======================================
+
+    if (!checkSession()) {
+
+        showMessage(
+
+            'transferMessage',
+
+            'Staff authentication required. Please log in again.'
+
+        );
+
+        return;
+
+    }
+
+    // ======================================
     // VALIDATE BATCH ARRAY
+    // ======================================
 
     if (batches.length === 0) {
 
@@ -1585,7 +2080,7 @@ async function submitTransfer() {
 
 
     // ======================================
-    // VALIDATE ITEM CATALOG BEFORE SUBMISSION
+    // VALIDATE ITEM CATALOG
     // ======================================
 
     const invalidBatch = batches.some(batch => {
@@ -1598,11 +2093,41 @@ async function submitTransfer() {
 
         const item = itemCatalog[batch.itemname];
 
+        const quantity = Number(batch.quantitysent);
+
         return (
 
             batch.itemtype !== item.type ||
 
-            batch.unit !== item.unit
+            batch.unit !== item.unit ||
+
+            !Number.isFinite(quantity) ||
+
+            quantity <= 0 ||
+
+            quantity > 99999999.99 ||
+
+            (
+
+                batch.unit === 'PCS' &&
+
+                !Number.isInteger(quantity)
+
+            ) ||
+
+            (
+
+                batch.unit === 'KG' &&
+
+                Math.abs(
+
+                    quantity * 100 -
+
+                    Math.round(quantity * 100)
+
+                ) > 0.00001
+
+            )
 
         );
 
@@ -1627,11 +2152,35 @@ async function submitTransfer() {
     // PREVENT EXPIRED BATCH SUBMISSION
     // ======================================
 
-    const expiredBatch = batches.some(batch =>
+    const expiredBatch = batches.some(batch => {
 
-        malaysiaDate(batch.expirydatetime) <= new Date()
+        const preparation = malaysiaDate(
 
-    );
+            batch.preparationdatetime
+
+        );
+
+        const expiry = malaysiaDate(
+
+            batch.expirydatetime
+
+        );
+
+        return (
+
+            Number.isNaN(preparation.getTime()) ||
+
+            Number.isNaN(expiry.getTime()) ||
+
+            preparation > new Date() ||
+
+            expiry <= preparation ||
+
+            expiry <= new Date()
+
+        );
+
+    });
 
     if (expiredBatch) {
 
@@ -1639,7 +2188,7 @@ async function submitTransfer() {
 
             'transferMessage',
 
-            'Remove expired batches before submitting.'
+            'Remove batches with invalid or expired dates before submitting.'
 
         );
 
@@ -1652,7 +2201,11 @@ async function submitTransfer() {
     // CONFIRM TRANSFER
     // ======================================
 
-    if (!confirm('Submit this transfer to Hub Durian Tunggal?')) {
+    if (!confirm(
+
+        'Submit this transfer to Hub Durian Tunggal?'
+
+    )) {
 
         return;
 
@@ -1667,7 +2220,7 @@ async function submitTransfer() {
 
         branchid: branchID,
 
-        staffid: Number($('staffID').value),
+        staffid: Number(currentUser.staffID),
 
         batches: batches
 
@@ -1678,6 +2231,8 @@ async function submitTransfer() {
     $('submitButton').disabled = true;
 
     $('clearAllButton').disabled = true;
+
+    $('addBatchButton').disabled = true;
 
     $('submitButton').textContent = 'Submitting...';
 
@@ -1690,25 +2245,77 @@ async function submitTransfer() {
 
     try {
 
-        const response = await fetch(API, {
+        const response = await fetch(
 
-            method: 'POST',
+            TRANSFER_API,
 
-            credentials: 'same-origin',
+            {
 
-            headers: {
+                method: 'POST',
 
-                'Content-Type': 'application/json'
+                credentials: 'same-origin',
 
-            },
+                headers: {
 
-            body: JSON.stringify(transferData)
+                    'Content-Type': 'application/json'
 
-        });
+                },
+
+                body: JSON.stringify(transferData)
+
+            }
+
+        );
 
         const result = await response.json()
 
             .catch(() => null);
+
+
+        // ======================================
+        // HANDLE EXPIRED AUTHENTICATION
+        // ======================================
+
+        if (response.status === 401) {
+
+            profileLoaded = false;
+
+            currentUser = null;
+
+            branchID = '';
+
+            $('staffID').value = '';
+
+            $('branchName').value = '';
+
+            $('sidebarName').textContent =
+
+                'Branch Staff';
+
+            $('sidebarBranch').textContent =
+
+                'Branch not assigned';
+
+            setConnectionStatus(
+
+                'SESSION EXPIRED',
+
+                'error'
+
+            );
+
+            throw new Error(
+
+                'Your login session has expired. Please log in again.'
+
+            );
+
+        }
+
+
+        // ======================================
+        // VALIDATE BACKEND RESPONSE
+        // ======================================
 
         if (!response.ok || !result) {
 
@@ -1734,13 +2341,24 @@ async function submitTransfer() {
 
         }
 
+
+        // ======================================
+        // GET TRANSFER ID
+        // ======================================
+
         const transferID =
 
             result.transfer_id ??
 
             result.transferid ??
 
+            result.transferID ??
+
             result.data?.transfer_id ??
+
+            result.data?.transferid ??
+
+            result.data?.transferID ??
 
             '';
 
@@ -1762,15 +2380,19 @@ async function submitTransfer() {
 
         batches = [];
 
-        renderBatches();
-
         $('batchForm').reset();
+
+        renderBatches();
 
         showMessage(
 
             'transferMessage',
 
-            `Transfer ${formattedTransferID} submitted successfully!`,
+            formattedTransferID
+
+                ? `Transfer ${formattedTransferID} submitted successfully!`
+
+                : 'Transfer submitted successfully!',
 
             'success'
 
@@ -1778,21 +2400,27 @@ async function submitTransfer() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error(
+
+            'Transfer submission error:',
+
+            error
+
+        );
 
         showMessage(
 
             'transferMessage',
 
-            error.message
+            error.message,
+
+            'error'
 
         );
 
     } finally {
 
         busy = false;
-
-        $('clearAllButton').disabled = false;
 
         $('submitButton').textContent =
 
@@ -1806,25 +2434,26 @@ async function submitTransfer() {
 
 
 // ======================================
-// LOGOUT
-// ======================================
-
-function logout() {
-
-    sessionStorage.removeItem('w2wUser');
-
-}
-
-
-// ======================================
 // INITIAL PAGE LOAD
 // ======================================
 
-checkSession();
+async function initializePage() {
 
-updateItemInformation();
+    updateItemInformation();
 
-renderBatches();
+    renderBatches();
+
+    await loadStaffProfile();
+
+}
+
+document.addEventListener(
+
+    'DOMContentLoaded',
+
+    initializePage
+
+);
 
 </script>
 

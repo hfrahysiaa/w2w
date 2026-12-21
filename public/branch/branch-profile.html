@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
 
+<head>
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -226,34 +226,7 @@
         .profile-branch {
             font-size: 13px;
             color: #c7e0d5;
-            margin-bottom: 15px;
-        }
-
-        /* =====================================
-           ACCOUNT STATUS
-        ===================================== */
-
-        .status-badge {
-            display: inline-block;
-            padding: 7px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .status-active {
-            background: #dff4e5;
-            color: #237647;
-        }
-
-        .status-inactive {
-            background: #fde8e8;
-            color: #b52b2b;
-        }
-
-        .status-unknown {
-            background: #eeeeee;
-            color: #777777;
+            margin-bottom: 0;
         }
 
         /* =====================================
@@ -552,13 +525,6 @@
 
                 </div>
 
-                <span id="profileStatus"
-                      class="status-badge status-unknown">
-
-                    Unknown
-
-                </span>
-
             </div>
 
         </section>
@@ -756,7 +722,9 @@
 
         </section>
 
-        <!-- PROFILE NOTICE -->
+        <!-- =====================================
+             PROFILE NOTICE
+        ====================================== -->
 
         <div class="notice">
 
@@ -768,7 +736,9 @@
 
         </div>
 
-        <!-- ACTION BUTTONS -->
+        <!-- =====================================
+             ACTION BUTTONS
+        ====================================== -->
 
         <div class="button-group">
 
@@ -815,7 +785,7 @@
 
         }
 
-        // Format role
+        // Format staff role
 
         function formatRole(role) {
 
@@ -880,24 +850,15 @@
         }
 
         // Format account status
+        // Only displayed under Account Information
 
         function displayStatus(status) {
 
-            const badge =
-                document.getElementById('profileStatus');
-
-            const normalizedStatus =
-                String(status || '')
-                    .trim()
-                    .toLowerCase();
-
-            badge.className = 'status-badge';
+            const normalizedStatus = String(status || '')
+                .trim()
+                .toLowerCase();
 
             if (normalizedStatus === 'active') {
-
-                badge.textContent = '● Active';
-
-                badge.classList.add('status-active');
 
                 setField('accountStatus', 'Active');
 
@@ -910,20 +871,9 @@
 
             ) {
 
-                badge.textContent = '● Deactivated';
-
-                badge.classList.add('status-inactive');
-
-                setField(
-                    'accountStatus',
-                    'Deactivated'
-                );
+                setField('accountStatus', 'Deactivated');
 
             } else {
-
-                badge.textContent = status || 'Unknown';
-
-                badge.classList.add('status-unknown');
 
                 setField(
                     'accountStatus',
@@ -1021,14 +971,6 @@
 
             setText('profileBranch', 'Branch not loaded');
 
-            const badge =
-                document.getElementById('profileStatus');
-
-            badge.className =
-                'status-badge status-unknown';
-
-            badge.textContent = 'Unavailable';
-
         }
 
         // Retrieve profile from backend
@@ -1114,4 +1056,5 @@
     </script>
 
 </body>
+
 </html>
