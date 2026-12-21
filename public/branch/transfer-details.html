@@ -95,8 +95,6 @@
             text-align: center;
         }
 
-        /* CONNECTING LINE */
-
         .tracker-step:not(:last-child)::after {
             content: '';
             position: absolute;
@@ -111,8 +109,6 @@
         .tracker-step.completed:not(:last-child)::after {
             background: #155746;
         }
-
-        /* TRACKING POINT */
 
         .tracker-point {
             box-sizing: border-box;
@@ -133,15 +129,11 @@
             transition: all 0.2s ease;
         }
 
-        /* COMPLETED STAGE */
-
         .tracker-step.completed .tracker-point {
             background: #155746;
             border-color: #155746;
             color: white;
         }
-
-        /* CURRENT STAGE */
 
         .tracker-step.current .tracker-point {
             background: #e2f2e9;
@@ -169,8 +161,6 @@
             padding: 0 8px;
         }
 
-        /* REJECTED STAGE */
-
         .tracker-step.rejected .tracker-point {
             background: #fde8e8;
             border-color: #b42318;
@@ -180,8 +170,6 @@
         .tracker-step.rejected .tracker-title {
             color: #b42318;
         }
-
-        /* TRACKER MESSAGE */
 
         .tracker-notice {
             margin-top: 15px;
@@ -198,6 +186,45 @@
             background: #fde8e8;
             border-left-color: #b42318;
             color: #b42318;
+        }
+
+        /* ======================================
+           QUALITY CHECK PROGRESS
+        ====================================== */
+
+        .inspection-progress {
+            margin-top: 20px;
+        }
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #155746;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e4e9e5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #155746;
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #81948a;
+            margin-top: 12px;
         }
 
         /* ======================================
@@ -228,7 +255,7 @@
         }
 
         /* ======================================
-           TRANSFER STATUS
+           TRANSFER AND QUALITY STATUS
         ====================================== */
 
         .transfer-status {
@@ -294,6 +321,16 @@
             background: #f4f8f4;
         }
 
+        .quantity-passed {
+            color: #237647;
+            font-weight: bold;
+        }
+
+        .quantity-rejected {
+            color: #b42318;
+            font-weight: bold;
+        }
+
         /* ======================================
            BATCH SUMMARY
         ====================================== */
@@ -345,6 +382,10 @@
             margin-top: 15px;
         }
 
+        #pageMessage:empty {
+            display: none;
+        }
+
         /* ======================================
            RESPONSIVE DESIGN
         ====================================== */
@@ -383,8 +424,6 @@
 
         </div>
 
-        <!-- CLICKABLE PROFILE -->
-
         <a class="profile"
            href="/branch/branch-profile.html">
 
@@ -414,16 +453,12 @@
             MAIN MENU
         </div>
 
-        <!-- MY PROFILE -->
-
         <a class="nav-btn"
            href="/branch/branch-profile.html">
 
             My Profile
 
         </a>
-
-        <!-- DASHBOARD -->
 
         <a class="nav-btn active"
            href="/branch/branch-dashboard.html">
@@ -432,16 +467,12 @@
 
         </a>
 
-        <!-- BRANCH TRANSFER -->
-
         <a class="nav-btn"
            href="/branch/branch-transfer.html">
 
             Branch Transfer
 
         </a>
-
-        <!-- BACK TO HOMEPAGE -->
 
         <a class="nav-btn logout"
            href="/">
@@ -485,9 +516,7 @@
 
         </p>
 
-        <!-- ======================================
-             PAGE ACTIONS
-        ======================================= -->
+        <!-- PAGE ACTIONS -->
 
         <div class="page-actions">
 
@@ -522,22 +551,16 @@
 
         <div class="overview-grid">
 
-            <!-- TRANSFER ID -->
-
             <div class="overview-card">
 
                 <small>Transfer ID</small>
 
                 <div class="overview-value"
                      id="overviewTransferID">
-
                     —
-
                 </div>
 
             </div>
-
-            <!-- TOTAL BATCHES -->
 
             <div class="overview-card">
 
@@ -545,14 +568,10 @@
 
                 <div class="overview-value"
                      id="overviewBatches">
-
                     —
-
                 </div>
 
             </div>
-
-            <!-- TRANSFER STATUS -->
 
             <div class="overview-card">
 
@@ -570,7 +589,7 @@
         </div>
 
         <!-- ======================================
-             HORIZONTAL TRANSFER TRACKING
+             TRANSFER TRACKING
         ======================================= -->
 
         <section class="panel">
@@ -603,9 +622,7 @@
 
                         <div class="tracker-date"
                              id="trackerSentDate">
-
                             —
-
                         </div>
 
                     </div>
@@ -625,9 +642,7 @@
 
                         <div class="tracker-date"
                              id="trackerReceivedDate">
-
                             —
-
                         </div>
 
                     </div>
@@ -647,9 +662,7 @@
 
                         <div class="tracker-date"
                              id="trackerQualityDate">
-
                             —
-
                         </div>
 
                     </div>
@@ -669,9 +682,7 @@
 
                         <div class="tracker-date"
                              id="trackerCompletedDate">
-
                             —
-
                         </div>
 
                     </div>
@@ -680,13 +691,50 @@
 
             </div>
 
-            <!-- TRACKING MESSAGE -->
+            <!-- INSPECTION PROGRESS -->
+
+            <div class="inspection-progress">
+
+                <div class="progress-heading">
+
+                    <span>Batch Inspection Progress</span>
+
+                    <strong id="progressPercentage">
+                        0%
+                    </strong>
+
+                </div>
+
+                <div class="progress-track"
+                     role="progressbar"
+                     id="progressTrack"
+                     aria-label="Batch inspection progress"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="0">
+
+                    <div class="progress-fill"
+                         id="progressFill">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TRACKER MESSAGE -->
 
             <div class="tracker-notice"
                  id="trackerMessage"
                  role="status">
 
                 Loading transfer progress...
+
+            </div>
+
+            <div class="last-updated"
+                 id="lastUpdated">
+
+                Waiting for update...
 
             </div>
 
@@ -708,8 +756,6 @@
 
             <div class="information-grid">
 
-                <!-- TRANSFER ID -->
-
                 <div class="information-field">
 
                     <label for="transferID">
@@ -720,8 +766,6 @@
 
                 </div>
 
-                <!-- SOURCE BRANCH -->
-
                 <div class="information-field">
 
                     <label for="sourceBranch">
@@ -731,8 +775,6 @@
                     <input id="sourceBranch" readonly>
 
                 </div>
-
-                <!-- DESTINATION -->
 
                 <div class="information-field">
 
@@ -746,8 +788,6 @@
 
                 </div>
 
-                <!-- STAFF ID -->
-
                 <div class="information-field">
 
                     <label for="staffID">
@@ -758,28 +798,20 @@
 
                 </div>
 
-                <!-- SENT DATE -->
-
                 <div class="information-field">
 
                     <label for="sentDateTime">
-
                         Sent Date & Time
-
                     </label>
 
                     <input id="sentDateTime" readonly>
 
                 </div>
 
-                <!-- TRANSFER STATUS -->
-
                 <div class="information-field">
 
                     <label for="transferStatus">
-
-                        Transfer Status
-
+                        Recorded Transfer Status
                     </label>
 
                     <input id="transferStatus" readonly>
@@ -800,8 +832,8 @@
 
             <p class="subtitle">
 
-                View all surplus food and coffee waste
-                batches included in this transfer.
+                View all transferred batches and their
+                quality inspection results.
 
             </p>
 
@@ -823,6 +855,14 @@
 
                             <th>Quantity Received</th>
 
+                            <th>Quantity Passed</th>
+
+                            <th>Quantity Rejected</th>
+
+                            <th>Quality Status</th>
+
+                            <th>Check Date & Time</th>
+
                             <th>Preparation Date</th>
 
                             <th>Expiry Date</th>
@@ -834,13 +874,9 @@
                     <tbody id="batchTable">
 
                         <tr>
-
-                            <td colspan="7">
-
+                            <td colspan="11">
                                 Loading batch records...
-
                             </td>
-
                         </tr>
 
                     </tbody>
@@ -855,13 +891,9 @@
 
             <div class="summary-grid">
 
-                <!-- TOTAL BATCHES -->
-
                 <div class="summary-card">
 
-                    <small>
-                        Total Batches
-                    </small>
+                    <small>Total Batches</small>
 
                     <strong id="totalBatches">
                         —
@@ -869,13 +901,39 @@
 
                 </div>
 
-                <!-- TOTAL COFFEE WASTE -->
+                <div class="summary-card">
+
+                    <small>Batches Inspected</small>
+
+                    <strong id="checkedBatches">
+                        —
+                    </strong>
+
+                </div>
 
                 <div class="summary-card">
 
-                    <small>
-                        Total Coffee Waste Sent
-                    </small>
+                    <small>Batches With Receipt Recorded</small>
+
+                    <strong id="receivedBatches">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="summary-card">
+
+                    <small>Batches Awaiting Inspection</small>
+
+                    <strong id="pendingBatches">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="summary-card">
+
+                    <small>Total Coffee Waste Sent</small>
 
                     <strong id="totalCoffee">
                         —
@@ -883,13 +941,9 @@
 
                 </div>
 
-                <!-- TOTAL FOOD PCS -->
-
                 <div class="summary-card">
 
-                    <small>
-                        Total Surplus Food Sent (PCS)
-                    </small>
+                    <small>Total Surplus Food Sent (PCS)</small>
 
                     <strong id="totalFoodPCS">
                         —
@@ -897,13 +951,9 @@
 
                 </div>
 
-                <!-- TOTAL FOOD KG -->
-
                 <div class="summary-card">
 
-                    <small>
-                        Total Surplus Food Sent (KG)
-                    </small>
+                    <small>Total Surplus Food Sent (KG)</small>
 
                     <strong id="totalFoodKG">
                         —
@@ -918,10 +968,6 @@
     </main>
 
 </div>
-
-<!-- ======================================
-     JAVASCRIPT
-======================================= -->
 
 <script>
 
@@ -943,6 +989,10 @@ const selectedID = Number(params.get('id'));
 
 let loading = false;
 
+let refreshTimer = null;
+
+let hasLoaded = false;
+
 
 // ======================================
 // HELPER FUNCTIONS
@@ -954,34 +1004,33 @@ function setText(id, value) {
 
 }
 
-
 function setField(id, value) {
 
     $(id).value = value ?? '—';
 
 }
 
+function normalize(value) {
+
+    return String(value ?? '')
+        .trim()
+        .toLowerCase();
+
+}
 
 function capitalize(value) {
 
     return String(value ?? '—')
-
         .toLowerCase()
-
-        .replace(
-            /\b\w/g,
-            letter => letter.toUpperCase()
-        );
+        .replace(/\b\w/g, letter => letter.toUpperCase());
 
 }
-
 
 function formatTransferID(id) {
 
     return 'TR-' + String(id).padStart(3, '0');
 
 }
-
 
 function formatBatchID(id) {
 
@@ -1001,25 +1050,17 @@ function formatDate(value) {
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-
         return '—';
-
     }
 
     return date.toLocaleString('en-MY', {
 
         day: '2-digit',
-
         month: 'short',
-
         year: 'numeric',
-
         hour: '2-digit',
-
         minute: '2-digit',
-
         hour12: true,
-
         timeZone: 'Asia/Kuala_Lumpur'
 
     });
@@ -1034,17 +1075,13 @@ function formatDate(value) {
 function formatQuantity(quantity, unit) {
 
     if (quantity == null) {
-
         return 'Pending';
-
     }
 
     const number = Number(quantity);
 
     if (!Number.isFinite(number)) {
-
         return '—';
-
     }
 
     if (String(unit).toUpperCase() === 'KG') {
@@ -1059,42 +1096,46 @@ function formatQuantity(quantity, unit) {
 
 
 // ======================================
-// DISPLAY TRANSFER STATUS
+// DISPLAY STATUS BADGE
 // ======================================
 
 function displayStatus(status) {
 
     const badge = $('overviewStatus');
 
-    const normalized = String(status || '')
-
-        .trim()
-
-        .toLowerCase();
+    const value = normalize(status);
 
     badge.className = 'transfer-status';
 
     badge.textContent = status || 'Unknown';
 
     if (
-
-        normalized === 'sent' ||
-
-        normalized === 'pending'
-
+        value === 'sent' ||
+        value === 'pending'
     ) {
 
         badge.classList.add('status-sent');
 
-    } else if (normalized === 'received') {
+    } else if (
+
+        value === 'received' ||
+        value === 'completed' ||
+        value === 'quality check complete'
+
+    ) {
 
         badge.classList.add('status-received');
 
-    } else if (normalized.includes('partial')) {
+    } else if (
+
+        value.includes('partial') ||
+        value === 'quality check'
+
+    ) {
 
         badge.classList.add('status-partial');
 
-    } else if (normalized === 'rejected') {
+    } else if (value === 'rejected') {
 
         badge.classList.add('status-rejected');
 
@@ -1103,6 +1144,91 @@ function displayStatus(status) {
         badge.classList.add('status-unknown');
 
     }
+
+}
+
+
+// ======================================
+// QUALITY STATUS BADGE
+// ======================================
+
+function createQualityBadge(status) {
+
+    const badge = document.createElement('span');
+
+    badge.className = 'transfer-status';
+
+    badge.textContent = status || 'Pending';
+
+    const value = normalize(status);
+
+    if (
+
+        value === 'passed' ||
+        value === 'fully passed' ||
+        value === 'approved'
+
+    ) {
+
+        badge.classList.add('status-received');
+
+    } else if (value.includes('partial')) {
+
+        badge.classList.add('status-partial');
+
+    } else if (
+
+        value === 'rejected' ||
+        value === 'failed'
+
+    ) {
+
+        badge.classList.add('status-rejected');
+
+    } else {
+
+        badge.classList.add('status-sent');
+
+    }
+
+    return badge;
+
+}
+
+
+// ======================================
+// CHECK FINALIZED INSPECTION
+// ======================================
+
+function isFinalizedInspection(batch) {
+
+    const status = normalize(batch.qualityStatus);
+
+    const finalizedStatuses = [
+
+        'passed',
+
+        'fully passed',
+
+        'partially passed',
+
+        'rejected',
+
+        'failed',
+
+        'approved'
+
+    ];
+
+    return (
+
+        batch.inspectionRecorded === true &&
+
+        batch.quantitiesReconciled === true &&
+
+        finalizedStatuses.includes(status)
+
+    );
 
 }
 
@@ -1130,19 +1256,14 @@ function resetTransferTracker() {
         const step = $(id);
 
         step.classList.remove(
-
             'completed',
-
             'current',
-
             'rejected'
-
         );
 
         step.removeAttribute('aria-current');
 
         step.querySelector('.tracker-point')
-
             .textContent = index + 1;
 
     });
@@ -1155,16 +1276,11 @@ function resetTransferTracker() {
 
     setText('trackerCompletedDate', '—');
 
-    $('trackerMessage')
-
-        .classList.remove('rejected');
+    $('trackerMessage').classList.remove('rejected');
 
     setText(
-
         'trackerMessage',
-
         'Transfer progress unavailable.'
-
     );
 
 }
@@ -1178,10 +1294,13 @@ function completeTrackerStep(id) {
 
     const step = $(id);
 
+    step.classList.remove('current');
+
+    step.removeAttribute('aria-current');
+
     step.classList.add('completed');
 
     step.querySelector('.tracker-point')
-
         .textContent = '✓';
 
 }
@@ -1203,67 +1322,214 @@ function currentTrackerStep(id) {
 
 
 // ======================================
-// UPDATE HORIZONTAL TRANSFER TRACKER
+// UPDATE INSPECTION PROGRESS
 // ======================================
 
-function updateTransferTracker(transfer) {
+function updateProgress(percentage) {
+
+    const number = Number(percentage);
+
+    const progress = Number.isFinite(number)
+
+        ? Math.max(0, Math.min(100, number))
+
+        : 0;
+
+    $('progressFill').style.width = progress + '%';
+
+    $('progressTrack').setAttribute(
+        'aria-valuenow',
+        progress
+    );
+
+    setText(
+        'progressPercentage',
+        progress + '%'
+    );
+
+}
+
+
+// ======================================
+// GET LATEST INSPECTION DATE
+// ======================================
+
+function getLatestInspectionDate(batches) {
+
+    const dates = batches
+
+        .filter(batch => batch.checkDateTime)
+
+        .map(batch => new Date(batch.checkDateTime))
+
+        .filter(date => !Number.isNaN(date.getTime()));
+
+    if (dates.length === 0) {
+        return null;
+    }
+
+    return new Date(
+
+        Math.max(...dates.map(date => date.getTime()))
+
+    );
+
+}
+
+
+// ======================================
+// UPDATE LIVE TRANSFER TRACKER
+// ======================================
+
+function updateTransferTracker(data) {
 
     resetTransferTracker();
 
-    const status = String(
+    const transfer = data.transfer;
 
-        transfer.transferstatus ?? ''
+    const batches = data.batches;
 
-    )
-
-        .trim()
-
-        .toLowerCase();
-
-    // DISPLAY ACTUAL SENT DATE
-
-    setText(
-
-        'trackerSentDate',
-
-        formatDate(transfer.sentdatetime)
-
+    const status = normalize(
+        transfer.transferstatus
     );
 
-    setText(
+    const total = Number(data.totalBatches) || 0;
 
-        'trackerReceivedDate',
+    const checked = Number(data.checkedBatches) || 0;
 
-        'Pending'
+    const received = Number(data.receivedBatches) || 0;
 
+    const finalChecks = batches.filter(
+        isFinalizedInspection
+    ).length;
+
+    const allFinalized =
+
+        total > 0 &&
+        finalChecks === total;
+
+    const latestCheck = getLatestInspectionDate(
+        batches
     );
 
-    setText(
+    const receptionConfirmed =
 
-        'trackerQualityDate',
+        status === 'received' ||
 
-        'Pending'
+        status === 'completed' ||
 
-    );
+        (
+            total > 0 &&
+            received === total &&
+            status !== 'rejected'
+        );
 
-    setText(
-
-        'trackerCompletedDate',
-
-        'Pending'
-
-    );
+    updateProgress(data.inspectionProgress);
 
 
-    // ======================================
-    // STATUS: SENT
-    // ======================================
+    // ==================================
+    // SENT STAGE
+    // ==================================
 
-    if (status === 'sent') {
+    if (transfer.sentdatetime) {
 
         completeTrackerStep('trackerSent');
 
-        currentTrackerStep('trackerReceived');
+        setText(
+            'trackerSentDate',
+            formatDate(transfer.sentdatetime)
+        );
+
+    }
+
+    setText('trackerReceivedDate', 'Pending');
+
+    setText('trackerQualityDate', 'Pending');
+
+    setText('trackerCompletedDate', 'Pending');
+
+
+    // ==================================
+    // REJECTED TRANSFER
+    // ==================================
+
+    if (status === 'rejected') {
+
+        displayStatus('Rejected');
+
+        $('trackerReceived').classList.add('rejected');
+
+        $('trackerReceived')
+            .querySelector('.tracker-point')
+            .textContent = '×';
+
+        setText('trackerReceivedDate', 'Rejected');
+
+        setText('trackerQualityDate', 'Not applicable');
+
+        setText('trackerCompletedDate', 'Not applicable');
+
+        $('trackerMessage').classList.add('rejected');
+
+        setText(
+
+            'trackerMessage',
+
+            'This transfer has been rejected by the hub.'
+
+        );
+
+        return;
+
+    }
+
+
+    // ==================================
+    // RECEIVED STAGE
+    // ==================================
+
+    if (receptionConfirmed) {
+
+        completeTrackerStep('trackerReceived');
+
+        setText(
+
+            'trackerReceivedDate',
+
+            transfer.receiveddatetime
+
+                ? formatDate(transfer.receiveddatetime)
+
+                : 'Reception recorded'
+
+        );
+
+    } else if (
+
+        status.includes('partial') ||
+        received > 0
+
+    ) {
+
+        setText(
+
+            'trackerReceivedDate',
+
+            `${received} of ${total} batch receipts recorded`
+
+        );
+
+    } else if (checked > 0) {
+
+        setText(
+
+            'trackerReceivedDate',
+
+            'Hub reception not confirmed'
+
+        );
+
+    } else {
 
         setText(
 
@@ -1271,6 +1537,222 @@ function updateTransferTracker(transfer) {
 
             'Awaiting reception'
 
+        );
+
+    }
+
+
+    // ==================================
+    // QUALITY CHECK COMPLETED
+    // ==================================
+
+    if (allFinalized) {
+
+        completeTrackerStep('trackerQuality');
+
+        setText(
+
+            'trackerQualityDate',
+
+            `${finalChecks} of ${total} finalized` +
+
+            (
+                latestCheck
+
+                    ? ' | ' + formatDate(latestCheck)
+
+                    : ''
+            )
+
+        );
+
+        displayStatus('Quality Check Complete');
+
+
+        // Confirm overall completion only when
+        // the hub has recorded a completed transfer.
+
+        if (
+            receptionConfirmed &&
+            status === 'completed'
+        ) {
+
+            completeTrackerStep('trackerCompleted');
+
+            setText(
+
+                'trackerCompletedDate',
+
+                transfer.completeddatetime
+
+                    ? formatDate(
+                        transfer.completeddatetime
+                    )
+
+                    : 'Completion confirmed'
+
+            );
+
+            displayStatus('Completed');
+
+            setText(
+
+                'trackerMessage',
+
+                'All batch inspections are finalized and the hub has confirmed transfer completion.'
+
+            );
+
+        } else {
+
+            currentTrackerStep('trackerCompleted');
+
+            setText(
+
+                'trackerCompletedDate',
+
+                'Awaiting hub confirmation'
+
+            );
+
+            setText(
+
+                'trackerMessage',
+
+                `All ${total} batches have completed quality inspection.` +
+
+                (
+                    receptionConfirmed
+
+                        ? ' Waiting for final hub completion.'
+
+                        : ' Formal reception and transfer completion still need hub confirmation.'
+                )
+
+            );
+
+        }
+
+    }
+
+
+    // ==================================
+    // QUALITY CHECK IN PROGRESS
+    // ==================================
+
+    else if (checked > 0) {
+
+        currentTrackerStep('trackerQuality');
+
+        setText(
+
+            'trackerQualityDate',
+
+            `${finalChecks} of ${total} finalized`
+
+        );
+
+        setText(
+
+            'trackerCompletedDate',
+
+            'Awaiting inspection completion'
+
+        );
+
+        displayStatus('Quality Check');
+
+        setText(
+
+            'trackerMessage',
+
+            `${checked} of ${total} batches have inspection records. ` +
+
+            `${finalChecks} inspections are finalized.` +
+
+            (
+                receptionConfirmed
+
+                    ? ''
+
+                    : ' Formal hub reception is not confirmed.'
+            )
+
+        );
+
+    }
+
+
+    // ==================================
+    // RECEIVED, WAITING FOR INSPECTION
+    // ==================================
+
+    else if (receptionConfirmed) {
+
+        currentTrackerStep('trackerQuality');
+
+        displayStatus('Received');
+
+        setText(
+
+            'trackerQualityDate',
+
+            'Awaiting quality check'
+
+        );
+
+        setText(
+
+            'trackerMessage',
+
+            'Your transfer has been received by the hub and is waiting for quality inspection.'
+
+        );
+
+    }
+
+
+    // ==================================
+    // PARTIAL RECEPTION
+    // ==================================
+
+    else if (
+
+        status.includes('partial') ||
+        received > 0
+
+    ) {
+
+        currentTrackerStep('trackerReceived');
+
+        displayStatus('Partially Received');
+
+        setText(
+
+            'trackerMessage',
+
+            'The hub has recorded partial reception. Waiting for the remaining reception information.'
+
+        );
+
+    }
+
+
+    // ==================================
+    // SENT, WAITING FOR RECEPTION
+    // ==================================
+
+    else if (
+
+        status === 'sent' ||
+        status === 'pending'
+
+    ) {
+
+        currentTrackerStep('trackerReceived');
+
+        displayStatus(
+            transfer.transferstatus
         );
 
         setText(
@@ -1284,186 +1766,21 @@ function updateTransferTracker(transfer) {
     }
 
 
-    // ======================================
-    // STATUS: RECEIVED
-    // ======================================
-
-    else if (status === 'received') {
-
-        completeTrackerStep('trackerSent');
-
-        completeTrackerStep('trackerReceived');
-
-        currentTrackerStep('trackerQuality');
-
-        setText(
-
-            'trackerReceivedDate',
-
-            transfer.receiveddatetime
-
-                ? formatDate(transfer.receiveddatetime)
-
-                : 'Received by hub'
-
-        );
-
-        setText(
-
-            'trackerQualityDate',
-
-            'Awaiting inspection confirmation'
-
-        );
-
-        setText(
-
-            'trackerMessage',
-
-            'Your transfer has been received by the hub. Quality inspection progress is not yet confirmed.'
-
-        );
-
-    }
-
-
-    // ======================================
-    // STATUS: PARTIALLY RECEIVED
-    // ======================================
-
-    else if (status.includes('partial')) {
-
-        completeTrackerStep('trackerSent');
-
-        currentTrackerStep('trackerReceived');
-
-        setText(
-
-            'trackerReceivedDate',
-
-            'Partially received'
-
-        );
-
-        setText(
-
-            'trackerQualityDate',
-
-            'Unconfirmed'
-
-        );
-
-        setText(
-
-            'trackerCompletedDate',
-
-            'Unconfirmed'
-
-        );
-
-        setText(
-
-            'trackerMessage',
-
-            'Your transfer has been partially received by the hub. Refer to Batch Details for the received quantities.'
-
-        );
-
-    }
-
-
-    // ======================================
-    // STATUS: REJECTED
-    // ======================================
-
-    else if (status === 'rejected') {
-
-        completeTrackerStep('trackerSent');
-
-        $('trackerReceived')
-
-            .classList.add('rejected');
-
-        $('trackerReceived')
-
-            .querySelector('.tracker-point')
-
-            .textContent = '×';
-
-        setText(
-
-            'trackerReceivedDate',
-
-            'Rejected'
-
-        );
-
-        setText(
-
-            'trackerQualityDate',
-
-            'Not applicable'
-
-        );
-
-        setText(
-
-            'trackerCompletedDate',
-
-            'Not applicable'
-
-        );
-
-        $('trackerMessage')
-
-            .classList.add('rejected');
-
-        setText(
-
-            'trackerMessage',
-
-            'This transfer has been rejected by the hub.'
-
-        );
-
-    }
-
-
-    // ======================================
-    // UNKNOWN STATUS
-    // ======================================
+    // ==================================
+    // UNKNOWN OR INCONSISTENT STATUS
+    // ==================================
 
     else {
 
-        setText(
-
-            'trackerReceivedDate',
-
-            'Unconfirmed'
-
-        );
-
-        setText(
-
-            'trackerQualityDate',
-
-            'Unconfirmed'
-
-        );
-
-        setText(
-
-            'trackerCompletedDate',
-
-            'Unconfirmed'
-
+        displayStatus(
+            transfer.transferstatus
         );
 
         setText(
 
             'trackerMessage',
 
-            'Transfer progress cannot be confirmed from the current status.'
+            'Transfer progress cannot be confirmed from the current database records.'
 
         );
 
@@ -1487,26 +1804,27 @@ async function fetchData(url) {
     });
 
     const result = await response.json()
-
         .catch(() => null);
 
     if (
 
         !response.ok ||
-
         !result ||
-
         result.success === false
 
     ) {
 
-        throw new Error(
+        const error = new Error(
 
             result?.message ||
 
             `Request failed (HTTP ${response.status}).`
 
         );
+
+        error.status = response.status;
+
+        throw error;
 
     }
 
@@ -1528,43 +1846,26 @@ async function loadProfile() {
     if (!staff) {
 
         throw new Error(
-
             'Staff profile unavailable.'
-
         );
 
     }
 
-    const role = String(staff.role || '')
-
-        .toLowerCase()
-
+    const role = normalize(staff.role)
         .replace(/\s+/g, '');
 
     if (role !== 'branchstaff') {
 
         throw new Error(
-
             'Please log in as Branch Staff.'
-
         );
 
     }
 
-    if (
-
-        String(staff.accountStatus)
-
-            .trim()
-
-            .toLowerCase() !== 'active'
-
-    ) {
+    if (normalize(staff.accountStatus) !== 'active') {
 
         throw new Error(
-
             'Your staff account is not active.'
-
         );
 
     }
@@ -1572,35 +1873,18 @@ async function loadProfile() {
     if (!staff.branchID) {
 
         throw new Error(
-
             'No branch is assigned to this account.'
-
         );
 
     }
 
-    setText(
+    setText('sidebarName', staff.fullName);
 
-        'sidebarName',
-
-        staff.fullName
-
-    );
+    setText('sidebarRole', 'Branch Staff');
 
     setText(
-
-        'sidebarRole',
-
-        'Branch Staff'
-
-    );
-
-    setText(
-
         'sidebarBranch',
-
         capitalize(staff.branchName)
-
     );
 
     return staff;
@@ -1612,47 +1896,19 @@ async function loadProfile() {
 // DISPLAY TRANSFER INFORMATION
 // ======================================
 
-function displayTransfer(transfer) {
+function displayTransfer(data) {
+
+    const transfer = data.transfer;
 
     const id = formatTransferID(
-
         transfer.transfer_id
-
     );
 
-    // OVERVIEW CARDS
+    setText('overviewTransferID', id);
 
-    setText(
+    setText('overviewBatches', data.totalBatches);
 
-        'overviewTransferID',
-
-        id
-
-    );
-
-    setText(
-
-        'overviewBatches',
-
-        transfer.total_batches
-
-    );
-
-    displayStatus(
-
-        transfer.transferstatus
-
-    );
-
-    // TRANSFER INFORMATION
-
-    setField(
-
-        'transferID',
-
-        id
-
-    );
+    setField('transferID', id);
 
     setField(
 
@@ -1662,13 +1918,7 @@ function displayTransfer(transfer) {
 
     );
 
-    setField(
-
-        'staffID',
-
-        transfer.staffid
-
-    );
+    setField('staffID', transfer.staffid);
 
     setField(
 
@@ -1693,25 +1943,11 @@ function displayTransfer(transfer) {
 // DISPLAY BATCH TABLE
 // ======================================
 
-function displayBatches(batches) {
+function displayBatches(batches, data) {
 
     const table = $('batchTable');
 
     table.replaceChildren();
-
-    if (batches.length === 0) {
-
-        const row = table.insertRow();
-
-        const cell = row.insertCell();
-
-        cell.colSpan = 7;
-
-        cell.textContent =
-
-            'No batch records found.';
-
-    }
 
     let coffeeKG = 0;
 
@@ -1719,106 +1955,179 @@ function displayBatches(batches) {
 
     let foodKG = 0;
 
+    if (batches.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 11;
+
+        cell.textContent = 'No batch records found.';
+
+    }
+
     batches.forEach(batch => {
 
         const row = table.insertRow();
 
-        const values = [
+        // Batch ID
 
-            formatBatchID(batch.batchid),
+        row.insertCell().textContent =
 
-            batch.itemname,
+            formatBatchID(batch.batchid);
 
-            batch.itemtype,
+        // Item Name
+
+        row.insertCell().textContent =
+
+            batch.itemname ?? '—';
+
+        // Item Type
+
+        row.insertCell().textContent =
+
+            batch.itemtype ?? '—';
+
+        // Quantity Sent
+
+        row.insertCell().textContent =
 
             formatQuantity(
-
                 batch.quantitysent,
-
                 batch.unit
+            );
 
-            ),
+        // Quantity Received
+        // If reception quantity is missing,
+        // show the quantity recorded during QC.
 
-            formatQuantity(
+        let receivedText;
+
+        if (batch.quantityreceived != null) {
+
+            receivedText = formatQuantity(
 
                 batch.quantityreceived,
 
                 batch.unit
 
-            ),
+            );
 
-            formatDate(
+        } else if (batch.qualityReceived != null) {
 
-                batch.preparationdatetime
+            receivedText = formatQuantity(
 
-            ),
+                batch.qualityReceived,
 
-            formatDate(
+                batch.unit
 
-                batch.expirydatetime
+            ) + ' (QC)';
 
-            )
+        } else {
 
-        ];
+            receivedText = 'Pending';
 
-        values.forEach(value => {
+        }
 
-            row.insertCell().textContent =
+        row.insertCell().textContent = receivedText;
 
-                value ?? '—';
+        // Quantity Passed
 
-        });
+        const passedCell = row.insertCell();
 
-        const quantity =
+        passedCell.className = 'quantity-passed';
 
-            Number(batch.quantitysent) || 0;
+        passedCell.textContent = formatQuantity(
 
-        const type = String(batch.itemtype)
+            batch.quantityPassed,
 
-            .trim()
+            batch.unit
 
-            .toLowerCase();
+        );
+
+        // Quantity Rejected
+
+        const rejectedCell = row.insertCell();
+
+        rejectedCell.className = 'quantity-rejected';
+
+        rejectedCell.textContent = formatQuantity(
+
+            batch.quantityRejected,
+
+            batch.unit
+
+        );
+
+        // Quality Status
+
+        const statusCell = row.insertCell();
+
+        statusCell.appendChild(
+
+            createQualityBadge(batch.qualityStatus)
+
+        );
+
+        // Quality Check Date
+
+        row.insertCell().textContent = formatDate(
+
+            batch.checkDateTime
+
+        );
+
+        // Preparation Date
+
+        row.insertCell().textContent = formatDate(
+
+            batch.preparationdatetime
+
+        );
+
+        // Expiry Date
+
+        row.insertCell().textContent = formatDate(
+
+            batch.expirydatetime
+
+        );
+
+
+        // ==================================
+        // CALCULATE BATCH SUMMARY
+        // ==================================
+
+        const quantity = Number(batch.quantitysent) || 0;
+
+        const type = normalize(batch.itemtype);
 
         const unit = String(batch.unit)
-
             .trim()
-
             .toUpperCase();
-
-        // TOTAL COFFEE WASTE
 
         if (
 
             type === 'coffee waste' &&
-
             unit === 'KG'
 
         ) {
 
             coffeeKG += quantity;
 
-        }
-
-        // TOTAL SURPLUS FOOD PCS
-
-        else if (
+        } else if (
 
             type === 'surplus food' &&
-
             unit === 'PCS'
 
         ) {
 
             foodPCS += quantity;
 
-        }
-
-        // TOTAL SURPLUS FOOD KG
-
-        else if (
+        } else if (
 
             type === 'surplus food' &&
-
             unit === 'KG'
 
         ) {
@@ -1829,21 +2138,42 @@ function displayBatches(batches) {
 
     });
 
+
+    // ==================================
     // UPDATE SUMMARY CARDS
+    // ==================================
+
+    setText('overviewBatches', data.totalBatches);
+
+    setText('totalBatches', data.totalBatches);
 
     setText(
 
-        'overviewBatches',
+        'checkedBatches',
 
-        batches.length
+        `${data.checkedBatches} / ${data.totalBatches}`
 
     );
 
     setText(
 
-        'totalBatches',
+        'receivedBatches',
 
-        batches.length
+        `${data.receivedBatches} / ${data.totalBatches}`
+
+    );
+
+    setText(
+
+        'pendingBatches',
+
+        Math.max(
+
+            0,
+
+            data.totalBatches - data.checkedBatches
+
+        )
 
     );
 
@@ -1880,11 +2210,9 @@ function displayBatches(batches) {
 
 function clearDetails() {
 
-    // RESET TRACKER
-
     resetTransferTracker();
 
-    // RESET OVERVIEW AND SUMMARY
+    updateProgress(0);
 
     [
 
@@ -1894,19 +2222,19 @@ function clearDetails() {
 
         'totalBatches',
 
+        'checkedBatches',
+
+        'receivedBatches',
+
+        'pendingBatches',
+
         'totalCoffee',
 
         'totalFoodPCS',
 
         'totalFoodKG'
 
-    ].forEach(id => {
-
-        setText(id, '—');
-
-    });
-
-    // RESET TRANSFER INFORMATION
+    ].forEach(id => setText(id, '—'));
 
     [
 
@@ -1920,21 +2248,19 @@ function clearDetails() {
 
         'transferStatus'
 
-    ].forEach(id => {
-
-        setField(id, '—');
-
-    });
+    ].forEach(id => setField(id, '—'));
 
     displayStatus(null);
 
     $('batchTable').replaceChildren();
 
+    setText('lastUpdated', 'Current progress unavailable.');
+
 }
 
 
 // ======================================
-// LOAD TRANSFER DETAILS
+// LOAD LIVE TRANSFER DETAILS
 // ======================================
 
 async function loadTransferDetails() {
@@ -1945,117 +2271,80 @@ async function loadTransferDetails() {
 
     const message = $('pageMessage');
 
-    clearDetails();
+    if (!hasLoaded) {
 
-    message.className = 'loading-message';
+        message.className = 'loading-message';
 
-    message.textContent =
+        message.textContent = 'Loading transfer details...';
 
-        'Loading transfer details...';
-
-    setText(
-
-        'trackerMessage',
-
-        'Loading transfer progress...'
-
-    );
+    }
 
     try {
 
-        // VALIDATE TRANSFER ID
+        // Validate Transfer ID
 
         if (
 
             !Number.isSafeInteger(selectedID) ||
-
             selectedID <= 0
 
         ) {
 
             throw new Error(
-
                 'Invalid Transfer ID.'
-
             );
 
         }
 
-        // ======================================
-        // GET AUTHENTICATED STAFF PROFILE
-        // ======================================
+
+        // ==================================
+        // LOAD STAFF PROFILE
+        // ==================================
 
         const staff = await loadProfile();
 
-        // ======================================
-        // GET TRANSFER RECORDS
-        // ======================================
 
-        const transferResult = await fetchData(
+        // ==================================
+        // FETCH INTEGRATED TRACKING API
+        // ==================================
 
-            TRANSFER_API
+        const result = await fetchData(
+
+            `${TRANSFER_API}/${selectedID}/tracking`
 
         );
 
-        const transfers = Array.isArray(
+        const data = result.data;
 
-            transferResult
+        if (
 
-        )
+            !data ||
 
-            ? transferResult
+            !data.transfer ||
 
-            : transferResult.data;
+            !Array.isArray(data.batches)
 
-        if (!Array.isArray(transfers)) {
+        ) {
 
             throw new Error(
-
-                'Invalid transfer API response.'
-
+                'Invalid tracking API response.'
             );
 
         }
 
-        // ======================================
-        // FIND SELECTED TRANSFER
-        // ======================================
 
-        const transfer = transfers.find(record =>
+        // ==================================
+        // VERIFY ASSIGNED BRANCH
+        // ==================================
 
-            Number(record.transfer_id) === selectedID
-
-        );
-
-        if (!transfer) {
-
-            throw new Error(
-
-                'Transfer record not found.'
-
-            );
-
-        }
-
-        // ======================================
-        // CHECK ASSIGNED BRANCH
-        // Backend must also enforce this check.
-        // ======================================
-
-        const staffBranch = String(
-
-            staff.branchID
-
-        )
+        const staffBranch = String(staff.branchID)
 
             .trim()
 
             .padStart(2, '0');
 
         const transferBranch = String(
-
-            transfer.branchid
-
+            data.transfer.branchid
         )
 
             .trim()
@@ -2065,58 +2354,35 @@ async function loadTransferDetails() {
         if (staffBranch !== transferBranch) {
 
             throw new Error(
-
                 'You are not authorized to view this transfer.'
-
             );
 
         }
 
-        // ======================================
-        // GET BATCH DETAILS
-        // ======================================
 
-        const batchResult = await fetchData(
+        // ==================================
+        // DISPLAY LIVE TRANSFER DATA
+        // ==================================
 
-            `${TRANSFER_API}/${selectedID}/batches`
+        displayTransfer(data);
 
-        );
+        updateTransferTracker(data);
 
-        const batches = Array.isArray(batchResult)
-
-            ? batchResult
-
-            : batchResult.data;
-
-        if (!Array.isArray(batches)) {
-
-            throw new Error(
-
-                'Invalid batch API response.'
-
-            );
-
-        }
-
-        // ======================================
-        // DISPLAY TRANSFER INFORMATION
-        // ======================================
-
-        displayTransfer(transfer);
-
-        // ======================================
-        // UPDATE HORIZONTAL TRACKER
-        // ======================================
-
-        updateTransferTracker(transfer);
-
-        // ======================================
-        // DISPLAY BATCH INFORMATION
-        // ======================================
-
-        displayBatches(batches);
+        displayBatches(data.batches, data);
 
         message.textContent = '';
+
+        hasLoaded = true;
+
+        setText(
+
+            'lastUpdated',
+
+            'Last updated: ' + formatDate(new Date()) +
+
+            ' | Refreshes every 15 seconds'
+
+        );
 
         document.title =
 
@@ -2128,6 +2394,8 @@ async function loadTransferDetails() {
 
         clearDetails();
 
+        hasLoaded = false;
+
         message.className = 'error-message';
 
         message.textContent = error.message;
@@ -2136,19 +2404,33 @@ async function loadTransferDetails() {
 
         const cell = row.insertCell();
 
-        cell.colSpan = 7;
+        cell.colSpan = 11;
 
-        cell.textContent =
-
-            'Batch records unavailable.';
+        cell.textContent = 'Batch records unavailable.';
 
         console.error(
 
-            'Transfer details error:',
+            'Transfer tracking error:',
 
             error
 
         );
+
+        // Stop automatic requests if access is denied.
+
+        if (
+
+            error.status === 401 ||
+
+            error.status === 403 ||
+
+            error.status === 404
+
+        ) {
+
+            clearInterval(refreshTimer);
+
+        }
 
     } finally {
 
@@ -2163,13 +2445,47 @@ async function loadTransferDetails() {
 // INITIAL PAGE LOAD
 // ======================================
 
-document.addEventListener(
+document.addEventListener('DOMContentLoaded', () => {
 
-    'DOMContentLoaded',
+    refreshTimer = setInterval(() => {
 
-    loadTransferDetails
+        if (!document.hidden) {
 
-);
+            loadTransferDetails();
+
+        }
+
+    }, 15000);
+
+    loadTransferDetails();
+
+});
+
+
+// ======================================
+// REFRESH WHEN RETURNING TO THE PAGE
+// ======================================
+
+document.addEventListener('visibilitychange', () => {
+
+    if (!document.hidden) {
+
+        loadTransferDetails();
+
+    }
+
+});
+
+
+// ======================================
+// STOP TIMER WHEN LEAVING PAGE
+// ======================================
+
+window.addEventListener('beforeunload', () => {
+
+    clearInterval(refreshTimer);
+
+});
 
 </script>
 
