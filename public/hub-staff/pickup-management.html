@@ -14,6 +14,18 @@
         .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
         .row-actions .btn { padding:8px 12px; }
         .code { font-family:monospace; letter-spacing:1px; font-weight:bold; color:var(--green); }
+        .window-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; margin-top:6px; }
+        .window-card { border:1px solid #dce5dc; border-radius:14px; padding:16px; background:#fff; display:flex; flex-direction:column; gap:8px; }
+        .window-card.is-open { border-color:#79b79c; background:#f3faf6; }
+        .window-card.is-full { border-color:#e6cf8a; background:#fffaf0; }
+        .window-card.is-closed { border-color:#e6c2be; background:#fbf4f3; }
+        .window-card.is-ended { opacity:.6; }
+        .window-card h3 { margin:0; font-size:16px; }
+        .window-card .name { color:#6f7f75; font-size:12px; margin-top:-4px; }
+        .window-card .meta { font-size:12px; color:#4b5f54; min-height:34px; line-height:1.5; }
+        .window-card .btn { width:100%; text-align:center; }
+        @media (max-width: 1100px) { .window-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .window-grid { grid-template-columns:1fr; } }
     </style>
 </head>
 <body>
@@ -76,6 +88,7 @@
                     <option value="">All windows</option>
                     <option value="OPEN">Open</option>
                     <option value="FULL">Full</option>
+                    <option value="CLOSED">Closed</option>
                     <option value="PAST">Past</option>
                 </select>
                 <span class="subtitle" id="slotSummary"></span>
@@ -95,23 +108,16 @@
 
         <section class="panel">
             <h2>Open a Pickup Window</h2>
-            <p class="subtitle">Choose until what time receivers can collect. The hub closes at 12:00 AM (midnight).</p>
+            <p class="subtitle">Choose a date, then open or close one of the four daily windows. The hub closes at 12:00 AM (midnight).</p>
             <div id="slotMessage" class="msg"></div>
-            <form id="slotForm">
-                <div class="grid">
-                    <div class="field"><label for="branch">Branch</label>
-                        <input id="branch" type="text" value="Main Branch" required></div>
-                    <div class="field"><label>Capacity</label>
-                        <div class="notice" id="waitingInfo">Automatic: one place for every receiver who has claimed. Loading...</div></div>
-                    <div class="field"><label for="slotDate">Date</label>
-                        <input id="slotDate" type="date" required></div>
-                    <div class="field"><label for="slotFrom">Open from</label>
-                        <input id="slotFrom" type="time" required></div>
-                    <div class="field"><label for="slotUntil">Pickup until</label>
-                        <select id="slotUntil" required></select></div>
-                </div>
-                <div class="actions"><button class="btn" type="submit">Open pickup window</button></div>
-            </form>
+            <div class="grid">
+                <div class="field"><label for="branch">Branch</label>
+                    <input id="branch" type="text" value="Main Branch" required></div>
+                <div class="field"><label for="slotDate">Date</label>
+                    <input id="slotDate" type="date" required></div>
+            </div>
+            <div class="notice" id="waitingInfo" style="margin-bottom:14px;">Automatic capacity: one place for every receiver who has claimed. Loading...</div>
+            <div class="window-grid" id="windowGrid"></div>
         </section>
     </main>
 </div>
@@ -243,7 +249,7 @@
     }
 
     let slots = [];
-    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', PAST: 'status-red' };
+    const SLOT_CLASS = { OPEN: 'status-green', FULL: 'status-yellow', CLOSED: 'status-red', PAST: 'status-red' };
 
     function slotDate(iso) {
         return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -284,13 +290,18 @@
             tr.appendChild(stateCell);
 
             const actionCell = el('td');
-            if (Number(s.current_bookings) === 0) {
+            const box = el('div', 'row-actions');
+            if (s.slot_state === 'OPEN' || s.slot_state === 'FULL') {
+                const close = el('button', 'btn btn-danger', 'Close');
+                close.addEventListener('click', () => closeWindow(s));
+                box.appendChild(close);
+            }
+            if (Number(s.current_bookings) === 0 && s.slot_state !== 'PAST') {
                 const del = el('button', 'btn btn-light', 'Delete');
                 del.addEventListener('click', () => deleteSlot(s.slot_id));
-                actionCell.appendChild(del);
-            } else {
-                actionCell.textContent = '-';
+                box.appendChild(del);
             }
+            if (box.children.length) actionCell.appendChild(box); else actionCell.textContent = '-';
             tr.appendChild(actionCell);
             body.appendChild(tr);
         });
@@ -302,11 +313,13 @@
             const json = await res.json();
             if (!res.ok || !json.success) throw new Error();
             slots = json.data;
+            if (json.meta && Array.isArray(json.meta.windows) && json.meta.windows.length) windows = json.meta.windows;
             const waiting = json.meta ? json.meta.waiting_receivers : null;
             document.getElementById('waitingInfo').textContent = waiting === null || waiting === undefined
-                ? 'Automatic: one place for every receiver who has claimed.'
-                : `Automatic: ${waiting} receiver(s) with claims are waiting for pickup now. Capacity follows this number live.`;
+                ? 'Automatic capacity: one place for every receiver who has claimed.'
+                : `Automatic capacity: ${waiting} receiver(s) with claims are waiting for pickup now. Capacity follows this number live.`;
             renderSlots();
+            renderWindowCards();
         } catch (e) {
             const body = document.getElementById('slotTable');
             body.innerHTML = '';
@@ -342,46 +355,7 @@
     function pad(n) { return String(n).padStart(2, '0'); }
     function dateInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
     function timeInput(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
-
     function minutesOf(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; }
-    function labelOf(totalMinutes) {
-        if (totalMinutes >= 1440) return '12:00 AM (midnight)';
-        const h = Math.floor(totalMinutes / 60), m = totalMinutes % 60;
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        return `${((h + 11) % 12) + 1}:${pad(m)} ${ampm}`;
-    }
-
-    // Pilihan "Pickup until": setiap 30 minit selepas masa mula, sehingga 12 malam
-    function fillUntilOptions(preferred) {
-        const select = document.getElementById('slotUntil');
-        const from = document.getElementById('slotFrom').value;
-        select.innerHTML = '';
-        if (!from) return;
-        const start = minutesOf(from);
-        for (let t = Math.floor(start / 30) * 30 + 30; t <= 1440; t += 30) {
-            if (t <= start) continue;
-            select.appendChild(new Option(labelOf(t), t));
-        }
-        if (!select.options.length) {
-            select.appendChild(new Option('The hub is closed for the rest of this day', ''));
-            return;
-        }
-        // lalai: kira-kira 2 jam selepas mula, atau pilihan terdahulu
-        const wanted = preferred || Math.min(Math.ceil((start + 120) / 30) * 30, 1440);
-        const match = [...select.options].find(o => Number(o.value) === wanted);
-        select.value = match ? match.value : select.options[select.options.length - 1].value;
-    }
-
-    function setDefaultWindow() {
-        const now = new Date();
-        document.getElementById('slotDate').value = dateInput(now);
-        document.getElementById('slotDate').min = dateInput(now);
-        document.getElementById('slotFrom').value = timeInput(now);
-        fillUntilOptions();
-    }
-
-    document.getElementById('slotFrom').addEventListener('change', () => fillUntilOptions());
-    setDefaultWindow();
 
     // gabungkan tarikh + minit menjadi 'YYYY-MM-DDTHH:mm' (1440 = 00:00 hari berikutnya)
     function stamp(dateStr, totalMinutes) {
@@ -390,39 +364,139 @@
         return `${dateInput(dt)}T${timeInput(dt)}`;
     }
 
-    document.getElementById('slotForm').addEventListener('submit', async event => {
-        event.preventDefault();
+    // Empat tetingkap tetap (pelayan juga menyemak). Senarai sebenar datang dari /slots (meta.windows).
+    const DEFAULT_WINDOWS = [
+        { start: '10:00', end: '12:00', label: '10:00 AM - 12:00 PM (noon)' },
+        { start: '14:00', end: '16:00', label: '2:00 PM - 4:00 PM' },
+        { start: '18:00', end: '20:00', label: '6:00 PM - 8:00 PM' },
+        { start: '22:00', end: '24:00', label: '10:00 PM - 12:00 AM (midnight)' }
+    ];
+    const WINDOW_NAMES = ['Morning', 'Afternoon', 'Evening', 'Night'];
+    let windows = DEFAULT_WINDOWS;
+
+    function windowStamps(w) {
         const date = document.getElementById('slotDate').value;
-        const from = document.getElementById('slotFrom').value;
-        const until = document.getElementById('slotUntil').value;
+        return { start: stamp(date, minutesOf(w.start)), end: stamp(date, minutesOf(w.end)) };
+    }
 
-        if (!date || !from || !until) return showSlotMessage('Please choose the date, start time and pickup end time.', 'error');
+    // Keadaan satu tetingkap pada tarikh dan cawangan yang dipilih
+    function windowStatus(w) {
+        const { start, end } = windowStamps(w);
+        const branch = document.getElementById('branch').value.trim();
+        const matches = slots.filter(s => s.branch_name === branch &&
+            String(s.slot_start).slice(0, 16) === start && String(s.slot_end).slice(0, 16) === end);
+        const live = matches.find(s => s.slot_state === 'OPEN' || s.slot_state === 'FULL');
+        const closed = matches.find(s => s.slot_state === 'CLOSED');
+        const ended = new Date(end) <= new Date();
+        if (live) return { kind: live.slot_state === 'FULL' ? 'full' : 'open', slot: live, start, end };
+        if (ended) return { kind: 'ended', slot: matches[0], start, end };
+        if (closed) return { kind: 'closed', slot: closed, start, end };
+        return { kind: 'idle', start, end };
+    }
 
-        const slotStart = stamp(date, minutesOf(from));
-        const slotEnd = stamp(date, Number(until));
-        if (new Date(slotEnd) <= new Date()) return showSlotMessage('The pickup end time must be in the future.', 'error');
+    function renderWindowCards() {
+        const grid = document.getElementById('windowGrid');
+        if (!document.getElementById('slotDate').value) return;
+        grid.replaceChildren();
 
+        windows.forEach((w, index) => {
+            const st = windowStatus(w);
+            const card = el('div', 'window-card is-' + (st.kind === 'idle' ? 'idle' : st.kind));
+            card.appendChild(el('h3', '', w.label));
+            card.appendChild(el('div', 'name', WINDOW_NAMES[index] || 'Pickup window'));
+
+            const pill = { open: ['OPEN', 'status-green'], full: ['FULL', 'status-yellow'], closed: ['CLOSED', 'status-red'],
+                           ended: ['ENDED', 'status-red'], idle: ['NOT OPEN', 'status-yellow'] }[st.kind];
+            const pillWrap = el('div');
+            pillWrap.appendChild(el('span', 'status ' + pill[1], pill[0]));
+            card.appendChild(pillWrap);
+
+            let metaText = 'Receivers cannot book this window yet.';
+            if (st.kind === 'open' || st.kind === 'full') {
+                const s = st.slot;
+                metaText = `${s.current_bookings} / ${s.max_capacity} booked` +
+                    (st.kind === 'full' ? ', no places left.' : `, ${s.seats_left} place(s) left.`) +
+                    (Number(s.is_started) ? '' : ' Opens to collection at ' + slotTime(s.slot_start) + '.');
+            } else if (st.kind === 'closed') {
+                metaText = 'Closed by staff. Receivers cannot book it. Reopen to accept bookings again.';
+            } else if (st.kind === 'ended') {
+                metaText = st.slot ? `Ended. ${st.slot.current_bookings} booking(s) were made.` : 'This window has ended.';
+            }
+            card.appendChild(el('div', 'meta', metaText));
+
+            let button;
+            if (st.kind === 'open' || st.kind === 'full') {
+                button = el('button', 'btn btn-danger', 'Close window');
+                button.addEventListener('click', () => closeWindow(st.slot));
+            } else if (st.kind === 'closed') {
+                button = el('button', 'btn', 'Reopen window');
+                button.addEventListener('click', () => openWindow(w, button));
+            } else if (st.kind === 'ended') {
+                button = el('button', 'btn btn-light', 'Ended');
+                button.disabled = true;
+            } else {
+                button = el('button', 'btn', 'Open window');
+                button.addEventListener('click', () => openWindow(w, button));
+            }
+            card.appendChild(button);
+            grid.appendChild(card);
+        });
+    }
+
+    async function openWindow(w, button) {
+        const branch = document.getElementById('branch').value.trim();
+        if (!branch) return showSlotMessage('Please enter the branch.', 'error');
+        const { start, end } = windowStamps(w);
+        if (new Date(end) <= new Date()) return showSlotMessage('This window has already ended.', 'error');
+
+        button.disabled = true;
         try {
             const res = await fetch(`${API}/slots`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    branch_name: document.getElementById('branch').value,
-                    slot_start: slotStart,
-                    slot_end: slotEnd,
-                    staff_id: user ? user.staffID : null
-                })
+                body: JSON.stringify({ branch_name: branch, slot_start: start, slot_end: end, staff_id: user ? user.staffID : null })
             });
             const json = await res.json();
             if (!res.ok || !json.success) throw new Error(json.message || 'Unable to open the pickup window.');
-            showSlotMessage('Pickup window opened. Receivers can now book until ' + labelOf(Number(until)) + '.', 'success');
-            document.getElementById('branch').value = 'Main Branch';
-            setDefaultWindow();
-            loadSlots();
+            showSlotMessage(json.reopened
+                ? `The ${w.label} window is open again. Receivers can book it.`
+                : `The ${w.label} window is open. Receivers can now book it.`, 'success');
+            await loadSlots();
+        } catch (e) {
+            showSlotMessage(e.message, 'error');
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function closeWindow(slot) {
+        const booked = Number(slot.current_bookings) || 0;
+        const note = booked > 0
+            ? ` ${booked} receiver(s) have already booked. Their pickups stay scheduled; you can still verify them.`
+            : '';
+        if (!confirm(`Close window #S${slot.slot_id} (${slotTime(slot.slot_start)} - ${slotTime(slot.slot_end)})? Receivers will no longer be able to book it.${note}`)) return;
+        try {
+            const res = await fetch(`${API}/slots/${slot.slot_id}/close`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ staff_id: user ? user.staffID : null })
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success) throw new Error(json.message || 'Unable to close the window.');
+            showSlotMessage(json.message, 'success');
+            showMessage(json.message, 'success');
+            await loadSlots();
         } catch (e) {
             showSlotMessage(e.message, 'error');
         }
-    });
+    }
+
+    document.getElementById('slotDate').value = dateInput(new Date());
+    document.getElementById('slotDate').min = dateInput(new Date());
+    document.getElementById('slotDate').addEventListener('change', renderWindowCards);
+    document.getElementById('branch').addEventListener('input', renderWindowCards);
+    renderWindowCards();
+    setInterval(renderWindowCards, 60000);   // kad bertukar "Ended" apabila masa berlalu
 
     document.getElementById('logoutBtn').addEventListener('click', event => {
         event.preventDefault();

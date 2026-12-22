@@ -29,6 +29,48 @@ const CARBON_FACTOR = {
     'Surplus Food': Number(process.env.CARBON_FACTOR_FOOD ?? 2.5)
 };
 
+// Empat tetingkap pickup tetap setiap hari. '24:00' bermaksud 12 malam (00:00 hari berikutnya).
+// Untuk ujian di luar waktu ini sahaja: PICKUP_ANY_WINDOW=true dalam .env (JANGAN guna semasa demo/penggunaan sebenar).
+const PICKUP_WINDOWS = [
+    { start: '10:00', end: '12:00', label: '10:00 AM - 12:00 PM (noon)' },
+    { start: '14:00', end: '16:00', label: '2:00 PM - 4:00 PM' },
+    { start: '18:00', end: '20:00', label: '6:00 PM - 8:00 PM' },
+    { start: '22:00', end: '24:00', label: '10:00 PM - 12:00 AM (midnight)' }
+];
+const ANY_WINDOW = process.env.PICKUP_ANY_WINDOW === 'true';
+
+function nextDayText(dateText) {
+    const [y, m, d] = dateText.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
+function isFixedWindow(slotStart, slotEnd) {
+    const date = slotStart.slice(0, 10);
+    const match = PICKUP_WINDOWS.find(w => w.start === slotStart.slice(11));
+    if (!match) return false;
+    const expectedEnd = match.end === '24:00' ? `${nextDayText(date)}T00:00` : `${date}T${match.end}`;
+    return slotEnd === expectedEnd;
+}
+
+// Lajur pickup_slot.closed_at: tetingkap yang ditutup oleh staf. Ditambah secara automatik jika belum wujud.
+let closedColumn = false;
+const schemaReady = (async () => {
+    try {
+        const found = await execute(
+            `SELECT COUNT(*) AS n FROM user_tab_columns
+             WHERE table_name = 'PICKUP_SLOT' AND column_name = 'CLOSED_AT'`
+        );
+        if (Number(found.rows[0].N) === 0) {
+            await execute(`ALTER TABLE pickup_slot ADD (closed_at TIMESTAMP)`);
+            console.log('pickup_slot.closed_at column added.');
+        }
+        closedColumn = true;
+    } catch (error) {
+        console.error('Could not prepare pickup_slot.closed_at; closing windows is disabled:', error.message);
+    }
+})();
+const notClosed = () => (closedColumn ? ' AND closed_at IS NULL' : '');
+
 // Mod demo (PICKUP_DEMO_MODE=true dalam .env): benarkan butang "Demo Receiver"
 // tanpa sesi pelayan dan tanpa MariaDB. MATIKAN untuk penggunaan sebenar.
 const DEMO_MODE = process.env.PICKUP_DEMO_MODE === 'true';
@@ -98,9 +140,19 @@ async function waitingReceivers() {
         );
         const ids = active.rows.map(r => Number(lower(r).claim_id)).filter(Number.isFinite);
         const where = ids.length ? `AND ClaimID NOT IN (${ids.map(() => '?').join(',')})` : '';
+
+        // Receiver yang sudah ada tempahan SCHEDULED sudah ada tempat (dikira dalam current_bookings),
+        // jadi tidak dibilang "menunggu" sekali lagi walaupun masih ada claim lain yang belum ditempah.
+        const seated = await execute(
+            `SELECT DISTINCT receiver_id FROM pickup_record WHERE pickup_status = 'SCHEDULED'`
+        );
+        const seatedIds = seated.rows.map(r => Number(lower(r).receiver_id)).filter(Number.isFinite);
+        const notSeated = seatedIds.length ? `AND ReceiverID NOT IN (${seatedIds.map(() => '?').join(',')})` : '';
+
         const [rows] = await maria.query(
-            `SELECT COUNT(DISTINCT ReceiverID) AS n FROM Claim WHERE ClaimStatus = 'Reserved' ${where}`,
-            ids
+            `SELECT COUNT(DISTINCT ReceiverID) AS n FROM Claim
+             WHERE ClaimStatus = 'Reserved' ${where} ${notSeated}`,
+            [...ids, ...seatedIds]
         );
         return Number(rows[0].n) || 0;
     } catch (error) {
@@ -111,6 +163,7 @@ async function waitingReceivers() {
 
 // Tetingkap pickup semasa: yang belum tamat dan paling awal bermula (bermula sekarang atau akan datang)
 async function currentWindow() {
+    await schemaReady;
     const result = await execute(
         `SELECT slot_id, branch_name,
                 TO_CHAR(slot_start, ${FMT}) AS slot_start,
@@ -118,7 +171,7 @@ async function currentWindow() {
                 ROUND((CAST(slot_end AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_left,
                 CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
          FROM pickup_slot
-         WHERE slot_end > SYSTIMESTAMP
+         WHERE slot_end > SYSTIMESTAMP${notClosed()}
          ORDER BY slot_start
          FETCH FIRST 1 ROWS ONLY`
     );
@@ -295,6 +348,7 @@ router.get('/health', async (req, res) => {
 // =====================================================
 router.get('/slots', async (req, res) => {
     try {
+        await schemaReady;
         // ?all=1 : untuk admin, senaraikan semua slot (termasuk yang lepas) dengan status
         const all = req.query.all === '1';
         const result = await execute(
@@ -303,25 +357,33 @@ router.get('/slots', async (req, res) => {
                     TO_CHAR(slot_end,   ${FMT}) AS slot_end,
                     max_capacity, current_bookings,
                     (max_capacity - current_bookings) AS seats_left,
-                    CASE WHEN slot_end   <= SYSTIMESTAMP THEN 'PAST'
+                    CASE ${closedColumn ? "WHEN closed_at IS NOT NULL THEN 'CLOSED'" : ''}
+                         WHEN slot_end   <= SYSTIMESTAMP THEN 'PAST'
                          WHEN current_bookings >= max_capacity THEN 'FULL'
                          ELSE 'OPEN' END AS slot_state,
                     CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
              FROM pickup_slot
-             ${all ? '' : 'WHERE slot_end > SYSTIMESTAMP'}
+             ${all ? '' : 'WHERE slot_end > SYSTIMESTAMP' + notClosed()}
              ORDER BY slot_start ${all ? 'DESC' : ''}`
         );
         const waiting = await waitingReceivers();
         const data = result.rows.map(lower).map(slot => {
             // Kapasiti masa nyata: yang sudah tempah + receiver yang masih menunggu
-            if (waiting !== null && slot.slot_state !== 'PAST') {
+            if (waiting !== null && slot.slot_state !== 'PAST' && slot.slot_state !== 'CLOSED') {
                 slot.max_capacity = Number(slot.current_bookings) + waiting;
                 slot.seats_left = waiting;
                 slot.slot_state = waiting > 0 ? 'OPEN' : 'FULL';
             }
             return slot;
         });
-        res.json({ success: true, data, meta: { waiting_receivers: waiting } });
+        res.json({
+            success: true, data,
+            meta: {
+                waiting_receivers: waiting,
+                windows: PICKUP_WINDOWS,
+                can_close: closedColumn
+            }
+        });
     } catch (error) {
         console.error('Slots error:', error);
         res.status(500).json({ success: false, message: 'Unable to retrieve slots.' });
@@ -334,6 +396,7 @@ router.get('/slots', async (req, res) => {
 // =====================================================
 router.post('/slots', async (req, res) => {
     try {
+        await schemaReady;
         const { branch_name, slot_start, slot_end, max_capacity, staff_id } = req.body || {};
         const shape = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
         const provided = max_capacity !== undefined && max_capacity !== null && max_capacity !== '';
@@ -374,11 +437,19 @@ router.post('/slots', async (req, res) => {
             });
         }
 
-        // Satu tetingkap pickup sahaja bagi satu cawangan pada satu-satu masa
+        // Hanya empat tetingkap tetap dibenarkan
+        if (!ANY_WINDOW && !isFixedWindow(slot_start, slot_end)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Choose one of the four pickup windows: ' + PICKUP_WINDOWS.map(w => w.label).join(', ') + '.'
+            });
+        }
+
+        // Satu tetingkap pickup sahaja bagi satu cawangan pada satu-satu masa (yang ditutup diabaikan)
         const overlap = await execute(
             `SELECT 1 AS ok FROM pickup_slot
              WHERE branch_name = :branch
-               AND slot_end > SYSTIMESTAMP
+               AND slot_end > SYSTIMESTAMP${notClosed()}
                AND slot_start < TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI')
                AND slot_end   > TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI')`,
             { branch: branch_name.trim(), s: slot_start, e: slot_end }
@@ -386,8 +457,22 @@ router.post('/slots', async (req, res) => {
         if (overlap.rows.length > 0) {
             return res.status(409).json({
                 success: false,
-                message: 'A pickup window is already open for this branch in that time. Delete it first or choose another time.'
+                message: 'This pickup window is already open for this branch.'
             });
+        }
+
+        // Tetingkap yang sama pernah ditutup: buka semula, bukannya buat rekod pendua
+        if (closedColumn) {
+            const reopened = await execute(
+                `UPDATE pickup_slot SET closed_at = NULL
+                 WHERE branch_name = :branch AND closed_at IS NOT NULL
+                   AND slot_start = TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI')
+                   AND slot_end   = TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI')`,
+                { branch: branch_name.trim(), s: slot_start, e: slot_end }
+            );
+            if (reopened.rowsAffected) {
+                return res.json({ success: true, reopened: true, message: 'Pickup window reopened.' });
+            }
         }
 
         const slotBinds = { branch: branch_name.trim(), s: slot_start, e: slot_end, cap: capacity };
@@ -417,6 +502,52 @@ router.post('/slots', async (req, res) => {
         }
         console.error('Create slot error:', error);
         res.status(500).json({ success: false, message: 'Unable to create slot.' });
+    }
+});
+
+
+// =====================================================
+// PATCH /slots/:id/close : Hub Staff tutup tetingkap yang sedang dibuka
+// Receiver tidak lagi boleh menempah dan peringatan berhenti. Rekod pickup sedia ada tidak diubah.
+// =====================================================
+router.patch('/slots/:id/close', async (req, res) => {
+    try {
+        await schemaReady;
+        if (!closedColumn) {
+            return res.status(501).json({
+                success: false,
+                message: 'Closing windows is not available yet. Run: ALTER TABLE pickup_slot ADD (closed_at TIMESTAMP);'
+            });
+        }
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({ success: false, message: 'Invalid slot.' });
+        }
+
+        const pending = await execute(
+            `SELECT COUNT(*) AS n FROM pickup_record WHERE slot_id = :id AND pickup_status = 'SCHEDULED'`,
+            { id }
+        );
+        const result = await execute(
+            `UPDATE pickup_slot SET closed_at = SYSTIMESTAMP
+             WHERE slot_id = :id AND closed_at IS NULL AND slot_end > SYSTIMESTAMP`,
+            { id }
+        );
+        if (!result.rowsAffected) {
+            return res.status(409).json({ success: false, message: 'This window has already ended or is already closed.' });
+        }
+
+        const scheduled = Number(pending.rows[0].N) || 0;
+        res.json({
+            success: true,
+            scheduled_pickups: scheduled,
+            message: scheduled > 0
+                ? `Window closed. ${scheduled} pickup(s) are still scheduled: verify them or mark them as missed.`
+                : 'Window closed. Receivers can no longer book it.'
+        });
+    } catch (error) {
+        console.error('Close slot error:', error);
+        res.status(500).json({ success: false, message: 'Unable to close the window.' });
     }
 });
 
@@ -453,6 +584,7 @@ router.delete('/slots/:id', async (req, res) => {
 // pickup dan kod pengesahan sendiri. Butiran claim diambil daripada database claim.
 // =====================================================
 router.post('/book', receiverOnly, async (req, res) => {
+    await schemaReady;
     let slotId = Number(req.body?.slot_id);
     const rawIds = Array.isArray(req.body?.claim_ids) ? req.body.claim_ids : [req.body?.claim_id];
     const claimIds = [...new Set(rawIds.map(Number))];
@@ -525,11 +657,11 @@ router.post('/book', receiverOnly, async (req, res) => {
         const reserve = await conn.execute(
             alreadyHasSeat
                 ? `UPDATE pickup_slot SET current_bookings = current_bookings
-                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP`
+                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP${notClosed()}`
                 : `UPDATE pickup_slot
                    SET current_bookings = current_bookings + 1,
                        max_capacity = GREATEST(max_capacity, current_bookings + 1)
-                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP`,
+                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP${notClosed()}`,
             { slot_id: slotId },
             { autoCommit: false }
         );
