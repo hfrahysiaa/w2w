@@ -110,7 +110,7 @@ function convertDate(value) {
 
 // ===================================
 // SYNCHRONISATION FUNCTION
-// SQL Server -> MariaDB (tanpa LastPickupTime & PostDateTime)
+// SQL Server -> MariaDB
 // ===================================
 
 async function syncFoodListingToMariaDB(foodId = null) {
@@ -122,7 +122,7 @@ async function syncFoodListingToMariaDB(foodId = null) {
             SELECT 
                 FoodID, FoodName, FoodCategory, Quantity, 
                 FoodSafetyTag, AllergenInfo, FoodPhoto, 
-                PreparationDateTime, ExpiryDateTime,
+                PreparationDateTime, ExpiryDateTime, LastPickupTime,
                 FoodStatus, QualityID, StaffID
             FROM Surplus_Food_Listing
         `;
@@ -141,9 +141,9 @@ async function syncFoodListingToMariaDB(foodId = null) {
             INSERT INTO Surplus_Food_Listing (
                 FoodID, FoodName, FoodCategory, Quantity,
                 FoodSafetyTag, AllergenInfo, FoodPhoto,
-                PreparationDateTime, ExpiryDateTime,
+                PreparationDateTime, ExpiryDateTime, LastPickupTime,
                 FoodStatus, QualityID, StaffID
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 FoodName = VALUES(FoodName),
                 FoodCategory = VALUES(FoodCategory),
@@ -153,6 +153,7 @@ async function syncFoodListingToMariaDB(foodId = null) {
                 FoodPhoto = VALUES(FoodPhoto),
                 PreparationDateTime = VALUES(PreparationDateTime),
                 ExpiryDateTime = VALUES(ExpiryDateTime),
+                LastPickupTime = VALUES(LastPickupTime),
                 FoodStatus = VALUES(FoodStatus),
                 QualityID = VALUES(QualityID),
                 StaffID = VALUES(StaffID)
@@ -169,6 +170,7 @@ async function syncFoodListingToMariaDB(foodId = null) {
                 row.FoodPhoto,
                 row.PreparationDateTime,
                 row.ExpiryDateTime,
+                row.LastPickupTime,
                 row.FoodStatus,
                 row.QualityID,
                 row.StaffID
@@ -197,6 +199,21 @@ router.post('/sync', async (req, res) => {
     }
 });
 
+function formatSqlWallClock(value) {
+    if (!value) return null;
+    if (value instanceof Date) {
+        const y = value.getUTCFullYear();
+        const m = String(value.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(value.getUTCDate()).padStart(2, '0');
+        const hh = String(value.getUTCHours()).padStart(2, '0');
+        const mm = String(value.getUTCMinutes()).padStart(2, '0');
+        const ss = String(value.getUTCSeconds()).padStart(2, '0');
+        return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+    }
+    return String(value).trim().replace('T', ' ').replace(/(?:Z|[+-]\d{2}:?\d{2})$/i, '');
+}
+
+
 // ===================================
 // SURPLUS TRACKING (SQL Server + MariaDB claim)
 // ===================================
@@ -211,6 +228,7 @@ router.get('/tracking', async (req, res) => {
                 sfl.FoodName,
                 sfl.FoodCategory,
                 sfl.Quantity,
+                sfl.LastPickupTime,
                 sfl.FoodStatus,
                 sfl.QualityID,
                 sfl.StaffID,
@@ -252,16 +270,17 @@ router.get('/tracking', async (req, res) => {
             mariaRows.map(row => [Number(row.FoodID), row.CollectDateTime || null])
         );
 
-        const data = sqlRows.map(row => ({
+  const data = sqlRows.map(row => ({
             FoodID: row.FoodID,
             FoodName: row.FoodName,
             FoodCategory: row.FoodCategory,
             Quantity: row.Quantity,
+            LastPickupTime: formatSqlWallClock(row.LastPickupTime),
             FoodStatus: row.FoodStatus,
             QualityID: row.QualityID,
             StaffID: row.StaffID,
-            QCDateTime: row.QCDateTime || null,
-            PostDateTime: row.PostDateTime || null,
+            QCDateTime: formatSqlWallClock(row.QCDateTime),
+            PostDateTime: formatSqlWallClock(row.PostDateTime),
             CollectDateTime: collectMap.get(Number(row.FoodID)) || null
         }));
 
@@ -361,7 +380,6 @@ router.get('/food-menu', async (req, res) => {
     }
 });
 
-
 router.get('/:id', async (req, res) => {
     try {
         const foodId = Number(req.params.id);
@@ -429,6 +447,7 @@ router.post(
                 FoodPhoto,
                 PreparationDateTime,
                 ExpiryDateTime,
+                LastPickupTime,
                 QualityID,
                 StaffID,
                 WeightPerPiece,
@@ -530,6 +549,7 @@ router.post(
 
             const preparationDate = convertDate(PreparationDateTime);
             const expiryDate = convertDate(ExpiryDateTime);
+            const lastPickupDate = convertDate(LastPickupTime) || expiryDate;
 
             if (
                 expiryDate &&
@@ -539,6 +559,28 @@ router.post(
                 return res.status(400).json({
                     success: false,
                     message: 'Expiry date cannot be earlier than preparation date.'
+                });
+            }
+
+            if (
+                lastPickupDate &&
+                preparationDate &&
+                lastPickupDate < preparationDate
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Last pickup time cannot be earlier than preparation date.'
+                });
+            }
+
+            if (
+                lastPickupDate &&
+                expiryDate &&
+                lastPickupDate > expiryDate
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Last pickup time cannot be later than expiry date.'
                 });
             }
 
@@ -559,6 +601,7 @@ router.post(
                 .input('FoodPhoto', sql.VarChar(500), foodPhoto)
                 .input('PreparationDateTime', sql.DateTime, preparationDate)
                 .input('ExpiryDateTime', sql.DateTime, expiryDate)
+                .input('LastPickupTime', sql.DateTime, lastPickupDate)
                 .input('QualityID', sql.Int, qualityID)
                 .input('StaffID', sql.Int, staffID)
                 .input('WeightPerPiece', sql.Decimal(10, 3), weightPerPiece)
@@ -573,6 +616,7 @@ router.post(
                         FoodPhoto,
                         PreparationDateTime,
                         ExpiryDateTime,
+                        LastPickupTime,
                         FoodStatus,
                         QualityID,
                         StaffID,
@@ -590,6 +634,7 @@ router.post(
                         @FoodPhoto,
                         @PreparationDateTime,
                         @ExpiryDateTime,
+                        @LastPickupTime,
                         'Available',
                         @QualityID,
                         @StaffID,

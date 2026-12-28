@@ -26,6 +26,17 @@ function validQuantity(value) {
         Number(value) >= 0;
 }
 
+function parseOptionalDate(value) {
+    if (value === null || value === undefined || String(value).trim() === '') {
+        return null;
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+        return 'INVALID';
+    }
+    return parsed;
+}
+
 function isApprovedQuality(quality) {
     const approvedStatuses = [
         'passed',
@@ -367,11 +378,20 @@ router.post('/', async (req, res) => {
     try {
         const {
             batchid,
-            qualityid
+            qualityid,
+            lastpickuptime
         } = req.body || {};
 
         const batchID = Number(batchid);
         const qualityID = Number(qualityid);
+        const parsedLastPickup = parseOptionalDate(lastpickuptime);
+
+        if (parsedLastPickup === 'INVALID') {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid Last Pickup Time.'
+            });
+        }
 
         const staffID = Number(req.session?.user?.staffID);
 
@@ -472,6 +492,25 @@ router.post('/', async (req, res) => {
 
         const batch = batchResult.rows[0];
 
+        if (parsedLastPickup) {
+            const prepTime = new Date(batch.preparationdatetime).getTime();
+            const expiryTime = new Date(batch.expirydatetime).getTime();
+            const pickupTime = parsedLastPickup.getTime();
+
+            if (Number.isFinite(prepTime) && pickupTime < prepTime) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Last Pickup Time cannot be earlier than preparation date.'
+                });
+            }
+            if (Number.isFinite(expiryTime) && pickupTime > expiryTime) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Last Pickup Time cannot be later than expiry date.'
+                });
+            }
+        }
+
         const qualityResult = await sqlPool.request()
             .input('BatchID', sql.Int, batchID)
             .query(`
@@ -550,6 +589,7 @@ router.post('/', async (req, res) => {
                 available_weight_kg,
                 preparationdatetime,
                 expirydatetime,
+                lastpickuptime,
                 postdatetime,
                 coffeestatus,
                 qualityid,
@@ -562,6 +602,7 @@ router.post('/', async (req, res) => {
                 $2,
                 b.preparationdatetime,
                 b.expirydatetime,
+                COALESCE($5::timestamp, b.expirydatetime),
                 (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur'),
                 'Available',
                 $3,
@@ -585,7 +626,8 @@ router.post('/', async (req, res) => {
             batchID,
             approvedWeight,
             qualityID,
-            staffID
+            staffID,
+            parsedLastPickup ? parsedLastPickup.toISOString() : null
         ]);
 
         if (result.rows.length === 0) {

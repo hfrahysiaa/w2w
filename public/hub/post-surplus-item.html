@@ -434,6 +434,7 @@
     font-size: 12px;
     width: 100%;
     background: white;
+    box-sizing: border-box;
 }
 
 .message {
@@ -827,7 +828,6 @@ function parseDateSafe(val) {
     if (!val) return null;
     if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
     const s = String(val).trim();
-    // Jika format datetime-local tanpa timezone (YYYY-MM-DDTHH:mm), anggap waktu tempatan
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s)) {
         const d = new Date(s);
         return Number.isNaN(d.getTime()) ? null : d;
@@ -862,7 +862,6 @@ function isToday(val) {
         d.getMonth() === now.getMonth() &&
         d.getDate() === now.getDate();
     if (sameLocal) return true;
-    // Fallback jika nilai UTC/offset berbeza pada hari yang sama di KL
     const klFormatter = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Kuala_Lumpur',
         year: 'numeric',
@@ -1339,7 +1338,7 @@ function openPostForm(group) {
                     `}
                 </div>
 
-                <div class="item-inputs">
+     <div class="item-inputs">
                     ${isCoffee ? `
                         <div>
                             <label>Recommended Use *</label>
@@ -1348,6 +1347,15 @@ function openPostForm(group) {
                                 <option value="Odour Absorber & Cleaning">Odour Absorber &amp; Cleaning</option>
                                 <option value="Craft & Scrub DIY">Craft &amp; Scrub DIY</option>
                             </select>
+                        </div>
+                        <div>
+                            <label>Last Pickup Time *</label>
+                            <input
+                                type="datetime-local"
+                                class="item-last-pickup"
+                                value=""
+                                required
+                            >
                         </div>
                         <div>
                             <label>Storage / Notes *</label>
@@ -1361,6 +1369,15 @@ function openPostForm(group) {
                                 <option value="Ready to Eat">Ready to Eat</option>
                                 <option value="Keep Refrigerated">Keep Refrigerated</option>
                             </select>
+                        </div>
+                        <div>
+                            <label>Last Pickup Time *</label>
+                            <input
+                                type="datetime-local"
+                                class="item-last-pickup"
+                                value="${escapeHTML(toInputDateTime(item.AutoExpiryDateTime))}"
+                                required
+                            >
                         </div>
                     `}
                 </div>
@@ -1384,200 +1401,205 @@ function drawDashedLine(doc, x1, y1, x2, y2, dash = 1.6, gap = 1.6) {
     }
 }
 
-function downloadFoodLabelsPDF(postedFoods, transferID) {
-    if (!postedFoods.length || !window.jspdf?.jsPDF) return;
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 106] });
+function appendFoodLabelPage(doc, item, transferID, isFirstPage) {
+    if (!isFirstPage) doc.addPage([80, 106], 'portrait');
 
-    postedFoods.forEach((item, idx) => {
-        if (idx > 0) doc.addPage([80, 106], 'portrait');
+    doc.setDrawColor(165, 170, 168);
+    doc.setLineDashPattern([1.6, 1.6], 0);
+    doc.setLineWidth(0.35);
+    doc.rect(4.5, 4.5, 71, 97);
+    doc.setLineDashPattern([], 0);
 
-        // Outer dashed border (receipt label look)
-        doc.setDrawColor(165, 170, 168);
-        doc.setLineDashPattern([1.6, 1.6], 0);
-        doc.setLineWidth(0.35);
-        doc.rect(4.5, 4.5, 71, 97);
-        doc.setLineDashPattern([], 0);
+    doc.setFont('times', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(18, 86, 62);
+    doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
 
-        // Brand header
-        doc.setFont('times', 'bold');
-        doc.setFontSize(18);
-        doc.setTextColor(18, 86, 62);
-        doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    doc.setTextColor(105, 115, 110);
+    doc.text(`SURPLUS FOOD LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
+    drawDashedLine(doc, 8.5, 23, 71.5, 23);
 
+    let y = 29;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('ITEM NAME', 8.5, y);
+
+    y += 5.2;
+    doc.setFontSize(10.5);
+    doc.setTextColor(22, 30, 26);
+    const titleLines = doc.splitTextToSize(`${item.FoodName} (${item.Quantity} ${item.QuantityUnit || 'PCS'})`, 62);
+    doc.text(titleLines, 8.5, y);
+    y += titleLines.length * 4.6 + 3;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('PREPARATION DATE & TIME', 8.5, y);
+
+    y += 4.8;
+    doc.setFontSize(9.2);
+    doc.setTextColor(22, 30, 26);
+    doc.text(formatReadableDateTime(item.PreparationDateTime), 8.5, y);
+    y += 3.6;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('EXPIRY DATE & TIME', 8.5, y);
+
+    y += 4.8;
+    doc.setFontSize(9.2);
+    doc.setTextColor(186, 36, 26);
+    doc.text(formatReadableDateTime(item.ExpiryDateTime), 8.5, y);
+    y += 3.6;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('ALLERGEN INFORMATION', 8.5, y);
+
+    y += 4.8;
+    doc.setFontSize(9.2);
+    doc.setTextColor(22, 30, 26);
+    const allergenText = item.AllergenInfo && String(item.AllergenInfo).trim() !== ''
+        ? String(item.AllergenInfo).trim()
+        : 'None';
+    const allergenLines = doc.splitTextToSize(allergenText, 62);
+    doc.text(allergenLines, 8.5, y);
+    y += allergenLines.length * 4.2 + 2;
+
+    if (item.WeightPerPiece != null && item.WeightPerPiece !== '') {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.2);
-        doc.setTextColor(105, 115, 110);
-        doc.text(`SURPLUS FOOD LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
-        drawDashedLine(doc, 8.5, 23, 71.5, 23);
+        doc.setFontSize(7.5);
+        doc.setTextColor(80, 90, 86);
+        doc.text(`Weight/pc: ${item.WeightPerPiece} kg`, 8.5, y);
+    }
 
-        // Item Name
-        let y = 29;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('ITEM NAME', 8.5, y);
+    drawDashedLine(doc, 8.5, 91, 71.5, 91);
 
-        y += 5.2;
-        doc.setFontSize(10.5);
-        doc.setTextColor(22, 30, 26);
-        const titleLines = doc.splitTextToSize(`${item.FoodName} (${item.Quantity} ${item.QuantityUnit || 'PCS'})`, 62);
-        doc.text(titleLines, 8.5, y);
-        y += titleLines.length * 4.6 + 3;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        // Prep Date & Time
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('PREPARATION DATE & TIME', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(9.2);
-        doc.setTextColor(22, 30, 26);
-        doc.text(formatReadableDateTime(item.PreparationDateTime), 8.5, y);
-        y += 3.6;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        // Expiry Date & Time
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('EXPIRY DATE & TIME', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(9.2);
-        doc.setTextColor(186, 36, 26);
-        doc.text(formatReadableDateTime(item.ExpiryDateTime), 8.5, y);
-        y += 3.6;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        // Allergen Information
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('ALLERGEN INFORMATION', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(9.2);
-        doc.setTextColor(22, 30, 26);
-        const allergenText = item.AllergenInfo && String(item.AllergenInfo).trim() !== ''
-            ? String(item.AllergenInfo).trim()
-            : 'None';
-        const allergenLines = doc.splitTextToSize(allergenText, 62);
-        doc.text(allergenLines, 8.5, y);
-        y += allergenLines.length * 4.2 + 2;
-
-        if (item.WeightPerPiece != null && item.WeightPerPiece !== '') {
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.5);
-            doc.setTextColor(80, 90, 86);
-            doc.text(`Weight/pc: ${item.WeightPerPiece} kg`, 8.5, y);
-            y += 3.5;
-        }
-
-        drawDashedLine(doc, 8.5, 91, 71.5, 91);
-
-        // Footer
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.6);
-        doc.setTextColor(115, 122, 118);
-        doc.text('Please check the expiry date before consumption.', 40, 95.3, { align: 'center' });
-        doc.setFontSize(6.2);
-        doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
-    });
-
-    doc.save(`Waste2Worth_Food_Labels_Transfer_${transferID}.pdf`);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.6);
+    doc.setTextColor(115, 122, 118);
+    doc.text('Please check the expiry date before consumption.', 40, 95.3, { align: 'center' });
+    doc.setFontSize(6.2);
+    doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
 }
 
-function downloadCoffeeLabelsPDF(postedCoffees, transferID) {
-    if (!postedCoffees.length || !window.jspdf?.jsPDF) return;
+function appendCoffeeLabelPage(doc, item, transferID, isFirstPage) {
+    if (!isFirstPage) doc.addPage([80, 106], 'portrait');
+
+    doc.setDrawColor(165, 170, 168);
+    doc.setLineDashPattern([1.6, 1.6], 0);
+    doc.setLineWidth(0.35);
+    doc.rect(4.5, 4.5, 71, 97);
+    doc.setLineDashPattern([], 0);
+
+    doc.setFont('times', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(108, 74, 51);
+    doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    doc.setTextColor(105, 115, 110);
+    doc.text(`COFFEE WASTE LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
+    drawDashedLine(doc, 8.5, 23, 71.5, 23);
+
+    let y = 29;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('ITEM NAME', 8.5, y);
+
+    y += 5.2;
+    doc.setFontSize(10.5);
+    doc.setTextColor(22, 30, 26);
+    const titleLines = doc.splitTextToSize(`${item.itemname} (${item.weight_kg} kg)`, 62);
+    doc.text(titleLines, 8.5, y);
+    y += titleLines.length * 4.6 + 3;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('RECOMMENDED USE', 8.5, y);
+
+    y += 4.8;
+    doc.setFontSize(9.2);
+    doc.setTextColor(22, 30, 26);
+    doc.text(String(item.targetcategory || '-'), 8.5, y);
+    y += 3.6;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('EXPIRY & LAST PICKUP', 8.5, y);
+
+    y += 4.8;
+    doc.setFontSize(8.8);
+    doc.setTextColor(186, 36, 26);
+    doc.text(`Exp: ${formatReadableDateTime(item.expirydatetime)}`, 8.5, y);
+    y += 4.2;
+    doc.setTextColor(22, 30, 26);
+    doc.text(`Pickup: ${formatReadableDateTime(item.lastpickuptime)}`, 8.5, y);
+    y += 3.6;
+    drawDashedLine(doc, 8.5, y, 71.5, y);
+
+    y += 5.6;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(105, 115, 110);
+    doc.text('STORAGE NOTES', 8.5, y);
+
+    y += 4.6;
+    doc.setFontSize(8.6);
+    doc.setTextColor(22, 30, 26);
+    const notesLines = doc.splitTextToSize(String(item.notes || '-'), 62);
+    doc.text(notesLines, 8.5, y);
+
+    drawDashedLine(doc, 8.5, 91, 71.5, 91);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.2);
+    doc.setTextColor(115, 122, 118);
+    doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
+}
+
+function downloadCombinedLabelsPDF(postedFoods, postedCoffees, transferID) {
+    if ((!postedFoods.length && !postedCoffees.length) || !window.jspdf?.jsPDF) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [80, 106] });
 
-    postedCoffees.forEach((item, idx) => {
-        if (idx > 0) doc.addPage([80, 106], 'portrait');
-
-        doc.setDrawColor(165, 170, 168);
-        doc.setLineDashPattern([1.6, 1.6], 0);
-        doc.setLineWidth(0.35);
-        doc.rect(4.5, 4.5, 71, 97);
-        doc.setLineDashPattern([], 0);
-
-        doc.setFont('times', 'bold');
-        doc.setFontSize(18);
-        doc.setTextColor(108, 74, 51);
-        doc.text('Waste2Worth', 40, 14.5, { align: 'center' });
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.2);
-        doc.setTextColor(105, 115, 110);
-        doc.text(`COFFEE WASTE LABEL  •  TRANSFER #${transferID}`, 40, 19.5, { align: 'center' });
-        drawDashedLine(doc, 8.5, 23, 71.5, 23);
-
-        let y = 29;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('ITEM NAME', 8.5, y);
-
-        y += 5.2;
-        doc.setFontSize(10.5);
-        doc.setTextColor(22, 30, 26);
-        const titleLines = doc.splitTextToSize(`${item.itemname} (${item.weight_kg} kg)`, 62);
-        doc.text(titleLines, 8.5, y);
-        y += titleLines.length * 4.6 + 3;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('RECOMMENDED USE', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(9.2);
-        doc.setTextColor(22, 30, 26);
-        doc.text(String(item.targetcategory || '-'), 8.5, y);
-        y += 3.6;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('EXPIRY DATE & TIME', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(9.2);
-        doc.setTextColor(186, 36, 26);
-        doc.text(formatReadableDateTime(item.expirydatetime), 8.5, y);
-        y += 3.6;
-        drawDashedLine(doc, 8.5, y, 71.5, y);
-
-        y += 5.8;
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.6);
-        doc.setTextColor(105, 115, 110);
-        doc.text('STORAGE NOTES', 8.5, y);
-
-        y += 4.8;
-        doc.setFontSize(8.8);
-        doc.setTextColor(22, 30, 26);
-        const notesLines = doc.splitTextToSize(String(item.notes || '-'), 62);
-        doc.text(notesLines, 8.5, y);
-
-        drawDashedLine(doc, 8.5, 91, 71.5, 91);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.2);
-        doc.setTextColor(115, 122, 118);
-        doc.text('WASTE2WORTH  •  GIVING WASTE A PURPOSE', 40, 99.2, { align: 'center' });
+    let pageIndex = 0;
+    postedFoods.forEach(item => {
+        appendFoodLabelPage(doc, item, transferID, pageIndex === 0);
+        pageIndex += 1;
+    });
+    postedCoffees.forEach(item => {
+        appendCoffeeLabelPage(doc, item, transferID, pageIndex === 0);
+        pageIndex += 1;
     });
 
-    doc.save(`Waste2Worth_Coffee_Labels_Transfer_${transferID}.pdf`);
+    const hasFood = postedFoods.length > 0;
+    const hasCoffee = postedCoffees.length > 0;
+    const filename = (hasFood && hasCoffee)
+        ? `Waste2Worth_Surplus_Labels_Transfer_${transferID}.pdf`
+        : hasFood
+            ? `Waste2Worth_Food_Labels_Transfer_${transferID}.pdf`
+            : `Waste2Worth_Coffee_Labels_Transfer_${transferID}.pdf`;
+
+    doc.save(filename);
 }
 
 const confirmModal = document.getElementById('confirmPostModal');
@@ -1597,6 +1619,8 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
         const item = selectedTransferGroup.items[i];
         const prep = card.querySelector('.item-prep').value;
         const expiry = card.querySelector('.item-expiry').value;
+        const lastPickupInput = card.querySelector('.item-last-pickup');
+        const lastPickup = lastPickupInput ? lastPickupInput.value : '';
 
         if (!prep || !expiry) {
             showMessage(`Missing Preparation or Expiry Date for ${item.ItemName}.`, 'error');
@@ -1604,6 +1628,18 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
         }
         if (new Date(expiry) < new Date(prep)) {
             showMessage(`Expiry date cannot be earlier than preparation date for ${item.ItemName}.`, 'error');
+            return;
+        }
+        if (!lastPickup) {
+            showMessage(`Missing Last Pickup Time for ${item.ItemName}.`, 'error');
+            return;
+        }
+        if (new Date(lastPickup) < new Date(prep)) {
+            showMessage(`Last Pickup Time cannot be earlier than preparation date for ${item.ItemName}.`, 'error');
+            return;
+        }
+        if (new Date(lastPickup) > new Date(expiry)) {
+            showMessage(`Last Pickup Time cannot be later than expiry date for ${item.ItemName}.`, 'error');
             return;
         }
 
@@ -1623,6 +1659,7 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
                     coffeephoto: item.PhotoPath,
                     preparationdatetime: prep,
                     expirydatetime: expiry,
+                    lastpickuptime: lastPickup,
                     postdatetime: postTimestamp,
                     coffeestatus: 'Available',
                     qualityid: Number(item.QualityID),
@@ -1648,6 +1685,7 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
                     FoodPhoto: getAutoFoodPhoto(item.ItemName),
                     PreparationDateTime: prep,
                     ExpiryDateTime: expiry,
+                    LastPickupTime: lastPickup,
                     QualityID: Number(item.QualityID),
                     StaffID: Number(currentUser.staffID)
                 }
@@ -1661,8 +1699,8 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
         <div><strong>Transfer ID:</strong> #${escapeHTML(selectedTransferGroup.transfer.transfer_id)}</div>
         <div><strong>Post Staff:</strong> ${escapeHTML(formatPostStaff(currentUser))}</div>
         <ul>${jobs.map(j => j.kind === 'coffee'
-            ? `<li><strong>[Coffee]</strong> ${escapeHTML(j.payload.itemname)} (${escapeHTML(j.payload.weight_kg)} kg)</li>`
-            : `<li><strong>[Food]</strong> ${escapeHTML(j.payload.FoodName)} (${escapeHTML(j.payload.Quantity)} ${escapeHTML(j.payload.QuantityUnit)})</li>`
+            ? `<li><strong>[Coffee]</strong> ${escapeHTML(j.payload.itemname)} (${escapeHTML(j.payload.weight_kg)} kg) • Last Pickup: ${escapeHTML(formatReadableDateTime(j.payload.lastpickuptime))}</li>`
+            : `<li><strong>[Food]</strong> ${escapeHTML(j.payload.FoodName)} (${escapeHTML(j.payload.Quantity)} ${escapeHTML(j.payload.QuantityUnit)}) • Last Pickup: ${escapeHTML(formatReadableDateTime(j.payload.LastPickupTime))}</li>`
         ).join('')}</ul>
     `;
     confirmModal.classList.remove('hidden');
@@ -1707,8 +1745,7 @@ modalConfirmBtn.addEventListener('click', async function () {
         confirmModal.classList.add('hidden');
         pendingPayloads = null;
 
-        if (postedFoods.length > 0) downloadFoodLabelsPDF(postedFoods, tid);
-        if (postedCoffees.length > 0) downloadCoffeeLabelsPDF(postedCoffees, tid);
+        downloadCombinedLabelsPDF(postedFoods, postedCoffees, tid);
         showMessage(`✓ Posted ${postedCount} surplus item(s) from Transfer #${tid}.`, 'success');
 
         await refreshAllData();

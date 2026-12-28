@@ -13,6 +13,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 .layout {
     display: flex;
     min-height: 100vh;
@@ -24,7 +28,6 @@
     width: 240px;
     min-width: 240px;
     flex-shrink: 0;
-    box-sizing: border-box;
     font-family: 'DM Sans', Arial, sans-serif;
 }
 
@@ -70,7 +73,6 @@
     margin-left: 240px;
     width: calc(100% - 240px);
     min-width: 0;
-    box-sizing: border-box;
 }
 
 @media (max-width: 850px) {
@@ -296,7 +298,7 @@
     display: none !important;
 }
 
-/* GROUPED SURPLUS LISTINGS BY TRANSFER ID (ALIGNED 5-COLUMN GRID) */
+/* GROUPED SURPLUS LISTINGS BY TRANSFER ID */
 .surplus-groups-stack {
     display: grid;
     gap: 16px;
@@ -315,15 +317,11 @@
 
 .surplus-group-top {
     display: grid;
-    grid-template-columns: 78px 1.8fr 0.9fr 1.25fr auto;
+    grid-template-columns: minmax(220px, 2.1fr) 115px minmax(175px, 1.2fr) 92px;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
-}
-
-.surplus-group-top > :first-child {
-    grid-column: 1 / 3;
 }
 
 .surplus-group-top > :last-child {
@@ -343,6 +341,33 @@
     color: var(--muted);
 }
 
+.surplus-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.surplus-meta-label {
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.25;
+}
+
+.surplus-meta-value {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+}
+
+.surplus-breakdown-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
 .surplus-items-stack {
     display: grid;
     gap: 8px;
@@ -350,10 +375,10 @@
 
 .surplus-item-subcard {
     display: grid;
-    grid-template-columns: 78px 1.8fr 0.9fr 1.25fr auto;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 14px;
-    padding: 10px 12px;
+    gap: 16px;
+    padding: 12px 14px;
     border: 1px solid #e6ece8;
     border-radius: 10px;
     background: var(--cream, #f8faf9);
@@ -366,12 +391,9 @@
     background: #f2f7f4;
 }
 
-.surplus-item-subcard > :nth-child(4) {
-    white-space: nowrap;
-}
-
 .surplus-item-subcard > :last-child {
     justify-self: end;
+    text-align: center;
 }
 
 .surplus-item-sub {
@@ -380,9 +402,17 @@
     margin-top: 2px;
 }
 
+.surplus-item-qty {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
 .listing-photo {
     width: 75px;
-    height: 62px;
+    height: 66px;
     object-fit: cover;
     border-radius: 9px;
     border: 1px solid #dce7df;
@@ -391,7 +421,7 @@
 
 .no-photo {
     width: 75px;
-    height: 62px;
+    height: 66px;
     border-radius: 9px;
     background: #edf3ed;
     display: flex;
@@ -409,12 +439,13 @@
 
 .item-type {
     display: inline-block;
-    padding: 5px 10px;
+    padding: 4px 10px;
     border-radius: 20px;
     background: #edf5ed;
     color: #27664d;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .item-type.coffee-pill {
@@ -428,27 +459,33 @@
     color: #829087;
 }
 
-@media (max-width: 900px) {
-    .surplus-group-top,
-    .surplus-item-subcard {
-        grid-template-columns: 1fr;
+@media (max-width: 960px) {
+    .surplus-group-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
     }
 
     .surplus-group-top > :first-child {
-        grid-column: auto;
+        grid-column: 1 / -1;
     }
 
-    .surplus-group-top > :last-child,
-    .surplus-item-subcard > :last-child {
+    .surplus-group-top > :last-child {
         justify-self: start;
-    }
-
-    .surplus-item-subcard > :nth-child(4) {
-        white-space: normal;
     }
 }
 
-/* TRACKING VIEW */
+@media (max-width: 560px) {
+    .surplus-item-subcard {
+        grid-template-columns: 68px minmax(0, 1fr);
+    }
+
+    .surplus-item-subcard > :last-child {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+/* TRACKING VIEW (ALIGNED ROWS & COLUMNS) */
 .detail-actions {
     display: flex;
     align-items: center;
@@ -482,15 +519,16 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    align-items: start;
+    gap: 20px;
 }
 
 .progress-track::before {
     content: "";
     position: absolute;
     top: 17px;
-    left: 16.66%;
-    right: 16.66%;
+    left: calc(100% / 6);
+    right: calc(100% / 6);
     height: 2px;
     background: #dce5df;
     z-index: 0;
@@ -499,7 +537,7 @@
 .progress-track-fill {
     position: absolute;
     top: 17px;
-    left: 16.66%;
+    left: calc(100% / 6);
     height: 2px;
     background: #1b6e4b;
     z-index: 1;
@@ -512,6 +550,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+    min-width: 0;
 }
 
 .progress-circle {
@@ -523,10 +562,11 @@
     justify-content: center;
     font-size: 13px;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     background: #ffffff;
     border: 1.5px solid #cbd6d0;
     color: #7c8b83;
+    flex-shrink: 0;
 }
 
 .progress-circle.done {
@@ -546,13 +586,14 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--text);
-    margin-bottom: 2px;
+    margin-bottom: 4px;
+    line-height: 1.3;
 }
 
 .progress-meta {
     font-size: 11.5px;
     color: var(--muted);
-    line-height: 1.45;
+    line-height: 1.5;
 }
 
 .progress-meta strong {
@@ -563,29 +604,37 @@
 .info-fields-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 18px;
+    gap: 16px 20px;
+    align-items: stretch;
 }
 
 .info-field-box {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+    min-width: 0;
 }
 
 .info-field-box label {
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
+    line-height: 1.2;
 }
 
 .info-field-value {
     background: #f5f7f6;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 11px 14px;
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
+    line-height: 1.35;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    word-break: break-word;
 }
 
 @media (max-width: 860px) {
@@ -667,20 +716,20 @@
             <div class="stats-two">
 
                 <div class="card">
-                    <div class="stat-title">Total Surplus Food Available today</div>
+                    <div class="stat-title">Total Surplus Food Available <strong>today</strong></div>
                     <div class="stat-number" id="foodAvailableCount">0</div>
                     <div class="stat-note">Surplus food items currently available</div>
                 </div>
 
                 <div class="card">
-                    <div class="stat-title">Total Coffee Waste Available today</div>
+                    <div class="stat-title">Total Coffee Waste Available <strong>today</strong></div>
                     <div class="stat-number" id="coffeeAvailableCount">0</div>
                     <div class="stat-note">Coffee waste items currently available</div>
                 </div>
 
             </div>
 
-            <!-- ACTION ALERTS (BETWEEN SUMMARY CARDS & MONTHLY OVERVIEW) -->
+            <!-- ACTION ALERTS -->
             <section class="alerts-panel" id="actionAlertsPanel">
                 <div class="alerts-header">
                     <h2>⚠️ Action Alerts &amp; Pending Tasks</h2>
@@ -749,8 +798,8 @@
 
             </div>
 
-            <!-- SURPLUS LISTINGS SECTION (GROUPED BY TRANSFER ID, COLLAPSIBLE) -->
-            <div class="panel" style="margin-top: 20px;">
+            <!-- SURPLUS LISTINGS SECTION -->
+            <div class="panel" id="surplusListingsPanel" style="margin-top: 20px;">
 
                 <div class="listings-toolbar">
                     <div>
@@ -818,7 +867,10 @@
             </p>
 
             <div class="detail-actions">
-                <button type="button" class="btn" id="backToDashboardBtn">
+                <button type="button" class="btn" id="backToSurplusListBtn">
+                    ← Back to Surplus Listings
+                </button>
+                <button type="button" class="btn btn-light" id="backToDashboardBtn">
                     ← Back to Dashboard
                 </button>
                 <button type="button" class="btn btn-light" id="refreshSelectedItemBtn">
@@ -864,11 +916,10 @@ let selectedItemKey = null;
 let isListingsOpen = false;
 
 const STAFF_NAMES = {
-    1: 'Arfah',
-    2: 'Basyi',
+    1: 'Azra',
+    2: 'arfah aisyah',
     4: 'Hifzhan'
 };
-
 
 // ==========================================
 // USER SESSION & LOGOUT
@@ -910,7 +961,6 @@ async function logout(event) {
     window.location.href = '/login.html';
 }
 
-
 // ==========================================
 // COLLAPSIBLE LISTINGS PANEL
 // ==========================================
@@ -931,7 +981,6 @@ function toggleListingsPanel(forceOpen = null) {
         renderListings();
     }
 }
-
 
 // ==========================================
 // HELPERS
@@ -995,8 +1044,7 @@ function parseFlexibleDate(raw) {
     if (!str) return null;
     const direct = new Date(str);
     if (!Number.isNaN(direct.getTime())) return direct;
-    const normalized = str.replace(' ', 'T');
-    const fallback = new Date(normalized);
+    const fallback = new Date(str.replace(' ', 'T'));
     return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
 
@@ -1068,17 +1116,26 @@ function isCoffeeGroundItem(name, category = '') {
 function parseWallClockDate(value) {
     if (!value) return null;
     if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
-    const str = String(value).trim();
+
+    let str = String(value).trim();
     if (!str) return null;
 
-    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
-        const direct = new Date(str.replace(' ', 'T'));
-        return isNaN(direct.getTime()) ? null : direct;
+    str = str.replace(/(?:Z|[+-]\d{2}:?\d{2})$/i, '').trim();
+
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m) {
+        return new Date(
+            Number(m[1]),
+            Number(m[2]) - 1,
+            Number(m[3]),
+            Number(m[4]),
+            Number(m[5]),
+            Number(m[6] || 0)
+        );
     }
 
-    const clean = str.replace(' ', 'T');
-    const date = new Date(`${clean}+08:00`);
-    return isNaN(date.getTime()) ? null : date;
+    const fallback = new Date(str.replace(' ', 'T'));
+    return isNaN(fallback.getTime()) ? null : fallback;
 }
 
 function getItemLatestTimestamp(item) {
@@ -1091,17 +1148,24 @@ function getItemLatestTimestamp(item) {
     return best;
 }
 
+// Jam & minit sahaja (tiada saat)
 function formatDate(value) {
     const date = parseWallClockDate(value);
     if (!date) return '—';
-    return date.toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+    return date.toLocaleString('en-MY', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
 }
 
 function formatShortDateTime(value) {
     const date = parseWallClockDate(value);
     if (!date) return '—';
     return date.toLocaleString('en-MY', {
-        timeZone: 'Asia/Kuala_Lumpur',
         day: 'numeric',
         month: 'short',
         hour: 'numeric',
@@ -1111,7 +1175,8 @@ function formatShortDateTime(value) {
 }
 
 function formatStaffDisplay(id, name) {
-    const resolvedName = name || (id ? STAFF_NAMES[Number(id)] : null);
+    const cleanName = name && String(name).trim();
+    const resolvedName = cleanName || (id ? STAFF_NAMES[Number(id)] : null);
     if (id && resolvedName) return `ID #${id} - ${resolvedName}`;
     if (id) return `ID #${id}`;
     if (resolvedName) return String(resolvedName);
@@ -1168,7 +1233,6 @@ function displayPhoto(photo) {
         >
     `;
 }
-
 
 // ==========================================
 // CHARTS RENDERING
@@ -1275,9 +1339,8 @@ function updateMonthlyCharts() {
     );
 }
 
-
 // ==========================================
-// ACTION ALERTS (AUTO-JUMP WITH PARAMS)
+// ACTION ALERTS
 // ==========================================
 
 function getTransferId(rec) {
@@ -1459,7 +1522,6 @@ async function renderActionAlerts(transferRows = []) {
     }).join('');
 }
 
-
 // ==========================================
 // NORMALIZE LISTINGS
 // ==========================================
@@ -1582,7 +1644,6 @@ function normalizeCoffeeRecord(item) {
     };
 }
 
-
 // ==========================================
 // SWITCH VIEWS (DASHBOARD <-> TRACKING)
 // ==========================================
@@ -1687,20 +1748,35 @@ function openTrackingView(item) {
             <label>Expiry Date</label>
             <div class="info-field-value">${escapeHTML(formatDate(item.expiryDate))}</div>
         </div>
+        <div class="info-field-box">
+            <label>Last Pickup Time</label>
+            <div class="info-field-value">${escapeHTML(formatDate(item.lastPickup))}</div>
+        </div>
     `;
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function backToDashboardView() {
+function backToDashboardView(openListings = false) {
     selectedItemKey = null;
     document.getElementById('trackingView').style.display = 'none';
     document.getElementById('dashboardView').style.display = 'block';
     document.getElementById('topbarTag').textContent = 'LIVE DATABASE';
+
+    if (openListings) {
+        toggleListingsPanel(true);
+        const panel = document.getElementById('surplusListingsPanel');
+        if (panel) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-document.getElementById('backToDashboardBtn').addEventListener('click', backToDashboardView);
+document.getElementById('backToSurplusListBtn').addEventListener('click', () => backToDashboardView(true));
+document.getElementById('backToDashboardBtn').addEventListener('click', () => backToDashboardView(false));
 document.getElementById('refreshSelectedItemBtn').addEventListener('click', async function () {
     await refreshDashboardData();
     if (selectedItemKey) {
@@ -1709,9 +1785,8 @@ document.getElementById('refreshSelectedItemBtn').addEventListener('click', asyn
     }
 });
 
-
 // ==========================================
-// RENDER LISTINGS GROUPED BY TRANSFER ID (LATEST FIRST)
+// RENDER LISTINGS GROUPED BY TRANSFER ID
 // ==========================================
 
 function renderListings() {
@@ -1775,14 +1850,16 @@ function renderListings() {
                         <p class="surplus-group-meta">${escapeHTML(branchLabel)}</p>
                         ${staffLabel}
                     </div>
-                    <div>
-                        <small style="color:var(--muted); font-size:12px;">Listings</small><br>
-                        <strong style="font-size:12.5px; color:var(--text);">${sortedItems.length} Item${sortedItems.length > 1 ? 's' : ''}</strong>
+                    <div class="surplus-meta-col">
+                        <span class="surplus-meta-label">Listings</span>
+                        <span class="surplus-meta-value">${sortedItems.length} Item${sortedItems.length > 1 ? 's' : ''}</span>
                     </div>
-                    <div>
-                        <small style="color:var(--muted); font-size:12px;">Breakdown</small><br>
-                        ${foodCount ? `<span class="item-type" style="margin-right:4px;">Food: ${foodCount}</span>` : ''}
-                        ${coffeeCount ? `<span class="item-type coffee-pill">Coffee: ${coffeeCount}</span>` : ''}
+                    <div class="surplus-meta-col">
+                        <span class="surplus-meta-label">Breakdown</span>
+                        <div class="surplus-breakdown-pills">
+                            ${foodCount ? `<span class="item-type">Food: ${foodCount}</span>` : ''}
+                            ${coffeeCount ? `<span class="item-type coffee-pill">Coffee: ${coffeeCount}</span>` : ''}
+                        </div>
                     </div>
                     <span class="tag">${escapeHTML(tid === '—' ? 'NO TRANSFER' : `T#${tid}`)}</span>
                 </div>
@@ -1796,13 +1873,7 @@ function renderListings() {
                                 <div class="surplus-item-sub">
                                     QC #${escapeHTML(formatIdValue(item.qcId))} • Batch #${escapeHTML(formatIdValue(item.batchId))}
                                 </div>
-                            </div>
-                            <div>
-                                <strong style="font-size:13px; color:var(--text);">${escapeHTML(item.quantity)}</strong>
-                            </div>
-                            <div>
-                                <small style="color:var(--muted); font-size:11.5px;">Last Pickup</small><br>
-                                <span style="font-size:12.5px; color:var(--text);">${formatDate(item.lastPickup)}</span>
+                                <div class="surplus-item-qty">${escapeHTML(item.quantity)}</div>
                             </div>
                             <div>${statusBadge(item)}</div>
                         </div>
@@ -1820,7 +1891,6 @@ function renderListings() {
         });
     });
 }
-
 
 // ==========================================
 // LOAD & REFRESH DASHBOARD DATA
