@@ -64,8 +64,8 @@
                 </a>
 
                 <a href="/receiver/book-pickup.html">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    Book Pickup
+                    <i class="fa-solid fa-ticket"></i>
+                    Get Pickup QR
                 </a>
 
                 <a href="/receiver/my-pickup.html">
@@ -206,6 +206,31 @@
 
 
             // Update dashboard welcome message
+// Update receiver name on My Claims page
+
+const claimsReceiverName = document.getElementById(
+    'claimsReceiverName'
+);
+
+if (claimsReceiverName) {
+
+    claimsReceiverName.textContent =
+        `Receiver: ${name}`;
+
+}
+
+            // Update receiver name on pickup page
+
+const pickupReceiverName = document.getElementById(
+    'pickupReceiverName'
+);
+
+if (pickupReceiverName) {
+
+    pickupReceiverName.textContent =
+        `Receiver: ${name}`;
+
+}
 
             const welcome = document.getElementById(
                 'welcome'

@@ -7,23 +7,22 @@
     <style>
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #f3f6f2; color: #263b32; }
+        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #F6F0E7; color: #3D3028; }
 
-        aside { position: fixed; inset: 0 auto 0 0; width: 225px; background: #164b3b; color: white; padding: 28px 20px; }
-        aside h2 { margin: 0; }
-        aside p { color: #c0d8cb; margin: 4px 0 32px; }
-        aside a { display: block; color: white; text-decoration: none; padding: 12px; border-radius: 8px; margin: 6px 0; }
-        aside a.active, aside a:hover { background: #ffffff20; }
+
+
+
+
 
         main { margin-left: 225px; padding: 32px; max-width: 1100px; }
         h1, h2, h3, p { margin: 0 0 10px; }
         h1 { font-size: 28px; }
-        .muted { color: #62766a; }
+        .muted { color: #796D61; }
 
-        .panel { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-        select { width: 100%; font: inherit; padding: 12px; border: 1px solid #bdcfc2; border-radius: 8px; background: white; }
-        button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 12px 18px; background: #176047; color: white; }
-        button:hover:not(:disabled) { background: #124b37; }
+        .panel { background: #FFFCF7; border: 1px solid #E3D9CC; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+        select { width: 100%; font: inherit; padding: 12px; border: 1px solid #CDBDAA; border-radius: 8px; background: #FFFCF7; }
+        button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 12px 18px; background: #634B3C; color: white; }
+        button:hover:not(:disabled) { background: #503B2F; }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .message { padding: 14px; border-radius: 8px; margin-bottom: 16px; }
@@ -31,50 +30,75 @@
         .message.success { background: #e1f2e5; color: #20613b; }
 
         .claim-list { display: grid; gap: 8px; margin: 10px 0; }
-        .claim { display: flex; align-items: center; gap: 12px; border: 1px solid #dce5dd; border-radius: 10px; padding: 12px 14px; cursor: pointer; background: white; }
+        .claim { display: flex; align-items: center; gap: 12px; border: 1px solid #E3D9CC; border-radius: 10px; padding: 12px 14px; cursor: pointer; background: #FFFCF7; }
         .claim input { margin: 0; }
-        .claim.selected { border-color: #176047; background: #eef5ef; }
+        .claim.selected { border-color: #634B3C; background: #F1E6D9; }
         .claim span { flex: 1; }
-        .claim small { color: #62766a; display: block; }
-        .link-btn { background: none; color: #176047; padding: 4px 0; text-decoration: underline; }
-        .link-btn:hover:not(:disabled) { background: none; color: #124b37; }
+        .claim small { color: #796D61; display: block; }
+        .link-btn { background: none; color: #634B3C; padding: 4px 0; text-decoration: underline; }
+        .link-btn:hover:not(:disabled) { background: none; color: #503B2F; }
         .slot-list { display: grid; gap: 10px; margin: 14px 0; }
-        .slot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #dce5dd; border-radius: 10px; padding: 14px 16px; background: white; }
+        .slot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #E3D9CC; border-radius: 10px; padding: 14px 16px; background: #FFFCF7; }
         .slot input { margin: 0 12px 0 0; }
         .slot label { flex: 1; cursor: pointer; }
-        .slot strong { display: block; color: #176047; }
-        .slot small { color: #62766a; }
+        .slot strong { display: block; color: #634B3C; }
+        .slot small { color: #796D61; }
         .slot.full { opacity: 0.55; }
-        .slot.selected { border-color: #176047; background: #eef5ef; }
+        .panel.locked { opacity: 0.55; background: #EFEAE3; }
+        .panel.locked .slot { cursor: not-allowed; background: #F3EFE9; }
+        .panel.locked .slot.selected { border-color: #E3D9CC; background: #F3EFE9; }
+        .lock-note { display: none; font-weight: bold; color: #796D61; }
+        .panel.locked .lock-note { display: block; }
+        .slot { cursor: pointer; }
+        .slot:hover { border-color: #634B3C; }
+        .slot.selected { border-color: #634B3C; background: #F1E6D9; }
         .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
         .badge.ok { background: #e1f2e5; color: #20613b; }
         .badge.full { background: #fbe4e4; color: #a12626; }
 
         @media (max-width: 700px) {
-            aside { position: static; width: auto; padding: 16px; }
-            aside p { margin-bottom: 8px; }
-            aside nav { display: flex; flex-wrap: wrap; }
+
+
+
             main { margin: 0; padding: 18px; }
         }
-    </style>
+    
+.claim input, .slot input { accent-color: #634B3C; }
+</style>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet"
+      href="/css/receiver-sidebar.css">
 </head>
 <body>
-    <aside>
-        <h2>Waste2Worth</h2>
-        <p>Receiver Portal</p>
-        <nav>
-            <a href="/receiver/receiver-dashboard.html">Dashboard</a>
-            <a href="/receiver/my-claims.html">My Claims</a>
-            <a class="active" href="/receiver/book-pickup.html">Get Pickup QR</a>
-            <a href="/receiver/my-pickup.html">My Pickup</a>
-  <a href="/receiver/profile.html">My Profile</a>
-        </nav>
-    </aside>
+  <!-- SHARED RECEIVER SIDEBAR -->
+
+<aside
+    id="receiverSidebar"
+    class="receiver-sidebar">
+</aside>
+
+<div
+    id="receiverOverlay"
+    class="receiver-overlay">
+</div>
 
     <main>
+        <button
+    type="button"
+    id="receiverMenuToggle"
+    class="receiver-menu-toggle"
+    aria-controls="receiverSidebar"
+    aria-expanded="false">
+
+    <i class="fa-solid fa-bars"></i>
+    Menu
+
+</button>
         <h1>Get Your Pickup QR</h1>
         <p id="welcome" class="muted"></p>
-        <p>Tick the items you want to collect. You do not need to pick a time. Just collect before the pickup window closes.</p>
+        <p>Tick the items you want to collect, then choose one of today's pickup windows. Collect before the window you choose ends.</p>
 
         <div id="message" class="message" role="status" hidden></div>
 
@@ -90,9 +114,11 @@
             </p>
         </section>
 
-        <section class="panel">
-            <h2>2. Pickup window</h2>
-            <div class="slot-list" id="slotList"><p class="muted">Loading pickup window...</p></div>
+        <section class="panel locked" id="slotPanel">
+            <h2>2. Choose a pickup window</h2>
+            <p class="lock-note">Choose at least one claim above first.</p>
+            <p class="muted">Four windows open every day from 7:00 AM. A window closes by itself when its time ends.</p>
+            <div class="slot-list" id="slotList"><p class="muted">Loading pickup windows...</p></div>
             <button id="bookBtn" disabled>Get my pickup QR</button>
         </section>
     </main>
@@ -106,7 +132,44 @@
         const PICKUP_API = '/api/pickup';
 
         let bookable = [];
-        let currentWindow = null;
+        let windowsList = [];
+        let chosenSlot = null;
+        let bookingInProgress = false;
+        let serverOffset = 0;
+
+        function stillBookable(claim) {
+            if (isDemo) return true;
+            return claim.PickupState === 'UNBOOKED' &&
+                claim.ClaimStatus === 'Reserved' &&
+                Number(claim.CancellationProcessing) === 0 &&
+                claim.BookingDeadlineMs != null &&
+                Number(claim.BookingDeadlineMs) > Date.now() + serverOffset;
+        }
+
+        function expireSelections() {
+            if (bookingInProgress) return false;
+            let changed = false;
+            let selectedExpired = false;
+            bookable.forEach(c => {
+                const box = document.getElementById('claim' + c.ClaimID);
+                if (box && !stillBookable(c) && !box.disabled) {
+                    selectedExpired = selectedExpired || box.checked;
+                    box.disabled = true;
+                    box.checked = false;
+                    box.closest('.claim').classList.remove('selected');
+                    box.closest('.claim').querySelector('small').textContent += ' · Booking deadline reached';
+                    changed = true;
+                }
+            });
+            if (changed) {
+                updateHint();
+                updateBookButton();
+            }
+            if (selectedExpired) {
+                showMessage('A selected claim reached its booking deadline. Please review the remaining items.', 'error');
+            }
+            return selectedExpired;
+        }
         
         // Mod demo: butang "Demo Receiver" pada halaman login (tiada sesi pelayan)
         const sessionUser = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
@@ -188,12 +251,21 @@
 
         const selectedClaims = () => bookable.filter(c => {
             const box = document.getElementById('claim' + c.ClaimID);
-            return box && box.checked;
+            return box && box.checked && !box.disabled && stillBookable(c);
         });
 
+        // Bahagian 2 kelabu dan tidak boleh dipilih sehingga sekurang-kurangnya satu claim ditandakan
+        function applySlotLock() {
+            const locked = selectedClaims().length === 0;
+            const panel = $('slotPanel');
+            panel.classList.toggle('locked', locked);
+            panel.querySelectorAll('input[name="slot"]').forEach(input => { input.disabled = locked; });
+        }
+
         function updateBookButton() {
+            applySlotLock();
             const count = selectedClaims().length;
-            $('bookBtn').disabled = !(count && currentWindow);
+            $('bookBtn').disabled = bookingInProgress || !(count && chosenSlot);
             $('bookBtn').textContent = count > 1 ? `Get my pickup QR (${count} items)` : 'Get my pickup QR';
         }
 
@@ -214,6 +286,8 @@
             const list = $('claimList');
             list.replaceChildren();
             $('selectAll').hidden = true;
+            bookable = [];
+            updateBookButton();
             try {
                 const [claimsResult, pickupsResult] = await Promise.all([
                     isDemo ? Promise.resolve(demoClaimsResult()) : getJson(CLAIMS_API),
@@ -223,13 +297,16 @@
                 $('welcome').textContent = claimsResult.receiverName
                     ? `Receiver: ${claimsResult.receiverName}` : '';
 
+                serverOffset = claimsResult.serverNowMs != null && Number.isFinite(Number(claimsResult.serverNowMs))
+                    ? Number(claimsResult.serverNowMs) - Date.now() : 0;
+
                 // Claim yang sudah ada pickup aktif tidak boleh ditempah lagi
                 const taken = new Set(pickupsResult.data
-                    .filter(p => ['SCHEDULED', 'COMPLETED'].includes(p.pickup_status))
+                    .filter(p => ['SCHEDULED', 'COMPLETED', 'MISSED'].includes(p.pickup_status))
                     .map(p => Number(p.claim_id)));
 
                 bookable = claimsResult.data.filter(c =>
-                    c.ClaimStatus === 'Reserved' && !taken.has(Number(c.ClaimID)));
+                    c.ClaimStatus === 'Reserved' && !taken.has(Number(c.ClaimID)) && stillBookable(c));
 
                 if (bookable.length === 0) {
                     const p = document.createElement('p');
@@ -276,75 +353,110 @@
             }
         }
 
-        // Tetingkap pickup semasa (yang paling awal belum tamat). Receiver tidak memilih masa.
+        const clock = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+        function rangeText(start, end) {
+            const e = new Date(end);
+            const endText = (e.getHours() === 0 && e.getMinutes() === 0) ? '12:00 AM (midnight)' : clock(end);
+            return `${clock(start)} - ${endText}`;
+        }
+
+        function renderSlotChoices() {
+            const list = $('slotList');
+            list.replaceChildren();
+            windowsList.forEach(slot => {
+                const row = document.createElement('label');
+                row.className = 'slot' + (chosenSlot && chosenSlot.slot_id === slot.slot_id ? ' selected' : '');
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'slot';
+                radio.value = slot.slot_id;
+                radio.checked = !!chosenSlot && chosenSlot.slot_id === slot.slot_id;
+                radio.addEventListener('change', () => {
+                    chosenSlot = slot;
+                    renderSlotChoices();
+                    updateBookButton();
+                });
+
+                const text = document.createElement('div');
+                text.style.flex = '1';
+                const strong = document.createElement('strong');
+                strong.textContent = rangeText(slot.slot_start, slot.slot_end);
+                const small = document.createElement('small');
+                small.textContent = slot.branch_name;
+                text.append(strong, small);
+
+                // Status sahaja. Bilangan receiver lain yang sudah menempah tidak ditunjukkan kepada receiver.
+                const badge = document.createElement('span');
+                const started = new Date(slot.slot_start) <= new Date();
+                badge.className = 'badge ok';
+                badge.textContent = started ? 'Open now' : opensText(slot.slot_start);
+
+                row.append(radio, text, badge);
+                list.append(row);
+            });
+            applySlotLock();
+        }
+
+        // Receiver memilih antara tetingkap hari ini yang masih dibuka (belum tamat, belum ditutup)
         async function loadSlots() {
             const list = $('slotList');
-            currentWindow = null;
             try {
                 const json = await getJson(`${PICKUP_API}/slots`);
-                list.replaceChildren();
+                windowsList = json.data;
 
-                if (json.data.length === 0) {
+                if (windowsList.length === 0) {
+                    chosenSlot = null;
+                    list.replaceChildren();
                     const p = document.createElement('p');
                     p.className = 'muted';
-                    p.textContent = 'No pickup window is open right now. You will be notified when the hub opens one.';
+                    p.textContent = 'No pickup window is open right now. Windows open every day from 7:00 AM.';
                     list.append(p);
                     updateBookButton();
                     return;
                 }
 
-                currentWindow = json.data[0];
-                const slot = currentWindow;
-                const row = document.createElement('div');
-                row.className = 'slot selected';
-
-                const label = document.createElement('div');
-                label.style.flex = '1';
-                const strong = document.createElement('strong');
-                strong.textContent = formatRange(slot.slot_start, slot.slot_end);
-                const small = document.createElement('small');
-                small.textContent = `${slot.branch_name} · ${opensText(slot.slot_start)}`;
-                label.append(strong, small);
-
-                const badge = document.createElement('span');
-                badge.className = 'badge ok';
-                badge.textContent = `${slot.current_bookings} / ${slot.max_capacity} booked`;
-
-                row.append(label, badge);
-                list.append(row);
+                // Kekalkan pilihan sedia ada jika masih dibuka; jika tidak pilih tetingkap yang paling awal
+                const keep = chosenSlot && windowsList.find(s => s.slot_id === chosenSlot.slot_id);
+                chosenSlot = keep || windowsList[0];
+                renderSlotChoices();
                 updateBookButton();
             } catch (error) {
+                chosenSlot = null;
                 list.replaceChildren();
                 const p = document.createElement('p');
                 p.className = 'muted';
-                p.textContent = 'Could not load the pickup window. ' + error.message;
+                p.textContent = 'Could not load the pickup windows. ' + error.message;
                 list.append(p);
             }
         }
 
         $('selectAll').addEventListener('click', () => {
-            const all = selectedClaims().length < bookable.length;
+            const all = selectedClaims().length < bookable.filter(stillBookable).length;
             bookable.forEach(c => {
                 const box = document.getElementById('claim' + c.ClaimID);
-                box.checked = all;
-                box.closest('.claim').classList.toggle('selected', all);
+                box.checked = all && !box.disabled && stillBookable(c);
+                box.closest('.claim').classList.toggle('selected', box.checked);
             });
             $('selectAll').textContent = all ? 'Clear selection' : 'Select all';
             updateHint(); updateBookButton();
         });
 
         $('bookBtn').addEventListener('click', async () => {
+            if (bookingInProgress) return;
+            if (expireSelections()) return;
             const chosen = selectedClaims();
             if (chosen.length === 0) return showMessage('Choose at least one claim first.', 'error');
-            if (!currentWindow) return showMessage('No pickup window is open right now.', 'error');
+            if (!chosenSlot) return showMessage('Choose a pickup window first.', 'error');
 
             const btn = $('bookBtn');
+            bookingInProgress = true;
             btn.disabled = true;
             btn.textContent = 'Booking...';
             showMessage('');
 
             try {
-                const payload = { claim_ids: chosen.map(c => Number(c.ClaimID)) };
+                const payload = { claim_ids: chosen.map(c => Number(c.ClaimID)), slot_id: Number(chosenSlot.slot_id) };
                 if (isDemo) {
                     payload.claims = chosen.map(c => ({
                         claim_id: Number(c.ClaimID), receiver_name: 'Demo Receiver', item_name: c.ItemName,
@@ -365,6 +477,7 @@
                 showMessage(`${json.message} Opening your QR codes...`, 'success');
                 setTimeout(() => { location.href = '/receiver/my-pickup.html'; }, 900);
             } catch (error) {
+                bookingInProgress = false;
                 showMessage(error.message, 'error');
                 await Promise.all([loadClaims(), loadSlots()]);
                 updateBookButton();
@@ -379,6 +492,9 @@
 
         loadClaims();
         loadSlots();
+        setInterval(expireSelections, 1000);
+        setInterval(loadSlots, 60000);   // tetingkap yang tamat hilang sendiri
     </script>
+    <script src="/js/receiver-sidebar.js"></script>
 </body>
 </html>

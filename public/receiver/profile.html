@@ -19,95 +19,22 @@
         }
 
         :root {
-            --green: #174638;
+            --green: #634B3C;
             --light-green: #e2eee6;
-            --background: #f4f6f2;
-            --muted: #748078;
+            --background: #F6F0E7;
+            --muted: #796D61;
         }
 
         body {
             font-family: Arial, sans-serif;
             background: var(--background);
-            color: #243b31;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 250px;
-            height: 100dvh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--green);
-            color: white;
-            padding: 25px 18px;
-            overflow-y: auto;
-            z-index: 100;
-        }
-
-        .brand {
-            font-size: 23px;
-            font-weight: bold;
-        }
-
-        .subtitle {
-            color: #b9d5c7;
-            font-size: 14px;
-            margin-top: 8px;
-        }
-
-        .sidebar-profile {
-            text-align: center;
-            padding: 30px 0;
-            border-bottom: 1px solid #ffffff25;
-            margin-bottom: 20px;
-        }
-
-        .sidebar-profile img {
-            width: 75px;
-            height: 75px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 3px solid #ffffff50;
-        }
-
-        .sidebar-profile h3 {
-            margin: 12px 0 5px;
-            overflow-wrap: anywhere;
-        }
-
-        .sidebar-profile p {
-            font-size: 13px;
-            color: #b9d5c7;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            color: #e5f0e9;
-            text-decoration: none;
-            padding: 15px;
-            margin-bottom: 7px;
-            border-radius: 9px;
-            font-size: 14px;
-        }
-
-        .nav-link i {
-            width: 20px;
-            text-align: center;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            background: #ffffff20;
+            color: #3D3028;
         }
 
         /* MAIN CONTENT */
 
         .main {
-            margin-left: 250px;
+            margin-left: 225px;
             padding: 35px;
         }
 
@@ -131,8 +58,8 @@
         }
 
         .card {
-            background: white;
-            border: 1px solid #e1e7e2;
+            background: #FFFCF7;
+            border: 1px solid #E3D9CC;
             border-radius: 18px;
             padding: 25px;
             margin-bottom: 22px;
@@ -193,7 +120,7 @@
         }
 
         .btn:hover {
-            background: #23634f;
+            background: #503B2F;
         }
 
         .btn:disabled {
@@ -202,7 +129,7 @@
         }
 
         .btn-outline {
-            background: white;
+            background: #FFFCF7;
             color: var(--green);
             border: 1px solid var(--green);
             border-radius: 9px;
@@ -227,7 +154,7 @@
 
         .balance-top i {
             font-size: 28px;
-            color: #a7d7b3;
+            color: #DCC5A9;
         }
 
         .balance-value {
@@ -246,13 +173,13 @@
         .progress-fill {
             height: 100%;
             width: 0;
-            background: #a7d7b3;
+            background: #DCC5A9;
             border-radius: 20px;
         }
 
         .balance-note {
             font-size: 13px;
-            color: #c5dfd0;
+            color: #F1E3D3;
             margin-top: 14px;
         }
 
@@ -292,7 +219,7 @@
             align-items: center;
             gap: 16px;
             padding: 20px 0;
-            border-bottom: 1px solid #edf0ed;
+            border-bottom: 1px solid #E3D9CC;
             text-decoration: none;
             color: var(--green);
             background: none;
@@ -319,7 +246,7 @@
         }
 
         .arrow {
-            color: #9aa89f;
+            color: #998A7B;
             font-size: 13px;
         }
 
@@ -335,7 +262,7 @@
             padding: 28px;
             width: min(440px, 92%);
             margin: auto;
-            color: #243b31;
+            color: #3D3028;
         }
 
         dialog::backdrop {
@@ -359,13 +286,13 @@
         input {
             width: 100%;
             padding: 12px;
-            border: 1px solid #cfd9d2;
+            border: 1px solid #CDBDAA;
             border-radius: 8px;
             font-size: 15px;
         }
 
         input:focus {
-            outline: 2px solid #8cb7a2;
+            outline: 2px solid #94745B;
         }
 
         .modal-actions {
@@ -404,54 +331,16 @@
             padding: 15px;
         }
 
-        .mobile-header {
-            display: none;
-        }
 
-        .overlay {
-            display: none;
-        }
 
         /* MOBILE RESPONSIVE */
 
-        @media (max-width: 768px) {
+        @media (max-width: 700px) {
 
-            .mobile-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 17px 20px;
-                background: white;
-                border-bottom: 1px solid #e1e7e2;
-                color: var(--green);
-                position: sticky;
-                top: 0;
-                z-index: 90;
-            }
 
-            .mobile-header button {
-                background: none;
-                border: none;
-                font-size: 22px;
-                color: var(--green);
-            }
 
-            .sidebar {
-                transform: translateX(-100%);
-                transition: transform .25s;
-            }
 
-            .sidebar.open {
-                transform: translateX(0);
-            }
 
-            .overlay.show {
-                display: block;
-                position: fixed;
-                inset: 0;
-                background: #00000055;
-                z-index: 95;
-            }
 
             .main {
                 margin-left: 0;
@@ -504,7 +393,7 @@
 }
 
 .picture-editor small {
-    color: #748078;
+    color: #796D61;
     font-size: 12px;
     text-align: center;
 }
@@ -537,7 +426,7 @@
 
 .completed-card small {
     display: block;
-    color: #748078;
+    color: #796D61;
     font-size: 12px;
     margin-top: 8px;
 }
@@ -551,92 +440,29 @@
     border-top: 1px solid #ffffff25;
     font-size: 12px;
     line-height: 1.6;
-    color: #c5dfd0;
+    color: #F1E3D3;
 }
 
 .balance-info i {
     margin-top: 3px;
 }
 
-    </style>
+    
+.status { color: #20613b; }
+input[type="checkbox"] { width: auto; accent-color: #634B3C; }
+</style>
+<link rel="stylesheet" href="/css/receiver-sidebar.css">
 </head>
 
 <body>
 
-    <!-- MOBILE HEADER -->
-
-    <header class="mobile-header">
-        <button onclick="toggleSidebar()"
-                aria-label="Open navigation">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <strong>Waste2Worth</strong>
-
-        <i class="fa-solid fa-leaf"></i>
-    </header>
-
-    <div class="overlay" id="overlay"
-         onclick="toggleSidebar()"></div>
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">🌱 Waste2Worth</div>
-        <p class="subtitle">Receiver Portal</p>
-
-        <div class="sidebar-profile">
-
-            <img id="sidebarAvatar"
-                 src="/images/profile/default-avatar.jpg"
-                 alt="Receiver avatar">
-
-            <h3 id="sidebarName">Loading...</h3>
-
-            <p id="sidebarCategory">Receiver</p>
-
-        </div>
-
-        <nav>
-
-            <a class="nav-link"
-               href="/receiver/receiver-dashboard.html">
-                <i class="fa-solid fa-house"></i>
-                Dashboard
-            </a>
-
-            <a class="nav-link"
-               href="/receiver/my-claims.html">
-                <i class="fa-solid fa-box"></i>
-                My Claims
-            </a>
-
-            <a class="nav-link"
-               href="/receiver/book-pickup.html">
-                <i class="fa-solid fa-calendar-days"></i>
-                Book Pickup
-            </a>
-
-            <a class="nav-link"
-               href="/receiver/my-pickup.html">
-                <i class="fa-solid fa-qrcode"></i>
-                My Pickup
-            </a>
-
-            <a class="nav-link active"
-               href="/receiver/profile.html">
-                <i class="fa-solid fa-user"></i>
-                My Profile
-            </a>
-
-        </nav>
-
-    </aside>
+    <aside id="receiverSidebar" class="receiver-sidebar"></aside>
+<div id="receiverOverlay" class="receiver-overlay"></div>
 
     <!-- MAIN CONTENT -->
 
     <main class="main">
+<button type="button" id="receiverMenuToggle" class="receiver-menu-toggle" aria-controls="receiverSidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i> Menu</button>
 
         <div class="profile-container">
 
@@ -1106,14 +932,7 @@
         // SIDEBAR
         // ======================================
 
-        function toggleSidebar() {
 
-            document.getElementById('sidebar')
-                .classList.toggle('open');
-
-            document.getElementById('overlay')
-                .classList.toggle('show');
-        }
 
         function showNotice(message) {
 
@@ -1188,17 +1007,18 @@
                 formatCategory(profile.ReceiverCategory);
 
             setText('displayName', name);
-            setText('sidebarName', name);
+            if (document.getElementById('sharedSidebarName')) setText('sharedSidebarName', name);
             setText('receiverCategory', category);
-            setText('sidebarCategory', category);
+            if (document.getElementById('sharedSidebarCategory')) setText('sharedSidebarCategory', category);
             setText('accountStatus', profile.AccountStatus);
 
             const picture =
                 profile.ProfilePicture || DEFAULT_AVATAR;
 
-            ['profileAvatar', 'sidebarAvatar'].forEach(id => {
+            ['profileAvatar', 'sharedSidebarAvatar'].forEach(id => {
 
                 const img = document.getElementById(id);
+                if (!img) return;
 
                 img.onerror = function () {
                     this.onerror = null;
@@ -1769,5 +1589,6 @@ loadStatistics();
 
     </script>
 
+<script src="/js/receiver-sidebar.js"></script>
 </body>
 </html>

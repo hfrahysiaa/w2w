@@ -25,37 +25,7 @@
            SIDEBAR
         ============================== */
 
-        aside {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 225px;
-            background: #164b3b;
-            color: white;
-            padding: 28px 20px;
-        }
 
-        aside h2 {
-            margin: 0;
-        }
-
-        aside p {
-            color: #c0d8cb;
-            margin: 4px 0 32px;
-        }
-
-        aside a {
-            display: block;
-            color: white;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 6px 0;
-        }
-
-        aside a.active,
-        aside a:hover {
-            background: #ffffff20;
-        }
 
         /* ==============================
            MAIN CONTENT
@@ -298,42 +268,566 @@
         /* ==============================
            RESPONSIVE DESIGN
         ============================== */
+@media (max-width: 700px) {
 
-        @media (max-width: 700px) {
+    main {
+        margin: 0;
+        padding: 18px;
+    }
 
-            aside {
-                position: static;
-                width: auto;
-                padding: 16px;
-            }
+    .allowance {
+        gap: 8px;
+    }
 
-            aside p {
-                margin-bottom: 8px;
-            }
+    .allowance strong {
+        font-size: 23px;
+    }
 
-            aside nav {
-                display: flex;
-                flex-wrap: wrap;
-            }
+}
 
-            aside a {
-                margin: 0;
-            }
+/* ======================================
+   RECEIVER DASHBOARD - COFFEE & CREAM
+====================================== */
 
-            main {
-                margin: 0;
-                padding: 18px;
-            }
+body {
+    background: var(--receiver-background);
+    color: var(--receiver-text);
+}
 
-            .allowance {
-                gap: 8px;
-            }
+/* HEADINGS */
 
-            .allowance strong {
-                font-size: 23px;
-            }
-        }
+main h1,
+main h2,
+main h3 {
+    color: var(--receiver-text);
+}
 
+.muted,
+small {
+    color: var(--receiver-muted);
+}
+
+/* DASHBOARD CARDS */
+
+.panel,
+.item {
+    background: var(--receiver-card);
+    border-color: var(--receiver-border);
+}
+
+/* DAILY FOOD ALLOWANCE */
+
+.allowance strong {
+    color: var(--receiver-primary);
+}
+
+.track {
+    background: var(--receiver-border);
+}
+
+#progress {
+    background: var(--receiver-green);
+    transition: width 0.3s ease;
+}
+
+/* SEARCH AND INPUT */
+
+input,
+select {
+    background: var(--receiver-card);
+    color: var(--receiver-text);
+    border-color: var(--receiver-border);
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--receiver-secondary);
+    outline-offset: 1px;
+}
+
+input::placeholder {
+    color: var(--receiver-muted);
+}
+
+/* PRIMARY BUTTONS */
+
+main button,
+dialog button {
+    background: var(--receiver-primary);
+    color: white;
+    transition: background 0.2s ease;
+}
+
+main button:hover:not(:disabled),
+dialog button:hover:not(:disabled) {
+    background: var(--receiver-primary-hover);
+}
+
+/* FILTER BUTTONS */
+
+main .filter {
+    background: var(--receiver-card);
+    color: var(--receiver-primary);
+    border: 1px solid var(--receiver-border);
+}
+
+main .filter:hover {
+    background: #EDE3D7;
+    color: var(--receiver-primary);
+}
+
+main .filter[aria-pressed="true"] {
+    background: var(--receiver-primary);
+    color: white;
+    border-color: var(--receiver-primary);
+}
+
+/* FOOD AND COFFEE LISTINGS */
+
+.photo {
+    background: #EDE3D7;
+}
+
+.batch {
+    border-top-color: var(--receiver-border);
+}
+
+/* NON-EXPIRED BADGE */
+
+.badge {
+    background: var(--receiver-success-bg);
+    color: var(--receiver-success);
+}
+
+/* EXPIRED BADGE */
+
+.badge.expired {
+    background: var(--receiver-warning-bg);
+    color: var(--receiver-warning);
+}
+
+/* COFFEE WASTE BADGE */
+
+.badge.coffee {
+    background: #EEE3D7;
+    color: #744B2D;
+}
+
+/* WARNING AND ERROR */
+
+.notice {
+    background: var(--receiver-warning-bg);
+    color: var(--receiver-warning);
+}
+
+.error {
+    color: var(--receiver-danger);
+}
+
+/* CLAIM POPUP */
+
+dialog {
+    background: var(--receiver-card);
+    border-color: var(--receiver-border);
+    color: var(--receiver-text);
+}
+
+dialog h2 {
+    color: var(--receiver-primary);
+}
+
+/* CANCEL BUTTON */
+
+dialog .secondary {
+    background: #EDE3D7;
+    color: var(--receiver-primary);
+}
+
+dialog .secondary:hover:not(:disabled) {
+    background: #E3D3C1;
+    color: var(--receiver-primary);
+}
+
+/* ======================================
+   MY GREEN JOURNEY
+====================================== */
+
+.green-journey {
+    background: var(--receiver-card);
+    border: 1px solid var(--receiver-border);
+}
+
+.plant-layout {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 20px 0;
+}
+
+.plant-display {
+    width: 180px;
+    height: 180px;
+    flex-shrink: 0;
+    background: #E7EFDF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.plant-display svg {
+    width: 90%;
+    height: 90%;
+    animation: plantGrow 0.8s ease;
+}
+
+.plant-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#plantLevel {
+    color: #648254;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.plant-track {
+    height: 10px;
+    background: #E3D9CC;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+#plantProgress {
+    height: 100%;
+    width: 0;
+    background: #648254;
+    border-radius: 20px;
+    transition: width 0.8s ease;
+}
+
+.plant-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.plant-stat {
+    background: #F6F0E7;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.plant-stat span {
+    display: block;
+    font-size: 24px;
+}
+
+.plant-stat strong {
+    display: block;
+    font-size: 26px;
+    color: var(--receiver-primary);
+}
+
+@keyframes plantGrow {
+    from {
+        transform: scale(0.7);
+        opacity: 0.3;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .plant-layout {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .plant-info {
+        width: 100%;
+    }
+
+    .plant-display {
+        width: 150px;
+        height: 150px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plant-display svg {
+        animation: none;
+    }
+}
+/* ======================================
+   MY GREEN JOURNEY - NEW DESIGN
+====================================== */
+
+.green-journey {
+    background: #FFFCF7;
+    border: 1px solid #DFE3D6;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(68, 85, 50, 0.04);
+}
+
+.green-journey .journey-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.green-journey .journey-header h2 {
+    font-size: 22px;
+    color: #35482E;
+    margin: 0 0 6px;
+}
+
+.green-journey .journey-header p {
+    color: #7A796D;
+    font-size: 14px;
+    margin: 0;
+}
+
+.journey-month {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #E7EEDF;
+    color: #527047;
+    border-radius: 30px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Plant Growth Card */
+
+.green-journey .plant-layout {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    background: #EDF2E6;
+    border-radius: 18px;
+    padding: 20px;
+    margin: 0 0 16px;
+}
+
+.green-journey .plant-display {
+    width: 150px;
+    height: 150px;
+    background: #DCE8D1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.green-journey .plant-display svg {
+    width: 90%;
+    height: 90%;
+}
+
+.green-journey .plant-info {
+    min-width: 0;
+    text-align: left;
+}
+
+.green-journey #plantLevel {
+    display: inline-block;
+    background: #DCE8D1;
+    color: #527047;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.green-journey #plantName {
+    color: #35482E;
+    font-size: 26px;
+    margin: 10px 0 14px;
+}
+
+.plant-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    color: #506747;
+    font-size: 13px;
+}
+
+.plant-progress-label p {
+    margin: 0;
+}
+
+#plantProgressPercent {
+    font-weight: 600;
+}
+
+.green-journey .plant-track {
+    height: 10px;
+    background: #D5E0CC;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.green-journey #plantProgress {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #8EAC75,
+        #648254
+    );
+    border-radius: 20px;
+    transition: width 0.8s ease;
+}
+
+.green-journey #nextPlantGoal {
+    color: #62745A;
+    font-size: 12px;
+}
+
+/* Journey Statistics */
+
+.green-journey .plant-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.green-journey .plant-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 10px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.green-journey .streak-stat {
+    background: #F9F0E2;
+}
+
+.green-journey .monthly-stat {
+    background: #EDF2E6;
+}
+
+.green-journey .lifetime-stat {
+    background: #F1ECE5;
+}
+
+.journey-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.green-journey .plant-stat strong {
+    font-size: 30px;
+    line-height: 1.2;
+    color: #594633;
+    font-weight: 700;
+}
+
+.green-journey .monthly-stat strong {
+    color: #527047;
+}
+
+.green-journey .plant-stat small {
+    font-size: 12px;
+    color: #746B5D;
+}
+
+/* Monthly Reset Message */
+
+.journey-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #E7E8DD;
+    color: #788 sixteen;
+    color: #78866D;
+    font-size: 12px;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 600px) {
+
+    .green-journey {
+        padding: 16px;
+        border-radius: 18px;
+    }
+
+    .green-journey .journey-header h2 {
+        font-size: 19px;
+    }
+
+    .green-journey .plant-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 12px;
+        padding: 18px;
+    }
+
+    .green-journey .plant-display {
+        width: 120px;
+        height: 120px;
+    }
+
+    .green-journey .plant-info {
+        width: 100%;
+        text-align: center;
+    }
+
+    .green-journey .plant-stats {
+        gap: 7px;
+    }
+
+    .green-journey .plant-stat {
+        padding: 12px 5px;
+    }
+
+    .green-journey .plant-stat strong {
+        font-size: 24px;
+    }
+
+    .green-journey .plant-stat small {
+        font-size: 11px;
+    }
+
+    .journey-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+    }
+
+}
 </style>
 
 <link rel="stylesheet"
@@ -439,6 +933,106 @@
         </section>
 
 
+<!-- MY GREEN JOURNEY -->
+
+<section class="panel green-journey">
+
+    <div class="journey-header">
+
+        <div>
+            <h2>🌱 My Green Journey</h2>
+            <p>
+                Every completed pickup helps reduce waste.
+            </p>
+        </div>
+
+        <div class="journey-month">
+            📅 <span id="journeyMonth">Loading...</span>
+        </div>
+
+    </div>
+
+    <!-- Plant Growth -->
+
+    <div class="plant-layout">
+
+        <div class="plant-display" id="plantDisplay">
+            🌰
+        </div>
+
+        <div class="plant-info">
+
+            <span id="plantLevel" class="level-badge">
+                LEVEL 1
+            </span>
+
+            <h2 id="plantName">Seed</h2>
+
+            <div class="plant-progress-label">
+
+                <p id="plantMessage">
+                    Loading your progress...
+                </p>
+
+                <span id="plantProgressPercent">0%</span>
+
+            </div>
+
+            <div class="plant-track">
+                <div id="plantProgress"></div>
+            </div>
+
+            <small id="nextPlantGoal"></small>
+
+        </div>
+
+    </div>
+
+    <!-- Journey Statistics -->
+
+    <div class="plant-stats">
+
+        <div class="plant-stat streak-stat">
+
+            <div class="journey-icon">🔥</div>
+
+            <strong id="currentStreak">0</strong>
+
+            <small>Day streak</small>
+
+        </div>
+
+        <div class="plant-stat monthly-stat">
+
+            <div class="journey-icon">🏆</div>
+
+            <strong id="completedClaims">0</strong>
+
+            <small>This month</small>
+
+        </div>
+
+        <div class="plant-stat lifetime-stat">
+
+            <div class="journey-icon">⭐</div>
+
+            <strong id="lifetimeCompletedClaims">0</strong>
+
+            <small>Lifetime claims</small>
+
+        </div>
+
+    </div>
+
+    <div class="journey-footer">
+        <span>🔄</span>
+        <small>
+            Your plant growth resets on the first day
+            of every month.
+        </small>
+    </div>
+
+</section>
         <!-- AVAILABLE ITEMS -->
 
         <h2>Available Items</h2>
@@ -585,7 +1179,7 @@
     <!-- ==============================
          JAVASCRIPT
     ============================== -->
-
+<script src="/js/receiver-plant.js"></script>
     <script>
 
         'use strict';
@@ -1667,7 +2261,20 @@ $('claimForm').addEventListener(
                 }
 
 
-                dashboard = data;
+dashboard = data;
+window.updatePlantGrowth(data);
+const progressPercent = parseFloat(
+    $('plantProgress').style.width
+) || 0;
+
+$('plantProgressPercent').textContent =
+    Math.round(progressPercent) + '%';
+
+$('journeyMonth').textContent =
+    data.journeyMonthLabel;
+
+$('lifetimeCompletedClaims').textContent =
+    data.lifetimeCompletedClaims ?? 0;
 
 
 // Receiver information is now loaded
@@ -1778,6 +2385,30 @@ $('claimForm').addEventListener(
         // ======================================
 
           loadDashboard();
+          let refreshingJourney = false;
+
+setInterval(async () => {
+
+    const today = new Date().toLocaleDateString('sv-SE', {
+        timeZone: 'Asia/Kuala_Lumpur'
+    });
+
+    if (
+        dashboard?.journeyDate &&
+        dashboard.journeyDate !== today &&
+        !refreshingJourney &&
+        !$('claimDialog').open
+    ) {
+        refreshingJourney = true;
+
+        try {
+            await loadDashboard();
+        } finally {
+            refreshingJourney = false;
+        }
+    }
+
+}, 60000);
 
     </script>
 

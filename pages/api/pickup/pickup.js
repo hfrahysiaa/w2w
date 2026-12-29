@@ -71,6 +71,55 @@ const schemaReady = (async () => {
 })();
 const notClosed = () => (closedColumn ? ' AND closed_at IS NULL' : '');
 
+// ---------------------------------------------------------
+// Tetingkap harian automatik: dari 7:00 pagi setiap hari, empat tetingkap tetap dibuka sendiri.
+// Tetingkap yang sudah tamat tidak dibuat. Yang ditutup staf tidak dibuat semula (barisnya sudah wujud).
+// ---------------------------------------------------------
+const AUTO_BRANCH = (process.env.PICKUP_BRANCH || 'Main Branch').trim();
+// Jam hari bermula (lalai 7 pagi). Untuk ujian di luar waktu: PICKUP_DAY_OPENS_HOUR=0 dalam .env
+// (tetingkap hari ini dijana serta-merta). Buang baris itu selepas ujian.
+const DAY_OPENS_HOUR = Math.min(Math.max(Number(process.env.PICKUP_DAY_OPENS_HOUR ?? 7) || 0, 0), 23);
+let lastEnsure = 0;
+let ensuring = null;
+
+async function ensureDailySlots(force = false) {
+    if (ensuring) return ensuring;
+    if (!force && Date.now() - lastEnsure < 15000) return;
+    ensuring = (async () => {
+        try {
+            for (const w of PICKUP_WINDOWS) {
+                const sh = Number(w.start.slice(0, 2));
+                const eh = Number(w.end.slice(0, 2));
+                await execute(
+                    `INSERT INTO pickup_slot (branch_name, slot_start, slot_end, max_capacity)
+                     SELECT :branch,
+                            CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP),
+                            CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:eh, 'HOUR') AS TIMESTAMP),
+                            1
+                     FROM dual
+                     WHERE SYSTIMESTAMP >= TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:open_h, 'HOUR')
+                       AND TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:eh, 'HOUR') > SYSTIMESTAMP
+                       AND NOT EXISTS (
+                           SELECT 1 FROM pickup_slot
+                           WHERE branch_name = :branch
+                             AND slot_start = CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP))`,
+                    { branch: AUTO_BRANCH, sh, eh, open_h: DAY_OPENS_HOUR }
+                );
+            }
+            lastEnsure = Date.now();
+        } catch (error) {
+            console.error('Could not prepare the daily pickup windows:', error.message);
+        } finally {
+            ensuring = null;
+        }
+    })();
+    return ensuring;
+}
+// Kekalkan tetingkap harian walaupun tiada sesiapa membuka halaman (semak setiap 5 minit)
+setTimeout(() => ensureDailySlots(true), 3000);
+setInterval(() => ensureDailySlots(true), 5 * 60000).unref();
+
+
 // Mod demo (PICKUP_DEMO_MODE=true dalam .env): benarkan butang "Demo Receiver"
 // tanpa sesi pelayan dan tanpa MariaDB. MATIKAN untuk penggunaan sebenar.
 const DEMO_MODE = process.env.PICKUP_DEMO_MODE === 'true';
@@ -116,11 +165,58 @@ function receiverOnly(req, res, next) {
     return res.status(401).json({ success: false, message: 'Please login as a receiver.' });
 }
 
+// Booking deadline: preserve an earlier existing cutoff and cap older claims too.
+// The alias c must refer to the MariaDB Claim table.
+const claimBookingDeadlineSQL = `CASE
+    WHEN c.ClaimTimestamp IS NULL THEN c.ClaimDeadline
+    WHEN c.ClaimDeadline IS NULL THEN
+        CASE WHEN c.WasteType = 'Surplus_Food'
+                  AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END
+    ELSE LEAST(c.ClaimDeadline,
+        CASE WHEN c.WasteType = 'Surplus_Food'
+                  AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END)
+END`;
+router.claimBookingDeadlineSQL = claimBookingDeadlineSQL;
+
+// Never treat an Oracle connection failure as "no pickup".
+router.getPickupStatusForClaim = async claimId => {
+    const result = await execute(
+        `SELECT pickup_status FROM pickup_record WHERE claim_id = :cid`,
+        { cid: Number(claimId) }
+    );
+    return result.rows.map(row => String(lower(row).pickup_status || '').trim().toUpperCase());
+};
+
+router.getPickupStatusesForReceiver = async receiverId => {
+    const result = await execute(
+        `SELECT claim_id, pickup_status FROM pickup_record WHERE receiver_id = :rid`,
+        { rid: Number(receiverId) }
+    );
+    const statuses = new Map();
+    for (const raw of result.rows) {
+        const row = lower(raw);
+        const id = Number(row.claim_id);
+        const list = statuses.get(id) || [];
+        list.push(String(row.pickup_status || '').trim().toUpperCase());
+        statuses.set(id, list);
+    }
+    return statuses;
+};
+
 // Baca claim milik receiver daripada MariaDB (modul receiver)
-async function readClaim(claimId, receiverId) {
-    const [rows] = await maria.query(
+async function readClaim(claimId, receiverId, db = maria) {
+    const [rows] = await db.query(
         `SELECT c.ClaimID, c.FoodID, c.WasteType, c.ClaimedQuantity, c.ClaimStatus,
-                f.FoodName, r.ReceiverName
+                f.FoodName, r.ReceiverName, c.CancellationProcessing,
+                (${claimBookingDeadlineSQL} > NOW()) AS CanBook,
+                CASE WHEN c.WasteType = 'Surplus_Food'
+                          AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+                     THEN 1 ELSE 0 END AS NeedsFoodCutoff,
+                UNIX_TIMESTAMP(LEAST(f.ExpiryDateTime, f.LastPickupTime)) * 1000 AS FoodCollectionCutoffMs
          FROM Claim c
          JOIN Receiver r ON r.ReceiverID = c.ReceiverID
          LEFT JOIN Surplus_Food_Listing f ON c.FoodID = f.FoodID
@@ -164,6 +260,7 @@ async function waitingReceivers() {
 // Tetingkap pickup semasa: yang belum tamat dan paling awal bermula (bermula sekarang atau akan datang)
 async function currentWindow() {
     await schemaReady;
+    await ensureDailySlots();
     const result = await execute(
         `SELECT slot_id, branch_name,
                 TO_CHAR(slot_start, ${FMT}) AS slot_start,
@@ -200,8 +297,11 @@ function demoClaim(body, claimId) {
 async function markClaimCompleted(claimId) {
     try {
         const [result] = await maria.query(
-            `UPDATE Claim SET ClaimStatus = 'Completed'
-             WHERE ClaimID = ? AND ClaimStatus = 'Reserved'`,
+            `UPDATE Claim
+SET ClaimStatus = 'Completed',
+    StatusUpdatedAt = NOW()
+WHERE ClaimID = ?
+AND ClaimStatus = 'Reserved'`,
             [claimId]
         );
         return result.affectedRows === 1;
@@ -349,6 +449,7 @@ router.get('/health', async (req, res) => {
 router.get('/slots', async (req, res) => {
     try {
         await schemaReady;
+        await ensureDailySlots();
         // ?all=1 : untuk admin, senaraikan semua slot (termasuk yang lepas) dengan status
         const all = req.query.all === '1';
         const result = await execute(
@@ -359,7 +460,6 @@ router.get('/slots', async (req, res) => {
                     (max_capacity - current_bookings) AS seats_left,
                     CASE ${closedColumn ? "WHEN closed_at IS NOT NULL THEN 'CLOSED'" : ''}
                          WHEN slot_end   <= SYSTIMESTAMP THEN 'PAST'
-                         WHEN current_bookings >= max_capacity THEN 'FULL'
                          ELSE 'OPEN' END AS slot_state,
                     CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
              FROM pickup_slot
@@ -367,15 +467,16 @@ router.get('/slots', async (req, res) => {
              ORDER BY slot_start ${all ? 'DESC' : ''}`
         );
         const waiting = await waitingReceivers();
-        const data = result.rows.map(lower).map(slot => {
-            // Kapasiti masa nyata: yang sudah tempah + receiver yang masih menunggu
-            if (waiting !== null && slot.slot_state !== 'PAST' && slot.slot_state !== 'CLOSED') {
-                slot.max_capacity = Number(slot.current_bookings) + waiting;
-                slot.seats_left = waiting;
-                slot.slot_state = waiting > 0 ? 'OPEN' : 'FULL';
-            }
+        // Tetingkap sentiasa terbuka untuk tempahan; angka "booked" ialah bilangan receiver yang sudah menempah.
+        let data = result.rows.map(lower).map(slot => {
+            slot.booked_receivers = Number(slot.current_bookings) || 0;
             return slot;
         });
+        // Receiver hanya nampak tetingkap pada hari terdekat yang masih ada (hari ini), bukan hari-hari akan datang
+        if (!all && data.length) {
+            const day = String(data[0].slot_start).slice(0, 10);
+            data = data.filter(slot => String(slot.slot_start).slice(0, 10) === day);
+        }
         res.json({
             success: true, data,
             meta: {
@@ -553,6 +654,113 @@ router.patch('/slots/:id/close', async (req, res) => {
 
 
 // =====================================================
+// PATCH /slots/:id/reopen : buka semula tetingkap yang ditutup (selagi belum tamat)
+// =====================================================
+router.patch('/slots/:id/reopen', async (req, res) => {
+    try {
+        await schemaReady;
+        if (!closedColumn) return res.status(501).json({ success: false, message: 'Reopening windows is not available yet.' });
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'Invalid slot.' });
+        const result = await execute(
+            `UPDATE pickup_slot SET closed_at = NULL WHERE slot_id = :id AND closed_at IS NOT NULL AND slot_end > SYSTIMESTAMP`,
+            { id }
+        );
+        if (!result.rowsAffected) {
+            return res.status(409).json({ success: false, message: 'This window has already ended or is not closed.' });
+        }
+        res.json({ success: true, message: 'Window reopened. Receivers can book it again.' });
+    } catch (error) {
+        console.error('Reopen slot error:', error);
+        res.status(500).json({ success: false, message: 'Unable to reopen the window.' });
+    }
+});
+
+
+// =====================================================
+// GET /slots/:id/receivers : receiver yang sudah menempah tetingkap ini (nama, e-mel, no. telefon)
+// Maklumat hubungan dibaca daripada jadual Receiver (MariaDB). Lajur dikesan sendiri; boleh ditetapkan
+// dengan RECEIVER_EMAIL_COLUMN / RECEIVER_PHONE_COLUMN dalam .env.
+// =====================================================
+let receiverColumns = null;
+async function detectReceiverColumns() {
+    if (receiverColumns) return receiverColumns;
+    const safe = v => String(v || '').replace(/[^A-Za-z0-9_]/g, '');
+    const [cols] = await maria.query(`SHOW COLUMNS FROM Receiver`);
+    const names = cols.map(c => c.Field);
+    const pick = (envName, pattern) => safe(process.env[envName]) || names.find(n => pattern.test(n)) || null;
+    receiverColumns = {
+        email: pick('RECEIVER_EMAIL_COLUMN', /e-?mail/i),
+        phone: pick('RECEIVER_PHONE_COLUMN', /phone|mobile|contact|tel|hp/i)
+    };
+    return receiverColumns;
+}
+
+router.get('/slots/:id/receivers', async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'Invalid slot.' });
+
+        const slot = await execute(
+            `SELECT slot_id, branch_name, TO_CHAR(slot_start, ${FMT}) AS slot_start, TO_CHAR(slot_end, ${FMT}) AS slot_end
+             FROM pickup_slot WHERE slot_id = :id`, { id }
+        );
+        if (slot.rows.length === 0) return res.status(404).json({ success: false, message: 'Window not found.' });
+
+        const rows = (await execute(
+            `SELECT pickup_id, receiver_id, receiver_name, item_name, waste_type, claimed_quantity, unit, pickup_status
+             FROM pickup_record
+             WHERE slot_id = :id AND pickup_status IN ('SCHEDULED', 'COMPLETED')
+             ORDER BY receiver_name, pickup_id`, { id }
+        )).rows.map(lower);
+
+        const byReceiver = new Map();
+        rows.forEach(r => {
+            const entry = byReceiver.get(r.receiver_id) || {
+                receiver_id: r.receiver_id, name: r.receiver_name, email: null, phone: null, items: []
+            };
+            entry.items.push({
+                pickup_id: r.pickup_id, item_name: r.item_name, quantity: r.claimed_quantity,
+                unit: r.unit, status: r.pickup_status
+            });
+            byReceiver.set(r.receiver_id, entry);
+        });
+        const receivers = [...byReceiver.values()];
+
+        // Maklumat hubungan daripada MariaDB (tidak menggagalkan senarai jika MariaDB tiada)
+        let contactNote = null;
+        if (receivers.length && !DEMO_MODE) {
+            try {
+                const cols = await detectReceiverColumns();
+                const select = ['ReceiverID', cols.email ? `${cols.email} AS Email` : null, cols.phone ? `${cols.phone} AS Phone` : null]
+                    .filter(Boolean).join(', ');
+                const ids = receivers.map(r => Number(r.receiver_id)).filter(Number.isFinite);
+                if (ids.length) {
+                    const [contacts] = await maria.query(
+                        `SELECT ${select} FROM Receiver WHERE ReceiverID IN (${ids.map(() => '?').join(',')})`, ids
+                    );
+                    const map = new Map(contacts.map(c => [Number(c.ReceiverID), c]));
+                    receivers.forEach(r => {
+                        const c = map.get(Number(r.receiver_id));
+                        if (c) { r.email = c.Email || null; r.phone = c.Phone || null; }
+                    });
+                }
+                if (!cols.email || !cols.phone) contactNote = 'Some contact columns were not found in the Receiver table.';
+            } catch (error) {
+                console.error('Receiver contact lookup failed:', error.message);
+                contactNote = 'Contact details are unavailable right now.';
+            }
+        }
+
+        res.json({ success: true, data: { slot: lower(slot.rows[0]), receivers, note: contactNote } });
+    } catch (error) {
+        console.error('Slot receivers error:', error);
+        res.status(500).json({ success: false, message: 'Unable to load the receivers.' });
+    }
+});
+
+
+// =====================================================
 // DELETE /slots/:id : admin padam slot yang belum ditempah
 // =====================================================
 router.delete('/slots/:id', async (req, res) => {
@@ -585,6 +793,7 @@ router.delete('/slots/:id', async (req, res) => {
 // =====================================================
 router.post('/book', receiverOnly, async (req, res) => {
     await schemaReady;
+    await ensureDailySlots();
     let slotId = Number(req.body?.slot_id);
     const rawIds = Array.isArray(req.body?.claim_ids) ? req.body.claim_ids : [req.body?.claim_id];
     const claimIds = [...new Set(rawIds.map(Number))];
@@ -611,6 +820,22 @@ router.post('/book', receiverOnly, async (req, res) => {
         }
     }
 
+    // Lock the same MariaDB claim rows used by cancellation until Oracle
+    // confirms booking. This prevents booking a claim during stock restoration.
+    let bookingMariaConn;
+    try {
+        if (!req.demo) {
+            bookingMariaConn = await maria.getConnection();
+            await bookingMariaConn.beginTransaction();
+            const sortedIds = [...claimIds].sort((a, b) => a - b);
+            await bookingMariaConn.query(
+                `SELECT ClaimID FROM Claim
+                 WHERE ReceiverID = ? AND ClaimID IN (${sortedIds.map(() => '?').join(',')})
+                 ORDER BY ClaimID FOR UPDATE`,
+                [req.receiverId, ...sortedIds]
+            );
+        }
+
     // 1. Baca setiap claim: daripada MariaDB, atau daripada pelayar jika mod demo
     const claims = [];
     try {
@@ -620,13 +845,22 @@ router.post('/book', receiverOnly, async (req, res) => {
                 const entry = (req.body.claims || []).find(c => Number(c.claim_id) === claimId) || req.body;
                 claim = demoClaim(entry, claimId);
             } else {
-                claim = await readClaim(claimId, req.receiverId);
+                claim = await readClaim(claimId, req.receiverId, bookingMariaConn);
             }
             if (!claim) {
                 return res.status(404).json({ success: false, message: `Claim #${claimId} was not found.` });
             }
             if (claim.ClaimStatus !== 'Reserved') {
                 return res.status(409).json({ success: false, message: `Claim #${claimId} is not reserved, so it cannot be scheduled for pickup.` });
+            }
+            if (!req.demo) {
+                if (Number(claim.CancellationProcessing) !== 0 || Number(claim.CanBook) !== 1) {
+                    return res.status(409).json({ success: false, message: `Claim #${claimId} has passed its booking deadline or is being cancelled.` });
+                }
+                const statuses = await router.getPickupStatusForClaim(claimId);
+                if (statuses.some(status => status !== 'CANCELLED')) {
+                    return res.status(409).json({ success: false, message: `Claim #${claimId} already has a pickup or requires hub review.` });
+                }
             }
             claims.push(claim);
         }
@@ -671,6 +905,39 @@ router.post('/book', receiverOnly, async (req, res) => {
             return res.status(409).json({ success: false, message: 'This pickup window is no longer available.' });
         }
 
+        // A confirmed food pickup must still finish before the original
+        // non-expired food collection cutoff, not the shorter booking deadline.
+        if (!req.demo && claims.some(c => Number(c.NeedsFoodCutoff) === 1)) {
+            const slotResult = await conn.execute(
+                `SELECT TO_CHAR(slot_end, ${FMT}) AS slot_end FROM pickup_slot WHERE slot_id = :sid`,
+                { sid: slotId }, { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            const endText = slotResult.rows[0] && lower(slotResult.rows[0]).slot_end;
+            const slotEnd = endText ? Date.parse(endText + '+08:00') : NaN;
+            const invalid = claims.find(c => Number(c.NeedsFoodCutoff) === 1 &&
+                (!Number.isFinite(slotEnd) || !Number(c.FoodCollectionCutoffMs) ||
+                 slotEnd > Number(c.FoodCollectionCutoffMs)));
+            if (invalid) {
+                await conn.rollback();
+                return res.status(409).json({ success: false, message: `The pickup window ends after the collection cutoff for claim #${invalid.ClaimID}. Please contact the hub.` });
+            }
+        }
+
+        // Re-check the database clock immediately before creating pickup records.
+        if (!req.demo) {
+            for (const claim of claims) {
+                const [latest] = await bookingMariaConn.query(
+                    `SELECT (${claimBookingDeadlineSQL} > NOW()) AS CanBook
+                     FROM Claim c WHERE c.ClaimID = ? FOR UPDATE`,
+                    [claim.ClaimID]
+                );
+                if (Number(latest[0]?.CanBook) !== 1) {
+                    await conn.rollback();
+                    return res.status(409).json({ success: false, message: `Claim #${claim.ClaimID} has passed its booking deadline.` });
+                }
+            }
+        }
+
         const pickups = [];
         for (const claim of claims) {
             const isCoffee = claim.WasteType === 'Coffee_Waste';
@@ -707,6 +974,21 @@ router.post('/book', receiverOnly, async (req, res) => {
             pickups.push({ pickup_id: insert.outBinds.pid[0], claim_id: Number(claim.ClaimID), verification_code: code });
         }
 
+        // If the deadline passed during a multi-item insert, roll back
+        // the whole Oracle booking rather than confirming a partial batch.
+        if (!req.demo) {
+            for (const claim of claims) {
+                const [latest] = await bookingMariaConn.query(
+                    `SELECT (${claimBookingDeadlineSQL} > NOW()) AS CanBook
+                     FROM Claim c WHERE c.ClaimID = ? FOR UPDATE`,
+                    [claim.ClaimID]
+                );
+                if (Number(latest[0]?.CanBook) !== 1) {
+                    await conn.rollback();
+                    return res.status(409).json({ success: false, message: `Claim #${claim.ClaimID} expired before the booking was confirmed.` });
+                }
+            }
+        }
         await conn.commit();
 
         return res.status(201).json({
@@ -726,6 +1008,19 @@ router.post('/book', receiverOnly, async (req, res) => {
         return res.status(500).json({ success: false, message: 'Unable to book pickup.' });
     } finally {
         await conn.close();
+    }
+    } catch (error) {
+        console.error('Booking coordination error:', error.message);
+        if (!res.headersSent) {
+            return res.status(503).json({ success: false, message: 'Unable to verify claim availability. Try again shortly.' });
+        }
+    } finally {
+        // Read-only MariaDB transaction: rollback releases row locks.
+        if (bookingMariaConn) {
+            await bookingMariaConn.rollback().catch(error =>
+                console.error('Booking lock release error:', error.message));
+            bookingMariaConn.release();
+        }
     }
 });
 

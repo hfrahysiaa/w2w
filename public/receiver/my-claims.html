@@ -22,45 +22,18 @@
             font-family: Arial, sans-serif;
             font-size: 15px;
             line-height: 1.5;
-            background: #f3f6f2;
-            color: #263b32;
+            background: #F6F0E7;
+            color: #3D3028;
         }
 
         /* ==============================
            SIDEBAR
         ============================== */
 
-        aside {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 225px;
-            background: #164b3b;
-            color: white;
-            padding: 28px 20px;
-        }
 
-        aside h2 {
-            margin: 0;
-        }
 
-        aside p {
-            color: #c0d8cb;
-            margin: 4px 0 32px;
-        }
 
-        aside a {
-            display: block;
-            color: white;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 6px 0;
-        }
 
-        aside a.active,
-        aside a:hover {
-            background: #ffffff20;
-        }
 
         /* ==============================
            MAIN CONTENT
@@ -81,7 +54,7 @@
         }
 
         .muted {
-            color: #62766a;
+            color: #796D61;
         }
 
         /* ==============================
@@ -96,20 +69,20 @@
         }
 
         .summary-card {
-            background: white;
-            border: 1px solid #dce5dd;
+            background: #FFFCF7;
+            border: 1px solid #E3D9CC;
             border-radius: 14px;
             padding: 20px;
         }
 
         .summary-card p {
-            color: #62766a;
+            color: #796D61;
         }
 
         .summary-card strong {
             display: block;
             font-size: 30px;
-            color: #176047;
+            color: #634B3C;
         }
 
         /* ==============================
@@ -126,9 +99,9 @@
         input, select {
             font: inherit;
             padding: 12px;
-            border: 1px solid #bdcfc2;
+            border: 1px solid #CDBDAA;
             border-radius: 8px;
-            background: white;
+            background: #FFFCF7;
         }
 
         #search {
@@ -142,12 +115,12 @@
             border: none;
             border-radius: 8px;
             padding: 10px 16px;
-            background: #176047;
+            background: #634B3C;
             color: white;
         }
 
         button:hover:not(:disabled) {
-            background: #124b37;
+            background: #503B2F;
         }
 
         button:disabled {
@@ -168,8 +141,8 @@
         }
 
         .claim-card {
-            background: white;
-            border: 1px solid #dce5dd;
+            background: #FFFCF7;
+            border: 1px solid #E3D9CC;
             border-radius: 14px;
             padding: 20px;
         }
@@ -183,7 +156,7 @@
         }
 
         .claim-id {
-            color: #62766a;
+            color: #796D61;
             font-size: 13px;
         }
 
@@ -193,7 +166,7 @@
         }
 
         .details {
-            border-top: 1px solid #e1e9e2;
+            border-top: 1px solid #E3D9CC;
             padding-top: 14px;
             margin-top: 14px;
         }
@@ -212,8 +185,8 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: bold;
-            background: #e5eee7;
-            color: #263b32;
+            background: #EEE3D7;
+            color: #3D3028;
         }
 
         .reserved {
@@ -258,7 +231,7 @@
         }
 
         .cancel-button {
-            background: white;
+            background: #FFFCF7;
             color: #b83232;
             border: 1px solid #b83232;
         }
@@ -268,8 +241,8 @@
         }
 
         .qr-button {
-            background: #e5eee7;
-            color: #164b3b;
+            background: #EEE3D7;
+            color: #634B3C;
         }
 
         /* ==============================
@@ -282,6 +255,27 @@
             color: #784d13;
             border-radius: 8px;
             margin: 14px 0;
+        }
+
+        .booking-countdown {
+            margin: 14px 0;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #fff3dc;
+            color: #784d13;
+        }
+        .booking-countdown strong {
+            display: block;
+            font-size: 23px;
+            font-variant-numeric: tabular-nums;
+        }
+        .booking-countdown.overdue {
+            background: #fbe4e4;
+            color: #a12626;
+        }
+        .booking-countdown.booked {
+            background: #e1f2e5;
+            color: #20613b;
         }
 
         .error {
@@ -297,10 +291,10 @@
         }
 
         .empty {
-            background: white;
+            background: #FFFCF7;
             padding: 40px;
             border-radius: 14px;
-            border: 1px solid #dce5dd;
+            border: 1px solid #E3D9CC;
             text-align: center;
             grid-column: 1 / -1;
         }
@@ -314,7 +308,7 @@
             border: none;
             border-radius: 16px;
             padding: 28px;
-            color: #263b32;
+            color: #3D3028;
             box-shadow: 0 15px 50px #00000025;
         }
 
@@ -331,12 +325,12 @@
         }
 
         .keep-button {
-            background: #e5eee7;
-            color: #164b3b;
+            background: #EEE3D7;
+            color: #634B3C;
         }
 
         .keep-button:hover:not(:disabled) {
-            background: #d5e5d9;
+            background: #E3D3C1;
         }
 
         .confirm-cancel {
@@ -367,20 +361,8 @@
 
         @media (max-width: 700px) {
 
-            aside {
-                position: static;
-                width: auto;
-                padding: 16px;
-            }
 
-            aside p {
-                margin-bottom: 8px;
-            }
 
-            aside nav {
-                display: flex;
-                flex-wrap: wrap;
-            }
 
             main {
                 margin: 0;
@@ -402,6 +384,11 @@
         }
 
     </style>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet"
+      href="/css/receiver-sidebar.css">
 
 </head>
 
@@ -411,35 +398,17 @@
          SIDEBAR
     ============================== -->
 
-    <aside>
+<!-- SHARED RECEIVER SIDEBAR -->
 
-        <h2>Waste2Worth</h2>
+<aside
+    id="receiverSidebar"
+    class="receiver-sidebar">
+</aside>
 
-        <p>Receiver Portal</p>
-
-        <nav>
-
-            <a href="receiver-dashboard.html">
-                Dashboard
-            </a>
-
-            <a class="active" href="my-claims.html">
-                My Claims
-            </a>
-
-            <a href="/receiver/book-pickup.html">
-                Book Pickup
-            </a>
-
-            <a href="/receiver/my-pickup.html">
-                My Pickup
-            </a>
-
-<a href="/receiver/profile.html">My Profile</a>
-
-        </nav>
-
-    </aside>
+<div
+    id="receiverOverlay"
+    class="receiver-overlay">
+</div>
 
 
     <!-- ==============================
@@ -447,6 +416,17 @@
     ============================== -->
 
     <main>
+        <button
+    type="button"
+    id="receiverMenuToggle"
+    class="receiver-menu-toggle"
+    aria-controls="receiverSidebar"
+    aria-expanded="false">
+
+    <i class="fa-solid fa-bars"></i>
+    Menu
+
+</button>
 
         <h1>My Claims</h1>
 
@@ -567,10 +547,7 @@
 
         <div class="notice">
 
-            Pickup scheduling and QR code functions
-            are not connected yet.
-
-            You can cancel your reserved claims.
+            Use Get Pickup QR to arrange collection of your eligible reserved claims. You can also cancel reserved claims.
 
         </div>
 
@@ -652,6 +629,63 @@
         let cancellationInProgress = false;
 
         let cancellationUncertain = false;
+        let loadingClaims = false;
+        let serverOffset = 0;
+
+        function remainingMs(claim) {
+            if (claim.BookingDeadlineMs == null) return NaN;
+            return Number(claim.BookingDeadlineMs) - (Date.now() + serverOffset);
+        }
+
+        function isBookingOpen(claim) {
+            return claim.ClaimStatus === 'Reserved' &&
+                claim.PickupState === 'UNBOOKED' &&
+                Number(claim.CancellationProcessing) === 0 &&
+                remainingMs(claim) > 0;
+        }
+
+        function isPickupBooked(claim) {
+            return claim.ClaimStatus === 'Reserved' &&
+                claim.PickupState === 'BOOKED' &&
+                Number(claim.CancellationProcessing) === 0;
+        }
+
+        function formatCountdown(ms) {
+            const seconds = Math.max(0, Math.ceil(ms / 1000));
+            return [Math.floor(seconds / 3600),
+                Math.floor(seconds % 3600 / 60),
+                seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+        }
+
+        function updateClaimTimers() {
+            document.querySelectorAll('[data-booking-timer]').forEach(timer => {
+                const claim = claims.find(c => String(c.ClaimID) === timer.dataset.bookingTimer);
+                if (!claim) return;
+                const ms = remainingMs(claim);
+                const clock = timer.querySelector('strong');
+                const message = timer.querySelector('.timer-message');
+                const open = isBookingOpen(claim);
+                const card = timer.closest('.claim-card');
+                clock.textContent = Number.isFinite(ms) ? formatCountdown(ms) : 'Unavailable';
+                timer.classList.toggle('overdue', !open);
+                message.textContent = open
+                    ? 'Book pickup before the timer ends.'
+                    : (Number.isFinite(ms) && ms <= 0
+                        ? 'Booking deadline reached. Waiting for automatic cancellation.'
+                        : 'Booking is currently unavailable.');
+                const pickup = card.querySelector('[data-booking-action="pickup"]');
+                const cancel = card.querySelector('[data-booking-action="cancel"]');
+                if (pickup) {
+                    pickup.disabled = !open;
+                    pickup.textContent = open ? 'Schedule Pickup' : 'Pickup Unavailable';
+                }
+                if (cancel) cancel.disabled = !open || cancellationInProgress || cancellationUncertain;
+            });
+            if (selectedClaim && !isBookingOpen(selectedClaim) && !cancellationInProgress) {
+                $('confirmCancel').disabled = true;
+                $('cancelError').textContent = 'Booking deadline reached or claim unavailable. Please refresh.';
+            }
+        }
 
 
         // ======================================
@@ -775,13 +809,8 @@
             const isCoffee =
                 claim.WasteType === 'Coffee_Waste';
 
-                const deadline = new Date(claim.ClaimDeadline);
-
-const canSchedulePickup =
-    claim.ClaimStatus === 'Reserved' &&
-    !!claim.ClaimDeadline &&
-    Number.isFinite(deadline.getTime()) &&
-    deadline.getTime() > Date.now();
+            const canSchedulePickup = isBookingOpen(claim);
+            const booked = isPickupBooked(claim);
 
 
             const card = node(
@@ -968,6 +997,35 @@ const canSchedulePickup =
 
             card.append(details);
 
+            if (claim.ClaimStatus === 'Reserved') {
+                const timer = node('div', undefined, 'booking-countdown');
+                if (booked) {
+                    timer.classList.add('booked');
+                    timer.append(node('p', 'Pickup scheduled. Your booking timer has stopped.'));
+                } else if (claim.PickupState === 'UNBOOKED' && Number(claim.CancellationProcessing) === 0) {
+                    timer.dataset.bookingTimer = String(claim.ClaimID);
+                    const ms = remainingMs(claim);
+                    if (!canSchedulePickup) timer.classList.add('overdue');
+                    timer.append(
+                        node('p', 'Remaining time to book pickup'),
+                        node('strong', Number.isFinite(ms) ? formatCountdown(ms) : 'Unavailable'),
+                        node('p', canSchedulePickup
+                            ? 'Book pickup before the timer ends.'
+                            : (Number.isFinite(ms) && ms <= 0
+                                ? 'Booking deadline reached. Waiting for automatic cancellation.'
+                                : 'Booking is currently unavailable.'), 'timer-message')
+                    );
+                } else {
+                    timer.append(node('p',
+                        Number(claim.CancellationProcessing) !== 0
+                            ? 'Cancellation is being processed or requires hub verification.'
+                            : claim.PickupState === 'FINALIZED'
+                                ? 'Pickup has already been finalised.'
+                                : 'Unable to verify pickup status. Please refresh or contact the hub.'));
+                }
+                card.append(timer);
+            }
+
 
             // ==================================
             // EXPIRED ITEM WARNING
@@ -1014,17 +1072,17 @@ const canSchedulePickup =
 
 const pickupButton = node(
     'button',
-    canSchedulePickup
+    booked ? 'Pickup Scheduled' : canSchedulePickup
         ? 'Schedule Pickup'
         : 'Pickup Unavailable'
 );
+pickupButton.dataset.bookingAction = 'pickup';
 
 pickupButton.disabled = !canSchedulePickup;
 
 pickupButton.addEventListener('click', () => {
 
-    if (!canSchedulePickup ||
-        deadline.getTime() <= Date.now()) {
+    if (!isBookingOpen(claim)) {
         alert('This claim is no longer eligible for pickup.');
         renderClaims();
         return;
@@ -1043,13 +1101,12 @@ const qrButton = node(
     'qr-button'
 );
 
-qrButton.disabled = !canSchedulePickup;
+qrButton.disabled = !booked;
 
 qrButton.addEventListener('click', () => {
 
-    if (!canSchedulePickup ||
-        deadline.getTime() <= Date.now()) {
-        alert('This claim has exceeded its pickup deadline.');
+    if (!isPickupBooked(claim)) {
+        alert('No confirmed pickup is available for this claim.');
         renderClaims();
         return;
     }
@@ -1066,9 +1123,11 @@ qrButton.addEventListener('click', () => {
                     'cancel-button'
                 );
 
+                cancelButton.dataset.bookingAction = 'cancel';
                 cancelButton.disabled =
-                    cancellationInProgress ||
-                    cancellationUncertain;
+                cancellationInProgress ||
+                cancellationUncertain ||
+                !canSchedulePickup;
 
                 cancelButton.addEventListener(
                     'click',
@@ -1096,7 +1155,7 @@ qrButton.addEventListener('click', () => {
 
                     node(
                         'p',
-                        'This claim has been cancelled.',
+                        claim.CancellationReason || 'This claim has been cancelled.',
                         'muted'
                     )
 
@@ -1239,6 +1298,8 @@ qrButton.addEventListener('click', () => {
 
         async function loadClaims() {
 
+            if (loadingClaims) return;
+            loadingClaims = true;
             $('status').textContent =
                 'Loading your claims...';
 
@@ -1310,11 +1371,13 @@ qrButton.addEventListener('click', () => {
                 // Store claim data
 
                 claims = result.data;
+                serverOffset = Number.isFinite(Number(result.serverNowMs)) && result.serverNowMs != null
+                    ? Number(result.serverNowMs) - Date.now() : 0;
 
                 $('welcome').textContent =
 
                     `Receiver: ${
-                        result.receiverName || 'Receiver'
+                        result.receiverName || result.ReceiverName || 'Receiver'
                     }`;
 
 
@@ -1326,11 +1389,11 @@ qrButton.addEventListener('click', () => {
 
                 $('status').textContent =
 
-                    result.coffeeConnected === false
-
-                        ? 'Coffee waste details are temporarily unavailable.'
-
-                        : '';
+                    result.pickupConnected === false
+                        ? 'Pickup status temporarily unavailable. Claim actions are disabled until it is verified.'
+                        : result.coffeeConnected === false
+                            ? 'Coffee waste details are temporarily unavailable.'
+                            : '';
 
             } catch (error) {
 
@@ -1359,6 +1422,7 @@ qrButton.addEventListener('click', () => {
 
             } finally {
 
+                loadingClaims = false;
                 $('refresh').disabled = false;
 
             }
@@ -1375,7 +1439,7 @@ qrButton.addEventListener('click', () => {
             if (
                 cancellationInProgress ||
                 cancellationUncertain ||
-                claim.ClaimStatus !== 'Reserved'
+                !isBookingOpen(claim)
             ) {
                 return;
             }
@@ -1433,8 +1497,10 @@ qrButton.addEventListener('click', () => {
             if (
                 !selectedClaim ||
                 cancellationInProgress ||
-                cancellationUncertain
+                cancellationUncertain ||
+                !isBookingOpen(selectedClaim)
             ) {
+                updateClaimTimers();
                 return;
             }
 
@@ -1570,7 +1636,7 @@ qrButton.addEventListener('click', () => {
                 cancellationInProgress = false;
 
                 $('confirmCancel').disabled =
-                    cancellationUncertain;
+                    cancellationUncertain || !selectedClaim || !isBookingOpen(selectedClaim);
 
                 $('confirmCancel').textContent =
                     'Confirm Cancel';
@@ -1646,10 +1712,16 @@ qrButton.addEventListener('click', () => {
         // ======================================
 
         loadClaims();
+        setInterval(updateClaimTimers, 1000);
+        setInterval(() => {
+            if (!cancellationInProgress && !$('cancelModal').open) loadClaims();
+        }, 15000);
 
     </script>
 
     <script src="/receiver/receiver-notify.js"></script>
+
+    <script src="/js/receiver-sidebar.js"></script> 
 
 </body>
 
