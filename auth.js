@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { sql, poolPromise } = require('./db');
+const { writeAuditLog } = require('./auditLogger');
 
 // MariaDB connection for Receiver
 const mariaPool = require('./mariaDB');
@@ -9,7 +10,7 @@ const router = express.Router();
 
 
 // ======================================
-// RECEIVER LOGIN (MARIADB)
+// RECEIVER LOGIN (MARIADB) - NO AUDIT LOG
 // ======================================
 
 async function receiverLogin(username, password, req, res) {
@@ -124,15 +125,38 @@ router.post('/login', async (req, res) => {
             });
         }
 
+        const cleanUsername = String(username).trim();
+
         // 2. Connect to SQL Server
         const pool = await poolPromise;
 
-        // 3. Find staff by username
+        // 3. Reject uppercase staff username format (e.g. W2W0102)
+        if (/^w2w/i.test(cleanUsername) && cleanUsername !== cleanUsername.toLowerCase()) {
+            await writeAuditLog(pool, req, {
+                actorType: 'Staff',
+                actorId: null,
+                actorName: cleanUsername,
+                actorRole: null,
+                actorBranchId: null,
+                actionType: 'LOGIN_FAILED',
+                entityType: 'Session',
+                entityId: cleanUsername,
+                status: 'DENIED',
+                summary: `Invalid uppercase staff username attempt '${cleanUsername}'`
+            });
+
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid username or password.'
+            });
+        }
+
+        // 4. Find staff by username
         const result = await pool.request()
             .input(
                 'Username',
                 sql.VarChar(50),
-                username.trim()
+                cleanUsername
             )
             .query(`
                 SELECT
@@ -148,10 +172,10 @@ router.post('/login', async (req, res) => {
                 WHERE Username = @Username
             `);
 
-        // 4. If username does not exist in Staff, check Receiver in MariaDB
+        // 5. If username does not exist in Staff, check Receiver in MariaDB (no audit log)
         if (result.recordset.length === 0) {
             return await receiverLogin(
-                username,
+                cleanUsername,
                 password,
                 req,
                 res
@@ -160,37 +184,63 @@ router.post('/login', async (req, res) => {
 
         const staff = result.recordset[0];
 
-        // 5. Check account status
+        // 6. Check account status
         const accountStatus = String(staff.AccountStatus || '')
             .trim()
             .toLowerCase();
 
         if (accountStatus !== 'active') {
+            await writeAuditLog(pool, req, {
+                actorType: 'Staff',
+                actorId: staff.StaffID,
+                actorName: staff.FullName || staff.Username,
+                actorRole: staff.Role,
+                actorBranchId: staff.BranchID,
+                actionType: 'LOGIN_FAILED',
+                entityType: 'Session',
+                entityId: String(staff.StaffID),
+                status: 'DENIED',
+                summary: `Inactive staff login attempt for '${staff.Username}' (${staff.Role})`
+            });
+
             return res.status(403).json({
                 success: false,
                 message: 'Your account is inactive.'
             });
         }
 
-        // 6. Verify password using bcrypt
+        // 7. Verify password using bcrypt
         const passwordMatch = await bcrypt.compare(
             password,
             staff.Password
         );
 
         if (!passwordMatch) {
+            await writeAuditLog(pool, req, {
+                actorType: 'Staff',
+                actorId: staff.StaffID,
+                actorName: staff.FullName || staff.Username,
+                actorRole: staff.Role,
+                actorBranchId: staff.BranchID,
+                actionType: 'LOGIN_FAILED',
+                entityType: 'Session',
+                entityId: String(staff.StaffID),
+                status: 'DENIED',
+                summary: `Invalid password attempt for staff '${staff.Username}' (${staff.Role})`
+            });
+
             return res.status(401).json({
                 success: false,
                 message: 'Invalid username or password.'
             });
         }
 
-        // 7. Normalize user role
+        // 8. Normalize user role
         const role = String(staff.Role || '')
             .trim()
             .toLowerCase();
 
-        // 8. Allowed roles (termasuk qualitycheckstaff)
+        // 9. Allowed roles (termasuk qualitycheckstaff)
         const allowedRoles = [
             'admin',
             'hubstaff',
@@ -199,13 +249,26 @@ router.post('/login', async (req, res) => {
         ];
 
         if (!allowedRoles.includes(role)) {
+            await writeAuditLog(pool, req, {
+                actorType: 'Staff',
+                actorId: staff.StaffID,
+                actorName: staff.FullName || staff.Username,
+                actorRole: staff.Role,
+                actorBranchId: staff.BranchID,
+                actionType: 'AUTH_DENIED_SCOPE',
+                entityType: 'Session',
+                entityId: String(staff.StaffID),
+                status: 'DENIED',
+                summary: `Disallowed staff role '${staff.Role}' attempted login for '${staff.Username}'`
+            });
+
             return res.status(403).json({
                 success: false,
                 message: 'You are not allowed to access this login.'
             });
         }
 
-        // 9. Regenerate session after successful staff login
+        // 10. Regenerate session after successful staff login
         await new Promise((resolve, reject) => {
             req.session.regenerate(error => {
                 if (error) return reject(error);
@@ -213,7 +276,7 @@ router.post('/login', async (req, res) => {
             });
         });
 
-        // 10. Store authenticated staff session
+        // 11. Store authenticated staff session
         req.session.user = {
             staffID: staff.StaffID,
             fullName: staff.FullName,
@@ -222,7 +285,7 @@ router.post('/login', async (req, res) => {
             branchID: staff.BranchID
         };
 
-        // 11. Save session before returning response
+        // 12. Save session before returning response
         await new Promise((resolve, reject) => {
             req.session.save(error => {
                 if (error) return reject(error);
@@ -230,7 +293,21 @@ router.post('/login', async (req, res) => {
             });
         });
 
-        // 12. Successful login
+        // 13. Audit successful staff login
+        await writeAuditLog(pool, req, {
+            actorType: 'Staff',
+            actorId: staff.StaffID,
+            actorName: staff.FullName || staff.Username,
+            actorRole: staff.Role,
+            actorBranchId: staff.BranchID,
+            actionType: 'LOGIN_SUCCESS',
+            entityType: 'Session',
+            entityId: String(staff.StaffID),
+            status: 'SUCCESS',
+            summary: `Staff '${staff.Username}' (${staff.Role}) logged in from branch ${staff.BranchID || '-'}`
+        });
+
+        // 14. Successful login
         return res.status(200).json({
             success: true,
             message: 'Login successful!',
@@ -256,7 +333,7 @@ router.post('/login', async (req, res) => {
 
 
 // ======================================
-// RECEIVER REGISTRATION (MARIADB)
+// RECEIVER REGISTRATION (MARIADB) - NO AUDIT LOG
 // ======================================
 
 router.post('/register', async (req, res) => {
@@ -462,7 +539,7 @@ router.get('/me', (req, res) => {
 
 
 // ======================================
-// RECEIVER CHANGE PASSWORD
+// RECEIVER CHANGE PASSWORD - NO AUDIT LOG
 // ======================================
 
 router.patch('/change-password', async (req, res) => {
@@ -646,18 +723,44 @@ router.patch('/change-password', async (req, res) => {
 
 });
 
+
 // ======================================
-// LOGOUT
+// LOGOUT (STAFF ONLY AUDITED)
 // ======================================
 
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
 
-    req.session.destroy(error => {
+    const currentUser = req.session?.user;
+    const isStaff =
+        currentUser &&
+        String(currentUser.role || '').trim().toLowerCase() !== 'receiver';
+
+    req.session.destroy(async error => {
         if (error) {
             return res.status(500).json({
                 success: false,
                 message: 'Logout failed.'
             });
+        }
+
+        if (isStaff) {
+            try {
+                const pool = await poolPromise;
+                await writeAuditLog(pool, req, {
+                    actorType: 'Staff',
+                    actorId: currentUser.staffID ?? null,
+                    actorName: currentUser.fullName || currentUser.username,
+                    actorRole: currentUser.role,
+                    actorBranchId: currentUser.branchID ?? null,
+                    actionType: 'LOGOUT',
+                    entityType: 'Session',
+                    entityId: currentUser.staffID ? String(currentUser.staffID) : null,
+                    status: 'SUCCESS',
+                    summary: `Staff '${currentUser.username}' (${currentUser.role}) logged out`
+                });
+            } catch (auditErr) {
+                console.error('Logout audit error:', auditErr.message);
+            }
         }
 
         res.clearCookie('w2w.sid');

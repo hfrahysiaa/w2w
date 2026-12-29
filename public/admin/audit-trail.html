@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waste2Worth — System Audit Trail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green:#155b48;
+      --sage:#eaf3ed;
+      --cream:#fbfaf6;
+      --bg:#f5f7f1;
+      --text:#263b34;
+      --muted:#82918a;
+      --border:#e4eae3;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'DM Sans',Arial,sans-serif; background:var(--bg); color:var(--text); }
+    a { text-decoration:none; color:inherit; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .layout { display:flex; min-height:100vh; }
+    .sidebar {
+      width:240px; background:white; border-right:1px solid var(--border);
+      padding:26px 17px; position:fixed; height:100vh; display:flex; flex-direction:column;
+    }
+    .logo { font-family:Georgia,serif; font-size:24px; color:var(--green); font-weight:bold; padding:0 10px; }
+    .logo small { display:block; font:10px Arial; letter-spacing:2px; color:var(--muted); margin-top:5px; }
+    .profile { background:var(--sage); padding:13px; border-radius:10px; margin:27px 0 23px; font-size:13px; }
+    .profile small { display:block; color:var(--muted); margin-top:4px; }
+    .nav-label { font-size:10px; letter-spacing:1.5px; color:#9aa69f; padding:0 10px; margin-bottom:9px; }
+    .nav-btn {
+      display:flex; align-items:center; gap:9px; width:100%; padding:12px 11px; margin:3px 0;
+      border:0; border-radius:8px; text-align:left; background:transparent; color:#65766d; font-size:13px;
+    }
+    .nav-btn:hover,.nav-btn.active { background:var(--sage); color:var(--green); font-weight:bold; }
+    .nav-btn.logout { margin-top:auto; color:#ad5149; }
+    .main { margin-left:240px; width:calc(100% - 240px); padding:30px 38px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
+    .topbar small { color:var(--muted); font-size:12px; }
+    .tag { background:#e7f5ed; color:var(--green); padding:7px 12px; border-radius:30px; font-size:10px; font-weight:bold; }
+    h1 { font-family:Georgia,serif; color:var(--green); font-size:30px; margin:0 0 6px; }
+    .subtitle { color:var(--muted); font-size:13px; margin:0 0 20px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin:18px 0 22px; }
+    .card,.panel { background:white; border:1px solid var(--border); border-radius:13px; padding:20px; margin-bottom:18px; }
+    .stat-title { font-size:12px; color:var(--muted); }
+    .stat-number { font-size:28px; font-weight:bold; color:var(--green); margin:10px 0 4px; }
+    .stat-note { font-size:11px; color:var(--muted); }
+    .filter-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr; gap:12px; align-items:end; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    .field label { font-size:12px; font-weight:bold; }
+    .field input,.field select { border:1px solid #dce5dc; border-radius:8px; padding:10px 12px; width:100%; background:white; }
+    .btn { background:var(--green); color:white; border:0; border-radius:8px; padding:10px 16px; font-size:12px; font-weight:bold; }
+    .btn:hover { background:#0e4939; }
+    .btn-light { background:var(--sage); color:var(--green); }
+    .toolbar-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .toggle-wrap {
+      display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--text);
+      background:white; border:1px solid var(--border); padding:7px 12px; border-radius:999px;
+    }
+    .switch { position:relative; display:inline-block; width:38px; height:20px; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background:#cfd8d3; border-radius:999px; transition:0.2s; }
+    .slider:before {
+      content:""; position:absolute; height:14px; width:14px; left:3px; bottom:3px;
+      background:white; border-radius:50%; transition:0.2s;
+    }
+    .switch input:checked + .slider { background:#1d6ef2; }
+    .switch input:checked + .slider:before { transform:translateX(18px); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:760px; }
+    th,td { padding:12px 10px; text-align:left; border-bottom:1px solid #edf0eb; font-size:12px; }
+    th { color:var(--muted); font-size:11px; }
+    .status { display:inline-block; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:bold; }
+    .status-green { background:#e7f5ed; color:#287653; }
+    .status-yellow { background:#fff3d9; color:#a87920; }
+    .status-red { background:#fdebea; color:#b64b45; }
+    .empty { color:var(--muted); text-align:center; padding:24px; }
+    @media(max-width:950px) { .filter-grid { grid-template-columns:repeat(2,1fr); } .stats { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:600px) {
+      .sidebar { width:62px; padding:18px 6px; }
+      .logo { font-size:0; }
+      .logo:after { content:'W2W'; font-size:17px; }
+      .logo small,.profile,.nav-label,.nav-btn span { display:none; }
+      .nav-btn { justify-content:center; padding:13px 3px; font-size:17px; }
+      .main { margin-left:62px; width:calc(100% - 62px); padding:17px 12px; }
+      h1 { font-size:24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo">Waste2Worth<small>GIVING WASTE A PURPOSE</small></div>
+      <div class="profile">
+        <strong id="adminName">Hub Branch Admin</strong>
+        <small id="adminRoleSub">Admin Workspace</small>
+      </div>
+      <div class="nav-label">MAIN MENU</div>
+      <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+      <a class="nav-btn" href="/admin/analytics-report.html">📊 <span>Analytics Report</span></a>
+      <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+      <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
+      <a class="nav-btn active" href="/admin/audit-trail.html">🛡️ <span>System Audit Trail</span></a>
+      <div class="nav-label" style="margin-top:14px;">ACCOUNT</div>
+      <a class="nav-btn" href="/admin/admin-profile.html">👤 <span>My Profile</span></a>
+      <button class="nav-btn logout" id="logoutBtn" type="button">🚪 <span>Logout</span></button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <small>Admin Portal / System Audit Trail</small>
+          <h1>System Audit Trail</h1>
+        </div>
+        <div class="toolbar-controls">
+          <label class="toggle-wrap" for="autoRefreshToggle">
+            <span class="switch">
+              <input type="checkbox" id="autoRefreshToggle" />
+              <span class="slider"></span>
+            </span>
+            <span>Auto-refresh (30s)</span>
+          </label>
+          <button class="btn btn-light" id="refreshBtn" type="button">🔄 Refresh Log</button>
+          <span class="tag" id="lastUpdated">LIVE DATABASE</span>
+        </div>
+      </div>
+      <p class="subtitle">Monitor internal staff logins, quality checks, transfers, and cross-branch security events.</p>
+
+      <div class="stats">
+        <div class="card"><div class="stat-title">Total Logs</div><div class="stat-number" id="kpiTotal">0</div><div class="stat-note">All-time staff records</div></div>
+        <div class="card"><div class="stat-title">Today's Logs</div><div class="stat-number" id="kpiToday">0</div><div class="stat-note">Recorded today</div></div>
+        <div class="card"><div class="stat-title">Unique Actions</div><div class="stat-number" id="kpiActions">0</div><div class="stat-note">Across 4 branches</div></div>
+        <div class="card"><div class="stat-title">Security Alerts</div><div class="stat-number" id="kpiAlerts">0</div><div class="stat-note">Denied / cross-branch</div></div>
+      </div>
+
+      <section class="panel">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="searchInput">Search</label>
+            <input id="searchInput" type="text" placeholder="Staff name, action, branch..." />
+          </div>
+          <div class="field">
+            <label for="dateFrom">Date From</label>
+            <input id="dateFrom" type="date" />
+          </div>
+          <div class="field">
+            <label for="dateTo">Date To</label>
+            <input id="dateTo" type="date" />
+          </div>
+          <div class="field">
+            <label for="actionType">Action Type</label>
+            <select id="actionType">
+              <option value="">All Actions</option>
+              <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+              <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+              <option value="LOGOUT">LOGOUT</option>
+              <option value="AUTH_DENIED_SCOPE">AUTH_DENIED_SCOPE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roleFilter">Role</label>
+            <select id="roleFilter">
+              <option value="All">All Roles</option>
+              <option value="BranchStaff">BranchStaff</option>
+              <option value="HubStaff">HubStaff</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="applyBtn" type="button">Apply Filters</button>
+          <button class="btn btn-light" id="resetBtn" type="button">Reset</button>
+          <button class="btn" id="exportBtn" type="button">Export CSV</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Staff & Role</th>
+                <th>Action Type</th>
+                <th>Summary</th>
+                <th>Branch & IP</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody">
+              <tr><td colspan="5" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let autoRefreshTimer = null;
+
+    function formatIp(ip) {
+      if (!ip) return '-';
+      if (ip === '::1' || ip === '::ffff:127.0.0.1') return '127.0.0.1 (Localhost)';
+      return ip;
+    }
+
+    function buildQuery(extra = {}) {
+      const params = new URLSearchParams({
+        role: document.getElementById('roleFilter').value,
+        search: document.getElementById('searchInput').value.trim(),
+        dateFrom: document.getElementById('dateFrom').value,
+        dateTo: document.getElementById('dateTo').value,
+        actionType: document.getElementById('actionType').value,
+        ...extra
+      });
+      return params.toString();
+    }
+
+    function badgeClass(status, action) {
+      if (status === 'DENIED' || status === 'ALERT' || action === 'LOGIN_FAILED' || action === 'AUTH_DENIED_SCOPE') return 'status-red';
+      if (action === 'LOGOUT') return 'status-yellow';
+      return 'status-green';
+    }
+
+    async function loadLogs() {
+      const res = await fetch('/api/audit-logs?' + buildQuery(), { credentials: 'include' });
+      const tbody = document.getElementById('logsBody');
+
+      if (res.status === 401) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Please login as Admin first. <a href="/login.html" style="color:var(--green);font-weight:bold;text-decoration:underline;">Go to Login</a></td></tr>';
+        return;
+      }
+      if (res.status === 403) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Current session is not Admin (403 Forbidden). Logout and login as Admin.</td></tr>';
+        return;
+      }
+
+      const data = await res.json();
+      const s = data.stats || {};
+      document.getElementById('kpiTotal').textContent = s.totalLogs ?? 0;
+      document.getElementById('kpiToday').textContent = s.todayLogs ?? 0;
+      document.getElementById('kpiActions').textContent = s.uniqueActions ?? 0;
+      document.getElementById('kpiAlerts').textContent = s.securityAlerts ?? 0;
+
+      if (!data.logs || data.logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">No audit logs found.</td></tr>';
+      } else {
+        tbody.innerHTML = data.logs.map(row => `
+          <tr>
+            <td>${new Date(row.CreatedAt).toLocaleString()}</td>
+            <td><strong>${row.ActorName || '-'}</strong><br><small style="color:var(--muted)">${row.ActorRole || '-'}</small></td>
+            <td><span class="status ${badgeClass(row.Status, row.ActionType)}">${row.ActionType}</span></td>
+            <td>${row.Summary || ''}</td>
+            <td>Branch ${row.ActorBranchID || '-'}<br><small style="color:var(--muted)">${formatIp(row.IpAddress)}</small></td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('lastUpdated').textContent = 'UPDATED ' + new Date().toLocaleTimeString();
+    }
+
+    function applyRefreshMode() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      if (document.getElementById('autoRefreshToggle').checked) {
+        autoRefreshTimer = setInterval(loadLogs, 30000);
+      }
+    }
+
+    document.getElementById('autoRefreshToggle').addEventListener('change', applyRefreshMode);
+    document.getElementById('applyBtn').addEventListener('click', loadLogs);
+    document.getElementById('roleFilter').addEventListener('change', loadLogs);
+    document.getElementById('refreshBtn').addEventListener('click', loadLogs);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      document.getElementById('actionType').value = '';
+      document.getElementById('roleFilter').value = 'All';
+      loadLogs();
+    });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      window.location.href = '/api/audit-logs?' + buildQuery({ exportCsv: 'true' });
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      window.location.href = '/login.html';
+    });
+
+    (async () => {
+      const me = await fetch('/api/auth/me', { credentials: 'include' })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null);
+      if (me?.user?.role) {
+        document.getElementById('adminRoleSub').textContent = `${me.user.role} Workspace`;
+      }
+      loadLogs();
+      applyRefreshMode();
+    })();
+  </script>
+</body>
+</html>

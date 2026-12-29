@@ -20,6 +20,9 @@ const { poolPromise } = require('./db');
 // Authentication
 const authRoutes = require('./auth');
 
+// Audit
+const auditRoutes = require('./auditRoutes');
+
 // Module 1 - Coffee Waste and Branch Transfer
 const coffeeListingRoutes = require('./pages/api/hub/Coffee_Listing');
 const branchTransferRoutes = require('./pages/api/branch/Branch_Transfer');
@@ -102,6 +105,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Authentication
 app.use('/api/auth', authRoutes);
 
+// Audit Trail
+app.use('/api', auditRoutes);
+
 // Module 1 - Coffee Waste and Branch Transfer
 app.use('/api/hub/coffee-listing', coffeeListingRoutes);
 app.use('/api/branch/transfer', branchTransferRoutes);
@@ -157,7 +163,7 @@ app.get('/api/test-db', async (req, res) => {
 });
 
 // ======================================
-// PUBLIC COFFEE WASTE LISTING
+// PUBLIC COFFEE WASTE LISTING (EXPIRED ALLOWED FOR CLAIM)
 // ======================================
 
 app.get('/api/coffee-listing', async (req, res) => {
@@ -175,7 +181,8 @@ app.get('/api/coffee-listing', async (req, res) => {
                         AT TIME ZONE 'Asia/Kuala_Lumpur')
                     THEN 'Expired'
                     ELSE 'Non-Expired'
-                END AS "ExpiryStatus"
+                END AS "ExpiryStatus",
+                TRUE AS "CanClaim"
             FROM public.coffee_waste_listing
             WHERE weight_kg > 0
             AND LOWER(TRIM(coffeestatus)) IN ('available', 'expired')

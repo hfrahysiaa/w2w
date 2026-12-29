@@ -4,6 +4,7 @@ const router = express.Router();
 const coffeePool = require('../../../coffeeDB');
 const { sql, poolPromise } = require('../../../db');
 
+const DEFAULT_COFFEE_PHOTO = '/uploads/Coffee Ground.jpg';
 
 // ======================================
 // HELPER FUNCTIONS
@@ -26,15 +27,81 @@ function validQuantity(value) {
         Number(value) >= 0;
 }
 
-function parseOptionalDate(value) {
+function parseWallClockInput(value) {
     if (value === null || value === undefined || String(value).trim() === '') {
         return null;
     }
-    const parsed = new Date(value);
+
+    const raw = String(value).trim();
+    const match = raw.match(
+        /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/i
+    );
+
+    if (match) {
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const hour = Number(match[4]);
+        const minute = Number(match[5]);
+        const second = Number(match[6] || 0);
+
+        const checkDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+        if (
+            checkDate.getUTCFullYear() !== year ||
+            checkDate.getUTCMonth() !== month - 1 ||
+            checkDate.getUTCDate() !== day
+        ) {
+            return 'INVALID';
+        }
+
+        const pad = n => String(n).padStart(2, '0');
+        return {
+            pgTimestamp: `${year}-${pad(month)}-${pad(day)} ${pad(hour)}:${pad(minute)}:${pad(second)}`,
+            epochMs: checkDate.getTime()
+        };
+    }
+
+    const parsed = new Date(raw);
     if (Number.isNaN(parsed.getTime())) {
         return 'INVALID';
     }
-    return parsed;
+
+    const pad = n => String(n).padStart(2, '0');
+    return {
+        pgTimestamp: `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`,
+        epochMs: parsed.getTime()
+    };
+}
+
+function pgValueToEpochMs(value) {
+    if (!value) return NaN;
+    if (value instanceof Date) {
+        return value.getTime();
+    }
+    const str = String(value).trim();
+    const match = str.match(
+        /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?/
+    );
+    if (match) {
+        return Date.UTC(
+            Number(match[1]),
+            Number(match[2]) - 1,
+            Number(match[3]),
+            Number(match[4]),
+            Number(match[5]),
+            Number(match[6] || 0)
+        );
+    }
+    return new Date(str).getTime();
+}
+
+function normalizePhotoPath(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return DEFAULT_COFFEE_PHOTO;
+    if (val.startsWith('/uploads/') || val.startsWith('https://') || val.startsWith('http://')) {
+        return val;
+    }
+    return DEFAULT_COFFEE_PHOTO;
 }
 
 function isApprovedQuality(quality) {
@@ -96,7 +163,7 @@ function quantitiesMatch(batch, quality) {
 
 
 // ======================================
-// GET ALL COFFEE WASTE LISTINGS
+// GET ALL COFFEE WASTE LISTINGS (LATEST POST FIRST)
 // ======================================
 
 router.get('/', async (req, res) => {
@@ -113,6 +180,10 @@ router.get('/', async (req, res) => {
         const result = await coffeePool.query(`
             SELECT
                 c.*,
+                COALESCE(NULLIF(TRIM(c.coffeephoto), ''), $1) AS coffeephoto,
+                to_char(c.preparationdatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS preparationdatetime,
+                to_char(c.expirydatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS expirydatetime,
+                to_char(c.lastpickuptime, 'YYYY-MM-DD"T"HH24:MI:SS') AS lastpickuptime,
                 to_char(
                     c.postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
                     'YYYY-MM-DD"T"HH24:MI:SS+08:00'
@@ -135,8 +206,10 @@ router.get('/', async (req, res) => {
             LEFT JOIN public.branch br
                 ON t.branchid = br.branchid
 
-            ORDER BY c.coffeeid DESC
-        `);
+            ORDER BY
+                c.postdatetime DESC NULLS LAST,
+                c.coffeeid DESC
+        `, [DEFAULT_COFFEE_PHOTO]);
 
         return res.status(200).json(result.rows);
     } catch (error) {
@@ -165,15 +238,9 @@ router.get('/eligible-batches', async (req, res) => {
                 b.quantityreceived,
                 b.unit,
 
-                to_char(
-                    b.preparationdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
-                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
-                ) AS preparationdatetime,
+                to_char(b.preparationdatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS preparationdatetime,
 
-                to_char(
-                    b.expirydatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
-                    'YYYY-MM-DD"T"HH24:MI:SS+08:00'
-                ) AS expirydatetime,
+                to_char(b.expirydatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS expirydatetime,
 
                 t.branchid,
                 br.branchname
@@ -328,6 +395,10 @@ router.get('/:id', async (req, res) => {
         const result = await coffeePool.query(`
             SELECT
                 c.*,
+                COALESCE(NULLIF(TRIM(c.coffeephoto), ''), $2) AS coffeephoto,
+                to_char(c.preparationdatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS preparationdatetime,
+                to_char(c.expirydatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS expirydatetime,
+                to_char(c.lastpickuptime, 'YYYY-MM-DD"T"HH24:MI:SS') AS lastpickuptime,
                 to_char(
                     c.postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
                     'YYYY-MM-DD"T"HH24:MI:SS+08:00'
@@ -347,7 +418,7 @@ router.get('/:id', async (req, res) => {
                 ON t.branchid = br.branchid
 
             WHERE c.coffeeid = $1
-        `, [coffeeID]);
+        `, [coffeeID, DEFAULT_COFFEE_PHOTO]);
 
         if (result.rows.length === 0) {
             return res.status(404).json({
@@ -379,12 +450,14 @@ router.post('/', async (req, res) => {
         const {
             batchid,
             qualityid,
-            lastpickuptime
+            lastpickuptime,
+            coffeephoto
         } = req.body || {};
 
         const batchID = Number(batchid);
         const qualityID = Number(qualityid);
-        const parsedLastPickup = parseOptionalDate(lastpickuptime);
+        const parsedLastPickup = parseWallClockInput(lastpickuptime);
+        const photoPath = normalizePhotoPath(coffeephoto);
 
         if (parsedLastPickup === 'INVALID') {
             return res.status(400).json({
@@ -493,9 +566,9 @@ router.post('/', async (req, res) => {
         const batch = batchResult.rows[0];
 
         if (parsedLastPickup) {
-            const prepTime = new Date(batch.preparationdatetime).getTime();
-            const expiryTime = new Date(batch.expirydatetime).getTime();
-            const pickupTime = parsedLastPickup.getTime();
+            const prepTime = pgValueToEpochMs(batch.preparationdatetime);
+            const expiryTime = pgValueToEpochMs(batch.expirydatetime);
+            const pickupTime = parsedLastPickup.epochMs;
 
             if (Number.isFinite(prepTime) && pickupTime < prepTime) {
                 return res.status(400).json({
@@ -593,7 +666,8 @@ router.post('/', async (req, res) => {
                 postdatetime,
                 coffeestatus,
                 qualityid,
-                staffid
+                staffid,
+                coffeephoto
             )
 
             SELECT
@@ -606,7 +680,8 @@ router.post('/', async (req, res) => {
                 (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur'),
                 'Available',
                 $3,
-                $4
+                $4,
+                $6
 
             FROM public.batch b
 
@@ -618,6 +693,9 @@ router.post('/', async (req, res) => {
 
             RETURNING
                 *,
+                to_char(preparationdatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS preparationdatetime,
+                to_char(expirydatetime, 'YYYY-MM-DD"T"HH24:MI:SS') AS expirydatetime,
+                to_char(lastpickuptime, 'YYYY-MM-DD"T"HH24:MI:SS') AS lastpickuptime,
                 to_char(
                     postdatetime AT TIME ZONE 'Asia/Kuala_Lumpur',
                     'YYYY-MM-DD"T"HH24:MI:SS+08:00'
@@ -627,7 +705,8 @@ router.post('/', async (req, res) => {
             approvedWeight,
             qualityID,
             staffID,
-            parsedLastPickup ? parsedLastPickup.toISOString() : null
+            parsedLastPickup ? parsedLastPickup.pgTimestamp : null,
+            photoPath
         ]);
 
         if (result.rows.length === 0) {

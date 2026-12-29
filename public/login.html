@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -192,23 +192,35 @@
 
         .status-message {
             display: none;
-            padding: 12px;
+            padding: 12px 14px;
             margin-bottom: 18px;
             border-radius: 9px;
             font-size: 12px;
             line-height: 1.5;
+            font-weight: 600;
         }
 
         .status-message.error {
             display: block;
             background: #FFF0F0;
             color: #B42318;
+            border: 1px solid #F6CACA;
+            animation: alertPop 0.28s ease;
         }
 
         .status-message.success {
             display: block;
             background: #EAF7EF;
             color: #167044;
+            border: 1px solid #BCE3CC;
+            animation: alertPop 0.28s ease;
+        }
+
+        @keyframes alertPop {
+            0% { transform: translateY(-4px); opacity: 0.4; }
+            60% { transform: translateX(-4px); }
+            85% { transform: translateX(4px); }
+            100% { transform: translateY(0); opacity: 1; }
         }
 
         .footer {
@@ -264,9 +276,9 @@
                 </p>
             </div>
 
-            <div id="statusMessage" class="status-message"></div>
+            <div id="statusMessage" class="status-message" role="alert" aria-live="assertive"></div>
 
-            <form id="loginForm">
+            <form id="loginForm" novalidate>
 
                 <div class="form-group">
                     <label for="username">Username</label>
@@ -274,7 +286,7 @@
                     <input
                         type="text"
                         id="username"
-                        placeholder="Enter your username"
+                        placeholder="Enter your username (e.g. w2w0102)"
                         autocomplete="username"
                         required
                     >
@@ -327,16 +339,19 @@
     </footer>
 
     <script>
+        let failedAttempts = 0;
 
         function showMessage(message, type) {
             const status = document.getElementById('statusMessage');
+            status.className = 'status-message';
+            status.textContent = '';
+            void status.offsetWidth; // paksa animasi timbul semula walau ralat berulang
             status.textContent = message;
             status.className = 'status-message ' + type;
         }
 
         document.getElementById('togglePassword')
             .addEventListener('click', function() {
-
                 const passwordInput = document.getElementById('password');
                 const eyeIcon = document.getElementById('eyeIcon');
 
@@ -359,12 +374,10 @@
                     this.setAttribute('aria-label', 'Show password');
                     this.setAttribute('title', 'Show password');
                 }
-
             });
 
         document.getElementById('loginForm')
             .addEventListener('submit', async function(event) {
-
                 event.preventDefault();
 
                 const username = document.getElementById('username').value.trim();
@@ -372,7 +385,15 @@
                 const loginButton = document.getElementById('loginButton');
 
                 if (!username || !password) {
-                    showMessage('Please enter username and password.', 'error');
+                    failedAttempts += 1;
+                    showMessage(`Invalid username or password. (Attempt ${failedAttempts})`, 'error');
+                    return;
+                }
+
+                // Format staf (contoh w2w0102) tidak terima huruf besar
+                if (/^w2w/i.test(username) && username !== username.toLowerCase()) {
+                    failedAttempts += 1;
+                    showMessage(`Invalid username format. Use lowercase (e.g. w2w0102). (Attempt ${failedAttempts})`, 'error');
                     return;
                 }
 
@@ -385,6 +406,7 @@
                         headers: {
                             'Content-Type': 'application/json'
                         },
+                        credentials: 'include',
                         body: JSON.stringify({
                             username: username,
                             password: password
@@ -394,49 +416,40 @@
                     const result = await response.json();
 
                     if (!response.ok || !result.success) {
-                        throw new Error(result.message || 'Login failed.');
+                        failedAttempts += 1;
+                        throw new Error(`Invalid username or password. (Attempt ${failedAttempts})`);
                     }
 
+                    failedAttempts = 0;
                     sessionStorage.setItem('w2wUser', JSON.stringify(result.user));
                     showMessage('Login successful! Redirecting...', 'success');
 
                     const role = String(result.user.role || '').trim().toLowerCase();
 
                     setTimeout(() => {
-                    if (role === 'admin') {
-                        window.location.href = '/admin/admin-dashboard.html';
-                    } else if (
-                        role === 'hubstaff' ||
-                        role === 'hub staff'
-                    ) {
-                        window.location.href = '/hub-staff/hub-staff-dashboard.html';
-                    } else if (
-                        role === 'qualitycheckstaff' ||
-                        role === 'quality check staff'
-                    ) {
-                        window.location.href = '/hub/hub-dashboard.html';
-                    } else if (
-                        role === 'branchstaff' ||
-                        role === 'branch staff'
-                    ) {
-                        window.location.href = '/branch/branch-dashboard.html';
-                    } else if (role === 'receiver') {
-                        window.location.href = '/receiver/receiver-dashboard.html';
-                    } else {
-                        showMessage('Your account role is not recognised: ' + role, 'error');
-                        loginButton.disabled = false;
-                        loginButton.textContent = 'Log In';
-                    }
-                }, 1000);
+                        if (role === 'admin') {
+                            window.location.href = '/admin/admin-dashboard.html';
+                        } else if (role === 'hubstaff' || role === 'hub staff') {
+                            window.location.href = '/hub-staff/hub-staff-dashboard.html';
+                        } else if (role === 'qualitycheckstaff' || role === 'quality check staff') {
+                            window.location.href = '/hub/hub-dashboard.html';
+                        } else if (role === 'branchstaff' || role === 'branch staff') {
+                            window.location.href = '/branch/branch-dashboard.html';
+                        } else if (role === 'receiver') {
+                            window.location.href = '/receiver/receiver-dashboard.html';
+                        } else {
+                            showMessage('Your account role is not recognised: ' + role, 'error');
+                            loginButton.disabled = false;
+                            loginButton.textContent = 'Log In';
+                        }
+                    }, 1000);
 
                 } catch (error) {
                     showMessage(error.message, 'error');
                     loginButton.disabled = false;
                     loginButton.textContent = 'Log In';
                 }
-
             });
-
     </script>
 
 </body>
