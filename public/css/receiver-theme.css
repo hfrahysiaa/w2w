@@ -1,0 +1,43 @@
+/* ======================================
+   WASTE2WORTH RECEIVER THEME
+   Coffee & Cream
+====================================== */
+
+:root {
+
+    /* Primary colours */
+
+    --receiver-primary: #634B3C;
+    --receiver-primary-hover: #503B2E;
+    --receiver-secondary: #94745B;
+
+    /* Background colours */
+
+    --receiver-background: #F6F0E7;
+    --receiver-card: #FFFCF7;
+    --receiver-border: #E3D9CC;
+
+    /* Text colours */
+
+    --receiver-text: #3D3028;
+    --receiver-muted: #796D61;
+    --receiver-sidebar-text: #F8EFE5;
+    --receiver-sidebar-muted: #E1CDBA;
+
+    /* Sustainability colours */
+
+    --receiver-green: #648254;
+    --receiver-green-light: #E7EFDF;
+
+    /* Status colours */
+
+    --receiver-success: #39734D;
+    --receiver-success-bg: #E3F0E5;
+
+    --receiver-warning: #92631D;
+    --receiver-warning-bg: #FFF1D6;
+
+    --receiver-danger: #B83232;
+    --receiver-danger-bg: #FBE7E7;
+
+}

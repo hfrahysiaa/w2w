@@ -226,5 +226,13 @@ app.listen(PORT, (err) => {
         console.error('Listen error:', err);
         process.exit(1);
     }
+
     console.log(`Waste2Worth server running at http://localhost:${PORT}`);
+
+    // NEW: Automatic claim cancellation
+    void checkExpiredClaims();
+
+    setInterval(() => {
+        void checkExpiredClaims();
+    }, 60 * 1000);
 });

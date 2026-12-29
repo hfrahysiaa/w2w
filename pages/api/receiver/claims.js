@@ -1,3 +1,4 @@
+console.log('UPDATED CLAIMS FILE LOADED:', __filename);
 const express = require('express');
 const router = express.Router();
 
@@ -9,6 +10,7 @@ const { sql, poolPromise } = require('../../../db');
 const {syncFoodListingToMariaDB} = require('../hub/Food_Listing');
 
 const pickupModule = require('../pickup/pickup');
+const { claimBookingDeadlineSQL } = pickupModule;
 
 
 // ======================================
@@ -120,10 +122,10 @@ async function findExpiredClaims() {
 
     const [claims] = await maria.query(`
         SELECT *
-        FROM Claim
+        FROM Claim c
         WHERE ClaimStatus = 'Reserved'
-        AND ClaimDeadline IS NOT NULL
-        AND ClaimDeadline <= NOW()
+        AND CancellationProcessing = 0
+        AND (${claimBookingDeadlineSQL}) <= NOW()
     `);
 
     return claims;
@@ -151,14 +153,12 @@ async function checkExpiredClaims() {
                 WasteType,
                 ClaimDeadline
 
-            FROM Claim
+            FROM Claim c
 WHERE ClaimStatus = 'Reserved'
 
 AND CancellationProcessing = 0
 
-AND ClaimDeadline IS NOT NULL
-
-AND ClaimDeadline <= NOW()
+AND (${claimBookingDeadlineSQL}) <= NOW()
 
         `);
 
@@ -173,8 +173,7 @@ AND ClaimDeadline <= NOW()
                         );
 
                 if (pickupStatuses.some(status =>
-                    ['SCHEDULED', 'COMPLETED', 'MISSED']
-                        .includes(status)
+                    status !== 'CANCELLED'
                 )) {
 
                     console.log(
@@ -187,10 +186,14 @@ AND ClaimDeadline <= NOW()
 
                 }
 
-                console.log(
-                    'Eligible for automatic cancellation:',
-                    claim.ClaimID
+                const result = await cancelClaim(
+                    claim.ReceiverID, Number(claim.ClaimID), true
                 );
+                if (result.body.success) {
+                    console.log('Automatically cancelled:', claim.ClaimID, result.body.message);
+                } else {
+                    console.warn('Automatic cancellation deferred:', claim.ClaimID, result.body.message);
+                }
 
             } catch (error) {
 
@@ -254,6 +257,8 @@ router.get('/', async (req, res) => {
                 c.ClaimPurpose,
                 c.FoodExpiryStatusAtClaim,
                 c.ClaimDeadline,
+                UNIX_TIMESTAMP(${claimBookingDeadlineSQL}) * 1000 AS BookingDeadlineMs,
+                c.CancellationProcessing,
 c.StatusUpdatedAt,
 c.CancellationReason,
 
@@ -334,11 +339,35 @@ ORDER BY c.ClaimID DESC
 
         }
 
+        // Confirm pickup state separately from the MariaDB Reserved status.
+        // Fail closed if Oracle cannot be reached.
+        let pickupStatuses = new Map();
+        let pickupConnected = true;
+        if (rows.some(row => row.ClaimStatus === 'Reserved')) {
+            try {
+                pickupStatuses = await pickupModule.getPickupStatusesForReceiver(receiverID);
+            } catch (error) {
+                pickupConnected = false;
+                console.error('Pickup lookup error:', error.message);
+            }
+        }
+
+        function pickupState(row) {
+            if (row.ClaimStatus !== 'Reserved') return 'INACTIVE';
+            if (!pickupConnected) return 'UNKNOWN';
+            const statuses = pickupStatuses.get(Number(row.ClaimID)) || [];
+            if (statuses.some(status => ['COMPLETED', 'MISSED'].includes(status))) return 'FINALIZED';
+            if (statuses.includes('SCHEDULED')) return 'BOOKED';
+            return statuses.every(status => status === 'CANCELLED') ? 'UNBOOKED' : 'UNKNOWN';
+        }
+
         // Combine claim details
 
         const data = rows.map(row => ({
 
             ...row,
+            BookingDeadlineMs: row.BookingDeadlineMs == null ? null : Number(row.BookingDeadlineMs),
+            PickupState: pickupState(row),
 
             ItemName:
                 row.WasteType === 'Coffee_Waste'
@@ -359,7 +388,9 @@ ORDER BY c.ClaimID DESC
             success: true,
             receiverName: receivers[0].ReceiverName,
             data,
-            coffeeConnected
+            coffeeConnected,
+            pickupConnected,
+            serverNowMs: Date.now()
         });
 
     } catch (error) {
@@ -422,7 +453,9 @@ async function createSurplusFoodClaim(req, res) {
 
     const foodID = Number(FoodID);
     const quantity = Number(ClaimedQuantity);
-    const purpose = normalizePurpose(ClaimPurpose);
+    const purpose = ClaimPurpose === 'Other Recovery'
+    ? 'Other'
+    : normalizePurpose(ClaimPurpose);
 
     // Validate food ID and quantity
 
@@ -570,7 +603,11 @@ async function createSurplusFoodClaim(req, res) {
                 'Composting',
                 'Other'
             ];
-
+console.log('PURPOSE DEBUG:', {
+    receivedPurpose: ClaimPurpose,
+    normalizedPurpose: purpose,
+    allowedPurposes: allowedPurposes
+});
         if (!allowedPurposes.includes(purpose)) {
             fail('This claim purpose is not allowed.');
         }
@@ -720,6 +757,7 @@ if (!isExpired) {
 
     claimDeadline = new Date(
         Math.min(
+            Date.now() + 8 * 60 * 60 * 1000,
             new Date(item.ExpiryDateTime).getTime(),
             new Date(item.LastPickupTime).getTime()
         )
@@ -1058,7 +1096,11 @@ mariaStarted = true;
                 'Organic_Gardening',
                 'Other'
             ];
-
+console.log('PURPOSE DEBUG:', {
+    receivedPurpose: ClaimPurpose,
+    normalizedPurpose: purpose,
+    allowedPurposes: allowedPurposes
+});
         if (!allowedPurposes.includes(purpose)) {
             fail('This claim purpose is not allowed.');
         }
@@ -1254,20 +1296,16 @@ const [claimResult] = await mariaConn.query(`
 // ======================================
 
 
-async function cancelClaim(
-    req,
-    res,
-    automatic = false
-) {
+async function cancelClaim(receiverID, claimID, automatic = false) {
 
-    const receiverID = req.session.user.receiverID;
-    const claimID = Number(req.params.claimID);
+    // Shared by the authenticated route and the server-side expiry checker.
+    const respond = (status, body) => ({ status, body });
 
     if (
         !Number.isSafeInteger(claimID) ||
         claimID <= 0
     ) {
-        return res.status(400).json({
+        return respond(400, {
             success: false,
             message: 'Invalid claim ID.'
         });
@@ -1331,7 +1369,7 @@ cancellationLocked = true;
             FOR UPDATE
         `, [receiverID]);
 
-        if (!isActive(receivers[0])) {
+        if (!receivers[0] || (!automatic && !isActive(receivers[0]))) {
             fail('Receiver account unavailable.', 403);
         }
 
@@ -1347,10 +1385,10 @@ cancellationLocked = true;
 ClaimedQuantity,
 ClaimStatus,
 ClaimDeadline,
-(ClaimDeadline IS NOT NULL
- AND ClaimDeadline <= NOW()) AS DeadlinePassed
+((${claimBookingDeadlineSQL}) <= NOW()) AS DeadlinePassed,
+((${claimBookingDeadlineSQL}) > NOW()) AS DeadlineOpen
 
-            FROM Claim
+            FROM Claim c
 
             WHERE ClaimID = ?
 
@@ -1384,6 +1422,11 @@ if (automatic && !Number(claim.DeadlinePassed)) {
 
 }
 
+// Reject a stale manual action once the deadline has passed.
+if (!automatic && Number(claim.DeadlineOpen) !== 1) {
+    fail('Booking deadline passed. The system will review this claim automatically.', 409);
+}
+
 // Protect completed and missed pickups
 const pickupStatuses = (
     await pickupModule.getPickupStatusForClaim(claimID)
@@ -1401,11 +1444,10 @@ if (
 
 // Only automatically cancel unbooked claims
 if (
-    automatic &&
     pickupStatuses.some(status => status !== 'CANCELLED')
 ) {
 
-    fail('Pickup requires further review.', 409);
+    fail(automatic ? 'Pickup requires further review.' : 'Cancel the scheduled pickup in My Pickup first, or contact the hub.', 409);
 
 }
 
@@ -1566,7 +1608,9 @@ SET ClaimStatus = 'Cancelled',
     AND ClaimStatus = 'Reserved'
 `, [
 automatic
-    ? 'Automatically cancelled: claim deadline exceeded.'
+    ? ('Automatically cancelled: claim deadline exceeded. ' +
+        (stockRestored ? 'Eligible stock restored to source database.' :
+            'Stock not returned: listing unavailable.'))
     : 'Cancelled by receiver',
     claimID,
     receiverID
@@ -1660,7 +1704,7 @@ automatic
 
         }
 
-        return res.json({
+        return respond(200, {
 
             success: true,
 
@@ -1735,7 +1779,7 @@ if (cancellationLocked && !commitAttempted) {
                 { claimID, receiverID }
             );
 
-            return res.status(500).json({
+            return respond(500, {
                 success: false,
                 message:
                     'Cancellation requires verification. Please do not retry. Contact the hub.'
@@ -1743,7 +1787,7 @@ if (cancellationLocked && !commitAttempted) {
 
         }
 
-        return res.status(error.status || 500).json({
+        return respond(error.status || 500, {
 
             success: false,
 
@@ -1787,7 +1831,10 @@ router.patch('/:claimID/cancel', async (req, res) => {
 
     }
 
-    return cancelClaim(req, res, false);
+    const result = await cancelClaim(
+        req.session.user.receiverID, Number(req.params.claimID), false
+    );
+    return res.status(result.status).json(result.body);
 
 });
 
