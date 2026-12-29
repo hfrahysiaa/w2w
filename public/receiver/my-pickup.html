@@ -7,41 +7,40 @@
     <style>
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #f3f6f2; color: #263b32; }
+        body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.5; background: #F6F0E7; color: #3D3028; }
 
-        aside { position: fixed; inset: 0 auto 0 0; width: 225px; background: #164b3b; color: white; padding: 28px 20px; }
-        aside h2 { margin: 0; }
-        aside p { color: #c0d8cb; margin: 4px 0 32px; }
-        aside a { display: block; color: white; text-decoration: none; padding: 12px; border-radius: 8px; margin: 6px 0; }
-        aside a.active, aside a:hover { background: #ffffff20; }
+
+
+
+
 
         main { margin-left: 225px; padding: 32px; max-width: 1500px; }
         h1, h2, h3, p { margin: 0 0 10px; }
         h1 { font-size: 28px; }
-        .muted { color: #62766a; }
+        .muted { color: #796D61; }
 
         .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
-        .summary-card { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; }
-        .summary-card p { color: #62766a; }
-        .summary-card strong { display: block; font-size: 30px; color: #176047; }
+        .summary-card { background: #FFFCF7; border: 1px solid #E3D9CC; border-radius: 14px; padding: 20px; }
+        .summary-card p { color: #796D61; }
+        .summary-card strong { display: block; font-size: 30px; color: #634B3C; }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
-        .pickup-card { background: white; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-        .pickup-card img { width: 150px; height: 150px; border: 1px solid #dce5dd; border-radius: 10px; padding: 6px; background: white; }
+        .pickup-card { background: #FFFCF7; border: 1px solid #E3D9CC; border-radius: 14px; padding: 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+        .pickup-card img { width: 150px; height: 150px; border: 1px solid #E3D9CC; border-radius: 10px; padding: 6px; background: #FFFCF7; }
         .pickup-info { flex: 1; min-width: 170px; }
         .pickup-info h3 { font-size: 20px; margin-bottom: 8px; }
-        .pickup-info p { margin: 4px 0; color: #62766a; }
-        .code { font-family: monospace; font-size: 22px; letter-spacing: 3px; color: #176047; font-weight: bold; margin: 10px 0; }
+        .pickup-info p { margin: 4px 0; color: #796D61; }
+        .code { font-family: monospace; font-size: 22px; letter-spacing: 3px; color: #634B3C; font-weight: bold; margin: 10px 0; }
 
-        .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; background: #e5eee7; color: #263b32; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; background: #EEE3D7; color: #3D3028; }
         .scheduled { background: #fff0d7; color: #94570c; }
         .completed { background: #e1f2e5; color: #20613b; }
         .cancelled, .missed, .expired { background: #fbe4e4; color: #a12626; }
 
-        button, .button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; background: #176047; color: white; text-decoration: none; display: inline-block; }
-        button:hover:not(:disabled) { background: #124b37; }
+        button, .button { font: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; background: #634B3C; color: white; text-decoration: none; display: inline-block; }
+        button:hover:not(:disabled) { background: #503B2F; }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
-        .cancel-button { background: white; color: #b83232; border: 1px solid #b83232; margin-top: 10px; }
+        .cancel-button { background: #FFFCF7; color: #b83232; border: 1px solid #b83232; margin-top: 10px; }
         .cancel-button:hover:not(:disabled) { background: #fbe4e4; }
 
         /* WHATSAPP SHARE BUTTON */
@@ -72,35 +71,49 @@
         .message { padding: 14px; border-radius: 8px; margin-bottom: 16px; }
         .message.error { background: #fbe4e4; color: #a12626; }
         .message.success { background: #e1f2e5; color: #20613b; }
-        .empty { background: white; padding: 40px; border-radius: 14px; border: 1px solid #dce5dd; text-align: center; grid-column: 1 / -1; }
+        .empty { background: #FFFCF7; padding: 40px; border-radius: 14px; border: 1px solid #E3D9CC; text-align: center; grid-column: 1 / -1; }
 
         @media (max-width: 900px) { .summary { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 700px) {
-            aside { position: static; width: auto; padding: 16px; }
-            aside p { margin-bottom: 8px; }
-            aside nav { display: flex; flex-wrap: wrap; }
+
+
+
             main { margin: 0; padding: 18px; }
         }
+
+.pickup-card img { background: white; }
 </style>
+<link rel="stylesheet" href="/css/receiver-sidebar.css">
 
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 </head>
 <body>
-    <aside>
-        <h2>Waste2Worth</h2>
-        <p>Receiver Portal</p>
-        <nav>
-            <a href="/receiver/receiver-dashboard.html">Dashboard</a>
-            <a href="/receiver/my-claims.html">My Claims</a>
-            <a href="/receiver/book-pickup.html">Book Pickup</a>
-            <a class="active" href="/receiver/my-pickup.html">My Pickup</a>
- <a href="/receiver/profile.html">My Profile</a>
-        </nav>
-    </aside>
+<!-- SHARED RECEIVER SIDEBAR -->
+
+<aside
+    id="receiverSidebar"
+    class="receiver-sidebar">
+</aside>
+
+<div
+    id="receiverOverlay"
+    class="receiver-overlay">
+</div>
 
     <main>
+        <button
+    type="button"
+    id="receiverMenuToggle"
+    class="receiver-menu-toggle"
+    aria-controls="receiverSidebar"
+    aria-expanded="false">
+
+    <i class="fa-solid fa-bars"></i>
+    Menu
+
+</button>
         <h1>My Pickup</h1>
         <p class="muted">Show the QR code or the code below to staff when you collect your item.</p>
 
@@ -397,5 +410,6 @@ info.append(whatsapp, shareDescription, cancel);
 
         load();
     </script>
+    <script src="/js/receiver-sidebar.js"></script>
 </body>
 </html>

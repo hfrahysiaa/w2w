@@ -306,6 +306,121 @@ try {
 
         );
 
+ // ======================================
+// MONTHLY PLANT GROWTH AND DAILY STREAK
+// ======================================
+
+// Get today's date in Malaysia
+const dateParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+}).formatToParts(new Date());
+
+const getPart = type =>
+    dateParts.find(part => part.type === type).value;
+
+const malaysiaToday =
+    `${getPart('year')}-${getPart('month')}-${getPart('day')}`;
+
+const monthStart = malaysiaToday.slice(0, 7) + '-01';
+
+const nextMonthStart = new Date(
+    Date.UTC(
+        Number(getPart('year')),
+        Number(getPart('month')),
+        1
+    )
+).toISOString().slice(0, 10);
+
+// Count monthly and lifetime completed claims
+const [growthResult] = await mariaPool.query(`
+    SELECT
+        COUNT(*) AS lifetimeCompletedClaims,
+
+        COALESCE(SUM(
+            CASE
+                WHEN StatusUpdatedAt >= ?
+                AND StatusUpdatedAt < ?
+                THEN 1
+                ELSE 0
+            END
+        ), 0) AS completedClaims
+
+    FROM Claim
+
+    WHERE ReceiverID = ?
+    AND ClaimStatus = 'Completed'
+
+`, [monthStart, nextMonthStart, receiverID]);
+
+const completedClaims = Number(
+    growthResult[0].completedClaims
+);
+
+const lifetimeCompletedClaims = Number(
+    growthResult[0].lifetimeCompletedClaims
+);
+
+// Get distinct pickup completion dates
+const [streakDays] = await mariaPool.query(`
+    SELECT DISTINCT
+        DATE_FORMAT(StatusUpdatedAt, '%Y-%m-%d')
+        AS claimDay
+
+    FROM Claim
+
+    WHERE ReceiverID = ?
+    AND ClaimStatus = 'Completed'
+    AND StatusUpdatedAt IS NOT NULL
+
+    ORDER BY claimDay DESC
+
+`, [receiverID]);
+
+const completedDays = new Set(
+    streakDays.map(row => row.claimDay)
+);
+
+const streakDate = new Date(
+    malaysiaToday + 'T00:00:00Z'
+);
+
+let currentStreak = 0;
+
+// Keep yesterday's streak until today ends
+if (!completedDays.has(malaysiaToday)) {
+
+    streakDate.setUTCDate(
+        streakDate.getUTCDate() - 1
+    );
+
+}
+
+while (
+    completedDays.has(
+        streakDate.toISOString().slice(0, 10)
+    )
+) {
+
+    currentStreak++;
+
+    streakDate.setUTCDate(
+        streakDate.getUTCDate() - 1
+    );
+
+}
+
+const journeyMonthLabel = new Intl.DateTimeFormat(
+    'en-MY',
+    {
+        timeZone: 'UTC',
+        month: 'long',
+        year: 'numeric'
+    }
+).format(new Date(monthStart + 'T00:00:00Z'));
+
         // 6. Return dashboard information
       return res.json({
 
@@ -341,6 +456,13 @@ try {
     totalClaims: claimResult[0].total,
 
     reservedClaims: reservedResult[0].total,
+
+// Monthly plant growth and streak
+completedClaims: completedClaims,
+currentStreak: currentStreak,
+lifetimeCompletedClaims: lifetimeCompletedClaims,
+journeyMonthLabel: journeyMonthLabel,
+journeyDate: malaysiaToday,
 
     // Oracle integration
     upcomingPickup: null,

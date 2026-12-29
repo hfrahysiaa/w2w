@@ -116,11 +116,58 @@ function receiverOnly(req, res, next) {
     return res.status(401).json({ success: false, message: 'Please login as a receiver.' });
 }
 
+// Booking deadline: preserve an earlier existing cutoff and cap older claims too.
+// The alias c must refer to the MariaDB Claim table.
+const claimBookingDeadlineSQL = `CASE
+    WHEN c.ClaimTimestamp IS NULL THEN c.ClaimDeadline
+    WHEN c.ClaimDeadline IS NULL THEN
+        CASE WHEN c.WasteType = 'Surplus_Food'
+                  AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END
+    ELSE LEAST(c.ClaimDeadline,
+        CASE WHEN c.WasteType = 'Surplus_Food'
+                  AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END)
+END`;
+router.claimBookingDeadlineSQL = claimBookingDeadlineSQL;
+
+// Never treat an Oracle connection failure as "no pickup".
+router.getPickupStatusForClaim = async claimId => {
+    const result = await execute(
+        `SELECT pickup_status FROM pickup_record WHERE claim_id = :cid`,
+        { cid: Number(claimId) }
+    );
+    return result.rows.map(row => String(lower(row).pickup_status || '').trim().toUpperCase());
+};
+
+router.getPickupStatusesForReceiver = async receiverId => {
+    const result = await execute(
+        `SELECT claim_id, pickup_status FROM pickup_record WHERE receiver_id = :rid`,
+        { rid: Number(receiverId) }
+    );
+    const statuses = new Map();
+    for (const raw of result.rows) {
+        const row = lower(raw);
+        const id = Number(row.claim_id);
+        const list = statuses.get(id) || [];
+        list.push(String(row.pickup_status || '').trim().toUpperCase());
+        statuses.set(id, list);
+    }
+    return statuses;
+};
+
 // Baca claim milik receiver daripada MariaDB (modul receiver)
-async function readClaim(claimId, receiverId) {
-    const [rows] = await maria.query(
+async function readClaim(claimId, receiverId, db = maria) {
+    const [rows] = await db.query(
         `SELECT c.ClaimID, c.FoodID, c.WasteType, c.ClaimedQuantity, c.ClaimStatus,
-                f.FoodName, r.ReceiverName
+                f.FoodName, r.ReceiverName, c.CancellationProcessing,
+                (${claimBookingDeadlineSQL} > NOW()) AS CanBook,
+                CASE WHEN c.WasteType = 'Surplus_Food'
+                          AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
+                     THEN 1 ELSE 0 END AS NeedsFoodCutoff,
+                UNIX_TIMESTAMP(LEAST(f.ExpiryDateTime, f.LastPickupTime)) * 1000 AS FoodCollectionCutoffMs
          FROM Claim c
          JOIN Receiver r ON r.ReceiverID = c.ReceiverID
          LEFT JOIN Surplus_Food_Listing f ON c.FoodID = f.FoodID
@@ -200,8 +247,11 @@ function demoClaim(body, claimId) {
 async function markClaimCompleted(claimId) {
     try {
         const [result] = await maria.query(
-            `UPDATE Claim SET ClaimStatus = 'Completed'
-             WHERE ClaimID = ? AND ClaimStatus = 'Reserved'`,
+            `UPDATE Claim
+SET ClaimStatus = 'Completed',
+    StatusUpdatedAt = NOW()
+WHERE ClaimID = ?
+AND ClaimStatus = 'Reserved'`,
             [claimId]
         );
         return result.affectedRows === 1;
@@ -611,6 +661,22 @@ router.post('/book', receiverOnly, async (req, res) => {
         }
     }
 
+    // Lock the same MariaDB claim rows used by cancellation until Oracle
+    // confirms booking. This prevents booking a claim during stock restoration.
+    let bookingMariaConn;
+    try {
+        if (!req.demo) {
+            bookingMariaConn = await maria.getConnection();
+            await bookingMariaConn.beginTransaction();
+            const sortedIds = [...claimIds].sort((a, b) => a - b);
+            await bookingMariaConn.query(
+                `SELECT ClaimID FROM Claim
+                 WHERE ReceiverID = ? AND ClaimID IN (${sortedIds.map(() => '?').join(',')})
+                 ORDER BY ClaimID FOR UPDATE`,
+                [req.receiverId, ...sortedIds]
+            );
+        }
+
     // 1. Baca setiap claim: daripada MariaDB, atau daripada pelayar jika mod demo
     const claims = [];
     try {
@@ -620,13 +686,22 @@ router.post('/book', receiverOnly, async (req, res) => {
                 const entry = (req.body.claims || []).find(c => Number(c.claim_id) === claimId) || req.body;
                 claim = demoClaim(entry, claimId);
             } else {
-                claim = await readClaim(claimId, req.receiverId);
+                claim = await readClaim(claimId, req.receiverId, bookingMariaConn);
             }
             if (!claim) {
                 return res.status(404).json({ success: false, message: `Claim #${claimId} was not found.` });
             }
             if (claim.ClaimStatus !== 'Reserved') {
                 return res.status(409).json({ success: false, message: `Claim #${claimId} is not reserved, so it cannot be scheduled for pickup.` });
+            }
+            if (!req.demo) {
+                if (Number(claim.CancellationProcessing) !== 0 || Number(claim.CanBook) !== 1) {
+                    return res.status(409).json({ success: false, message: `Claim #${claimId} has passed its booking deadline or is being cancelled.` });
+                }
+                const statuses = await router.getPickupStatusForClaim(claimId);
+                if (statuses.some(status => status !== 'CANCELLED')) {
+                    return res.status(409).json({ success: false, message: `Claim #${claimId} already has a pickup or requires hub review.` });
+                }
             }
             claims.push(claim);
         }
@@ -671,6 +746,39 @@ router.post('/book', receiverOnly, async (req, res) => {
             return res.status(409).json({ success: false, message: 'This pickup window is no longer available.' });
         }
 
+        // A confirmed food pickup must still finish before the original
+        // non-expired food collection cutoff, not the shorter booking deadline.
+        if (!req.demo && claims.some(c => Number(c.NeedsFoodCutoff) === 1)) {
+            const slotResult = await conn.execute(
+                `SELECT TO_CHAR(slot_end, ${FMT}) AS slot_end FROM pickup_slot WHERE slot_id = :sid`,
+                { sid: slotId }, { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            const endText = slotResult.rows[0] && lower(slotResult.rows[0]).slot_end;
+            const slotEnd = endText ? Date.parse(endText + '+08:00') : NaN;
+            const invalid = claims.find(c => Number(c.NeedsFoodCutoff) === 1 &&
+                (!Number.isFinite(slotEnd) || !Number(c.FoodCollectionCutoffMs) ||
+                 slotEnd > Number(c.FoodCollectionCutoffMs)));
+            if (invalid) {
+                await conn.rollback();
+                return res.status(409).json({ success: false, message: `The pickup window ends after the collection cutoff for claim #${invalid.ClaimID}. Please contact the hub.` });
+            }
+        }
+
+        // Re-check the database clock immediately before creating pickup records.
+        if (!req.demo) {
+            for (const claim of claims) {
+                const [latest] = await bookingMariaConn.query(
+                    `SELECT (${claimBookingDeadlineSQL} > NOW()) AS CanBook
+                     FROM Claim c WHERE c.ClaimID = ? FOR UPDATE`,
+                    [claim.ClaimID]
+                );
+                if (Number(latest[0]?.CanBook) !== 1) {
+                    await conn.rollback();
+                    return res.status(409).json({ success: false, message: `Claim #${claim.ClaimID} has passed its booking deadline.` });
+                }
+            }
+        }
+
         const pickups = [];
         for (const claim of claims) {
             const isCoffee = claim.WasteType === 'Coffee_Waste';
@@ -707,6 +815,21 @@ router.post('/book', receiverOnly, async (req, res) => {
             pickups.push({ pickup_id: insert.outBinds.pid[0], claim_id: Number(claim.ClaimID), verification_code: code });
         }
 
+        // If the deadline passed during a multi-item insert, roll back
+        // the whole Oracle booking rather than confirming a partial batch.
+        if (!req.demo) {
+            for (const claim of claims) {
+                const [latest] = await bookingMariaConn.query(
+                    `SELECT (${claimBookingDeadlineSQL} > NOW()) AS CanBook
+                     FROM Claim c WHERE c.ClaimID = ? FOR UPDATE`,
+                    [claim.ClaimID]
+                );
+                if (Number(latest[0]?.CanBook) !== 1) {
+                    await conn.rollback();
+                    return res.status(409).json({ success: false, message: `Claim #${claim.ClaimID} expired before the booking was confirmed.` });
+                }
+            }
+        }
         await conn.commit();
 
         return res.status(201).json({
@@ -726,6 +849,19 @@ router.post('/book', receiverOnly, async (req, res) => {
         return res.status(500).json({ success: false, message: 'Unable to book pickup.' });
     } finally {
         await conn.close();
+    }
+    } catch (error) {
+        console.error('Booking coordination error:', error.message);
+        if (!res.headersSent) {
+            return res.status(503).json({ success: false, message: 'Unable to verify claim availability. Try again shortly.' });
+        }
+    } finally {
+        // Read-only MariaDB transaction: rollback releases row locks.
+        if (bookingMariaConn) {
+            await bookingMariaConn.rollback().catch(error =>
+                console.error('Booking lock release error:', error.message));
+            bookingMariaConn.release();
+        }
     }
 });
 
