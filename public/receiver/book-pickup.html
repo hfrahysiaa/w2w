@@ -45,6 +45,8 @@
         .slot strong { display: block; color: #176047; }
         .slot small { color: #62766a; }
         .slot.full { opacity: 0.55; }
+        .slot { cursor: pointer; }
+        .slot:hover { border-color: #176047; }
         .slot.selected { border-color: #176047; background: #eef5ef; }
         .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
         .badge.ok { background: #e1f2e5; color: #20613b; }
@@ -67,14 +69,14 @@
             <a href="/receiver/my-claims.html">My Claims</a>
             <a class="active" href="/receiver/book-pickup.html">Get Pickup QR</a>
             <a href="/receiver/my-pickup.html">My Pickup</a>
-  <a href="/receiver/profile.html">My Profile</a>
+            <a href="/receiver/profile.html">My Profile</a>
         </nav>
     </aside>
 
     <main>
         <h1>Get Your Pickup QR</h1>
         <p id="welcome" class="muted"></p>
-        <p>Tick the items you want to collect. You do not need to pick a time. Just collect before the pickup window closes.</p>
+        <p>Tick the items you want to collect, then choose one of today's pickup windows. Collect before the window you choose ends.</p>
 
         <div id="message" class="message" role="status" hidden></div>
 
@@ -91,8 +93,9 @@
         </section>
 
         <section class="panel">
-            <h2>2. Pickup window</h2>
-            <div class="slot-list" id="slotList"><p class="muted">Loading pickup window...</p></div>
+            <h2>2. Choose a pickup window</h2>
+            <p class="muted">Four windows open every day from 7:00 AM. A window closes by itself when its time ends.</p>
+            <div class="slot-list" id="slotList"><p class="muted">Loading pickup windows...</p></div>
             <button id="bookBtn" disabled>Get my pickup QR</button>
         </section>
     </main>
@@ -106,7 +109,8 @@
         const PICKUP_API = '/api/pickup';
 
         let bookable = [];
-        let currentWindow = null;
+        let windowsList = [];
+        let chosenSlot = null;
         
         // Mod demo: butang "Demo Receiver" pada halaman login (tiada sesi pelayan)
         const sessionUser = (() => { try { return JSON.parse(sessionStorage.getItem('w2wUser')); } catch (e) { return null; } })();
@@ -193,7 +197,7 @@
 
         function updateBookButton() {
             const count = selectedClaims().length;
-            $('bookBtn').disabled = !(count && currentWindow);
+            $('bookBtn').disabled = !(count && chosenSlot);
             $('bookBtn').textContent = count > 1 ? `Get my pickup QR (${count} items)` : 'Get my pickup QR';
         }
 
@@ -276,48 +280,78 @@
             }
         }
 
-        // Tetingkap pickup semasa (yang paling awal belum tamat). Receiver tidak memilih masa.
+        const clock = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+        function rangeText(start, end) {
+            const e = new Date(end);
+            const endText = (e.getHours() === 0 && e.getMinutes() === 0) ? '12:00 AM (midnight)' : clock(end);
+            return `${clock(start)} - ${endText}`;
+        }
+
+        function renderSlotChoices() {
+            const list = $('slotList');
+            list.replaceChildren();
+            windowsList.forEach(slot => {
+                const row = document.createElement('label');
+                row.className = 'slot' + (chosenSlot && chosenSlot.slot_id === slot.slot_id ? ' selected' : '');
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'slot';
+                radio.value = slot.slot_id;
+                radio.checked = !!chosenSlot && chosenSlot.slot_id === slot.slot_id;
+                radio.addEventListener('change', () => {
+                    chosenSlot = slot;
+                    renderSlotChoices();
+                    updateBookButton();
+                });
+
+                const text = document.createElement('div');
+                text.style.flex = '1';
+                const strong = document.createElement('strong');
+                strong.textContent = rangeText(slot.slot_start, slot.slot_end);
+                const small = document.createElement('small');
+                small.textContent = `${slot.branch_name} · ${opensText(slot.slot_start)}`;
+                text.append(strong, small);
+
+                const badge = document.createElement('span');
+                badge.className = 'badge ok';
+                const n = Number(slot.booked_receivers ?? slot.current_bookings) || 0;
+                badge.textContent = `${n} booked`;
+
+                row.append(radio, text, badge);
+                list.append(row);
+            });
+        }
+
+        // Receiver memilih antara tetingkap hari ini yang masih dibuka (belum tamat, belum ditutup)
         async function loadSlots() {
             const list = $('slotList');
-            currentWindow = null;
             try {
                 const json = await getJson(`${PICKUP_API}/slots`);
-                list.replaceChildren();
+                windowsList = json.data;
 
-                if (json.data.length === 0) {
+                if (windowsList.length === 0) {
+                    chosenSlot = null;
+                    list.replaceChildren();
                     const p = document.createElement('p');
                     p.className = 'muted';
-                    p.textContent = 'No pickup window is open right now. You will be notified when the hub opens one.';
+                    p.textContent = 'No pickup window is open right now. Windows open every day from 7:00 AM.';
                     list.append(p);
                     updateBookButton();
                     return;
                 }
 
-                currentWindow = json.data[0];
-                const slot = currentWindow;
-                const row = document.createElement('div');
-                row.className = 'slot selected';
-
-                const label = document.createElement('div');
-                label.style.flex = '1';
-                const strong = document.createElement('strong');
-                strong.textContent = formatRange(slot.slot_start, slot.slot_end);
-                const small = document.createElement('small');
-                small.textContent = `${slot.branch_name} · ${opensText(slot.slot_start)}`;
-                label.append(strong, small);
-
-                const badge = document.createElement('span');
-                badge.className = 'badge ok';
-                badge.textContent = `${slot.current_bookings} / ${slot.max_capacity} booked`;
-
-                row.append(label, badge);
-                list.append(row);
+                // Kekalkan pilihan sedia ada jika masih dibuka; jika tidak pilih tetingkap yang paling awal
+                const keep = chosenSlot && windowsList.find(s => s.slot_id === chosenSlot.slot_id);
+                chosenSlot = keep || windowsList[0];
+                renderSlotChoices();
                 updateBookButton();
             } catch (error) {
+                chosenSlot = null;
                 list.replaceChildren();
                 const p = document.createElement('p');
                 p.className = 'muted';
-                p.textContent = 'Could not load the pickup window. ' + error.message;
+                p.textContent = 'Could not load the pickup windows. ' + error.message;
                 list.append(p);
             }
         }
@@ -336,7 +370,7 @@
         $('bookBtn').addEventListener('click', async () => {
             const chosen = selectedClaims();
             if (chosen.length === 0) return showMessage('Choose at least one claim first.', 'error');
-            if (!currentWindow) return showMessage('No pickup window is open right now.', 'error');
+            if (!chosenSlot) return showMessage('Choose a pickup window first.', 'error');
 
             const btn = $('bookBtn');
             btn.disabled = true;
@@ -344,7 +378,7 @@
             showMessage('');
 
             try {
-                const payload = { claim_ids: chosen.map(c => Number(c.ClaimID)) };
+                const payload = { claim_ids: chosen.map(c => Number(c.ClaimID)), slot_id: Number(chosenSlot.slot_id) };
                 if (isDemo) {
                     payload.claims = chosen.map(c => ({
                         claim_id: Number(c.ClaimID), receiver_name: 'Demo Receiver', item_name: c.ItemName,
@@ -379,6 +413,7 @@
 
         loadClaims();
         loadSlots();
+        setInterval(loadSlots, 60000);   // tetingkap yang tamat hilang sendiri
     </script>
 </body>
 </html>
