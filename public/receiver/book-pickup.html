@@ -44,6 +44,11 @@
         .slot strong { display: block; color: #634B3C; }
         .slot small { color: #796D61; }
         .slot.full { opacity: 0.55; }
+        .panel.locked { opacity: 0.55; background: #EFEAE3; }
+        .panel.locked .slot { cursor: not-allowed; background: #F3EFE9; }
+        .panel.locked .slot.selected { border-color: #E3D9CC; background: #F3EFE9; }
+        .lock-note { display: none; font-weight: bold; color: #796D61; }
+        .panel.locked .lock-note { display: block; }
         .slot { cursor: pointer; }
         .slot:hover { border-color: #634B3C; }
         .slot.selected { border-color: #634B3C; background: #F1E6D9; }
@@ -109,8 +114,9 @@
             </p>
         </section>
 
-        <section class="panel">
+        <section class="panel locked" id="slotPanel">
             <h2>2. Choose a pickup window</h2>
+            <p class="lock-note">Choose at least one claim above first.</p>
             <p class="muted">Four windows open every day from 7:00 AM. A window closes by itself when its time ends.</p>
             <div class="slot-list" id="slotList"><p class="muted">Loading pickup windows...</p></div>
             <button id="bookBtn" disabled>Get my pickup QR</button>
@@ -248,7 +254,16 @@
             return box && box.checked && !box.disabled && stillBookable(c);
         });
 
+        // Bahagian 2 kelabu dan tidak boleh dipilih sehingga sekurang-kurangnya satu claim ditandakan
+        function applySlotLock() {
+            const locked = selectedClaims().length === 0;
+            const panel = $('slotPanel');
+            panel.classList.toggle('locked', locked);
+            panel.querySelectorAll('input[name="slot"]').forEach(input => { input.disabled = locked; });
+        }
+
         function updateBookButton() {
+            applySlotLock();
             const count = selectedClaims().length;
             $('bookBtn').disabled = bookingInProgress || !(count && chosenSlot);
             $('bookBtn').textContent = count > 1 ? `Get my pickup QR (${count} items)` : 'Get my pickup QR';
@@ -368,17 +383,19 @@
                 const strong = document.createElement('strong');
                 strong.textContent = rangeText(slot.slot_start, slot.slot_end);
                 const small = document.createElement('small');
-                small.textContent = `${slot.branch_name} · ${opensText(slot.slot_start)}`;
+                small.textContent = slot.branch_name;
                 text.append(strong, small);
 
+                // Status sahaja. Bilangan receiver lain yang sudah menempah tidak ditunjukkan kepada receiver.
                 const badge = document.createElement('span');
+                const started = new Date(slot.slot_start) <= new Date();
                 badge.className = 'badge ok';
-                const n = Number(slot.booked_receivers ?? slot.current_bookings) || 0;
-                badge.textContent = `${n} booked`;
+                badge.textContent = started ? 'Open now' : opensText(slot.slot_start);
 
                 row.append(radio, text, badge);
                 list.append(row);
             });
+            applySlotLock();
         }
 
         // Receiver memilih antara tetingkap hari ini yang masih dibuka (belum tamat, belum ditutup)
