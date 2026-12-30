@@ -39,6 +39,9 @@ const PICKUP_WINDOWS = [
 ];
 const ANY_WINDOW = process.env.PICKUP_ANY_WINDOW === 'true';
 
+// Waktu Malaysia (UTC+8). Pelayan Oracle berjalan dalam UTC, jadi "hari ini" mesti dikira dari waktu Malaysia.
+const NOW_LOCAL = "CAST(SYSTIMESTAMP AT TIME ZONE '+08:00' AS TIMESTAMP)";
+
 function nextDayText(dateText) {
     const [y, m, d] = dateText.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
@@ -93,16 +96,16 @@ async function ensureDailySlots(force = false) {
                 await execute(
                     `INSERT INTO pickup_slot (branch_name, slot_start, slot_end, max_capacity)
                      SELECT :branch,
-                            CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP),
-                            CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:eh, 'HOUR') AS TIMESTAMP),
+                            CAST(TRUNC(${NOW_LOCAL}) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP),
+                            CAST(TRUNC(${NOW_LOCAL}) + NUMTODSINTERVAL(:eh, 'HOUR') AS TIMESTAMP),
                             1
                      FROM dual
-                     WHERE SYSTIMESTAMP >= TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:open_h, 'HOUR')
-                       AND TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:eh, 'HOUR') > SYSTIMESTAMP
+                     WHERE ${NOW_LOCAL} >= TRUNC(${NOW_LOCAL}) + NUMTODSINTERVAL(:open_h, 'HOUR')
+                       AND TRUNC(${NOW_LOCAL}) + NUMTODSINTERVAL(:eh, 'HOUR') > ${NOW_LOCAL}
                        AND NOT EXISTS (
                            SELECT 1 FROM pickup_slot
                            WHERE branch_name = :branch
-                             AND slot_start = CAST(TRUNC(SYSTIMESTAMP) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP))`,
+                             AND slot_start = CAST(TRUNC(${NOW_LOCAL}) + NUMTODSINTERVAL(:sh, 'HOUR') AS TIMESTAMP))`,
                     { branch: AUTO_BRANCH, sh, eh, open_h: DAY_OPENS_HOUR }
                 );
             }
@@ -135,8 +138,8 @@ const PICKUP_COLUMNS = `
     p.collector_name, p.remarks,
     TO_CHAR(p.scheduled_pickup_time, ${FMT}) AS scheduled_pickup_time,
     TO_CHAR(p.actual_pickup_time, ${FMT}) AS actual_pickup_time,
-    ROUND((CAST(p.scheduled_pickup_time AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_until,
-    ROUND((CAST(s.slot_end AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_until_end,
+    ROUND((CAST(p.scheduled_pickup_time AS DATE) - CAST(${NOW_LOCAL} AS DATE)) * 1440) AS minutes_until,
+    ROUND((CAST(s.slot_end AS DATE) - CAST(${NOW_LOCAL} AS DATE)) * 1440) AS minutes_until_end,
     TO_CHAR(s.slot_end, ${FMT}) AS slot_end,
     s.branch_name`;
 
@@ -265,10 +268,10 @@ async function currentWindow() {
         `SELECT slot_id, branch_name,
                 TO_CHAR(slot_start, ${FMT}) AS slot_start,
                 TO_CHAR(slot_end,   ${FMT}) AS slot_end,
-                ROUND((CAST(slot_end AS DATE) - CAST(SYSTIMESTAMP AS DATE)) * 1440) AS minutes_left,
-                CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
+                ROUND((CAST(slot_end AS DATE) - CAST(${NOW_LOCAL} AS DATE)) * 1440) AS minutes_left,
+                CASE WHEN slot_start <= ${NOW_LOCAL} THEN 1 ELSE 0 END AS is_started
          FROM pickup_slot
-         WHERE slot_end > SYSTIMESTAMP${notClosed()}
+         WHERE slot_end > ${NOW_LOCAL}${notClosed()}
          ORDER BY slot_start
          FETCH FIRST 1 ROWS ONLY`
     );
@@ -458,12 +461,12 @@ router.get('/slots', async (req, res) => {
                     TO_CHAR(slot_end,   ${FMT}) AS slot_end,
                     max_capacity, current_bookings,
                     (max_capacity - current_bookings) AS seats_left,
-                    CASE ${closedColumn ? "WHEN closed_at IS NOT NULL THEN 'CLOSED'" : ''}
-                         WHEN slot_end   <= SYSTIMESTAMP THEN 'PAST'
-                         ELSE 'OPEN' END AS slot_state,
-                    CASE WHEN slot_start <= SYSTIMESTAMP THEN 1 ELSE 0 END AS is_started
+                    CASE WHEN slot_end   <= ${NOW_LOCAL} THEN 'PAST'
+                    ${closedColumn ? "WHEN closed_at IS NOT NULL THEN 'CLOSED'" : ''}
+                    ELSE 'OPEN' END AS slot_state,
+                    CASE WHEN slot_start <= ${NOW_LOCAL} THEN 1 ELSE 0 END AS is_started
              FROM pickup_slot
-             ${all ? '' : 'WHERE slot_end > SYSTIMESTAMP' + notClosed()}
+             ${all ? '' : 'WHERE slot_end > ' + NOW_LOCAL + '' + notClosed()}
              ORDER BY slot_start ${all ? 'DESC' : ''}`
         );
         const waiting = await waitingReceivers();
@@ -515,7 +518,7 @@ router.post('/slots', async (req, res) => {
         // Tetingkap mesti habis pada masa depan (permulaan boleh "sekarang")
         const future = await execute(
             `SELECT 1 AS ok FROM dual
-             WHERE TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI') > SYSTIMESTAMP`,
+             WHERE TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI') > ${NOW_LOCAL}`,
             { e: slot_end }
         );
         if (future.rows.length === 0) {
@@ -550,7 +553,7 @@ router.post('/slots', async (req, res) => {
         const overlap = await execute(
             `SELECT 1 AS ok FROM pickup_slot
              WHERE branch_name = :branch
-               AND slot_end > SYSTIMESTAMP${notClosed()}
+               AND slot_end > ${NOW_LOCAL}${notClosed()}
                AND slot_start < TO_TIMESTAMP(:e, 'YYYY-MM-DD"T"HH24:MI')
                AND slot_end   > TO_TIMESTAMP(:s, 'YYYY-MM-DD"T"HH24:MI')`,
             { branch: branch_name.trim(), s: slot_start, e: slot_end }
@@ -630,8 +633,8 @@ router.patch('/slots/:id/close', async (req, res) => {
             { id }
         );
         const result = await execute(
-            `UPDATE pickup_slot SET closed_at = SYSTIMESTAMP
-             WHERE slot_id = :id AND closed_at IS NULL AND slot_end > SYSTIMESTAMP`,
+            `UPDATE pickup_slot SET closed_at = ${NOW_LOCAL}
+             WHERE slot_id = :id AND closed_at IS NULL AND slot_end > ${NOW_LOCAL}`,
             { id }
         );
         if (!result.rowsAffected) {
@@ -663,7 +666,7 @@ router.patch('/slots/:id/reopen', async (req, res) => {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'Invalid slot.' });
         const result = await execute(
-            `UPDATE pickup_slot SET closed_at = NULL WHERE slot_id = :id AND closed_at IS NOT NULL AND slot_end > SYSTIMESTAMP`,
+            `UPDATE pickup_slot SET closed_at = NULL WHERE slot_id = :id AND closed_at IS NOT NULL AND slot_end > ${NOW_LOCAL}`,
             { id }
         );
         if (!result.rowsAffected) {
@@ -891,11 +894,11 @@ router.post('/book', receiverOnly, async (req, res) => {
         const reserve = await conn.execute(
             alreadyHasSeat
                 ? `UPDATE pickup_slot SET current_bookings = current_bookings
-                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP${notClosed()}`
+                   WHERE slot_id = :slot_id AND slot_end > ${NOW_LOCAL}${notClosed()}`
                 : `UPDATE pickup_slot
                    SET current_bookings = current_bookings + 1,
                        max_capacity = GREATEST(max_capacity, current_bookings + 1)
-                   WHERE slot_id = :slot_id AND slot_end > SYSTIMESTAMP${notClosed()}`,
+                   WHERE slot_id = :slot_id AND slot_end > ${NOW_LOCAL}${notClosed()}`,
             { slot_id: slotId },
             { autoCommit: false }
         );
@@ -953,8 +956,8 @@ router.post('/book', receiverOnly, async (req, res) => {
                  VALUES
                     (:claim_id, :receiver_id, :receiver_name, :item_name, :waste_type,
                      :qty, :unit, :slot_id, :code,
-                     (SELECT CASE WHEN slot_start > SYSTIMESTAMP THEN slot_start
-                                  ELSE CAST(SYSTIMESTAMP AS TIMESTAMP) END
+                     (SELECT CASE WHEN slot_start > ${NOW_LOCAL} THEN slot_start
+                                  ELSE ${NOW_LOCAL} END
                       FROM pickup_slot WHERE slot_id = :slot_id))
                  RETURNING pickup_id INTO :pid`,
                 {
@@ -1234,7 +1237,7 @@ router.patch('/complete/:id', async (req, res) => {
         const update = await execute(
             `UPDATE pickup_record
              SET pickup_status = 'COMPLETED',
-                 actual_pickup_time = SYSTIMESTAMP,
+                 actual_pickup_time = ${NOW_LOCAL},
                  collector_name = :collector,
                  remarks = :remarks,
                  verified_by_staff_id = :staff
