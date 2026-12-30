@@ -88,6 +88,12 @@
         profile.appendChild(el('b', '', user.fullName || user.name || 'Hub Staff'));
         profile.appendChild(el('small', '', 'Hub Staff Workspace'));
 
+        profile.style.cursor = 'pointer';
+        profile.title = 'View My Profile';
+        profile.addEventListener('click', function () {
+        window.location.href = '/hub-staff/hub-staff-profile.html';
+        });
+
         aside.append(logo, profile, el('div', 'nav-label', 'MAIN MENU'));
 
         var here = location.pathname;
@@ -98,8 +104,6 @@
             aside.appendChild(a);
         });
 
-        aside.appendChild(el('div', 'nav-label', 'ACCOUNT'));
-        aside.appendChild(link({ icon: '←', label: 'Back to Homepage', href: '/index.html' }));
         var logout = link({ icon: '↪', label: 'Logout', href: '#' }, 'logout');
         logout.id = 'logoutBtn';
         aside.appendChild(logout);
