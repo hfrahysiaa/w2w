@@ -212,6 +212,12 @@
     gap: 16px 20px;
 }
 
+.password-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
 .field-box {
     display: flex;
     flex-direction: column;
@@ -246,10 +252,63 @@
     color: var(--text);
     min-height: 38px;
     outline: none;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .field-input:focus {
     box-shadow: 0 0 0 3px rgba(21, 91, 72, 0.14);
+}
+
+.password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrap .field-input {
+    border-color: var(--border);
+    padding-right: 40px;
+}
+
+.password-wrap .field-input:focus {
+    border-color: var(--green);
+}
+
+.eye-btn {
+    position: absolute;
+    right: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    line-height: 1;
+    color: var(--muted);
+}
+
+.toggle-password-btn {
+    border: 1px solid var(--border);
+    background: #f5f7f6;
+    color: var(--green);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.toggle-password-btn:hover {
+    background: #edf6f1;
+}
+
+.password-panel {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
 }
 
 .edit-actions {
@@ -293,6 +352,12 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .password-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 760px) {
@@ -380,10 +445,10 @@
             <div class="section-head">
                 <div>
                     <h3>Personal Information</h3>
-                    <p class="section-sub">You can edit your Full Name and Phone Number only.</p>
+                    <p class="section-sub">You can edit your Full Name, Email and Phone Number.</p>
                 </div>
                 <button type="button" class="btn btn-light" id="editProfileBtn" onclick="enterEditMode()">
-                    ✏️ Edit Name &amp; Phone
+                    ✏️ Edit Name, Email &amp; Phone
                 </button>
             </div>
 
@@ -398,6 +463,12 @@
                     <div class="field-box">
                         <label>Username</label>
                         <div class="field-value" id="username">—</div>
+                    </div>
+
+                    <div class="field-box">
+                        <label for="emailInput">Email</label>
+                        <div class="field-value" id="email">—</div>
+                        <input type="email" class="field-input hidden" id="emailInput" maxlength="100" placeholder="e.g. arfahaisyahh@gmail.com">
                     </div>
 
                     <div class="field-box">
@@ -472,8 +543,59 @@
             </div>
         </section>
 
+        <!-- CHANGE PASSWORD -->
+        <section class="section-card">
+            <div class="section-head" style="margin-bottom: 0;">
+                <div>
+                    <button type="button" class="toggle-password-btn" id="toggleChangePassBtn" onclick="toggleChangePasswordPanel()" aria-expanded="false">
+                        🔒 Change Password
+                    </button>
+                    <p class="section-sub" style="margin-top: 6px;">
+                        Click Change Password to open the form. New password must be at least 8 characters and different from your old password.
+                    </p>
+                </div>
+            </div>
+
+            <div class="password-panel hidden" id="changePasswordPanel">
+                <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                    <div class="password-grid">
+                        <div class="field-box">
+                            <label for="oldPasswordInput">Old Password</label>
+                            <div class="password-wrap">
+                                <input type="password" class="field-input" id="oldPasswordInput" autocomplete="current-password" required>
+                                <button type="button" class="eye-btn" onclick="togglePass('oldPasswordInput', this)" aria-label="Toggle old password">👁️</button>
+                            </div>
+                        </div>
+
+                        <div class="field-box">
+                            <label for="newPasswordInput">New Password</label>
+                            <div class="password-wrap">
+                                <input type="password" class="field-input" id="newPasswordInput" minlength="8" autocomplete="new-password" required>
+                                <button type="button" class="eye-btn" onclick="togglePass('newPasswordInput', this)" aria-label="Toggle new password">👁️</button>
+                            </div>
+                        </div>
+
+                        <div class="field-box">
+                            <label for="confirmPasswordInput">Confirm Password</label>
+                            <div class="password-wrap">
+                                <input type="password" class="field-input" id="confirmPasswordInput" minlength="8" autocomplete="new-password" required>
+                                <button type="button" class="eye-btn" onclick="togglePass('confirmPasswordInput', this)" aria-label="Toggle confirm password">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-actions">
+                        <button type="submit" class="btn" id="changePassBtn">✓ Update Password</button>
+                        <button type="button" class="btn btn-light" onclick="toggleChangePasswordPanel(false)">Cancel</button>
+                    </div>
+
+                    <div class="status-msg hidden" id="passwordStatusMsg"></div>
+                </form>
+            </div>
+        </section>
+
         <div class="admin-note">
-            Only Full Name and Phone Number can be updated here. Other account and branch details are managed by the system administrator.
+            Full Name, Email, and Phone Number can be updated here. Other account and branch details are managed by the system administrator.
         </div>
 
         <div class="footer-actions">
@@ -508,11 +630,13 @@ function escapeHTML(value) {
 function normalizeProfileObject(raw) {
     if (!raw || typeof raw !== 'object') return {};
     const phone = raw.PhoneNumber ?? raw.phoneNumber ?? raw.phone_number ?? '';
+    const email = raw.Email ?? raw.email ?? '';
     const regDate = raw.RegistrationDate ?? raw.registrationDate ?? raw.registration_date ?? '';
     return {
         ...raw,
         FullName: raw.FullName ?? raw.fullName ?? raw.full_name ?? '',
         Username: raw.Username ?? raw.username ?? '',
+        Email: email === '—' ? '' : email,
         PhoneNumber: phone === '—' ? '' : phone,
         RegistrationDate: regDate === '—' ? '' : regDate,
         AccountStatus: raw.AccountStatus ?? raw.accountStatus ?? raw.account_status ?? 'Active',
@@ -550,22 +674,60 @@ function clearProfileStatus() {
     el.className = 'status-msg hidden';
 }
 
+function showPasswordStatus(msg, isError = false) {
+    const el = document.getElementById('passwordStatusMsg');
+    el.textContent = msg;
+    el.className = `status-msg ${isError ? 'err' : 'ok'}`;
+}
+
+function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const toText = input.type === 'password';
+    input.type = toText ? 'text' : 'password';
+    btn.textContent = toText ? '🙈' : '👁️';
+}
+
+function toggleChangePasswordPanel(forceState) {
+    const panel = document.getElementById('changePasswordPanel');
+    const btn = document.getElementById('toggleChangePassBtn');
+    const nextOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+
+    panel.classList.toggle('hidden', !nextOpen);
+    btn.setAttribute('aria-expanded', String(nextOpen));
+    if (!nextOpen) {
+        document.getElementById('changePasswordForm')?.reset();
+        const msg = document.getElementById('passwordStatusMsg');
+        if (msg) {
+            msg.textContent = '';
+            msg.className = 'status-msg hidden';
+        }
+    }
+}
+
 function enterEditMode() {
     if (!currentProfileUser) return;
     isEditing = true;
     clearProfileStatus();
 
     const name = currentProfileUser.FullName || currentProfileUser.fullName || '';
+    const email = currentProfileUser.Email || currentProfileUser.email || '';
     const phone = currentProfileUser.PhoneNumber || currentProfileUser.phoneNumber || '';
 
     document.getElementById('fullName').classList.add('hidden');
+    document.getElementById('email').classList.add('hidden');
     document.getElementById('phoneNumber').classList.add('hidden');
 
     const nameInput = document.getElementById('fullNameInput');
+    const emailInput = document.getElementById('emailInput');
     const phoneInput = document.getElementById('phoneNumberInput');
+
     nameInput.value = name;
+    emailInput.value = email === '—' ? '' : email;
     phoneInput.value = phone === '—' ? '' : phone;
+
     nameInput.classList.remove('hidden');
+    emailInput.classList.remove('hidden');
     phoneInput.classList.remove('hidden');
 
     document.getElementById('editActions').classList.remove('hidden');
@@ -578,8 +740,11 @@ function cancelEditMode() {
     clearProfileStatus();
 
     document.getElementById('fullNameInput').classList.add('hidden');
+    document.getElementById('emailInput').classList.add('hidden');
     document.getElementById('phoneNumberInput').classList.add('hidden');
+
     document.getElementById('fullName').classList.remove('hidden');
+    document.getElementById('email').classList.remove('hidden');
     document.getElementById('phoneNumber').classList.remove('hidden');
 
     document.getElementById('editActions').classList.add('hidden');
@@ -592,6 +757,7 @@ function renderProfile(user) {
 
     const name = currentProfileUser.FullName || currentProfileUser.Username || 'Staff';
     const username = currentProfileUser.Username || '—';
+    const email = currentProfileUser.Email || '—';
     const phone = currentProfileUser.PhoneNumber || '—';
     const staffId = currentProfileUser.StaffID ?? currentProfileUser.staffID ?? currentProfileUser.id ?? '—';
     const roleText = formatRoleLabel(currentProfileUser.Role || currentProfileUser.role);
@@ -617,6 +783,7 @@ function renderProfile(user) {
 
     document.getElementById('fullName').textContent = name;
     document.getElementById('username').textContent = username;
+    document.getElementById('email').textContent = email;
     document.getElementById('phoneNumber').textContent = phone || '—';
 
     document.getElementById('staffId').textContent = String(staffId);
@@ -633,10 +800,16 @@ function renderProfile(user) {
 async function savePersonalInfo(event) {
     event.preventDefault();
     const fullName = document.getElementById('fullNameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim().toLowerCase();
     const phoneNumber = document.getElementById('phoneNumberInput').value.trim();
 
     if (!fullName) {
         showProfileStatus('Full Name is required.', true);
+        return;
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showProfileStatus('Please enter a valid email address.', true);
         return;
     }
 
@@ -651,7 +824,12 @@ async function savePersonalInfo(event) {
     cancelBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
 
-    const payload = { fullName, FullName: fullName, phoneNumber, PhoneNumber: phoneNumber || null };
+    const payload = {
+        fullName, FullName: fullName,
+        email: email || null, Email: email || null,
+        phoneNumber, PhoneNumber: phoneNumber || null
+    };
+
     const endpoints = [
         { url: '/api/hub/profile', method: 'PATCH' },
         { url: '/api/hub/profile', method: 'PUT' },
@@ -694,17 +872,16 @@ async function savePersonalInfo(event) {
     const updatedUser = normalizeProfileObject({
         ...(currentProfileUser || {}),
         ...(serverData || {}),
-        fullName,
-        FullName: fullName,
-        phoneNumber,
-        PhoneNumber: phoneNumber
+        fullName, FullName: fullName,
+        email, Email: email,
+        phoneNumber, PhoneNumber: phoneNumber
     });
     sessionStorage.setItem('w2wUser', JSON.stringify(updatedUser));
     renderProfile(updatedUser);
     cancelEditMode();
 
     if (savedOnServer) {
-        showProfileStatus('✓ Full Name and Phone Number updated.');
+        showProfileStatus('✓ Full Name, Email and Phone Number updated.');
     } else {
         showProfileStatus(`Updated in session only (${primaryError || lastError || 'backend update endpoint not configured'}).`, true);
     }
@@ -712,6 +889,58 @@ async function savePersonalInfo(event) {
     saveBtn.disabled = false;
     cancelBtn.disabled = false;
     saveBtn.textContent = '✓ Save Changes';
+}
+
+async function handleChangePassword(event) {
+    event.preventDefault();
+    const oldPassword = document.getElementById('oldPasswordInput').value;
+    const newPassword = document.getElementById('newPasswordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+        showPasswordStatus('Please fill in all password fields.', true);
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        showPasswordStatus('New password must be at least 8 characters.', true);
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showPasswordStatus('New password and confirm password do not match.', true);
+        return;
+    }
+
+    if (newPassword === oldPassword) {
+        showPasswordStatus('New password cannot be the same as your old password.', true);
+        return;
+    }
+
+    const btn = document.getElementById('changePassBtn');
+    btn.disabled = true;
+    btn.textContent = 'Updating...';
+
+    try {
+        const res = await fetch('/api/hub/profile/change-password', {
+            method: 'PATCH',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ oldPassword, newPassword, confirmPassword })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || data?.success === false) {
+            throw new Error(data?.message || `HTTP ${res.status}`);
+        }
+
+        document.getElementById('changePasswordForm').reset();
+        showPasswordStatus('✓ Password updated successfully.');
+    } catch (err) {
+        showPasswordStatus(err.message || 'Failed to update password.', true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '✓ Update Password';
+    }
 }
 
 async function fetchProfileData() {
