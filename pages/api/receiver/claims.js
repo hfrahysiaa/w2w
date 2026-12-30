@@ -1,4 +1,3 @@
-console.log('UPDATED CLAIMS FILE LOADED:', __filename);
 const express = require('express');
 const router = express.Router();
 
@@ -176,11 +175,7 @@ AND (${claimBookingDeadlineSQL}) <= NOW()
                     status !== 'CANCELLED'
                 )) {
 
-                    console.log(
-                        'Pickup review required:',
-                        claim.ClaimID,
-                        pickupStatuses
-                    );
+                
 
                     continue;
 
@@ -781,12 +776,6 @@ if (
 
 }
 
-console.log('SURPLUS FOOD DEADLINE TEST:', {
-    foodID,
-    isExpired,
-    claimDeadline
-});
-
 const [claimResult] = await mariaConn.query(`
     INSERT INTO Claim (
 
@@ -1165,12 +1154,6 @@ if (
 ) {
     fail('The collection deadline has passed.', 409);
 }
-
-console.log('COFFEE WASTE DEADLINE TEST:', {
-    listingID,
-    isExpired,
-    claimDeadline
-});
 
 const [claimResult] = await mariaConn.query(`
 
