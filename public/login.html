@@ -167,6 +167,27 @@
             height: 20px;
         }
 
+        .forgot-row {
+            text-align: right;
+            margin-top: -8px;
+            margin-bottom: 16px;
+        }
+
+        .forgot-link {
+            background: none;
+            border: none;
+            color: #075B46;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .forgot-link:hover {
+            color: #079B70;
+        }
+
         .submit-btn {
             width: 100%;
             padding: 15px;
@@ -188,6 +209,20 @@
         .submit-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #DDE6DF;
+            border-radius: 10px;
+            background: #F7F8F3;
+            color: #18382D;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
         }
 
         .status-message {
@@ -221,6 +256,57 @@
             60% { transform: translateX(-4px); }
             85% { transform: translateX(4px); }
             100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(24, 56, 45, 0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 440px;
+            padding: 32px 28px;
+            border-radius: 20px;
+            border: 1px solid #E5ECE6;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.14);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            border: none;
+            background: transparent;
+            font-size: 22px;
+            color: #788B80;
+            cursor: pointer;
+        }
+
+        .modal-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            color: #075B46;
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            color: #788B80;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 20px;
         }
 
         .footer {
@@ -307,21 +393,24 @@
 
                         <button
                             type="button"
-                            class="toggle-password"
-                            id="togglePassword"
+                            class="toggle-password toggle-eye"
+                            data-target="password"
                             aria-label="Show password"
                             title="Show password"
                         >
-                            <svg id="eyeIcon" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
                                 <circle cx="12" cy="12" r="3"/>
                             </svg>
                         </button>
 
                     </div>
+                </div>
+
+                <div class="forgot-row">
+                    <button type="button" class="forgot-link" id="openForgotModal">
+                        Forgot password?
+                    </button>
                 </div>
 
                 <button type="submit" class="submit-btn" id="loginButton">
@@ -334,48 +423,161 @@
 
     </main>
 
+    <!-- MODAL FORGOT PASSWORD (EMAIL OTP) -->
+    <div class="modal-backdrop" id="forgotModal" aria-hidden="true">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="closeForgotModal" aria-label="Close">&times;</button>
+
+            <h2>Reset Password</h2>
+            <p id="forgotDesc">Enter your registered email address. We will send a 6-digit OTP to your email.</p>
+
+            <div id="forgotStatus" class="status-message" role="alert"></div>
+
+            <!-- Langkah 1: Hantar OTP ke emel -->
+            <form id="forgotStep1Form">
+                <div class="form-group">
+                    <label for="resetEmail">Registered Email</label>
+                    <input
+                        type="email"
+                        id="resetEmail"
+                        placeholder="e.g. arfahaisyahh@gmail.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+                <button type="submit" class="submit-btn" id="sendOtpBtn">Send OTP to Email</button>
+            </form>
+
+            <!-- Langkah 2: Sahkan OTP & Password Baru -->
+            <form id="forgotStep2Form" style="display: none;">
+                <div class="form-group">
+                    <label for="resetOtp">6-Digit OTP Code</label>
+                    <input
+                        type="text"
+                        id="resetOtp"
+                        maxlength="6"
+                        inputmode="numeric"
+                        placeholder="Enter 6-digit OTP"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="newPassword"
+                            minlength="8"
+                            placeholder="At least 8 characters"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password toggle-eye"
+                            data-target="newPassword"
+                            aria-label="Show password"
+                            title="Show password"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirmNewPassword"
+                            minlength="8"
+                            placeholder="Re-enter new password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password toggle-eye"
+                            data-target="confirmNewPassword"
+                            aria-label="Show password"
+                            title="Show password"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="resetPasswordBtn">Reset Password</button>
+                <button type="button" class="secondary-btn" id="backToStep1Btn">Change Email</button>
+            </form>
+        </div>
+    </div>
+
     <footer class="footer">
         © 2026 Waste2Worth. Turning Waste Into Worth, Together.
     </footer>
 
     <script>
         let failedAttempts = 0;
+        let currentResetEmail = '';
+
+        const EYE_OPEN_SVG = `
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+        `;
+
+        const EYE_CLOSED_SVG = `
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+            <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-4 4.5"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/>
+        `;
 
         function showMessage(message, type) {
             const status = document.getElementById('statusMessage');
             status.className = 'status-message';
             status.textContent = '';
-            void status.offsetWidth; // paksa animasi timbul semula walau ralat berulang
+            void status.offsetWidth;
             status.textContent = message;
             status.className = 'status-message ' + type;
         }
 
-        document.getElementById('togglePassword')
-            .addEventListener('click', function() {
-                const passwordInput = document.getElementById('password');
-                const eyeIcon = document.getElementById('eyeIcon');
+        function showForgotMessage(message, type) {
+            const status = document.getElementById('forgotStatus');
+            status.className = 'status-message';
+            status.textContent = '';
+            void status.offsetWidth;
+            status.textContent = message;
+            status.className = 'status-message ' + type;
+        }
 
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    eyeIcon.innerHTML = `
-                        <path d="M3 3l18 18"/>
-                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
-                        <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-4 4.5"/>
-                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/>
-                    `;
+        // Toggle mata buka/tutup untuk Login, New Password & Confirm New Password
+        document.querySelectorAll('.toggle-eye').forEach((btn) => {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(this.dataset.target);
+                const svg = this.querySelector('svg');
+                if (!input || !svg) return;
+
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    svg.innerHTML = EYE_CLOSED_SVG;
                     this.setAttribute('aria-label', 'Hide password');
                     this.setAttribute('title', 'Hide password');
                 } else {
-                    passwordInput.type = 'password';
-                    eyeIcon.innerHTML = `
-                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    `;
+                    input.type = 'password';
+                    svg.innerHTML = EYE_OPEN_SVG;
                     this.setAttribute('aria-label', 'Show password');
                     this.setAttribute('title', 'Show password');
                 }
             });
+        });
 
+        // Login form
         document.getElementById('loginForm')
             .addEventListener('submit', async function(event) {
                 event.preventDefault();
@@ -390,7 +592,6 @@
                     return;
                 }
 
-                // Format staf (contoh w2w0102) tidak terima huruf besar
                 if (/^w2w/i.test(username) && username !== username.toLowerCase()) {
                     failedAttempts += 1;
                     showMessage(`Invalid username format. Use lowercase (e.g. w2w0102). (Attempt ${failedAttempts})`, 'error');
@@ -403,14 +604,9 @@
 
                     const response = await fetch('/api/auth/login', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         credentials: 'include',
-                        body: JSON.stringify({
-                            username: username,
-                            password: password
-                        })
+                        body: JSON.stringify({ username, password })
                     });
 
                     const result = await response.json();
@@ -450,6 +646,122 @@
                     loginButton.textContent = 'Log In';
                 }
             });
+
+        // Forgot Password Modal Controls
+        const forgotModal = document.getElementById('forgotModal');
+        const step1Form = document.getElementById('forgotStep1Form');
+        const step2Form = document.getElementById('forgotStep2Form');
+        const forgotDesc = document.getElementById('forgotDesc');
+
+        function openModal() {
+            forgotModal.classList.add('open');
+            forgotModal.setAttribute('aria-hidden', 'false');
+            document.getElementById('forgotStatus').className = 'status-message';
+            step1Form.style.display = 'block';
+            step2Form.style.display = 'none';
+            forgotDesc.textContent = 'Enter your registered email address. We will send a 6-digit OTP to your email.';
+        }
+
+        function closeModal() {
+            forgotModal.classList.remove('open');
+            forgotModal.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('openForgotModal').addEventListener('click', openModal);
+        document.getElementById('closeForgotModal').addEventListener('click', closeModal);
+        document.getElementById('backToStep1Btn').addEventListener('click', () => {
+            step1Form.style.display = 'block';
+            step2Form.style.display = 'none';
+            document.getElementById('forgotStatus').className = 'status-message';
+        });
+
+        forgotModal.addEventListener('click', (e) => {
+            if (e.target === forgotModal) closeModal();
+        });
+
+        // Langkah 1: Hantar OTP ke emel
+        step1Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+            const sendBtn = document.getElementById('sendOtpBtn');
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showForgotMessage('Please enter a valid registered email address.', 'error');
+                return;
+            }
+
+            try {
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'Sending OTP...';
+
+                const res = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier: email })
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Unable to send OTP.');
+                }
+
+                currentResetEmail = email;
+                step1Form.style.display = 'none';
+                step2Form.style.display = 'block';
+                forgotDesc.textContent = `OTP sent to ${email}. Enter the 6-digit code and your new password.`;
+                showForgotMessage(data.message, 'success');
+            } catch (err) {
+                showForgotMessage(err.message, 'error');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send OTP to Email';
+            }
+        });
+
+        // Langkah 2: Sahkan OTP & Reset Password
+        step2Form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const otp = document.getElementById('resetOtp').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            const resetBtn = document.getElementById('resetPasswordBtn');
+
+            if (newPassword !== confirmPassword) {
+                showForgotMessage('New passwords do not match.', 'error');
+                return;
+            }
+
+            try {
+                resetBtn.disabled = true;
+                resetBtn.textContent = 'Resetting...';
+
+                const res = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        identifier: currentResetEmail,
+                        otp,
+                        newPassword,
+                        confirmPassword
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Failed to reset password.');
+                }
+
+                step2Form.reset();
+                step1Form.reset();
+                closeModal();
+                showMessage('Password reset successful! Please log in with your new password.', 'success');
+            } catch (err) {
+                showForgotMessage(err.message, 'error');
+            } finally {
+                resetBtn.disabled = false;
+                resetBtn.textContent = 'Reset Password';
+            }
+        });
     </script>
 
 </body>

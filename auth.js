@@ -1,5 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const { sql, poolPromise } = require('./db');
 const { writeAuditLog } = require('./auditLogger');
 
@@ -8,6 +10,42 @@ const mariaPool = require('./mariaDB');
 
 const router = express.Router();
 
+// ======================================
+// SMTP TRANSPORTER (DARI .ENV) & OTP STORE
+// ======================================
+const smtpPort = Number(process.env.SMTP_PORT || 465);
+const smtpSecure =
+    process.env.SMTP_SECURE !== undefined
+        ? String(process.env.SMTP_SECURE).toLowerCase() === 'true'
+        : smtpPort === 465;
+
+const mailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: smtpPort,
+    secure: smtpSecure,
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+    }
+});
+
+const mailFrom =
+    process.env.MAIL_FROM ||
+    `"Waste2Worth" <${process.env.SMTP_USER}>`;
+
+const receiverEmailCol = /^[A-Za-z_][A-Za-z0-9_]*$/.test(
+    String(process.env.RECEIVER_EMAIL_COLUMN || '')
+)
+    ? process.env.RECEIVER_EMAIL_COLUMN
+    : 'Email';
+
+// Simpan OTP sementara dalam memori (tamat tempoh 10 minit)
+const otpStore = new Map();
+
+function hashOtp(otp) {
+    return crypto.createHash('sha256').update(String(otp)).digest('hex');
+}
+
 
 // ======================================
 // RECEIVER LOGIN (MARIADB) - NO AUDIT LOG
@@ -15,7 +53,6 @@ const router = express.Router();
 
 async function receiverLogin(username, password, req, res) {
 
-    // 1. Find receiver by username
     const [receivers] = await mariaPool.query(
         `SELECT
             ReceiverID,
@@ -30,7 +67,6 @@ async function receiverLogin(username, password, req, res) {
         [username.trim()]
     );
 
-    // 2. Check whether receiver exists
     if (receivers.length !== 1) {
         return res.status(401).json({
             success: false,
@@ -40,7 +76,6 @@ async function receiverLogin(username, password, req, res) {
 
     const receiver = receivers[0];
 
-    // 3. Check account status
     const accountStatus = String(receiver.AccountStatus || '')
         .trim()
         .toLowerCase();
@@ -52,11 +87,7 @@ async function receiverLogin(username, password, req, res) {
         });
     }
 
-    // 4. Verify receiver password
-    const passwordMatch = await bcrypt.compare(
-        password,
-        receiver.Password
-    );
+    const passwordMatch = await bcrypt.compare(password, receiver.Password);
 
     if (!passwordMatch) {
         return res.status(401).json({
@@ -65,7 +96,6 @@ async function receiverLogin(username, password, req, res) {
         });
     }
 
-    // 5. Regenerate session after successful login
     await new Promise((resolve, reject) => {
         req.session.regenerate(error => {
             if (error) return reject(error);
@@ -73,7 +103,6 @@ async function receiverLogin(username, password, req, res) {
         });
     });
 
-    // 6. Store authenticated receiver
     req.session.user = {
         receiverID: receiver.ReceiverID,
         fullName: receiver.ReceiverName,
@@ -81,7 +110,6 @@ async function receiverLogin(username, password, req, res) {
         accountType: receiver.ReceiverCategory
     };
 
-    // 7. Save session before returning response
     await new Promise((resolve, reject) => {
         req.session.save(error => {
             if (error) return reject(error);
@@ -89,7 +117,6 @@ async function receiverLogin(username, password, req, res) {
         });
     });
 
-    // 8. Successful receiver login
     return res.status(200).json({
         success: true,
         message: 'Login successful!',
@@ -117,7 +144,6 @@ router.post('/login', async (req, res) => {
 
         const { username, password } = req.body;
 
-        // 1. Check empty input
         if (!username || !password) {
             return res.status(400).json({
                 success: false,
@@ -126,11 +152,8 @@ router.post('/login', async (req, res) => {
         }
 
         const cleanUsername = String(username).trim();
-
-        // 2. Connect to SQL Server
         const pool = await poolPromise;
 
-        // 3. Reject uppercase staff username format (e.g. W2W0102)
         if (/^w2w/i.test(cleanUsername) && cleanUsername !== cleanUsername.toLowerCase()) {
             await writeAuditLog(pool, req, {
                 actorType: 'Staff',
@@ -151,13 +174,8 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // 4. Find staff by username
         const result = await pool.request()
-            .input(
-                'Username',
-                sql.VarChar(50),
-                cleanUsername
-            )
+            .input('Username', sql.VarChar(50), cleanUsername)
             .query(`
                 SELECT
                     StaffID,
@@ -172,19 +190,12 @@ router.post('/login', async (req, res) => {
                 WHERE Username = @Username
             `);
 
-        // 5. If username does not exist in Staff, check Receiver in MariaDB (no audit log)
         if (result.recordset.length === 0) {
-            return await receiverLogin(
-                cleanUsername,
-                password,
-                req,
-                res
-            );
+            return await receiverLogin(cleanUsername, password, req, res);
         }
 
         const staff = result.recordset[0];
 
-        // 6. Check account status
         const accountStatus = String(staff.AccountStatus || '')
             .trim()
             .toLowerCase();
@@ -209,11 +220,7 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // 7. Verify password using bcrypt
-        const passwordMatch = await bcrypt.compare(
-            password,
-            staff.Password
-        );
+        const passwordMatch = await bcrypt.compare(password, staff.Password);
 
         if (!passwordMatch) {
             await writeAuditLog(pool, req, {
@@ -235,12 +242,8 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // 8. Normalize user role
-        const role = String(staff.Role || '')
-            .trim()
-            .toLowerCase();
+        const role = String(staff.Role || '').trim().toLowerCase();
 
-        // 9. Allowed roles (termasuk qualitycheckstaff)
         const allowedRoles = [
             'admin',
             'hubstaff',
@@ -268,7 +271,6 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // 10. Regenerate session after successful staff login
         await new Promise((resolve, reject) => {
             req.session.regenerate(error => {
                 if (error) return reject(error);
@@ -276,7 +278,6 @@ router.post('/login', async (req, res) => {
             });
         });
 
-        // 11. Store authenticated staff session
         req.session.user = {
             staffID: staff.StaffID,
             fullName: staff.FullName,
@@ -285,7 +286,6 @@ router.post('/login', async (req, res) => {
             branchID: staff.BranchID
         };
 
-        // 12. Save session before returning response
         await new Promise((resolve, reject) => {
             req.session.save(error => {
                 if (error) return reject(error);
@@ -293,7 +293,6 @@ router.post('/login', async (req, res) => {
             });
         });
 
-        // 13. Audit successful staff login
         await writeAuditLog(pool, req, {
             actorType: 'Staff',
             actorId: staff.StaffID,
@@ -307,7 +306,6 @@ router.post('/login', async (req, res) => {
             summary: `Staff '${staff.Username}' (${staff.Role}) logged in from branch ${staff.BranchID || '-'}`
         });
 
-        // 14. Successful login
         return res.status(200).json({
             success: true,
             message: 'Login successful!',
@@ -333,6 +331,233 @@ router.post('/login', async (req, res) => {
 
 
 // ======================================
+// FORGOT PASSWORD - SEND OTP TO EMAIL
+// ======================================
+
+router.post('/forgot-password', async (req, res) => {
+
+    try {
+        const email = String(req.body?.identifier || req.body?.email || '')
+            .trim()
+            .toLowerCase();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter a valid registered email address.'
+            });
+        }
+
+        let targetUser = null;
+
+        // 1. Cari Receiver dalam MariaDB
+        const [receivers] = await mariaPool.query(
+            `SELECT ReceiverID, ReceiverName, \`${receiverEmailCol}\` AS Email, AccountStatus
+             FROM Receiver
+             WHERE LOWER(\`${receiverEmailCol}\`) = ?
+             LIMIT 1`,
+            [email]
+        );
+
+        if (
+            receivers.length === 1 &&
+            String(receivers[0].AccountStatus || '').trim().toLowerCase() === 'active' &&
+            receivers[0].Email
+        ) {
+            targetUser = {
+                type: 'receiver',
+                id: receivers[0].ReceiverID,
+                name: receivers[0].ReceiverName,
+                email: receivers[0].Email
+            };
+        }
+
+        // 2. Jika bukan Receiver, cari Staff dalam SQL Server
+        if (!targetUser) {
+            const pool = await poolPromise;
+            const staffRes = await pool.request()
+                .input('Email', sql.VarChar(100), email)
+                .query(`
+                    SELECT StaffID, FullName, Username, Role, BranchID, AccountStatus, Email
+                    FROM dbo.Staff
+                    WHERE LOWER(Email) = @Email
+                `);
+
+            if (staffRes.recordset.length === 1) {
+                const s = staffRes.recordset[0];
+                if (String(s.AccountStatus || '').trim().toLowerCase() === 'active' && s.Email) {
+                    targetUser = {
+                        type: 'staff',
+                        id: s.StaffID,
+                        name: s.FullName || s.Username,
+                        username: s.Username,
+                        role: s.Role,
+                        branchId: s.BranchID,
+                        email: s.Email
+                    };
+                }
+            }
+        }
+
+        // Respons umum untuk elak kebocoran maklumat akaun
+        if (!targetUser || !targetUser.email) {
+            return res.status(200).json({
+                success: true,
+                message: 'If the account exists, a 6-digit OTP has been sent to the registered email.'
+            });
+        }
+
+        const otp = String(crypto.randomInt(100000, 999999));
+        otpStore.set(email, {
+            otpHash: hashOtp(otp),
+            expiresAt: Date.now() + 10 * 60 * 1000,
+            attempts: 0,
+            targetUser
+        });
+
+        await mailTransporter.sendMail({
+            from: mailFrom,
+            to: targetUser.email,
+            subject: 'Waste2Worth Password Reset OTP',
+            html: `
+                <div style="font-family: Arial, sans-serif; color: #18382D;">
+                    <h2>Reset Your Password</h2>
+                    <p>Hi <strong>${targetUser.name}</strong>,</p>
+                    <p>Use the following 6-digit OTP code to reset your Waste2Worth password:</p>
+                    <h1 style="letter-spacing: 6px; color: #079B70;">${otp}</h1>
+                    <p>This code expires in <strong>10 minutes</strong>. If you did not request this, ignore this email.</p>
+                </div>
+            `
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'If the account exists, a 6-digit OTP has been sent to the registered email.'
+        });
+
+    } catch (err) {
+        console.error('Forgot password error:', err);
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to send OTP email right now.'
+        });
+    }
+
+});
+
+
+// ======================================
+// FORGOT PASSWORD - VERIFY OTP & RESET
+// ======================================
+
+router.post('/reset-password', async (req, res) => {
+
+    try {
+        const { identifier, email, otp, newPassword, confirmPassword } = req.body || {};
+        const key = String(identifier || email || '').trim().toLowerCase();
+
+        if (!key || !otp || !newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please fill in all fields.'
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'New passwords do not match.'
+            });
+        }
+
+        if (newPassword.length < 8 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters and no more than 72 bytes.'
+            });
+        }
+
+        const record = otpStore.get(key);
+
+        if (!record) {
+            return res.status(400).json({
+                success: false,
+                message: 'OTP not found or already used. Please request a new code.'
+            });
+        }
+
+        if (Date.now() > record.expiresAt) {
+            otpStore.delete(key);
+            return res.status(400).json({
+                success: false,
+                message: 'OTP has expired. Please request a new code.'
+            });
+        }
+
+        if (record.attempts >= 5) {
+            otpStore.delete(key);
+            return res.status(429).json({
+                success: false,
+                message: 'Too many invalid attempts. Please request a new OTP.'
+            });
+        }
+
+        if (hashOtp(String(otp).trim()) !== record.otpHash) {
+            record.attempts += 1;
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid OTP code.'
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        const { targetUser } = record;
+
+        if (targetUser.type === 'receiver') {
+            await mariaPool.query(
+                `UPDATE Receiver SET Password = ? WHERE ReceiverID = ?`,
+                [hashedPassword, targetUser.id]
+            );
+        } else {
+            const pool = await poolPromise;
+            await pool.request()
+                .input('Password', sql.VarChar(255), hashedPassword)
+                .input('StaffID', sql.Int, targetUser.id)
+                .query(`UPDATE dbo.Staff SET [Password] = @Password WHERE StaffID = @StaffID`);
+
+            await writeAuditLog(pool, req, {
+                actorType: 'Staff',
+                actorId: targetUser.id,
+                actorName: targetUser.name,
+                actorRole: targetUser.role,
+                actorBranchId: targetUser.branchId,
+                actionType: 'PASSWORD_RESET',
+                entityType: 'Staff',
+                entityId: String(targetUser.id),
+                status: 'SUCCESS',
+                summary: `Staff '${targetUser.username}' reset password via email OTP`
+            });
+        }
+
+        otpStore.delete(key);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Password reset successfully.'
+        });
+
+    } catch (err) {
+        console.error('Reset password error:', err);
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to reset password.'
+        });
+    }
+
+});
+
+
+// ======================================
 // RECEIVER REGISTRATION (MARIADB) - NO AUDIT LOG
 // ======================================
 
@@ -349,7 +574,6 @@ router.post('/register', async (req, res) => {
             password
         } = req.body;
 
-        // 1. CHECK REQUIRED FIELDS
         if (
             typeof receiverName !== 'string' ||
             typeof email !== 'string' ||
@@ -367,7 +591,6 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 2. VALIDATE INPUT
         if (
             receiverName.trim().length > 50 ||
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -379,18 +602,13 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 3. CHECK PASSWORD LENGTH
-        if (
-            password.length < 8 ||
-            Buffer.byteLength(password, 'utf8') > 72
-        ) {
+        if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
             return res.status(400).json({
                 success: false,
                 message: 'Password must be at least 8 characters and no more than 72 bytes.'
             });
         }
 
-        // 4. ALLOWED RECEIVER CATEGORIES
         const allowedCategories = [
             'B40_Individual',
             'Mushroom_Cultivator',
@@ -407,13 +625,9 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 5. OPTIONAL ORGANIZATION REGISTRATION NUMBER
         if (
             organizationRegNo != null &&
-            (
-                typeof organizationRegNo !== 'string' ||
-                organizationRegNo.trim().length > 50
-            )
+            (typeof organizationRegNo !== 'string' || organizationRegNo.trim().length > 50)
         ) {
             return res.status(400).json({
                 success: false,
@@ -421,16 +635,9 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 6. CHECK EXISTING RECEIVER NAME OR EMAIL
         const [existingReceivers] = await mariaPool.query(
-            `SELECT ReceiverID
-             FROM Receiver
-             WHERE ReceiverName = ?
-             OR Email = ?`,
-            [
-                receiverName.trim(),
-                email.trim().toLowerCase()
-            ]
+            `SELECT ReceiverID FROM Receiver WHERE ReceiverName = ? OR Email = ?`,
+            [receiverName.trim(), email.trim().toLowerCase()]
         );
 
         if (existingReceivers.length > 0) {
@@ -440,20 +647,11 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 7. CHECK EXISTING STAFF USERNAME
         const staffPool = await poolPromise;
 
         const existingStaff = await staffPool.request()
-            .input(
-                'Username',
-                sql.VarChar(50),
-                receiverName.trim()
-            )
-            .query(`
-                SELECT StaffID
-                FROM dbo.Staff
-                WHERE Username = @Username
-            `);
+            .input('Username', sql.VarChar(50), receiverName.trim())
+            .query(`SELECT StaffID FROM dbo.Staff WHERE Username = @Username`);
 
         if (existingStaff.recordset.length > 0) {
             return res.status(409).json({
@@ -462,23 +660,12 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // 8. HASH PASSWORD
-        const hashedPassword = await bcrypt.hash(
-            password,
-            10
-        );
+        const hashedPassword = await bcrypt.hash(password, 10);
 
-        // 9. INSERT RECEIVER INTO MARIADB
         const [result] = await mariaPool.query(
             `INSERT INTO Receiver (
-                ReceiverName,
-                Email,
-                ReceiverPhone,
-                ReceiverCategory,
-                OrganizationRegNo,
-                AccountStatus,
-                CreatedAt,
-                Password
+                ReceiverName, Email, ReceiverPhone, ReceiverCategory,
+                OrganizationRegNo, AccountStatus, CreatedAt, Password
             ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?)`,
             [
                 receiverName.trim(),
@@ -491,7 +678,6 @@ router.post('/register', async (req, res) => {
             ]
         );
 
-        // 10. SUCCESSFUL REGISTRATION
         return res.status(201).json({
             success: true,
             message: 'Receiver registered successfully.',
@@ -548,24 +734,14 @@ router.patch('/change-password', async (req, res) => {
 
         const user = req.session?.user;
 
-        // Check receiver authentication
-
         if (!user || user.role !== 'receiver' || !user.receiverID) {
-
             return res.status(401).json({
                 success: false,
                 message: 'Please login as a receiver.'
             });
-
         }
 
-        const {
-            currentPassword,
-            newPassword,
-            confirmPassword
-        } = req.body || {};
-
-        // Validate required fields
+        const { currentPassword, newPassword, confirmPassword } = req.body || {};
 
         if (
             typeof currentPassword !== 'string' ||
@@ -575,134 +751,79 @@ router.patch('/change-password', async (req, res) => {
             !newPassword ||
             !confirmPassword
         ) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Please fill in all password fields.'
             });
-
         }
 
-        // Validate password length
-
-        if (
-            newPassword.length < 8 ||
-            Buffer.byteLength(newPassword, 'utf8') > 72
-        ) {
-
+        if (newPassword.length < 8 || Buffer.byteLength(newPassword, 'utf8') > 72) {
             return res.status(400).json({
                 success: false,
                 message: 'Password must be at least 8 characters and no more than 72 bytes.'
             });
-
         }
 
-        // Confirm new password
-
         if (newPassword !== confirmPassword) {
-
             return res.status(400).json({
                 success: false,
                 message: 'New passwords do not match.'
             });
-
         }
 
-        // Find logged-in receiver
-
-        const [receivers] = await mariaPool.query(`
-
-            SELECT Password, AccountStatus
-
-            FROM Receiver
-
-            WHERE ReceiverID = ?
-
-        `, [user.receiverID]);
+        const [receivers] = await mariaPool.query(
+            `SELECT Password, AccountStatus FROM Receiver WHERE ReceiverID = ?`,
+            [user.receiverID]
+        );
 
         if (receivers.length !== 1) {
-
             return res.status(404).json({
                 success: false,
                 message: 'Receiver account not found.'
             });
-
         }
 
         const receiver = receivers[0];
 
-        if (
-            String(receiver.AccountStatus)
-                .trim()
-                .toLowerCase() !== 'active'
-        ) {
-
+        if (String(receiver.AccountStatus).trim().toLowerCase() !== 'active') {
             return res.status(403).json({
                 success: false,
                 message: 'Your account is inactive.'
             });
-
         }
 
-        // Verify current password
-
-        const passwordMatch = await bcrypt.compare(
-            currentPassword,
-            receiver.Password
-        );
+        const passwordMatch = await bcrypt.compare(currentPassword, receiver.Password);
 
         if (!passwordMatch) {
-
             return res.status(400).json({
                 success: false,
                 message: 'Current password is incorrect.'
             });
-
         }
 
-        // Prevent reuse of current password
-
         if (await bcrypt.compare(newPassword, receiver.Password)) {
-
             return res.status(400).json({
                 success: false,
                 message: 'New password must be different from your current password.'
             });
-
         }
 
-        // Hash new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-        const hashedPassword = await bcrypt.hash(
-            newPassword,
-            10
+        const [result] = await mariaPool.query(
+            `UPDATE Receiver
+             SET Password = ?
+             WHERE ReceiverID = ?
+               AND BINARY Password = BINARY ?
+               AND LOWER(TRIM(AccountStatus)) = 'active'`,
+            [hashedPassword, user.receiverID, receiver.Password]
         );
 
-        // Update MariaDB
-
-        const [result] = await mariaPool.query(`
-
-            UPDATE Receiver
-
-            SET Password = ?
-
-            WHERE ReceiverID = ?
-            AND BINARY Password = BINARY ?
-            AND LOWER(TRIM(AccountStatus)) = 'active'
-
-        `, [
-            hashedPassword,
-            user.receiverID,
-            receiver.Password
-        ]);
-
         if (result.affectedRows !== 1) {
-
             return res.status(409).json({
                 success: false,
                 message: 'Account has changed. Please try again.'
             });
-
         }
 
         return res.json({
@@ -711,14 +832,11 @@ router.patch('/change-password', async (req, res) => {
         });
 
     } catch (error) {
-
         console.error('Change password error:', error.message);
-
         return res.status(500).json({
             success: false,
             message: 'Unable to change password.'
         });
-
     }
 
 });
