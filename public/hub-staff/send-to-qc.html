@@ -144,14 +144,17 @@
         </div>
 
         <div class="panel">
-            <h2>Recent Hub Transfers</h2>
-            <p class="subtitle">Your latest transfers from the Hub. Quality Check inspects them from their map.</p>
+            <h2>Recent Transfers</h2>
+            <p class="subtitle">Your latest 10 transfers to Quality Check. Click a row to view its details.</p>
             <div class="table-wrapper">
                 <table class="batch-table">
                     <thead><tr><th>Transfer</th><th>Sent</th><th>Batches</th><th>Status</th><th>QC Result</th></tr></thead>
                     <tbody id="recentTable"><tr><td colspan="5">Loading...</td></tr></tbody>
-                </table>
+            </table>
             </div>
+            <p style="margin:14px 0 0;font-size:13px;">
+                <a href="/hub-staff/hub-staff-dashboard.html" style="color:#155746;font-weight:700;text-decoration:none;">View full history →</a>
+            </p>
         </div>
     </main>
 </div>
@@ -376,6 +379,13 @@ async function loadRecent() {
         }
         result.data.forEach(t => {
             const row = table.insertRow();
+            row.style.cursor = 'pointer';
+            row.title = 'View transfer details';
+            row.addEventListener('click', function () {
+            row.addEventListener('click', function () {
+            window.location.href = '/hub-staff/hub-transfer-details.html?id=' + encodeURIComponent(t.transfer_id) + '&from=send-to-qc';
+            });
+
             row.insertCell().textContent = 'TR-' + String(t.transfer_id).padStart(3, '0');
             row.insertCell().textContent = t.sentdatetime
                 ? new Date(t.sentdatetime).toLocaleString('en-MY') : '-';
