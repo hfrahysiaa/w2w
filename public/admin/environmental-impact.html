@@ -10,6 +10,36 @@
 
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="/admin/module5.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+    /* =========================================
+       STANDARDIZE ENVIRONMENTAL IMPACT FONT
+       ========================================= */
+
+    .main,
+    .main * {
+        font-family: 'DM Sans', Arial, sans-serif !important;
+    }
+
+    /* Environmental metrics and numbers */
+    .metric-row strong,
+    .eco-streak-count strong,
+    .eco-next-stage-label strong,
+    .eco-calendar-day span,
+    .eco-month-controls strong,
+    .eco-milestone {
+        font-family: 'DM Sans', Arial, sans-serif !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Form controls and buttons */
+    button,
+    input,
+    select,
+    textarea {
+        font-family: 'DM Sans', Arial, sans-serif !important;
+    }
+</style>
 </head>
 
 <body>
@@ -40,19 +70,28 @@
             🏠 <span>Dashboard</span>
         </a>
 
-        <a class="nav-btn"
-           href="/admin/analytics-report.html">
-            📊 <span>Analytics Report</span>
-        </a>
-
-        <a class="nav-btn"
-           href="/admin/tracking-report.html">
+         <a class="nav-btn" href="/admin/tracking-report.html">
             📍 <span>Tracking Report</span>
         </a>
-
+        
         <a class="nav-btn active"
            href="/admin/environmental-impact.html">
             🌳 <span>Environmental Impact</span>
+        </a>
+                <a class="nav-btn" href="/admin/food-management.html">
+            🍱 <span>Food Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/staff-management.html">
+             👥 <span>Staff Management</span> 
+        </a>
+
+        <a class="nav-btn" href="/admin/audit-trail.html">
+            🛡️ <span>System Audit Trail</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/backup-recovery.html">
+             💾 <span>Backup & Recovery</span>
         </a>
 
         <a class="nav-btn"

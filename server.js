@@ -60,6 +60,8 @@ const adminProfileRoutes = require('./pages/api/admin/profile');
 const donationsRoutes = require('./pages/api/admin/donation');
 const staffRoutes = require('./pages/api/admin/staff');
 const foodManagementRoutes = require('./pages/api/admin/food-management');
+const backupRecoveryRoutes = require('./pages/api/admin/backup-recovery');
+const { startBackupScheduler } = require('./services/backupScheduler');
 
 // ======================================
 // EXPRESS APPLICATION
@@ -143,6 +145,7 @@ app.use('/api/admin/profile', adminProfileRoutes);
 app.use('/api/admin/donation', donationsRoutes);
 app.use('/api/admin/staff', staffRoutes);
 app.use('/api/admin/food-management', foodManagementRoutes);
+app.use('/api/admin/backup-recovery', backupRecoveryRoutes);
 
 // Test Database Connection (SQL Server)
 app.get('/api/test-db', async (req, res) => {
@@ -236,6 +239,8 @@ app.listen(PORT, (err) => {
     }
 
     console.log(`Waste2Worth server running at http://localhost:${PORT}`);
+
+    startBackupScheduler();
 
     // NEW: Automatic claim cancellation
     void checkExpiredClaims();

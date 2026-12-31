@@ -1,138 +1,400 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>My Profile | Waste2Worth</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="/admin/module5.css">
 
     <style>
-        /* PROFILE PAGE STYLES */
+        /* =====================================
+           LAYOUT
+        ===================================== */
 
-        .profile-header {
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        .sidebar .logo {
+            font-size: 20px;
+            line-height: 1.2;
+        }
+
+        .sidebar .logo small {
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar .profile {
+            cursor: pointer;
+        }
+
+        .sidebar .profile b {
+            font-size: 13.5px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .sidebar .profile small {
+            font-size: 11.5px;
+        }
+
+        .sidebar .nav-label {
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+        }
+
+        .sidebar .nav-btn {
             display: flex;
             align-items: center;
-            gap: 22px;
-            background: var(--m5-green);
-            color: white;
-            padding: 27px;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-width: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 190px;
+                min-width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                width: calc(100% - 190px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 62px;
+                min-width: 62px;
+            }
+
+            .sidebar .nav-btn {
+                justify-content: center;
+                padding: 13px 3px;
+                font-size: 17px;
+            }
+
+            .sidebar .nav-btn span {
+                display: none;
+            }
+
+            .main {
+                margin-left: 62px;
+                width: calc(100% - 62px);
+            }
+        }
+
+        /* =====================================
+           PROFILE BADGE
+        ===================================== */
+
+        .profile-badge-pill {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--cream);
+            color: var(--green);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        /* =====================================
+           HERO BANNER
+        ===================================== */
+
+        .hero-banner {
+            background: linear-gradient(120deg, #0b4a37 0%, #155b48 100%);
+            color: #ffffff;
             border-radius: 13px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
             margin-bottom: 20px;
         }
 
-        .avatar {
-            width: 76px;
-            height: 76px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            background: white;
-            color: var(--m5-green);
+        .avatar-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #0b4a37;
+            font-size: 26px;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
-            font-weight: bold;
+            flex-shrink: 0;
         }
 
-        .profile-name {
-            font-size: 23px;
-            font-weight: bold;
-            margin-bottom: 6px;
+        .hero-meta h2 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            font-family: 'DM Sans', Arial, sans-serif;
         }
 
-        .profile-role,
-        .profile-hub {
+        .hero-meta p {
+            margin: 0 0 10px;
             font-size: 13px;
-            color: #d4e9df;
-            margin-bottom: 7px;
+            color: rgba(255,255,255,0.88);
+            line-height: 1.45;
+            white-space: pre-line;
         }
 
-        .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-            background: #dff4e5;
-            color: #237647;
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.16);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
         }
 
-        .status-inactive {
-            background: #fde8e8;
-            color: #b52b2b;
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #5ce1a6;
         }
 
-        .status-unknown {
-            background: #eeeeee;
-            color: #777777;
+        .status-chip.inactive .status-dot {
+            background: #ff8585;
         }
 
-        .profile-grid {
+        .status-chip.unknown .status-dot {
+            background: #d1d5db;
+        }
+
+        /* =====================================
+           SECTION CARDS
+        ===================================== */
+
+        .section-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .section-card h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .section-card .section-sub {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* =====================================
+           INFORMATION GRID
+        ===================================== */
+
+        .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px 20px;
+            gap: 16px 20px;
         }
 
-        .profile-field {
+        .field-box {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
+            min-width: 0;
         }
 
-        .profile-field label {
+        .field-box label {
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
+            color: var(--text);
         }
 
-        .profile-field input {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #dce5dc;
+        .field-value {
+            background: #f5f7f6;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            background: #f3f6f2;
-            color: var(--m5-text);
+            padding: 10px 12px;
             font-size: 13px;
+            color: var(--text);
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            overflow-wrap: anywhere;
+            box-sizing: border-box;
         }
 
-        .profile-notice {
-            background: #edf7f0;
-            border-left: 3px solid #6bc5aa;
-            padding: 13px;
-            border-radius: 6px;
-            font-size: 12px;
-            line-height: 1.6;
-            margin-bottom: 18px;
+        /* =====================================
+           EDITABLE INPUTS
+        ===================================== */
+
+        .field-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1.5px solid var(--green);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text);
+            min-height: 38px;
+            outline: none;
+        }
+
+        .field-input:focus {
+            box-shadow: 0 0 0 3px rgba(21,91,72,0.14);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =====================================
+           EDIT ACTIONS
+        ===================================== */
+
+        .edit-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .edit-actions button:disabled,
+        .footer-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* =====================================
+           STATUS MESSAGE
+        ===================================== */
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .status-msg.ok {
+            color: #156d49;
+        }
+
+        .status-msg.err {
+            color: #b64b45;
         }
 
         .error-message {
             display: none;
             background: #fdebea;
             color: #b64b45;
-            padding: 12px;
+            border: 1px solid #f3d0cd;
+            padding: 12px 14px;
             border-radius: 8px;
-            font-size: 12px;
-            margin-bottom: 15px;
+            font-size: 12.5px;
+            margin-bottom: 18px;
         }
 
         .error-message.show {
             display: block;
         }
 
-        @media(max-width:620px) {
-            .profile-grid {
+        /* =====================================
+           ADMIN NOTE
+        ===================================== */
+
+        .admin-note {
+            background: #edf6f1;
+            border: 1px solid #cce3d6;
+            color: #164e3b;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 12.5px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        /* =====================================
+           FOOTER ACTIONS
+        ===================================== */
+
+        .footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* =====================================
+           RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 760px) {
+            .info-grid {
                 grid-template-columns: 1fr;
             }
 
-            .profile-header {
+            .hero-banner {
                 flex-direction: column;
                 align-items: flex-start;
             }
+
+            .section-card {
+                padding: 18px;
+            }
         }
+
     </style>
 </head>
 
@@ -141,6 +403,7 @@
 <div class="layout">
 
     <!-- SIDEBAR -->
+
     <aside class="sidebar">
 
         <div class="logo">
@@ -148,48 +411,50 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <!-- ADMIN PROFILE CARD -->
         <a href="/admin/admin-profile.html"
            class="profile"
            style="display:block; color:inherit; text-decoration:none;">
 
-            <b id="sidebarName">Hub Branch Admin</b>
-            <small>Hub Branch Admin</small>
+            <b id="sidebarName">Admin</b>
+            <small>Admin</small>
 
         </a>
 
         <div class="nav-label">MAIN MENU</div>
 
-        <a class="nav-btn"
-           href="/admin/admin-dashboard.html">
+        <a class="nav-btn" href="/admin/admin-dashboard.html">
             🏠 <span>Dashboard</span>
         </a>
 
-        <a class="nav-btn"
-           href="/admin/analytics-report.html">
-            📊 <span>Analytics Report</span>
-        </a>
-
-        <a class="nav-btn"
-           href="/admin/tracking-report.html">
+        <a class="nav-btn" href="/admin/tracking-report.html">
             📍 <span>Tracking Report</span>
         </a>
 
-        <a class="nav-btn"
-           href="/admin/environmental-impact.html">
+        <a class="nav-btn" href="/admin/environmental-impact.html">
             🌳 <span>Environmental Impact</span>
         </a>
 
-        <!-- MY PROFILE -->
-        <a class="nav-btn active"
-           href="/admin/admin-profile.html">
+        <a class="nav-btn" href="/admin/food-management.html">
+            🍱 <span>Food Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/staff-management.html">
+            👥 <span>Staff Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/audit-trail.html">
+            🛡️ <span>System Audit Trail</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/backup-recovery.html">
+            💾 <span>Backup & Recovery</span>
+        </a>
+
+        <a class="nav-btn active" href="/admin/admin-profile.html">
             👤 <span>My Profile</span>
         </a>
 
-        <!-- LOGOUT -->
-        <a class="nav-btn logout"
-           href="#"
-           id="logoutBtn">
+        <a class="nav-btn logout" href="#" id="logoutBtn">
             ↪ <span>Logout</span>
         </a>
 
@@ -197,18 +462,20 @@
 
 
     <!-- MAIN CONTENT -->
+
     <main class="main">
 
         <!-- TOPBAR -->
+
         <div class="topbar">
 
             <div>
                 <b>Waste2Worth Management</b>
                 <br>
-                <small>Hub Branch Admin Workspace</small>
+                <small>Admin Workspace</small>
             </div>
 
-            <span class="pill green">
+            <span class="profile-badge-pill">
                 ADMIN PROFILE
             </span>
 
@@ -216,47 +483,37 @@
 
 
         <!-- PAGE HEADING -->
-        <div class="page-heading">
 
-            <div>
-                <h1>My Profile</h1>
+        <h1>My Profile</h1>
 
-                <p>
-                    View your personal information, account details
-                    and assigned Hub information.
-                </p>
-            </div>
+        <p class="subtitle">
+            View and manage your personal information, account details and assigned hub.
+        </p>
 
-        </div>
 
+        <!-- ERROR MESSAGE -->
 
         <div id="errorMessage" class="error-message"></div>
 
 
-        <!-- PROFILE HEADER -->
-        <section class="profile-header">
+        <!-- HERO BANNER -->
 
-            <div class="avatar" id="avatar">
-                —
+        <section class="hero-banner">
+
+            <div class="avatar-circle" id="avatarInitial">
+                A
             </div>
 
-            <div>
+            <div class="hero-meta">
 
-                <div class="profile-name" id="profileName">
-                    Administrator
-                </div>
+                <h2 id="heroName">Loading...</h2>
 
-                <div class="profile-role">
-                    Hub Branch Admin
-                </div>
+                <p id="heroRoleHub">Hub Branch Admin
+—</p>
 
-                <div class="profile-hub" id="profileHub">
-                    Hub not loaded
-                </div>
-
-                <span id="profileStatus"
-                      class="status-badge status-unknown">
-                    Loading...
+                <span class="status-chip" id="profileStatus">
+                    <span class="status-dot"></span>
+                    <span id="heroStatus">Loading...</span>
                 </span>
 
             </div>
@@ -265,86 +522,133 @@
 
 
         <!-- PERSONAL INFORMATION -->
-        <section class="panel">
 
-            <div class="panel-head">
+        <section class="section-card">
+
+            <div class="section-head">
 
                 <div>
-                    <h2>Personal Information</h2>
+                    <h3>Personal Information</h3>
 
-                    <p class="panel-desc">
-                        Your registered personal and contact details.
+                    <p class="section-sub">
+                        You can edit your Full Name and Phone Number only.
                     </p>
                 </div>
 
-            </div>
+                <button type="button"
+                        class="btn btn-light"
+                        id="editProfileBtn"
+                        onclick="enterEditMode()">
 
-            <div class="profile-grid">
+                    ✏️ Edit Name &amp; Phone
 
-                <div class="profile-field">
-                    <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" readonly>
-                </div>
-
-                <div class="profile-field">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" readonly>
-                </div>
-
-                <div class="profile-field">
-                    <label for="phoneNumber">Phone Number</label>
-                    <input type="text" id="phoneNumber" readonly>
-                </div>
+                </button>
 
             </div>
+
+            <form id="personalForm" onsubmit="savePersonalInfo(event)">
+
+                <div class="info-grid">
+
+                    <div class="field-box">
+
+                        <label for="fullNameInput">Full Name</label>
+
+                        <div class="field-value" id="fullName">—</div>
+
+                        <input type="text"
+                               class="field-input hidden"
+                               id="fullNameInput"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+
+                    <div class="field-box">
+
+                        <label>Username</label>
+
+                        <div class="field-value" id="username">—</div>
+
+                    </div>
+
+
+                    <div class="field-box">
+
+                        <label for="phoneNumberInput">Phone Number</label>
+
+                        <div class="field-value" id="phoneNumber">—</div>
+
+                        <input type="text"
+                               class="field-input hidden"
+                               id="phoneNumberInput"
+                               maxlength="20"
+                               placeholder="e.g. 012-3456789">
+
+                    </div>
+
+                </div>
+
+
+                <div class="edit-actions hidden" id="editActions">
+
+                    <button type="submit"
+                            class="btn"
+                            id="saveProfileBtn">
+
+                        ✓ Save Changes
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-light"
+                            id="cancelEditBtn"
+                            onclick="cancelEditMode()">
+
+                        Cancel
+
+                    </button>
+
+                </div>
+
+                <div class="status-msg hidden" id="profileStatusMsg"></div>
+
+            </form>
 
         </section>
 
 
         <!-- ACCOUNT INFORMATION -->
-        <section class="panel">
 
-            <div class="panel-head">
+        <section class="section-card">
 
-                <div>
-                    <h2>Account Information</h2>
+            <h3>Account Information</h3>
 
-                    <p class="panel-desc">
-                        View your staff identification, role
-                        and account status.
-                    </p>
+            <p class="section-sub">
+                View your staff identification, role and account status.
+            </p>
+
+            <div class="info-grid">
+
+                <div class="field-box">
+                    <label>Staff ID</label>
+                    <div class="field-value" id="staffID">—</div>
                 </div>
 
-            </div>
-
-            <div class="profile-grid">
-
-                <div class="profile-field">
-                    <label for="staffID">Staff ID</label>
-                    <input type="text" id="staffID" readonly>
+                <div class="field-box">
+                    <label>Role</label>
+                    <div class="field-value" id="role">—</div>
                 </div>
 
-                <div class="profile-field">
-                    <label for="role">Role</label>
-                    <input type="text" id="role" readonly>
+                <div class="field-box">
+                    <label>Registration Date</label>
+                    <div class="field-value" id="registrationDate">—</div>
                 </div>
 
-                <div class="profile-field">
-                    <label for="registrationDate">
-                        Registration Date
-                    </label>
-                    <input type="text"
-                           id="registrationDate"
-                           readonly>
-                </div>
-
-                <div class="profile-field">
-                    <label for="accountStatus">
-                        Account Status
-                    </label>
-                    <input type="text"
-                           id="accountStatus"
-                           readonly>
+                <div class="field-box">
+                    <label>Account Status</label>
+                    <div class="field-value" id="accountStatus">—</div>
                 </div>
 
             </div>
@@ -353,42 +657,35 @@
 
 
         <!-- HUB INFORMATION -->
-        <section class="panel">
 
-            <div class="panel-head">
+        <section class="section-card">
 
-                <div>
-                    <h2>Hub Information</h2>
+            <h3>Hub Information</h3>
 
-                    <p class="panel-desc">
-                        Details of the Hub assigned to this Administrator.
-                    </p>
+            <p class="section-sub">
+                Details of the Hub assigned to this Administrator.
+            </p>
+
+            <div class="info-grid">
+
+                <div class="field-box">
+                    <label>Hub ID</label>
+                    <div class="field-value" id="hubID">—</div>
                 </div>
 
-            </div>
-
-            <div class="profile-grid">
-
-                <div class="profile-field">
-                    <label for="hubID">Hub ID</label>
-                    <input type="text" id="hubID" readonly>
+                <div class="field-box">
+                    <label>Hub Name</label>
+                    <div class="field-value" id="hubName">—</div>
                 </div>
 
-                <div class="profile-field">
-                    <label for="hubName">Hub Name</label>
-                    <input type="text" id="hubName" readonly>
+                <div class="field-box">
+                    <label>Hub Location</label>
+                    <div class="field-value" id="hubLocation">—</div>
                 </div>
 
-                <div class="profile-field">
-                    <label for="hubLocation">Hub Location</label>
-                    <input type="text"
-                           id="hubLocation"
-                           readonly>
-                </div>
-
-                <div class="profile-field">
-                    <label for="hubType">Hub Type</label>
-                    <input type="text" id="hubType" readonly>
+                <div class="field-box">
+                    <label>Hub Type</label>
+                    <div class="field-value" id="hubType">—</div>
                 </div>
 
             </div>
@@ -396,19 +693,34 @@
         </section>
 
 
-        <!-- PROFILE NOTICE -->
-        <div class="profile-notice">
+        <!-- ADMIN NOTE -->
 
-            Your profile information is managed by the system
-            administrator. Please contact the system administrator
-            if any information needs to be updated.
+        <div class="admin-note">
+
+            Only Full Name and Phone Number can be updated here.
+            Other account and hub details are managed by the system administrator.
 
         </div>
 
 
-        <p class="footer-note">
-            Waste2Worth · Module 5: Waste Tracking and Analytics
-        </p>
+        <!-- FOOTER ACTIONS -->
+
+        <div class="footer-actions">
+
+            <a class="btn" href="/admin/admin-dashboard.html">
+                ← Back to Dashboard
+            </a>
+
+            <button type="button"
+                    class="btn btn-light"
+                    id="refreshBtn"
+                    onclick="refreshProfile()">
+
+                ↻ Refresh Profile
+
+            </button>
+
+        </div>
 
     </main>
 
@@ -417,39 +729,137 @@
 
 <script>
 
-// ======================================
-// SET FIELD VALUES
-// ======================================
+/* =====================================
+   GLOBAL VARIABLES
+===================================== */
+
+let currentProfileUser = null;
+let isEditing = false;
+
+
+/* =====================================
+   SET FIELD VALUES
+===================================== */
 
 function setField(id, value) {
 
-    document.getElementById(id).value =
-        value ?? 'Not available';
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent =
+        value !== undefined &&
+        value !== null &&
+        String(value).trim() !== ''
+            ? String(value)
+            : '—';
 
 }
+
 
 function setText(id, value) {
 
-    document.getElementById(id).textContent =
-        value ?? 'Not available';
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent = value || '—';
 
 }
 
 
-// ======================================
-// FORMAT DATE
-// ======================================
+/* =====================================
+   NORMALIZE PROFILE DATA
+===================================== */
+
+function normalizeProfileObject(raw) {
+
+    if (!raw || typeof raw !== 'object') return {};
+
+    return {
+        ...raw,
+
+        fullName:
+            raw.fullName ??
+            raw.FullName ??
+            raw.full_name ??
+            '',
+
+        username:
+            raw.username ??
+            raw.Username ??
+            '',
+
+        phoneNumber:
+            raw.phoneNumber ??
+            raw.PhoneNumber ??
+            raw.phone_number ??
+            '',
+
+        staffID:
+            raw.staffID ??
+            raw.StaffID ??
+            raw.staffId ??
+            raw.id ??
+            '',
+
+        role:
+            raw.role ??
+            raw.Role ??
+            'Hub Branch Admin',
+
+        registrationDate:
+            raw.registrationDate ??
+            raw.RegistrationDate ??
+            raw.registration_date ??
+            '',
+
+        accountStatus:
+            raw.accountStatus ??
+            raw.AccountStatus ??
+            raw.account_status ??
+            'Active',
+
+        hubID:
+            raw.hubID ??
+            raw.HubID ??
+            raw.hubId ??
+            '',
+
+        hubName:
+            raw.hubName ??
+            raw.HubName ??
+            '',
+
+        location:
+            raw.location ??
+            raw.hubLocation ??
+            raw.HubLocation ??
+            '',
+
+        hubType:
+            raw.hubType ??
+            raw.HubType ??
+            ''
+    };
+
+}
+
+
+/* =====================================
+   FORMAT DATE
+===================================== */
 
 function formatDate(value) {
 
-    if (!value) {
-        return 'Not available';
+    if (!value || value === '—') {
+        return '—';
     }
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-        return 'Not available';
+        return '—';
     }
 
     return date.toLocaleDateString('en-MY', {
@@ -457,6 +867,7 @@ function formatDate(value) {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
+
         timeZone: 'Asia/Kuala_Lumpur'
 
     });
@@ -464,9 +875,9 @@ function formatDate(value) {
 }
 
 
-// ======================================
-// GENERATE INITIALS
-// ======================================
+/* =====================================
+   GENERATE INITIALS
+===================================== */
 
 function getInitials(name) {
 
@@ -481,9 +892,9 @@ function getInitials(name) {
 }
 
 
-// ======================================
-// DISPLAY ACCOUNT STATUS
-// ======================================
+/* =====================================
+   DISPLAY ACCOUNT STATUS
+===================================== */
 
 function displayStatus(status) {
 
@@ -495,133 +906,493 @@ function displayStatus(status) {
             .trim()
             .toLowerCase();
 
-    badge.className = 'status-badge';
+    badge.className = 'status-chip';
 
     if (normalizedStatus === 'active') {
 
-        badge.textContent = '● Active';
+        setText('heroStatus', 'Active');
 
-        badge.classList.add('status-active');
+        badge.classList.add('active');
 
         setField('accountStatus', 'Active');
 
-    } else if (
-        ['inactive', 'deactivate', 'deactivated', 'disabled']
-            .includes(normalizedStatus)
+    }
+
+    else if (
+        [
+            'inactive',
+            'deactivate',
+            'deactivated',
+            'disabled'
+        ].includes(normalizedStatus)
     ) {
 
-        badge.textContent = '● Deactivated';
+        setText('heroStatus', 'Deactivated');
 
-        badge.classList.add('status-inactive');
+        badge.classList.add('inactive');
 
         setField('accountStatus', 'Deactivated');
 
-    } else {
+    }
 
-        badge.textContent = status || 'Unknown';
+    else {
 
-        badge.classList.add('status-unknown');
+        const displayValue = status || 'Unknown';
 
-        setField(
-            'accountStatus',
-            status || 'Unknown'
-        );
+        setText('heroStatus', displayValue);
+
+        badge.classList.add('unknown');
+
+        setField('accountStatus', displayValue);
 
     }
 
 }
 
 
-// ======================================
-// DISPLAY ADMIN PROFILE
-// ======================================
+/* =====================================
+   DISPLAY PROFILE
+===================================== */
 
-function displayProfile(admin) {
+function renderProfile(user) {
 
-    const name = admin.fullName || 'Administrator';
+    const normalized = normalizeProfileObject(user);
 
-    // Sidebar
+    currentProfileUser = {
+        ...(currentProfileUser || {}),
+        ...normalized
+    };
+
+    const name =
+        currentProfileUser.fullName ||
+        currentProfileUser.username ||
+        'Administrator';
+
+    const role =
+        currentProfileUser.role ||
+        'Hub Branch Admin';
+
+    const hubName =
+        currentProfileUser.hubName ||
+        'Hub not assigned';
+
+
+    /* SIDEBAR */
 
     setText('sidebarName', name);
 
-    // Profile header
 
-    setText('avatar', getInitials(name));
+    /* PROFILE HEADER */
 
-    setText('profileName', name);
+    setText('avatarInitial', getInitials(name));
+
+    setText('heroName', name);
 
     setText(
-        'profileHub',
-        admin.hubName || 'Hub not assigned'
+        'heroRoleHub',
+        `${role}\n${hubName}`
     );
 
-    // Personal information
 
-    setField('fullName', admin.fullName);
+    /* PERSONAL INFORMATION */
 
-    setField('username', admin.username);
+    setField('fullName', name);
 
-    setField('phoneNumber', admin.phoneNumber);
+    setField('username', currentProfileUser.username);
 
-    // Account information
+    setField('phoneNumber', currentProfileUser.phoneNumber);
 
-    setField('staffID', admin.staffID);
 
-    setField('role', admin.role);
+    /* ACCOUNT INFORMATION */
+
+    setField('staffID', currentProfileUser.staffID);
+
+    setField('role', role);
 
     setField(
         'registrationDate',
-        formatDate(admin.registrationDate)
+        formatDate(currentProfileUser.registrationDate)
     );
 
-    displayStatus(admin.accountStatus);
+    displayStatus(currentProfileUser.accountStatus);
 
-    // Hub information
 
-    setField('hubID', admin.hubID);
+    /* HUB INFORMATION */
 
-    setField('hubName', admin.hubName);
+    setField('hubID', currentProfileUser.hubID);
 
-    setField('hubLocation', admin.location);
+    setField('hubName', currentProfileUser.hubName);
 
-    setField('hubType', admin.hubType);
+    setField('hubLocation', currentProfileUser.location);
+
+    setField('hubType', currentProfileUser.hubType);
 
 }
 
 
-// ======================================
-// CLEAR PROFILE DATA
-// ======================================
+/* =====================================
+   STATUS MESSAGE
+===================================== */
+
+function showProfileStatus(message, isError = false) {
+
+    const element =
+        document.getElementById('profileStatusMsg');
+
+    element.textContent = message;
+
+    element.className =
+        `status-msg ${isError ? 'err' : 'ok'}`;
+
+}
+
+
+function clearProfileStatus() {
+
+    const element =
+        document.getElementById('profileStatusMsg');
+
+    element.textContent = '';
+
+    element.className = 'status-msg hidden';
+
+}
+
+
+/* =====================================
+   ENTER EDIT MODE
+===================================== */
+
+function enterEditMode() {
+
+    if (!currentProfileUser || isEditing) return;
+
+    isEditing = true;
+
+    clearProfileStatus();
+
+    const nameInput =
+        document.getElementById('fullNameInput');
+
+    const phoneInput =
+        document.getElementById('phoneNumberInput');
+
+
+    nameInput.value =
+        currentProfileUser.fullName || '';
+
+    phoneInput.value =
+        currentProfileUser.phoneNumber || '';
+
+
+    document.getElementById('fullName')
+        .classList.add('hidden');
+
+    document.getElementById('phoneNumber')
+        .classList.add('hidden');
+
+
+    nameInput.classList.remove('hidden');
+
+    phoneInput.classList.remove('hidden');
+
+
+    document.getElementById('editActions')
+        .classList.remove('hidden');
+
+    document.getElementById('editProfileBtn')
+        .classList.add('hidden');
+
+
+    nameInput.focus();
+
+}
+
+
+/* =====================================
+   CANCEL EDIT MODE
+===================================== */
+
+function cancelEditMode() {
+
+    isEditing = false;
+
+    clearProfileStatus();
+
+    document.getElementById('fullNameInput')
+        .classList.add('hidden');
+
+    document.getElementById('phoneNumberInput')
+        .classList.add('hidden');
+
+    document.getElementById('fullName')
+        .classList.remove('hidden');
+
+    document.getElementById('phoneNumber')
+        .classList.remove('hidden');
+
+    document.getElementById('editActions')
+        .classList.add('hidden');
+
+    document.getElementById('editProfileBtn')
+        .classList.remove('hidden');
+
+}
+
+
+/* =====================================
+   SAVE PERSONAL INFORMATION
+===================================== */
+
+async function savePersonalInfo(event) {
+
+    event.preventDefault();
+
+    if (!currentProfileUser) return;
+
+    const fullName =
+        document.getElementById('fullNameInput')
+            .value.trim();
+
+    const phoneNumber =
+        document.getElementById('phoneNumberInput')
+            .value.trim();
+
+
+    /* VALIDATE FULL NAME */
+
+    if (!fullName) {
+
+        showProfileStatus(
+            'Full Name is required.',
+            true
+        );
+
+        return;
+
+    }
+
+
+    /* VALIDATE PHONE NUMBER */
+
+    if (
+        phoneNumber &&
+        !/^[0-9+\-()\s]{7,20}$/.test(phoneNumber)
+    ) {
+
+        showProfileStatus(
+            'Please enter a valid phone number.',
+            true
+        );
+
+        return;
+
+    }
+
+
+    const saveBtn =
+        document.getElementById('saveProfileBtn');
+
+    const cancelBtn =
+        document.getElementById('cancelEditBtn');
+
+
+    saveBtn.disabled = true;
+
+    cancelBtn.disabled = true;
+
+    saveBtn.textContent = 'Saving...';
+
+
+    try {
+
+        /*
+           Admin profile update endpoint.
+
+           Backend must support PATCH /api/admin/profile
+           and update the authenticated admin's own record.
+        */
+
+        const payload = {
+
+            fullName: fullName,
+
+            FullName: fullName,
+
+            phoneNumber: phoneNumber,
+
+            PhoneNumber: phoneNumber || null
+
+        };
+
+
+        const response = await fetch(
+            '/api/admin/profile',
+            {
+
+                method: 'PATCH',
+
+                credentials: 'same-origin',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify(payload)
+
+            }
+        );
+
+
+        const result =
+            await response.json().catch(() => null);
+
+
+        if (!response.ok || result?.success === false) {
+
+            throw new Error(
+                result?.message ||
+                `Unable to update profile (HTTP ${response.status}).`
+            );
+
+        }
+
+
+        const serverData =
+            result?.data ||
+            result?.user ||
+            {};
+
+
+        /*
+           Update local profile data using the
+           returned server data and submitted values.
+        */
+
+        const updatedUser =
+            normalizeProfileObject({
+
+                ...currentProfileUser,
+
+                ...serverData,
+
+                fullName: fullName,
+
+                phoneNumber: phoneNumber
+
+            });
+
+
+        currentProfileUser = updatedUser;
+
+
+        /* UPDATE SESSION */
+
+        const cached =
+            JSON.parse(
+                sessionStorage.getItem('w2wUser') || 'null'
+            );
+
+        sessionStorage.setItem(
+            'w2wUser',
+            JSON.stringify({
+
+                ...(cached || {}),
+
+                ...updatedUser
+
+            })
+        );
+
+
+        /* UPDATE INTERFACE */
+
+        renderProfile(updatedUser);
+
+        cancelEditMode();
+
+
+        showProfileStatus(
+            '✓ Full Name and Phone Number updated successfully.'
+        );
+
+
+    } catch (error) {
+
+        showProfileStatus(
+            error.message || 'Unable to update profile.',
+            true
+        );
+
+        console.error(
+            'Admin profile update error:',
+            error
+        );
+
+    } finally {
+
+        saveBtn.disabled = false;
+
+        cancelBtn.disabled = false;
+
+        saveBtn.textContent = '✓ Save Changes';
+
+    }
+
+}
+
+
+/* =====================================
+   CLEAR PROFILE DATA
+===================================== */
 
 function clearProfile() {
 
-    document.querySelectorAll('input[readonly]')
-        .forEach(input => {
-            input.value = '';
-        });
+    const fields = [
+
+        'fullName',
+        'username',
+        'phoneNumber',
+        'staffID',
+        'role',
+        'registrationDate',
+        'accountStatus',
+        'hubID',
+        'hubName',
+        'hubLocation',
+        'hubType'
+
+    ];
+
+    fields.forEach(id => {
+
+        setField(id, '—');
+
+    });
+
 
     setText('sidebarName', 'Hub Branch Admin');
 
-    setText('avatar', '—');
+    setText('avatarInitial', 'A');
 
-    setText('profileName', 'Profile unavailable');
+    setText('heroName', 'Profile unavailable');
 
-    setText('profileHub', 'Hub not loaded');
+    setText('heroRoleHub', 'Hub Branch Admin\n—');
+
 
     const badge =
         document.getElementById('profileStatus');
 
-    badge.className =
-        'status-badge status-unknown';
+    badge.className = 'status-chip unknown';
 
-    badge.textContent = 'Unavailable';
+    setText('heroStatus', 'Unavailable');
 
 }
 
 
-// ======================================
-// LOAD ADMIN PROFILE
-// ======================================
+/* =====================================
+   LOAD ADMIN PROFILE
+===================================== */
 
 async function loadProfile() {
 
@@ -638,19 +1409,29 @@ async function loadProfile() {
         const response = await fetch(
             '/api/admin/profile',
             {
+
                 method: 'GET',
+
                 credentials: 'same-origin',
+
                 cache: 'no-store'
+
             }
         );
 
-        const result = await response.json();
+
+        const result =
+            await response.json();
+
 
         if (response.status === 401) {
 
-            throw new Error('Please log in as Admin.');
+            throw new Error(
+                'Please log in as Admin.'
+            );
 
         }
+
 
         if (!response.ok || !result.success) {
 
@@ -661,43 +1442,104 @@ async function loadProfile() {
 
         }
 
-        displayProfile(result.data);
+
+        renderProfile(result.data);
+
 
     } catch (error) {
 
         clearProfile();
 
-        errorMessage.textContent = error.message;
+        errorMessage.textContent =
+            error.message;
 
         errorMessage.classList.add('show');
 
-        console.error('Admin profile error:', error);
+        console.error(
+            'Admin profile error:',
+            error
+        );
 
-    } finally {
     }
 
 }
 
 
-// ======================================
-// LOGOUT
-// ======================================
+/* =====================================
+   REFRESH PROFILE
+===================================== */
+
+async function refreshProfile() {
+
+    const btn =
+        document.getElementById('refreshBtn');
+
+    if (btn.disabled) return;
+
+    btn.disabled = true;
+
+    btn.textContent = 'Refreshing...';
+
+    try {
+
+        await loadProfile();
+
+        if (isEditing) {
+            cancelEditMode();
+        }
+
+    } finally {
+
+        btn.disabled = false;
+
+        btn.textContent = '↻ Refresh Profile';
+
+    }
+
+}
+
+
+/* =====================================
+   LOGOUT
+===================================== */
 
 document.getElementById('logoutBtn')
-    .addEventListener('click', (event) => {
+    .addEventListener('click', async (event) => {
 
         event.preventDefault();
 
         sessionStorage.removeItem('w2wUser');
 
-        location.href = '/login.html';
+        try {
+
+            await fetch(
+                '/api/auth/logout',
+                {
+
+                    method: 'POST',
+
+                    credentials: 'same-origin'
+
+                }
+            );
+
+        } catch (error) {
+
+            console.error(
+                'Logout error:',
+                error
+            );
+
+        }
+
+        window.location.href = '/login.html';
 
     });
 
 
-// ======================================
-// INITIALIZE PROFILE
-// ======================================
+/* =====================================
+   INITIALIZE PROFILE
+===================================== */
 
 document.addEventListener(
     'DOMContentLoaded',

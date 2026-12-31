@@ -1,4 +1,3 @@
-
 const express = require('express');
 const { sql, poolPromise } = require('../../../db');
 
@@ -72,6 +71,159 @@ async function requireAdmin(req, res, next) {
 
 router.use(requireAdmin);
 
+
+// =====================================
+// GET REJECTED FOOD RECORDS
+// GET /api/admin/food-management/rejected
+// SQL SERVER - surplusfood_db
+// =====================================
+
+router.get('/rejected', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+
+        const result = await pool.request().query(`
+            SELECT
+                q.QualityID AS quality_id,
+                q.ItemName AS item_name,
+                q.Category AS category,
+                q.QuantityReceived AS quantity_received,
+                q.QuantityPassed AS quantity_passed,
+                q.QuantityRejected AS quantity_rejected,
+                q.QualityStatus AS quality_status,
+                q.InspectionNotes AS inspection_notes,
+                q.CheckDateTime AS check_datetime,
+
+                s.FoodID AS food_id,
+                s.FoodName AS food_name,
+                s.FoodStatus AS food_status,
+                s.ExpiryDateTime AS expiry_datetime
+
+            FROM dbo.Quality_Check q
+
+            LEFT JOIN dbo.Surplus_Food_Listing s
+                ON q.QualityID = s.QualityID
+
+            WHERE q.QuantityRejected > 0
+
+            ORDER BY q.CheckDateTime DESC
+        `);
+
+        const records = result.recordset;
+
+        const summary = {
+            rejected_count: records.length,
+
+            rejected_quantity: records.reduce(
+                (total, item) =>
+                    total + Number(item.quantity_rejected || 0),
+                0
+            ),
+
+            quality_issues: records.filter(
+                item =>
+                    String(item.inspection_notes || '').trim() !== ''
+            ).length,
+
+            expiry_issues: records.filter(
+                item =>
+                    item.expiry_datetime &&
+                    new Date(item.expiry_datetime) <= new Date()
+            ).length
+        };
+
+        return res.status(200).json({
+            success: true,
+            count: records.length,
+            summary,
+            data: records
+        });
+
+    } catch (err) {
+        console.error('Rejected Food retrieval error:', err);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve rejected food records.'
+        });
+    }
+});
+
+
+// =====================================
+// GET UNCLAIMED AND EXPIRED FOOD LISTINGS
+// GET /api/admin/food-management/unclaimed
+// SQL SERVER - surplusfood_db
+// =====================================
+
+router.get('/unclaimed', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+
+        const result = await pool.request().query(`
+            SELECT
+                FoodID AS food_id,
+                FoodName AS food_name,
+                FoodCategory AS category,
+                Quantity AS quantity,
+                FoodStatus AS food_status,
+                FoodSafetyTag AS food_safety_tag,
+                ExpiryDateTime AS expiry_datetime,
+                PreparationDateTime AS preparation_datetime,
+                QualityID AS quality_id,
+
+                CASE
+                    WHEN ExpiryDateTime < GETDATE() THEN 'Expired'
+                    ELSE 'Unclaimed'
+                END AS waste_type
+
+            FROM dbo.Surplus_Food_Listing
+
+            WHERE
+                FoodStatus = 'Available'
+                AND ExpiryDateTime IS NOT NULL
+
+            ORDER BY ExpiryDateTime ASC
+        `);
+
+        const records = result.recordset;
+
+        const summary = {
+            unclaimed_count: records.filter(
+                item => item.waste_type === 'Unclaimed'
+            ).length,
+
+            expired_count: records.filter(
+                item => item.waste_type === 'Expired'
+            ).length,
+
+            total_count: records.length,
+
+            total_quantity: records.reduce(
+                (total, item) =>
+                    total + Number(item.quantity || 0),
+                0
+            )
+        };
+
+        return res.status(200).json({
+            success: true,
+            count: records.length,
+            summary,
+            data: records
+        });
+
+    } catch (err) {
+        console.error('Unclaimed/Expired Food retrieval error:', err);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve unclaimed and expired food records.'
+        });
+    }
+});
+
+
 // =====================================
 // VALIDATE FOOD MENU INPUT
 // =====================================
@@ -141,6 +293,7 @@ function validateFoodMenu(
     return null;
 }
 
+
 // =====================================
 // PREPARE FOOD MENU VALUES
 // =====================================
@@ -175,6 +328,7 @@ function prepareFoodValues(
     };
 }
 
+
 // =====================================
 // COMMON SQL SELECT COLUMNS
 // Return names expected by the frontend
@@ -189,6 +343,7 @@ const foodColumns = `
     AllergenInfo AS allergen_info,
     MenuStatus AS menu_status
 `;
+
 
 // =====================================
 // GET FOOD DIRECTORY
@@ -209,14 +364,17 @@ router.get('/', async (req, res) => {
         const summaryResult = await pool.request().query(`
             SELECT
                 COUNT(*) AS total_items,
+
                 SUM(
                     CASE WHEN MenuStatus = 'Active'
                     THEN 1 ELSE 0 END
                 ) AS active_items,
+
                 SUM(
                     CASE WHEN MenuStatus = 'Discontinued'
                     THEN 1 ELSE 0 END
                 ) AS discontinued_items
+
             FROM dbo.Food_Menu
         `);
 
@@ -236,6 +394,7 @@ router.get('/', async (req, res) => {
         });
     }
 });
+
 
 // =====================================
 // ADD NEW FOOD MENU ITEM
@@ -292,6 +451,7 @@ router.post('/', async (req, res) => {
                     WeightPerPieceKg,
                     AllergenInfo
                 )
+
                 OUTPUT
                     INSERTED.MenuID AS menu_id,
                     INSERTED.FoodName AS food_name,
@@ -300,6 +460,7 @@ router.post('/', async (req, res) => {
                     INSERTED.WeightPerPieceKg AS weight_per_piece_kg,
                     INSERTED.AllergenInfo AS allergen_info,
                     INSERTED.MenuStatus AS menu_status
+
                 VALUES (
                     @FoodName,
                     @FoodCategory,
@@ -332,6 +493,7 @@ router.post('/', async (req, res) => {
         });
     }
 });
+
 
 // =====================================
 // EDIT FOOD MENU ITEM
@@ -391,12 +553,14 @@ router.put('/:id', async (req, res) => {
             .input('AllergenInfo', sql.VarChar(500), values.allergenInfo)
             .query(`
                 UPDATE dbo.Food_Menu
+
                 SET
                     FoodName = @FoodName,
                     FoodCategory = @FoodCategory,
                     Unit = @Unit,
                     WeightPerPieceKg = @WeightPerPieceKg,
                     AllergenInfo = @AllergenInfo
+
                 OUTPUT
                     INSERTED.MenuID AS menu_id,
                     INSERTED.FoodName AS food_name,
@@ -405,6 +569,7 @@ router.put('/:id', async (req, res) => {
                     INSERTED.WeightPerPieceKg AS weight_per_piece_kg,
                     INSERTED.AllergenInfo AS allergen_info,
                     INSERTED.MenuStatus AS menu_status
+
                 WHERE MenuID = @MenuID
             `);
 
@@ -438,6 +603,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
+
 // =====================================
 // DISCONTINUE / REACTIVATE MENU ITEM
 // PATCH /api/admin/food-management/:id/status
@@ -469,7 +635,9 @@ router.patch('/:id/status', async (req, res) => {
             .input('MenuStatus', sql.VarChar(20), menuStatus)
             .query(`
                 UPDATE dbo.Food_Menu
+
                 SET MenuStatus = @MenuStatus
+
                 OUTPUT
                     INSERTED.MenuID AS menu_id,
                     INSERTED.FoodName AS food_name,
@@ -478,6 +646,7 @@ router.patch('/:id/status', async (req, res) => {
                     INSERTED.WeightPerPieceKg AS weight_per_piece_kg,
                     INSERTED.AllergenInfo AS allergen_info,
                     INSERTED.MenuStatus AS menu_status
+
                 WHERE MenuID = @MenuID
             `);
 
@@ -503,5 +672,6 @@ router.patch('/:id/status', async (req, res) => {
         });
     }
 });
+
 
 module.exports = router;

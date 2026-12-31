@@ -11,10 +11,6 @@ const FMT = `'YYYY-MM-DD"T"HH24:MI:SS'`;
 // Server modul 5 (Tracking), contoh: http://10.95.40.43:3000
 const TRACKING_URL = process.env.TRACKING_API_URL || '';
 
-// kg CO2e per kg. NILAI ANGGARAN: sahkan dengan pemilik modul 5 dan tukar dalam .env
-// Had berat munasabah (kg). Tracking menyimpan NUMERIC(10,2), jadi nilai besar akan ditolak.
-const MAX_WEIGHT_KG = 10000;
-
 // Waktu tutup hub: tetingkap pickup mesti tamat selewat-lewatnya 12 malam (00:00 hari berikutnya)
 const HUB_CLOSING_LABEL = '12:00 AM (midnight)';
 
@@ -318,40 +314,114 @@ AND ClaimStatus = 'Reserved'`,
 // =====================================================
 // Hantar hasil pickup ke modul 5 (Tracking)
 // =====================================================
-async function sendToTracking({ pickupId, wasteType, quantity, diverted }) {
-    const unit = unitFor(wasteType);
-    // pcs -> kg untuk pengiraan karbon sahaja
-    const kgForCarbon = unit === 'pcs' ? quantity * FOOD_KG_PER_PIECE : quantity;
+async function sendToTracking({ pickupId, quantity, diverted }) {
+
     if (!TRACKING_URL) {
-        return { sent: false, message: 'TRACKING_API_URL is not set in .env.' };
+        return {
+            sent: false,
+            message: 'TRACKING_API_URL is not set in .env.'
+        };
     }
+
     try {
-        const response = await fetch(`${TRACKING_URL}/api/module5/tracking/confirm-pickup`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(8000),
-            body: JSON.stringify({
-                pickup_id: String(pickupId),
-                type: wasteType,
-                actual_quantity: quantity,
-                quantity_unit: unit,
-                diversion_status: diverted ? 'Diverted' : 'Not Diverted',
-                estimated_carbon_savings: diverted
-                    ? Math.round(kgForCarbon * CARBON_FACTOR[wasteType] * 100) / 100
-                    : 0
-            })
-        });
-        const json = await response.json().catch(() => ({}));
-        if (response.ok || response.status === 409) {
-            return { sent: true, message: json.message || 'Recorded in tracking.' };
+        // Retrieve actual pickup details from Oracle.
+        const result = await execute(
+            `SELECT p.pickup_id,
+                    p.waste_type,
+                    p.item_name,
+                    p.unit,
+                    s.branch_name
+             FROM pickup_record p
+             LEFT JOIN pickup_slot s ON s.slot_id = p.slot_id
+             WHERE p.pickup_id = :id`,
+            { id: pickupId }
+        );
+
+        if (result.rows.length === 0) {
+            return {
+                sent: false,
+                message: 'Pickup record not found.'
+            };
         }
-        return { sent: false, message: json.message || `Tracking responded with ${response.status}.` };
+
+        const pickup = lower(result.rows[0]);
+
+        const wasteType = pickup.waste_type;
+        const unit = String(pickup.unit || '').toLowerCase();
+        const branchName = pickup.branch_name;
+        const itemName = pickup.item_name;
+        
+        
+        console.log('PICKUP DATA SENT TO MODULE 5:', {
+        pickupId,
+        wasteType,
+        unit,
+        branchName,
+        itemName,
+        quantity
+    });
+
+        if (!branchName || !itemName || !['kg', 'pcs'].includes(unit)) {
+            return {
+                sent: false,
+                message: 'Pickup branch, item or quantity unit is missing or invalid.'
+            };
+        }
+
+        // Convert food pieces into estimated kg for carbon calculation only.
+        // Original food quantity remains recorded as pcs.
+        const kgForCarbon = unit === 'pcs'
+            ? quantity * FOOD_KG_PER_PIECE
+            : quantity;
+
+        // Calculate estimated carbon savings.
+        const carbonSavings = diverted
+            ? Math.round(kgForCarbon * CARBON_FACTOR[wasteType] * 100) / 100
+            : 0;
+
+        // Send confirmed pickup details to Module 5.
+       const response = await fetch(
+            `${TRACKING_URL}/api/admin/tracking/confirm-pickup`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: AbortSignal.timeout(8000),
+                body: JSON.stringify({
+                    pickup_id: String(pickupId),
+                    type: wasteType,
+                    actual_quantity: quantity,
+                    diversion_status: diverted ? 'Diverted' : 'Not Diverted',
+                    estimated_carbon_savings: carbonSavings,
+                    branch_name: branchName,
+                    item_name: itemName,
+                    quantity_unit: unit
+                })
+            }
+        );
+
+        const json = await response.json().catch(() => ({}));
+
+        if (response.ok || response.status === 409) {
+            return {
+                sent: true,
+                message: json.message || 'Recorded in tracking.'
+            };
+        }
+
+        return {
+            sent: false,
+            message: json.message || `Tracking responded with ${response.status}.`
+        };
+
     } catch (error) {
         console.error('Tracking call failed:', error.message);
-        return { sent: false, message: 'Tracking server could not be reached.' };
+
+        return {
+            sent: false,
+            message: 'Tracking server could not be reached.'
+        };
     }
 }
-
 
 // =====================================================
 // Batalkan pickup yang SCHEDULED dan bebaskan tempat dalam slot.
@@ -946,7 +1016,7 @@ router.post('/book', receiverOnly, async (req, res) => {
             const isCoffee = claim.WasteType === 'Coffee_Waste';
             const wasteType = isCoffee ? 'Coffee Waste' : 'Surplus Food';
             const itemName = isCoffee ? 'Used Coffee Grounds' : (claim.FoodName || `Food #${claim.FoodID}`);
-            const unit = isCoffee ? 'kg' : 'units';
+            const unit = isCoffee ? 'kg' : 'pcs';
             const code = crypto.randomBytes(3).toString('hex').toUpperCase();
 
             const insert = await conn.execute(
@@ -1193,47 +1263,115 @@ router.post('/verify', async (req, res) => {
 
 
 // =====================================================
-// PATCH /complete/:id : tandakan selesai, kemas kini claim, hantar ke Tracking
+// PATCH /complete/:id : complete pickup and send to Tracking
 // =====================================================
 router.patch('/complete/:id', async (req, res) => {
     try {
         const id = Number(req.params.id);
-        const { quantity, weight_kg, collector_name, remarks, staff_id } = req.body || {};
 
-        // Semak jenis item dahulu: makanan = pcs, kopi = kg
-        const before = await execute(
-            `SELECT waste_type, claimed_quantity FROM pickup_record WHERE pickup_id = :id`, { id }
-        );
-        if (before.rows.length === 0) {
-            return res.status(404).json({ success: false, message: 'Pickup not found.' });
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid pickup ID.'
+            });
         }
-        const wasteTypeCheck = before.rows[0].WASTE_TYPE;
-        const claimedQty = Number(before.rows[0].CLAIMED_QUANTITY);
-        const isCoffee = wasteTypeCheck === 'Coffee Waste';
-        const weight = Number(quantity ?? weight_kg);
 
-        if (isCoffee) {
-            if (!Number.isFinite(weight) || weight <= 0) {
-                return res.status(400).json({ success: false, message: 'Enter the weight collected in kg.' });
-            }
-            if (weight > MAX_WEIGHT_KG) {
+        // Accept different quantity field names for frontend compatibility.
+        const {
+            actual_quantity,
+            quantity,
+            weight_kg,
+            collector_name,
+            remarks,
+            staff_id
+        } = req.body || {};
+
+        const collectedQuantity = Number(
+            actual_quantity ?? quantity ?? weight_kg
+        );
+
+        // Retrieve pickup details from Oracle.
+        const pickupResult = await execute(
+            `SELECT pickup_id, waste_type, unit, claimed_quantity
+             FROM pickup_record
+             WHERE pickup_id = :id
+               AND pickup_status = 'SCHEDULED'`,
+            { id }
+        );
+
+        if (pickupResult.rows.length === 0) {
+            return res.status(409).json({
+                success: false,
+                message: 'This pickup is not waiting for collection.'
+            });
+        }
+
+        const pickup = lower(pickupResult.rows[0]);
+
+        const wasteType = pickup.waste_type;
+        const unit = String(pickup.unit || '').toLowerCase();
+        const claimedQty = Number(pickup.claimed_quantity);
+
+        if (!Number.isFinite(collectedQuantity) || collectedQuantity <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Enter a valid collected quantity.'
+            });
+        }
+
+        // Validate coffee waste: quantity must be in kg.
+        if (wasteType === 'Coffee Waste') {
+
+            if (unit !== 'kg') {
                 return res.status(400).json({
                     success: false,
-                    message: `The weight looks too large. Enter a value of ${MAX_WEIGHT_KG} kg or less.`
+                    message: 'Coffee waste must be recorded in kg.'
                 });
             }
-        } else {
-            if (!Number.isInteger(weight) || weight < 1) {
-                return res.status(400).json({ success: false, message: 'Enter the number of pieces collected (a whole number, at least 1).' });
+
+            if (collectedQuantity > 99999999.99) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'The collected weight is too large.'
+                });
             }
-            if (weight > MAX_PIECES || (Number.isFinite(claimedQty) && claimedQty > 0 && weight > claimedQty)) {
+
+        } else if (wasteType === 'Surplus Food') {
+
+            // Validate food: quantity must be a whole number of pieces.
+            if (unit !== 'pcs') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Surplus food must be recorded in pieces.'
+                });
+            }
+
+            if (!Number.isInteger(collectedQuantity) || collectedQuantity < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Enter the number of pieces collected as a whole number.'
+                });
+            }
+
+            if (
+                collectedQuantity > MAX_PIECES ||
+                (Number.isFinite(claimedQty) && claimedQty > 0 &&
+                    collectedQuantity > claimedQty)
+            ) {
                 return res.status(400).json({
                     success: false,
                     message: `The quantity cannot be more than the ${claimedQty} pcs claimed.`
                 });
             }
+
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid waste type.'
+            });
         }
 
+        // Update pickup status in Oracle.
         const update = await execute(
             `UPDATE pickup_record
              SET pickup_status = 'COMPLETED',
@@ -1241,7 +1379,8 @@ router.patch('/complete/:id', async (req, res) => {
                  collector_name = :collector,
                  remarks = :remarks,
                  verified_by_staff_id = :staff
-             WHERE pickup_id = :id AND pickup_status = 'SCHEDULED'`,
+             WHERE pickup_id = :id
+               AND pickup_status = 'SCHEDULED'`,
             {
                 collector: collector_name?.trim() || null,
                 remarks: remarks?.trim() || null,
@@ -1251,24 +1390,49 @@ router.patch('/complete/:id', async (req, res) => {
         );
 
         if (update.rowsAffected === 0) {
-            return res.status(409).json({ success: false, message: 'This pickup is not waiting for collection.' });
+            return res.status(409).json({
+                success: false,
+                message: 'This pickup is not waiting for collection.'
+            });
         }
 
+        // Update the related claim in MariaDB.
         const found = await execute(
-            `SELECT claim_id, waste_type FROM pickup_record WHERE pickup_id = :id`, { id }
+            `SELECT claim_id
+             FROM pickup_record
+             WHERE pickup_id = :id`,
+            { id }
         );
-        const { CLAIM_ID: claimId, WASTE_TYPE: wasteType } = found.rows[0];
 
-        // Tandakan claim sebagai Completed supaya My Claims receiver dikemas kini
-        // (dilangkau dalam mod demo kerana claim demo tiada dalam MariaDB)
-        const claimUpdated = DEMO_MODE ? false : await markClaimCompleted(claimId);
+        const claimId = found.rows[0]?.CLAIM_ID;
 
-        const tracking = await sendToTracking({ pickupId: id, wasteType, quantity: weight, diverted: true });
+        const claimUpdated = DEMO_MODE
+            ? false
+            : await markClaimCompleted(claimId);
 
-        res.json({ success: true, message: 'Pickup completed.', claim_updated: claimUpdated, tracking });
+        // Send confirmed pickup information to Module 5.
+        const tracking = await sendToTracking({
+            pickupId: id,
+            quantity: collectedQuantity,
+            diverted: true
+        });
+
+        res.json({
+            success: true,
+            message: 'Pickup completed.',
+            quantity: collectedQuantity,
+            quantity_unit: unit,
+            claim_updated: claimUpdated,
+            tracking
+        });
+
     } catch (error) {
         console.error('Complete error:', error);
-        res.status(500).json({ success: false, message: 'Unable to complete the pickup.' });
+
+        res.status(500).json({
+            success: false,
+            message: 'Unable to complete the pickup.'
+        });
     }
 });
 
@@ -1291,9 +1455,11 @@ router.patch('/cancel/:id', async (req, res) => {
         // MISSED dikira "Not Diverted" dalam laporan modul 5
         let tracking = null;
         if (status === 'MISSED') {
-            tracking = await sendToTracking({
-                pickupId: result.pickupId, wasteType: result.wasteType, quantity: 0, diverted: false
-            });
+           tracking = await sendToTracking({
+            pickupId: result.pickupId,
+            quantity: 0,
+            diverted: false
+        });
         }
         res.json({ success: true, message: `Pickup marked as ${status}.`, tracking });
     } catch (error) {
