@@ -639,6 +639,96 @@
     display: none !important;
 }
 
+
+/* OPTIONAL AI VISUAL QUALITY ASSESSMENT */
+.ai-inspection-panel {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 4px 0 18px;
+    background: #fbfdfb;
+}
+.ai-inspection-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.ai-inspection-heading h3 {
+    margin: 0;
+    color: var(--green);
+    font-size: 14px;
+}
+.ai-inspection-help {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.ai-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.ai-upload-row input[type="file"] {
+    max-width: 100%;
+    font: inherit;
+    font-size: 12px;
+}
+.ai-preview {
+    display: none;
+    margin-top: 12px;
+    max-width: 220px;
+    max-height: 180px;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+}
+.ai-result {
+    display: none;
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 8px;
+    background: var(--sage);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+.ai-result.show { display: block; }
+.ai-result.error {
+    background: #fff5f5;
+    border-color: #e6b5b2;
+    color: #9f3833;
+}
+.ai-result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.ai-result-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: capitalize;
+}
+.ai-result-label.bad { color: #b64b45; }
+.ai-result-note {
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 7px;
+}
+@media (max-width: 600px) {
+    .ai-upload-row { align-items: stretch; flex-direction: column; }
+    .ai-upload-row .btn { width: 100%; }
+}
+
 /* MODALS */
 .confirm-backdrop {
     position: fixed;
@@ -932,6 +1022,25 @@
                             <label for="received">Quantity Received <span class="required">*</span></label>
                             <input type="number" id="received" class="readonly-field" min="0" readonly required>
                         </div>
+                        <div class="field full">
+                            <section class="ai-inspection-panel" aria-labelledby="aiInspectionTitle">
+                                <div class="ai-inspection-heading">
+                                    <h3 id="aiInspectionTitle">🤖 AI Visual Quality Assessment</h3>
+                                    <small id="aiMaterialLabel" style="color:var(--muted);">Optional assessment</small>
+                                </div>
+                                <p class="ai-inspection-help" id="aiInspectionHelp">
+                                    Upload a clear photo to receive an AI assessment of the material's visible condition.
+                                    This result is advisory only and does not change the received, passed or rejected quantities.
+                                </p>
+                                <div class="ai-upload-row">
+                                    <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp">
+                                    <button type="button" class="btn" id="aiAnalyzeBtn" onclick="analyzeQualityImage()">Analyze Image</button>
+                                    <button type="button" class="btn btn-light" id="aiClearBtn" onclick="clearQualityImage()">Clear</button>
+                                </div>
+                                <img id="aiImagePreview" class="ai-preview" alt="Selected material preview">
+                                <div id="aiResult" class="ai-result" role="status" aria-live="polite"></div>
+                            </section>
+                        </div>
                         <div class="field">
                             <label for="passed">Quantity Passed <span class="required">*</span></label>
                             <input type="number" id="passed" min="0" step="any" placeholder="Enter quantity" required>
@@ -1056,6 +1165,164 @@ const API = {
     quality: '/api/quality-check',
     qualityById: id => `/api/quality-check/${encodeURIComponent(id)}`
 };
+
+// Independent image-processing API. This does not alter the Quality Check API.
+const IMAGE_PROCESSING_API = 'http://127.0.0.1:8000';
+let aiSelectedFile = null;
+let aiPreviewUrl = null;
+let aiCurrentMaterial = null;
+
+function getAiMaterialType(batch) {
+    const itemType = String(batch?.itemtype || '').toLowerCase();
+    const itemName = String(batch?.itemname || '').toLowerCase();
+    const combined = `${itemType} ${itemName}`;
+
+    if (combined.includes('coffee')) return 'coffee';
+    if (combined.includes('pastry') || combined.includes('pastries')) return 'pastry';
+
+    // In this project, the trained pastry classifier is used for the Food batches.
+    if (categoryFromItemType(batch?.itemtype).toLowerCase() === 'food') return 'pastry';
+    return null;
+}
+
+function resetQualityImageAssessment() {
+    aiSelectedFile = null;
+    aiCurrentMaterial = getAiMaterialType(selectedBatch);
+    const input = document.getElementById('aiImageInput');
+    const preview = document.getElementById('aiImagePreview');
+    const result = document.getElementById('aiResult');
+    const button = document.getElementById('aiAnalyzeBtn');
+    if (input) input.value = '';
+    if (preview) {
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+    }
+    if (result) {
+        result.className = 'ai-result';
+        result.innerHTML = '';
+    }
+    if (button) {
+        button.disabled = !aiCurrentMaterial;
+        button.textContent = 'Analyze Image';
+    }
+
+    if (aiPreviewUrl) {
+        URL.revokeObjectURL(aiPreviewUrl);
+        aiPreviewUrl = null;
+    }
+
+    const label = document.getElementById('aiMaterialLabel');
+    const help = document.getElementById('aiInspectionHelp');
+    if (label) label.textContent = aiCurrentMaterial
+        ? `Material model: ${aiCurrentMaterial === 'coffee' ? 'Coffee Grounds' : 'Pastry'}`
+        : 'Not available for this item';
+    if (help) help.textContent = aiCurrentMaterial
+        ? 'Upload a clear photo to receive an AI assessment of visible condition. This optional result is advisory only and does not change the received, passed or rejected quantities.'
+        : 'AI image assessment is currently configured for coffee grounds and pastries only. Continue with the normal manual quality inspection for this item.';
+}
+
+document.getElementById('aiImageInput').addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    const preview = document.getElementById('aiImagePreview');
+    const result = document.getElementById('aiResult');
+
+    aiSelectedFile = null;
+    result.className = 'ai-result';
+    result.innerHTML = '';
+
+    if (aiPreviewUrl) {
+        URL.revokeObjectURL(aiPreviewUrl);
+        aiPreviewUrl = null;
+    }
+    preview.removeAttribute('src');
+    preview.style.display = 'none';
+
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        showAiResult('Please choose a JPG, PNG or WEBP image.', true);
+        this.value = '';
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        showAiResult('The selected image is larger than 10 MB. Please choose a smaller image.', true);
+        this.value = '';
+        return;
+    }
+
+    aiSelectedFile = file;
+    aiPreviewUrl = URL.createObjectURL(file);
+    preview.src = aiPreviewUrl;
+    preview.style.display = 'block';
+});
+
+function showAiResult(message, isError = false) {
+    const result = document.getElementById('aiResult');
+    result.className = `ai-result show${isError ? ' error' : ''}`;
+    result.textContent = message;
+}
+
+function clearQualityImage() {
+    resetQualityImageAssessment();
+}
+
+async function analyzeQualityImage() {
+    const button = document.getElementById('aiAnalyzeBtn');
+    if (!aiCurrentMaterial) {
+        showAiResult('AI assessment is only available for coffee grounds and pastries.', true);
+        return;
+    }
+    if (!aiSelectedFile) {
+        showAiResult('Please select an image before starting the analysis.', true);
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('material_type', aiCurrentMaterial);
+    formData.append('file', aiSelectedFile);
+
+    button.disabled = true;
+    button.textContent = 'Analyzing...';
+    showAiResult('Analyzing image. Please wait...');
+
+    try {
+        const response = await fetch(`${IMAGE_PROCESSING_API}/predict`, {
+            method: 'POST',
+            body: formData
+        });
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data || data.success === false) {
+            throw new Error(data?.detail || data?.message || `Image analysis failed (${response.status}).`);
+        }
+
+        const prediction = String(data.prediction || 'Unknown').replaceAll('_', ' ');
+        const confidence = Number(data.confidence);
+        const recommendation = data.recommendation || 'Review the image and make the final quality decision.';
+        const isAcceptable = prediction.toLowerCase() === 'good';
+        const confidenceText = Number.isFinite(confidence) ? `${confidence.toFixed(2)}%` : 'Not provided';
+
+        const result = document.getElementById('aiResult');
+        result.className = 'ai-result show';
+        result.innerHTML = `
+            <div class="ai-result-top">
+                <strong>AI classification</strong>
+                <span class="ai-result-label ${isAcceptable ? '' : 'bad'}">${escapeHTML(prediction)}</span>
+            </div>
+            <div><strong>Confidence:</strong> ${escapeHTML(confidenceText)}</div>
+            <div style="margin-top:5px;">${escapeHTML(recommendation)}</div>
+            <div class="ai-result-note">Decision support only. Please inspect the material and enter the actual passed/rejected quantities manually.</div>
+        `;
+    } catch (error) {
+        showAiResult(
+            `${error.message || 'Unable to analyze this image.'} Make sure the image-processing API is running at ${IMAGE_PROCESSING_API}.`,
+            true
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Analyze Image';
+    }
+}
+
 
 const BRANCHES = [
     { id: '01', name: 'Hub Durian Tunggal', lat: 2.3135, lng: 102.2830 },
@@ -1596,6 +1863,7 @@ function selectBatch(batchID) {
     document.getElementById('passed').value = '';
     document.getElementById('rejected').value = '';
     document.getElementById('notes').value = '';
+    resetQualityImageAssessment();
     document.getElementById('saveBtn').disabled = false;
 }
 

@@ -134,6 +134,7 @@ if (hubProfileRoutes) {
 }
 app.use('/api/staff-profile', require('./pages/api/hub-staff/Staff_Profile'));
 app.use('/api/hub-staff/transfer', require('./pages/api/hub-staff/Hub_Transfer'));
+app.use('/api/hub-transfers', require('./pages/api/hub-staff/Hub_Transfers'));
 
 // Module 5 - Waste Tracking and Analytics
 app.use('/api/admin/tracking', trackingRoutes);

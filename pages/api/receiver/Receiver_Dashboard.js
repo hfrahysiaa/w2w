@@ -204,11 +204,6 @@ const foodListings = [
 
 // ======================================
 // GET COFFEE WASTE LISTINGS
-// ======================================
-
-
-// ======================================
-// GET COFFEE WASTE LISTINGS
 // Expired and Non-Expired
 // ======================================
 
@@ -268,9 +263,6 @@ try {
     coffeeConnected = true;
 
     console.log('PostgreSQL connected successfully!');
-    console.log('Total coffee waste:', availableCoffee);
-    console.log('Non-expired coffee waste:', nonExpiredCoffee);
-    console.log('Expired coffee waste:', expiredCoffee);
 
 } catch (coffeeError) {
 
