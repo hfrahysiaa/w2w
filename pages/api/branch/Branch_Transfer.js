@@ -45,7 +45,7 @@ router.get('/', async (req, res) => {
 
             SELECT
                 t.transfer_id,
-                t.sentdatetime,
+                TO_CHAR(t.sentdatetime, 'YYYY-MM-DD"T"HH24:MI:SS.MS') AS sentdatetime,
                 t.transferstatus,
                 t.branchid,
                 br.branchname,
@@ -240,7 +240,7 @@ router.get('/:id/tracking', async (req, res) => {
 
             SELECT
                 t.transfer_id,
-                t.sentdatetime,
+                TO_CHAR(t.sentdatetime, 'YYYY-MM-DD"T"HH24:MI:SS.MS') AS sentdatetime,
                 t.transferstatus,
                 t.branchid,
                 t.staffid,
