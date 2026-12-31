@@ -207,4 +207,124 @@ router.get('/', async (req, res) => {
 // EXPORT ROUTER
 // ======================================
 
+
+// ======================================
+// UPDATE BRANCH STAFF PROFILE
+// ======================================
+
+router.patch('/', async (req, res) => {
+
+    try {
+
+        if (
+            !req.is('application/json') ||
+            req.get('origin') !== req.protocol + '://' + req.get('host')
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: 'Invalid request origin.'
+            });
+        }
+
+        const staffID = Number(req.session?.user?.staffID);
+
+        if (!Number.isSafeInteger(staffID) || staffID <= 0) {
+            return res.status(401).json({
+                success: false,
+                message: 'Please log in first.'
+            });
+        }
+
+        const { fullName, phoneNumber } = req.body || {};
+
+        if (
+            typeof fullName !== 'string' ||
+            !fullName.trim() ||
+            Buffer.byteLength(fullName.trim(), 'utf8') > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter a valid full name.'
+            });
+        }
+
+        if (
+            typeof phoneNumber !== 'string' ||
+            !/^\+?[0-9 ()-]{7,20}$/.test(phoneNumber.trim()) ||
+            phoneNumber.replace(/\D/g, '').length < 7
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter a valid phone number.'
+            });
+        }
+
+        const name = fullName.trim();
+        const phone = phoneNumber.trim();
+
+        const sqlPool = await poolPromise;
+
+        const result = await sqlPool.request()
+
+            .input('StaffID', sql.Int, staffID)
+            .input('FullName', sql.VarChar(100), name)
+            .input('PhoneNumber', sql.VarChar(20), phone)
+
+            .query(`
+
+                UPDATE dbo.Staff
+
+                SET
+                    FullName = @FullName,
+                    PhoneNumber = @PhoneNumber
+
+                WHERE StaffID = @StaffID
+
+                AND LOWER(REPLACE(Role, ' ', '')) = 'branchstaff'
+
+                AND LOWER(LTRIM(RTRIM(AccountStatus))) = 'active'
+
+            `);
+
+        if (result.rowsAffected[0] !== 1) {
+
+            return res.status(403).json({
+                success: false,
+                message: 'Profile could not be updated.'
+            });
+
+        }
+
+        req.session.user.fullName = name;
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: 'Profile updated successfully.',
+
+            data: {
+                fullName: name,
+                phoneNumber: phone
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error('Branch profile update error:', error.message);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: 'Unable to update profile.'
+
+        });
+
+    }
+
+});
+
+
 module.exports = router;

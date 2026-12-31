@@ -141,6 +141,479 @@ router.get('/:id/batches', async (req, res) => {
 // POSTGRESQL + SQL SERVER INTEGRATION
 // ======================================
 
+
+// ======================================
+// DERIVE TRANSFER TRACKING STATUS
+// POSTGRESQL + SQL SERVER
+// ======================================
+
+function deriveBranchTracking(transfer, batches) {
+
+    const validQty = v =>
+        v !== null &&
+        v !== undefined &&
+        v !== '' &&
+        Number.isFinite(Number(v)) &&
+        Number(v) >= 0;
+
+    const same = (a, b) =>
+        Math.abs(Number(a) - Number(b)) < 0.000001;
+
+    const finalStatuses = new Set([
+        'passed',
+        'fully passed',
+        'partially passed',
+        'rejected',
+        'failed',
+        'approved'
+    ]);
+
+    let receipts = 0;
+    let checked = 0;
+    let finalized = 0;
+
+    for (const b of batches) {
+
+        // Receipt recorded in PostgreSQL
+
+        const pgReceipt = validQty(
+            b.quantityreceived
+        );
+
+        // Receipt evidenced by Quality Check
+
+        const qcReceipt =
+            b.inspectionRecorded === true &&
+            validQty(b.qualityReceived);
+
+        if (pgReceipt || qcReceipt) {
+            receipts++;
+        }
+
+        if (b.inspectionRecorded === true) {
+            checked++;
+        }
+
+        // Validate completed inspection
+
+        if (
+
+            qcReceipt &&
+
+            validQty(b.quantityPassed) &&
+
+            validQty(b.quantityRejected) &&
+
+            same(
+                b.qualityReceived,
+                Number(b.quantityPassed) +
+                Number(b.quantityRejected)
+            ) &&
+
+            (
+                !pgReceipt ||
+                same(
+                    b.quantityreceived,
+                    b.qualityReceived
+                )
+            ) &&
+
+            finalStatuses.has(
+                normalize(b.qualityStatus)
+            )
+
+        ) {
+
+            finalized++;
+
+        }
+
+    }
+
+    const total = batches.length;
+
+    const raw = normalize(
+        transfer.transferstatus
+    );
+
+    const receiptConfirmed =
+
+        raw !== 'rejected' &&
+
+        (
+            raw === 'received' ||
+
+            raw === 'completed' ||
+
+            (
+                total > 0 &&
+                receipts === total
+            )
+        );
+
+    let trackingStatus =
+        transfer.transferstatus || 'Sent';
+
+    if (raw !== 'rejected') {
+
+        if (
+
+            total > 0 &&
+            finalized === total &&
+            receiptConfirmed
+
+        ) {
+
+            trackingStatus = 'Completed';
+
+        } else if (checked > 0) {
+
+            trackingStatus = 'Quality Check';
+
+        } else if (receiptConfirmed) {
+
+            trackingStatus = 'Received';
+
+        } else if (receipts > 0) {
+
+            trackingStatus = 'Partially Received';
+
+        }
+
+    }
+
+    return {
+
+        trackingStatus,
+
+        trackingReceivedBatches: receipts,
+
+        trackingFinalizedBatches: finalized,
+
+        receiptConfirmed
+
+    };
+
+}
+
+
+// ======================================
+// BRANCH DASHBOARD TRACKING SUMMARY
+// ======================================
+
+router.get('/tracking-summary', async (req, res) => {
+
+    try {
+
+        res.set('Cache-Control', 'no-store');
+
+        const staffID = Number(
+            req.session?.user?.staffID
+        );
+
+        if (
+            !validID(staffID) ||
+            staffID > 2147483647
+        ) {
+
+            return res.status(401).json({
+                success: false,
+                message: 'Please log in.'
+            });
+
+        }
+
+        const pool = await poolPromise;
+
+        // VERIFY STAFF
+
+        const staffResult = await pool.request()
+
+            .input('StaffID', sql.Int, staffID)
+
+            .query(`
+
+                SELECT
+                    StaffID,
+                    Role,
+                    BranchID,
+                    AccountStatus
+
+                FROM dbo.Staff
+
+                WHERE StaffID = @StaffID
+
+            `);
+
+        const staff = staffResult.recordset[0];
+
+        if (
+
+            !staff ||
+
+            normalize(staff.Role)
+                .replace(/\\s+/g, '') !== 'branchstaff' ||
+
+            normalize(staff.AccountStatus) !== 'active' ||
+
+            !staff.BranchID
+
+        ) {
+
+            return res.status(403).json({
+
+                success: false,
+
+                message:
+                    'Active Branch Staff access required.'
+
+            });
+
+        }
+
+        const branchID = normalizeBranch(
+            staff.BranchID
+        );
+
+        // GET TRANSFERS AND BATCHES
+
+        const result = await coffeePool.query(`
+
+            SELECT
+
+                t.transfer_id,
+                t.sentdatetime,
+                t.transferstatus,
+                t.branchid,
+                t.staffid,
+
+                br.branchname,
+
+                b.batchid,
+                b.quantityreceived
+
+            FROM public.branch_transfer t
+
+            JOIN public.branch br
+                ON br.branchid = t.branchid
+
+            LEFT JOIN public.batch b
+                ON b.transferid = t.transfer_id
+
+            WHERE t.branchid = $1
+
+            ORDER BY
+                t.transfer_id DESC,
+                b.batchid ASC
+
+        `, [branchID]);
+
+        // GROUP BATCHES BY TRANSFER
+
+        const groups = new Map();
+
+        for (const row of result.rows) {
+
+            const {
+                batchid,
+                quantityreceived,
+                ...transfer
+            } = row;
+
+            if (!groups.has(row.transfer_id)) {
+
+                groups.set(row.transfer_id, {
+
+                    transfer,
+
+                    batches: []
+
+                });
+
+            }
+
+            if (batchid != null) {
+
+                groups.get(row.transfer_id)
+                    .batches.push({
+
+                        batchid,
+
+                        quantityreceived
+
+                    });
+
+            }
+
+        }
+
+        // GET QUALITY CHECK RECORDS
+
+        const qualityMap = new Map();
+
+        const ids = [...groups.keys()];
+
+        for (
+            let i = 0;
+            i < ids.length;
+            i += 500
+        ) {
+
+            const request = pool.request();
+
+            const params = ids
+
+                .slice(i, i + 500)
+
+                .map((id, n) => {
+
+                    request.input(
+                        't' + n,
+                        sql.Int,
+                        Number(id)
+                    );
+
+                    return '@t' + n;
+
+                });
+
+            const qc = await request.query(`
+
+                SELECT
+
+                    TransferID,
+                    BatchID,
+                    QualityID,
+                    QualityStatus,
+                    QuantityReceived,
+                    QuantityPassed,
+                    QuantityRejected
+
+                FROM dbo.Quality_Check
+
+                WHERE TransferID IN (${params.join(',')})
+
+                AND BatchID IS NOT NULL
+
+                ORDER BY
+
+                    CheckDateTime DESC,
+
+                    QualityID DESC
+
+            `);
+
+            for (const q of qc.recordset) {
+
+                const key =
+
+                    Number(q.TransferID) +
+
+                    ':' +
+
+                    Number(q.BatchID);
+
+                if (!qualityMap.has(key)) {
+
+                    qualityMap.set(key, q);
+
+                }
+
+            }
+
+        }
+
+        // COMBINE BOTH DATABASES
+
+        return res.json(
+
+            [...groups.values()].map(({
+                transfer,
+                batches
+            }) => {
+
+                const joined = batches.map(b => {
+
+                    const key =
+
+                        Number(transfer.transfer_id) +
+
+                        ':' +
+
+                        Number(b.batchid);
+
+                    const q = qualityMap.get(key);
+
+                    return {
+
+                        ...b,
+
+                        inspectionRecorded:
+                            Boolean(q),
+
+                        qualityReceived:
+                            q?.QuantityReceived,
+
+                        quantityPassed:
+                            q?.QuantityPassed,
+
+                        quantityRejected:
+                            q?.QuantityRejected,
+
+                        qualityStatus:
+                            q?.QualityStatus
+
+                    };
+
+                });
+
+                const progress =
+                    deriveBranchTracking(
+                        transfer,
+                        joined
+                    );
+
+                return {
+
+                    ...transfer,
+
+                    total_batches:
+                        batches.length,
+
+                    recordedTransferStatus:
+                        transfer.transferstatus,
+
+                    transferstatus:
+                        progress.trackingStatus,
+
+                    ...progress
+
+                };
+
+            })
+
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Tracking summary error:',
+            error.message
+        );
+
+        return res.status(500).json({
+
+            success: false,
+
+            message:
+                'Unable to load tracking summary.'
+
+        });
+
+    }
+
+});
+
 router.get('/:id/tracking', async (req, res) => {
 
     try {
@@ -505,6 +978,11 @@ router.get('/:id/tracking', async (req, res) => {
                 inspectionProgress,
 
                 allInspectionsRecorded,
+
+                ...deriveBranchTracking(
+                    transfer,
+                    trackingBatches
+                ),
 
                 batches: trackingBatches
 

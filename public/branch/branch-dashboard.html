@@ -705,6 +705,372 @@
 
         }
 
+    
+        /* =====================================
+           IMPACT TREE GAMIFICATION
+        ===================================== */
+
+        .impact-panel {
+            background: #ffffff;
+            border: 1px solid #dfe7df;
+            border-radius: 14px;
+            padding: 25px;
+            margin: 30px 0 22px;
+        }
+
+        .impact-panel h2 {
+            margin: 0 0 8px;
+        }
+
+        .impact-layout {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+            margin-top: 18px;
+        }
+
+        .impact-garden {
+            background: linear-gradient(#eef6ef, #e0eee2);
+            border-radius: 12px;
+            padding: 15px 22px 20px;
+            text-align: center;
+        }
+
+        .impact-scene {
+            width: 100%;
+            max-width: 320px;
+            height: 210px;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .impact-sun {
+            position: absolute;
+            top: 23px;
+            right: 30px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #f9e4a6;
+            box-shadow: 0 0 25px #fff0b8;
+        }
+
+        .impact-soil {
+            position: absolute;
+            left: 50%;
+            bottom: 8px;
+            transform: translateX(-50%);
+            width: 78%;
+            height: 29px;
+            background: #9c7858;
+            border-radius: 50%;
+            box-shadow:
+                inset 0 -7px #876346,
+                0 7px 12px #244c3020;
+        }
+
+        .impact-seed {
+            position: absolute;
+            width: 19px;
+            height: 13px;
+            background: #76513a;
+            border-radius: 65% 30% 60% 35%;
+            left: calc(50% - 9px);
+            bottom: 27px;
+            transform: rotate(-25deg);
+            display: none;
+        }
+
+        .impact-plant {
+            --scale: 1;
+            position: absolute;
+            width: 200px;
+            height: 180px;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) scale(var(--scale));
+            transform-origin: bottom center;
+            transition: transform 0.8s ease;
+            opacity: 0;
+        }
+
+        .impact-trunk {
+            position: absolute;
+            width: 16px;
+            height: 108px;
+            bottom: 0;
+            left: 92px;
+            background: linear-gradient(
+                90deg,
+                #795238,
+                #bc9467
+            );
+            border-radius: 70% 65% 20% 20%;
+        }
+
+        .impact-branch {
+            position: absolute;
+            left: 94px;
+            bottom: 46px;
+            width: 10px;
+            height: 65px;
+            background: #896143;
+            transform-origin: bottom center;
+            border-radius: 8px;
+        }
+
+        .impact-branch.left {
+            transform: rotate(-45deg);
+        }
+
+        .impact-branch.right {
+            transform: rotate(43deg);
+            bottom: 57px;
+        }
+
+        .impact-leaf {
+            position: absolute;
+            border-radius: 50% 12% 50% 12%;
+            background: linear-gradient(
+                135deg,
+                #9dc968,
+                #4c9863
+            );
+            width: 62px;
+            height: 34px;
+            bottom: 75px;
+        }
+
+        .impact-leaf.left {
+            left: 43px;
+            transform: rotate(18deg);
+        }
+
+        .impact-leaf.right {
+            right: 40px;
+            transform: rotate(-18deg) scaleX(-1);
+        }
+
+        .impact-crown {
+            position: absolute;
+            width: 94px;
+            height: 90px;
+            border-radius: 48% 52% 45% 55%;
+            background: radial-gradient(
+                circle at 30% 24%,
+                #8ecb73,
+                #377e47 76%
+            );
+            box-shadow:
+                inset -5px -6px 12px #20552e28;
+        }
+
+        .impact-crown.one {
+            left: 10px;
+            top: 52px;
+        }
+
+        .impact-crown.two {
+            right: 10px;
+            top: 50px;
+        }
+
+        .impact-crown.three {
+            left: 53px;
+            top: 10px;
+        }
+
+        .impact-crown.four {
+            left: 48px;
+            top: 65px;
+        }
+
+        .impact-crown.five {
+            left: 18px;
+            top: 21px;
+            width: 74px;
+            height: 72px;
+        }
+
+        .impact-crown.six {
+            right: 18px;
+            top: 17px;
+            width: 76px;
+            height: 75px;
+        }
+
+        /* SEED */
+
+        .impact-scene[data-stage="0"] .impact-seed {
+            display: block;
+        }
+
+        /* SEEDLING */
+
+        .impact-scene[data-stage="1"] .impact-plant {
+            --scale: 0.34;
+            opacity: 1;
+        }
+
+        /* YOUNG PLANT */
+
+        .impact-scene[data-stage="2"] .impact-plant {
+            --scale: 0.55;
+            opacity: 1;
+        }
+
+        /* SAPLING */
+
+        .impact-scene[data-stage="3"] .impact-plant {
+            --scale: 0.72;
+            opacity: 1;
+        }
+
+        /* GROWING TREE */
+
+        .impact-scene[data-stage="4"] .impact-plant {
+            --scale: 0.88;
+            opacity: 1;
+        }
+
+        /* FULL-GROWN TREE */
+
+        .impact-scene[data-stage="5"] .impact-plant {
+            --scale: 1;
+            opacity: 1;
+        }
+
+        .impact-scene:is(
+            [data-stage="1"],
+            [data-stage="2"]
+        ) .impact-trunk {
+            background: linear-gradient(
+                90deg,
+                #39764b,
+                #75b86e
+            );
+            width: 10px;
+            left: 95px;
+        }
+
+        .impact-scene:is(
+            [data-stage="1"],
+            [data-stage="2"]
+        ) .impact-branch,
+
+        .impact-scene:is(
+            [data-stage="1"],
+            [data-stage="2"]
+        ) .impact-crown,
+
+        .impact-scene:is(
+            [data-stage="3"],
+            [data-stage="4"],
+            [data-stage="5"]
+        ) .impact-leaf,
+
+        .impact-scene[data-stage="3"]
+        .impact-crown:is(.four, .five, .six),
+
+        .impact-scene[data-stage="4"]
+        .impact-crown:is(.five, .six) {
+            display: none;
+        }
+
+        .impact-stage {
+            color: #155c48;
+            font: bold 23px Georgia, serif;
+            margin: 6px 0;
+        }
+
+        .impact-progress-label {
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .impact-progress {
+            height: 9px;
+            border-radius: 10px;
+            background: #cbded0;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .impact-progress-fill {
+            height: 100%;
+            width: 0;
+            background: #155c48;
+            border-radius: 10px;
+            transition: width 0.7s ease;
+        }
+
+        .impact-message {
+            font-size: 13px;
+            color: #496957;
+            margin: 7px 0 0;
+        }
+
+        .impact-metrics {
+            display: grid;
+            gap: 15px;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .impact-metric {
+            border: 1px solid #dfe7df;
+            border-radius: 12px;
+            padding: 23px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f6faf6;
+        }
+
+        .impact-metric.streak {
+            background: #fff7e9;
+            border-color: #f2e3ca;
+        }
+
+        .impact-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #526c5c;
+        }
+
+        .impact-value {
+            font-size: 34px;
+            font-weight: bold;
+            color: #155c48;
+            margin: 10px 0;
+        }
+
+        .impact-metric.streak .impact-value {
+            color: #a65b1e;
+        }
+
+        .impact-note {
+            font-size: 13px;
+            color: #63766a;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 850px) {
+            .impact-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .impact-plant,
+            .impact-progress-fill {
+                transition: none;
+            }
+        }
+
     </style>
 
 </head>
@@ -831,72 +1197,123 @@
              STATISTIC CARDS
         ====================================== -->
 
-        <section class="stats-grid">
+        <section class="impact-panel" id="impactTree">
 
-            <div class="stat-card">
+            <h2>My Impact Tree</h2>
 
-                <div class="stat-label">
-                    Total Transfers
+            <p class="subtitle">
+                Every transfer helps grow a greener future.
+            </p>
+
+            <div class="impact-layout">
+
+                <div class="impact-garden">
+
+                    <div class="impact-scene"
+                         id="impactScene"
+                         data-stage="loading"
+                         aria-hidden="true">
+
+                        <div class="impact-sun"></div>
+                        <div class="impact-soil"></div>
+                        <div class="impact-seed"></div>
+
+                        <div class="impact-plant">
+
+                            <div class="impact-trunk"></div>
+
+                            <div class="impact-branch left"></div>
+                            <div class="impact-branch right"></div>
+
+                            <div class="impact-leaf left"></div>
+                            <div class="impact-leaf right"></div>
+
+                            <div class="impact-crown one"></div>
+                            <div class="impact-crown two"></div>
+                            <div class="impact-crown three"></div>
+                            <div class="impact-crown four"></div>
+                            <div class="impact-crown five"></div>
+                            <div class="impact-crown six"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="impact-stage"
+                         id="impactStage">
+                        Loading...
+                    </div>
+
+                    <div class="impact-progress-label">
+
+                        <span>Growth progress</span>
+
+                        <strong id="impactProgressText">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div class="impact-progress"
+                         id="impactProgress"
+                         role="progressbar"
+                         aria-label="Tree growth progress"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="0">
+
+                        <div class="impact-progress-fill"
+                             id="impactFill">
+                        </div>
+
+                    </div>
+
+                    <p class="impact-message"
+                       id="impactMessage"
+                       aria-live="polite">
+                        Retrieving transfer history...
+                    </p>
+
                 </div>
 
-                <div class="stat-number"
-                     id="totalTransfers">
-                    —
-                </div>
+                <div class="impact-metrics">
 
-                <div class="stat-description">
-                    All branch transfers
-                </div>
+                    <div class="impact-metric streak">
 
-            </div>
+                        <div class="impact-label">
+                            🔥 Current Streak
+                        </div>
 
-            <div class="stat-card">
+                        <div class="impact-value"
+                             id="currentStreak">
+                            —
+                        </div>
 
-                <div class="stat-label">
-                    Pending Transfers
-                </div>
+                        <p class="impact-note"
+                           id="streakNote">
+                            Consecutive transfer days
+                        </p>
 
-                <div class="stat-number"
-                     id="pendingTransfers">
-                    —
-                </div>
+                    </div>
 
-                <div class="stat-description">
-                    Awaiting hub reception
-                </div>
+                    <div class="impact-metric">
 
-            </div>
+                        <div class="impact-label">
+                            Total Transfers
+                        </div>
 
-            <div class="stat-card">
+                        <div class="impact-value"
+                             id="totalTransfers">
+                            —
+                        </div>
 
-                <div class="stat-label">
-                    Received Transfers
-                </div>
+                        <p class="impact-note">
+                            Every transfer contributes to
+                            permanent tree growth.
+                        </p>
 
-                <div class="stat-number"
-                     id="receivedTransfers">
-                    —
-                </div>
+                    </div>
 
-                <div class="stat-description">
-                    Fully received by the hub
-                </div>
-
-            </div>
-
-            <div class="stat-card">
-
-                <div class="stat-label">
-                    Total Batches
-                </div>
-
-                <div class="stat-number"
-                     id="totalBatches">
-                    —
-                </div>
-
-                <div class="stat-description">
-                    Food and coffee waste batches
                 </div>
 
             </div>
@@ -1236,7 +1653,15 @@
                             Partially Received
                         </option>
 
-                        <option value="rejected">
+                        <option value="quality check">
+        Quality Check
+    </option>
+
+    <option value="completed">
+        Completed
+    </option>
+
+    <option value="rejected">
                             Rejected
                         </option>
 
@@ -1305,7 +1730,7 @@
         // API CONFIGURATION
         // =====================================
 
-        const API_URL = '/api/branch/transfer';
+        const API_URL = '/api/branch/transfer/tracking-summary';
 
         const PROFILE_API = '/api/branch/profile';
 
@@ -1487,13 +1912,13 @@
 
             }
 
-            if (value === 'received') {
+            if (value === 'received' || value === 'completed') {
 
                 return 'status-received';
 
             }
 
-            if (value.includes('partial')) {
+            if (value.includes('partial') || value === 'quality check') {
 
                 return 'status-partial';
 
@@ -1841,77 +2266,258 @@
         // RESET DASHBOARD STATISTICS
         // =====================================
 
-        function resetStatistics() {
+        function impactDay(value) {
 
-            [
+            const p = getMalaysiaDateParts(value);
 
-                'totalTransfers',
-                'pendingTransfers',
-                'receivedTransfers',
-                'totalBatches'
-
-            ].forEach(id => {
-
-                setText(id, '—');
-
-            });
-
+            return p
+                ? Date.UTC(
+                    +p.year,
+                    +p.month - 1,
+                    p.day
+                  ) / 86400000
+                : null;
         }
 
         // =====================================
-        // UPDATE DASHBOARD STATISTICS
+        // CALCULATE DAILY TRANSFER STREAK
+        // =====================================
+
+        function calculateImpactStreak(
+            transfers,
+            now = new Date()
+        ) {
+
+            const today = impactDay(now);
+
+            const days = new Set(
+
+                transfers.map(
+                    t => impactDay(t.sentdatetime)
+                ).filter(
+                    d => d !== null && d <= today
+                )
+
+            );
+
+            // Yesterday's streak remains active
+            // until the current day ends.
+
+            let day = days.has(today)
+                ? today
+                : today - 1;
+
+            let count = 0;
+
+            while (days.has(day)) {
+
+                count++;
+                day--;
+
+            }
+
+            return {
+                count,
+                todayDone: days.has(today)
+            };
+        }
+
+        // =====================================
+        // RESET GAMIFICATION STATISTICS
+        // =====================================
+
+        function resetStatistics() {
+
+            setText('totalTransfers', '—');
+            setText('currentStreak', '—');
+            setText('impactStage', 'Loading...');
+            setText('impactProgressText', '—');
+
+            setText(
+                'impactMessage',
+                'Waiting for transfer history.'
+            );
+
+            setText(
+                'streakNote',
+                'Consecutive transfer days'
+            );
+
+            document.getElementById(
+                'impactScene'
+            ).dataset.stage = 'loading';
+
+            document.getElementById(
+                'impactFill'
+            ).style.width = '0%';
+
+            document.getElementById(
+                'impactProgress'
+            ).setAttribute(
+                'aria-valuenow',
+                '0'
+            );
+        }
+
+        // =====================================
+        // UPDATE TREE GROWTH AND STREAK
         // =====================================
 
         function updateStatistics() {
 
-            const totalTransfers = branchTransfers.length;
+            const total = branchTransfers.length;
 
-            const pendingTransfers =
+            const stages = [
 
-                branchTransfers.filter(transfer => {
+                {
+                    min: 0,
+                    name: 'Seed'
+                },
 
-                    const status =
-                        normalize(transfer.transferstatus);
+                {
+                    min: 5,
+                    name: 'Seedling'
+                },
 
-                    return status === 'sent' ||
-                           status === 'pending';
+                {
+                    min: 10,
+                    name: 'Young Plant'
+                },
 
-                }).length;
+                {
+                    min: 20,
+                    name: 'Sapling'
+                },
 
-            const receivedTransfers =
+                {
+                    min: 30,
+                    name: 'Growing Tree'
+                },
 
-                branchTransfers.filter(transfer =>
+                {
+                    min: 50,
+                    name: 'Full-Grown Tree'
+                }
 
-                    normalize(transfer.transferstatus)
-                    === 'received'
+            ];
 
-                ).length;
+            let stage = 0;
 
-            const totalBatches =
+            stages.forEach((s, i) => {
 
-                branchTransfers.reduce(
+                if (total >= s.min) {
 
-                    (total, transfer) =>
-                        total + getBatchCount(transfer),
+                    stage = i;
 
-                    0
+                }
 
-                );
+            });
 
-            setText('totalTransfers', totalTransfers);
+            const next = stages[stage + 1];
 
-            setText('pendingTransfers', pendingTransfers);
+            const percent = next
 
-            setText('receivedTransfers', receivedTransfers);
+                ? Math.round(
+                    total / next.min * 100
+                  )
 
-            setText('totalBatches', totalBatches);
+                : 100;
 
+            const streak = calculateImpactStreak(
+                branchTransfers
+            );
+
+            // TOTAL TRANSFERS
+
+            setText(
+                'totalTransfers',
+                total
+            );
+
+            // CURRENT STREAK
+
+            setText(
+                'currentStreak',
+
+                streak.count +
+
+                (
+                    streak.count === 1
+                        ? ' day'
+                        : ' days'
+                )
+            );
+
+            // CURRENT TREE STAGE
+
+            setText(
+                'impactStage',
+                stages[stage].name
+            );
+
+            // GROWTH PROGRESS
+
+            setText(
+                'impactProgressText',
+
+                next
+
+                    ? total + ' / ' + next.min
+
+                    : '50+ · Fully grown'
+            );
+
+            // GROWTH MESSAGE
+
+            setText(
+                'impactMessage',
+
+                next
+
+                    ? (next.min - total) +
+                      ' more transfer(s) until ' +
+                      next.name + '!'
+
+                    : 'Your tree is fully grown. Keep making a difference!'
+            );
+
+            // STREAK MESSAGE
+
+            setText(
+                'streakNote',
+
+                streak.todayDone
+
+                    ? 'Transfer recorded today. Keep it up!'
+
+                    : streak.count > 0
+
+                        ? 'Submit a transfer today to keep your streak.'
+
+                        : 'Submit a transfer today to start your streak.'
+            );
+
+            // UPDATE TREE ILLUSTRATION
+
+            document.getElementById(
+                'impactScene'
+            ).dataset.stage = String(stage);
+
+            // UPDATE PROGRESS BAR
+
+            document.getElementById(
+                'impactFill'
+            ).style.width = percent + '%';
+
+            document.getElementById(
+                'impactProgress'
+            ).setAttribute(
+                'aria-valuenow',
+                String(percent)
+            );
         }
 
-        // =====================================
         // GET SELECTED MONTH AND YEAR
-        // =====================================
-
         function getSelectedPeriod() {
 
             const selectedMonth =
@@ -1997,13 +2603,10 @@
                 );
 
             const monthlyReceived =
-
-                monthlyTransfers.filter(transfer =>
-
-                    normalize(transfer.transferstatus)
-                    === 'received'
-
-                ).length;
+        monthlyTransfers.filter(
+            transfer =>
+                transfer.receiptConfirmed === true
+        ).length;
 
             const receivedRate = monthlyTransfers.length > 0
 

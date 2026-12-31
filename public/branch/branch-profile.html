@@ -376,6 +376,54 @@
 
         }
 
+    
+        .profile-card-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .profile-card-heading h2 {
+            margin-bottom: 0;
+        }
+
+        .profile-edit-actions {
+            display: none;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .profile-edit-message {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 14px;
+        }
+
+        .profile-edit-message:empty {
+            display: none;
+        }
+
+        .field input.editable {
+            background: #ffffff;
+            border-color: #69a88d;
+            cursor: text;
+            transition: 0.2s ease;
+        }
+
+        .field input.editable:focus {
+            border-color: #155b48;
+            box-shadow: 0 0 0 3px rgba(21,91,72,0.09);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
     </style>
 
 </head>
@@ -535,11 +583,26 @@
 
         <section class="card">
 
-            <h2>Personal Information</h2>
+            
+    <div class="profile-card-heading">
+
+        <h2>Personal Information</h2>
+
+        <button
+            type="button"
+            id="editProfileBtn"
+            class="button button-secondary"
+            disabled
+        >
+            ✎ Edit Profile
+        </button>
+
+    </div>
+    
 
             <p class="card-description">
 
-                Your registered personal and contact details.
+                You can edit your full name and phone number.
 
             </p>
 
@@ -583,7 +646,35 @@
 
             </div>
 
-        </section>
+        
+        <div class="profile-edit-actions" id="profileEditActions">
+
+            <button
+                type="button"
+                id="saveProfileBtn"
+                class="button"
+            >
+                ✓ Save Changes
+            </button>
+
+            <button
+                type="button"
+                id="cancelProfileBtn"
+                class="button button-secondary"
+            >
+                Cancel
+            </button>
+
+        </div>
+
+        <p
+            id="editProfileMessage"
+            class="profile-edit-message"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+</section>
 
         <!-- =====================================
              ACCOUNT INFORMATION
@@ -728,11 +819,7 @@
 
         <div class="notice">
 
-            Your profile information is managed by
-            the system administrator.
-
-            Please contact the administrator if
-            any information needs to be updated.
+            Full name and phone number can be updated here. Other account and branch information is managed by the system administrator.
 
         </div>
 
@@ -1052,6 +1139,253 @@
             loadProfile
 
         );
+
+    
+
+        // ======================================
+        // EDIT PROFILE FUNCTIONALITY
+        // ======================================
+
+        const profileEditButton =
+            document.getElementById('editProfileBtn');
+
+        const profileSaveButton =
+            document.getElementById('saveProfileBtn');
+
+        const profileCancelButton =
+            document.getElementById('cancelProfileBtn');
+
+        const profileActions =
+            document.getElementById('profileEditActions');
+
+        const profileMessage =
+            document.getElementById('editProfileMessage');
+
+        const fullNameInput =
+            document.getElementById('fullName');
+
+        const phoneInput =
+            document.getElementById('phoneNumber');
+
+        let currentProfile = null;
+        let editingProfile = false;
+        let savingProfile = false;
+
+        fullNameInput.maxLength = 100;
+        phoneInput.maxLength = 20;
+        phoneInput.inputMode = 'tel';
+
+        function showEditMessage(message, success = false) {
+
+            profileMessage.textContent = message;
+
+            profileMessage.style.color =
+                success ? '#15803d' : '#b91c1c';
+
+        }
+
+        // Enable or disable edit mode
+        function setProfileEditing(editing) {
+
+            editingProfile = editing;
+
+            fullNameInput.readOnly = !editing;
+
+            phoneInput.readOnly = !editing;
+
+            fullNameInput.classList.toggle(
+                'editable',
+                editing
+            );
+
+            phoneInput.classList.toggle(
+                'editable',
+                editing
+            );
+
+            profileEditButton.style.display =
+                editing ? 'none' : 'inline-block';
+
+            profileActions.style.display =
+                editing ? 'flex' : 'none';
+
+        }
+
+        // Extend existing profile display
+        const existingDisplayProfile = displayProfile;
+
+        displayProfile = function(staff) {
+
+            existingDisplayProfile(staff);
+
+            currentProfile = { ...staff };
+
+            fullNameInput.value = staff.fullName || '';
+
+            phoneInput.value = staff.phoneNumber || '';
+
+            profileEditButton.disabled = false;
+
+            setProfileEditing(false);
+
+        };
+
+        // Disable editing when profile fails to load
+        const existingClearProfile = clearProfile;
+
+        clearProfile = function() {
+
+            currentProfile = null;
+
+            setProfileEditing(false);
+
+            existingClearProfile();
+
+            profileEditButton.disabled = true;
+
+            showEditMessage('');
+
+        };
+
+        // Open edit mode
+        profileEditButton.addEventListener('click', () => {
+
+            if (!currentProfile || savingProfile) return;
+
+            showEditMessage('');
+
+            setProfileEditing(true);
+
+            fullNameInput.focus();
+
+        });
+
+        // Cancel edit
+        profileCancelButton.addEventListener('click', () => {
+
+            if (!currentProfile || savingProfile) return;
+
+            fullNameInput.value =
+                currentProfile.fullName || '';
+
+            phoneInput.value =
+                currentProfile.phoneNumber || '';
+
+            setProfileEditing(false);
+
+            showEditMessage('');
+
+        });
+
+        // Save profile changes
+        profileSaveButton.addEventListener('click', async () => {
+
+            if (
+                savingProfile ||
+                !currentProfile ||
+                !editingProfile
+            ) return;
+
+            const fullName =
+                fullNameInput.value.trim();
+
+            const phoneNumber =
+                phoneInput.value.trim();
+
+            if (!fullName || !phoneNumber) {
+
+                showEditMessage(
+                    'Please complete all editable fields.'
+                );
+
+                return;
+
+            }
+
+            savingProfile = true;
+
+            profileSaveButton.disabled = true;
+
+            profileCancelButton.disabled = true;
+
+            profileSaveButton.textContent = 'Saving...';
+
+            const previousProfile = { ...currentProfile };
+
+            try {
+
+                const response = await fetch(
+
+                    '/api/branch/profile',
+
+                    {
+
+                        method: 'PATCH',
+
+                        credentials: 'same-origin',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+
+                            fullName,
+
+                            phoneNumber
+
+                        })
+
+                    }
+
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+                        result.message ||
+                        'Unable to update profile.'
+                    );
+
+                }
+
+                displayProfile({
+
+                    ...previousProfile,
+
+                    ...result.data
+
+                });
+
+                showEditMessage(
+
+                    'Profile updated successfully!',
+
+                    true
+
+                );
+
+            } catch (error) {
+
+                showEditMessage(error.message);
+
+            } finally {
+
+                savingProfile = false;
+
+                profileSaveButton.disabled = false;
+
+                profileCancelButton.disabled = false;
+
+                profileSaveButton.textContent =
+                    '✓ Save Changes';
+
+            }
+
+        });
+
 
     </script>
 
