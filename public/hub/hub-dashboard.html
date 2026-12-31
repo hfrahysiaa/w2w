@@ -1126,20 +1126,36 @@ function parseWallClockDate(value) {
     return isNaN(fallback.getTime()) ? null : fallback;
 }
 
+function parseTimestampAware(value) {
+    if (!value) return null;
+    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+
+    const str = String(value).trim();
+    if (!str) return null;
+
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
+        const parsed = new Date(str);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    return parseWallClockDate(str);
+}
+
 function getItemLatestTimestamp(item) {
-    const posted = parseWallClockDate(item.postedTime);
+    const posted = parseTimestampAware(item.postedTime);
     if (posted && !Number.isNaN(posted.getTime())) return posted.getTime();
 
-    const qc = parseWallClockDate(item.qcTime);
+    const qc = parseTimestampAware(item.qcTime);
     if (qc && !Number.isNaN(qc.getTime())) return qc.getTime();
 
     return 0;
 }
 
 function formatDate(value) {
-    const date = parseWallClockDate(value);
+    const date = parseTimestampAware(value);
     if (!date) return '—';
     return date.toLocaleString('en-MY', {
+        timeZone: 'Asia/Kuala_Lumpur',
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -1150,9 +1166,10 @@ function formatDate(value) {
 }
 
 function formatShortDateTime(value) {
-    const date = parseWallClockDate(value);
+    const date = parseTimestampAware(value);
     if (!date) return '—';
     return date.toLocaleString('en-MY', {
+        timeZone: 'Asia/Kuala_Lumpur',
         day: 'numeric',
         month: 'short',
         hour: 'numeric',
@@ -1888,9 +1905,9 @@ async function refreshDashboardData() {
 
     cachedCoffeeRecords = [...coffeeRes.rows].sort((a, b) => {
         const rawA = a.postdatetime_kl || a.PostDateTime_KL || a.postdatetime || a.PostDateTime || a.CreatedAt || a.created_at || null;
-        const rawB = b.postdatetime_kl || b.PostDateTime_KL || b.postdatetime || b.PostDateTime || a.CreatedAt || b.created_at || null;
-        const tsA = parseWallClockDate(rawA)?.getTime() || 0;
-        const tsB = parseWallClockDate(rawB)?.getTime() || 0;
+        const rawB = b.postdatetime_kl || b.PostDateTime_KL || b.postdatetime || b.PostDateTime || b.CreatedAt || b.created_at || null;
+        const tsA = parseTimestampAware(rawA)?.getTime() || 0;
+        const tsB = parseTimestampAware(rawB)?.getTime() || 0;
         if (tsB !== tsA) return tsB - tsA;
         return Number(b.coffeeid ?? b.CoffeeID ?? 0) - Number(a.coffeeid ?? a.CoffeeID ?? 0);
     });
