@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Backup & Recovery | Waste2Worth</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/admin/module5.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+
+<style>
+
+/* =========================================
+   1. ROOT VARIABLES & GENERAL SETTINGS
+========================================= */
+
+:root {
+    --green: #155b48;
+    --sage: #eaf3ed;
+    --bg: #f5f7f1;
+    --text: #263b34;
+    --muted: #82918a;
+    --border: #e4eae3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* =========================================
+   2. MAIN LAYOUT
+========================================= */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    padding: 30px 38px;
+    min-width: 0;
+}
+
+
+/* =========================================
+   3. SIDEBAR
+========================================= */
+
+.sidebar {
+    width: 240px;
+    background: #fff;
+    border-right: 1px solid var(--border);
+    padding: 26px 17px;
+
+    position: fixed;
+    inset: 0 auto 0 0;
+
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+}
+
+.logo {
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 24px;
+    color: var(--green);
+    font-weight: bold;
+    padding: 0 10px;
+}
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.profile {
+    background: var(--sage);
+    padding: 13px;
+    border-radius: 10px;
+    margin: 27px 0 23px;
+    font-size: 13px;
+}
+
+.profile small {
+    display: block;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.nav-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #9aa69f;
+    padding: 0 10px;
+    margin-bottom: 9px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    width: 100%;
+    padding: 12px 11px;
+    margin: 3px 0;
+
+    border: 0;
+    border-radius: 8px;
+
+    text-align: left;
+    background: transparent;
+    color: #65766d;
+    font-size: 13px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: var(--sage);
+    color: var(--green);
+    font-weight: bold;
+}
+
+.nav-btn.logout {
+    margin-top: auto;
+    color: #ad5149;
+}
+
+
+/* =========================================
+   4. TOPBAR
+========================================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 24px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.topbar small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tag {
+    background: #e7f5ed;
+    color: var(--green);
+
+    padding: 7px 12px;
+    border-radius: 30px;
+
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.toolbar {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+
+/* =========================================
+   5. PAGE HEADING
+========================================= */
+
+.page-heading {
+    margin: 0 0 6px;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+    line-height: 1.55;
+}
+
+/* =========================================
+   6. SUMMARY CARDS
+========================================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+    margin: 18px 0 8px;
+}
+
+.card,
+.panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+/* Card title */
+
+.stat-title {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.4;
+}
+
+/* Main number */
+
+.stat-number {
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 19px !important;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--green);
+    margin: 0 0 7px;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+}
+
+/* Supporting text */
+
+.stat-note {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+/* Latest backup date */
+
+#latestBackup,
+#latestRecovery {
+    font-size: 17px !important;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+#databaseName {
+    font-size: 19px !important;
+    white-space: nowrap;
+}
+
+#latestBackupNote,
+#latestRecoveryNote {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   7. SECTION HEADINGS
+========================================= */
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.section-head h2 {
+    font-size: 17px;
+    margin: 0;
+    color: var(--text);
+}
+
+.section-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 5px 0 0;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   8. BUTTONS
+========================================= */
+
+.btn {
+    background: var(--green);
+    color: white;
+
+    border: 0;
+    border-radius: 8px;
+
+    padding: 10px 15px;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #0e4939;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-light {
+    background: var(--sage);
+    color: var(--green);
+}
+
+.btn-danger {
+    background: #a94740;
+}
+
+.btn-danger:hover {
+    background: #87362f;
+}
+
+.small-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+
+/* =========================================
+   BACKUP OVERVIEW INFORMATION
+========================================= */
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.info {
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fcfdfb;
+    min-width: 0;
+    transition: background 0.2s ease;
+}
+
+.info:hover {
+    background: #f7faf6;
+}
+
+.info span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.info strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   BACKUP CONFIGURATION
+========================================= */
+
+.backup-config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.config-item {
+    background: #fcfdfb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.config-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.config-item h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 7px;
+}
+
+.config-item p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+}
+
+.config-item .btn {
+    align-self: flex-start;
+}
+
+.config-hint {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 11px !important;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+
+    .backup-config-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .config-item-header {
+        flex-wrap: wrap;
+    }
+
+}
+
+/* =========================================
+   BACKUP CONFIGURATION REFINEMENT
+========================================= */
+
+.config-item {
+    min-height: 165px;
+    padding: 20px;
+}
+
+.config-item .btn {
+    padding: 9px 14px;
+    font-size: 12px;
+    align-self: flex-start;
+}
+
+.config-item h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.config-item p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   10. STATUS LABELS
+========================================= */
+
+.status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-green {
+    background: #e7f5ed;
+    color: #287653;
+}
+
+.status-yellow {
+    background: #fff3d9;
+    color: #a87920;
+}
+
+.status-red {
+    background: #fdebea;
+    color: #b64b45;
+}
+
+.status-neutral {
+    background: #eef1ee;
+    color: #65766d;
+}
+
+
+/* =========================================
+   11. TABLES & BACKUP HISTORY
+========================================= */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    text-align: left;
+
+    border-bottom: 1px solid #edf0eb;
+
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+th {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+}
+
+.row-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+/* =========================================
+   BACKUP HISTORY TABLE
+========================================= */
+
+.backup-history-table {
+    width: 100%;
+    min-width: 900px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Column widths */
+
+.backup-history-table th:nth-child(1),
+.backup-history-table td:nth-child(1) {
+    width: 16%;
+}
+
+.backup-history-table th:nth-child(2),
+.backup-history-table td:nth-child(2) {
+    width: 30%;
+}
+
+.backup-history-table th:nth-child(3),
+.backup-history-table td:nth-child(3) {
+    width: 8%;
+}
+
+.backup-history-table th:nth-child(4),
+.backup-history-table td:nth-child(4) {
+    width: 8%;
+}
+
+.backup-history-table th:nth-child(5),
+.backup-history-table td:nth-child(5) {
+    width: 11%;
+}
+
+.backup-history-table th:nth-child(6),
+.backup-history-table td:nth-child(6) {
+    width: 11%;
+}
+
+.backup-history-table th:nth-child(7),
+.backup-history-table td:nth-child(7) {
+    width: 16%;
+}
+
+/* Keep date on one line */
+
+.backup-history-table td:first-child {
+    white-space: nowrap;
+}
+
+/* Backup filename */
+
+.backup-filename {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Action buttons */
+
+.backup-history-table .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.backup-history-table .small-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   12. NOTIFICATION & WARNING BOXES
+========================================= */
+
+.notice {
+    border: 1px solid #e7eadd;
+    background: #fbfcf8;
+    border-radius: 9px;
+
+    padding: 12px 14px;
+
+    font-size: 12px;
+    line-height: 1.55;
+    color: #586b61;
+}
+
+.notice.warning {
+    background: #fffaf0;
+    border-color: #f0dfb7;
+    color: #806322;
+}
+
+/* =========================================
+   DATABASE RECOVERY
+========================================= */
+
+.recovery-container {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* Backup selection */
+
+.recovery-selection {
+    min-width: 0;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.field select,
+.field input {
+    width: 100%;
+    padding: 11px 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.field small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* Recovery warning */
+
+.recovery-warning {
+    background: #fffaf0;
+    border: 1px solid #f0dfb7;
+    border-radius: 9px;
+    padding: 14px 16px;
+}
+
+.warning-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    color: #806322;
+}
+
+.recovery-warning p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #806322;
+    margin: 9px 0 0;
+}
+
+/* Restore confirmation */
+
+.recovery-confirmation {
+    border-left: 1px solid var(--border);
+    padding-left: 24px;
+    min-width: 0;
+}
+
+.confirm-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+
+    margin: 16px 0 20px;
+}
+
+.confirm-line input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.recovery-confirmation .btn {
+    min-width: 190px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+
+    .recovery-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .recovery-confirmation {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 20px;
+    }
+
+}
+
+/* =========================================
+   14. SYSTEM MESSAGES
+========================================= */
+
+#message {
+    display: none;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#message.success {
+    display: block;
+    background: #e7f5ed;
+    color: #287653;
+}
+
+#message.error {
+    display: block;
+    background: #fdebea;
+    color: #a33d37;
+}
+
+#message.info {
+    display: block;
+    background: #eef3f0;
+    color: #476257;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+
+/* =========================================
+   15. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recovery-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        width: 62px;
+        padding: 18px 6px;
+    }
+
+    .logo {
+        font-size: 0;
+    }
+
+    .logo:after {
+        content: 'W2W';
+        font-size: 17px;
+    }
+
+    .logo small,
+    .profile,
+    .nav-label,
+    .nav-btn span {
+        display: none;
+    }
+
+    .nav-btn {
+        justify-content: center;
+        padding: 13px 3px;
+        font-size: 17px;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+        padding: 17px 12px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .stats {
+        gap: 9px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .stat-number {
+    font-size: 20px !important;
+    }
+
+    
+    #latestBackup,
+    #latestRecovery {
+        font-size: 16px !important;
+    }
+
+    #databaseName {
+        font-size: 18px !important;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Backup Type Column */
+
+.backup-type {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* Automatic Backup Information */
+
+.automatic-backup-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.automatic-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.automatic-detail span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.automatic-detail strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .automatic-backup-details {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">Waste2Worth<small>GIVING WASTE A PURPOSE</small></div>
+  <a class="profile" href="/admin/admin-profile.html" style="display:block;text-decoration:none;color:inherit">
+    <strong id="adminName">Admin</strong><small id="adminRoleSub">Admin</small>
+  </a>
+  <div class="nav-label">MAIN MENU</div>
+  <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
+  <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
+  <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
+  <a class="nav-btn" href="/admin/food-management.html">🍱 <span>Food Management</span></a>
+  <a class="nav-btn" href="/admin/staff-management.html">👥 <span>Staff Management</span></a>
+  <a class="nav-btn" href="/admin/audit-trail.html">🛡️ <span>System Audit Trail</span></a>
+  <a class="nav-btn active" href="/admin/backup-recovery.html">💾 <span>Backup &amp; Recovery</span></a>
+  <a class="nav-btn" href="/admin/admin-profile.html">👤 <span>My Profile</span></a>
+  <button class="nav-btn logout" id="logoutBtn" type="button">↪ <span>Logout</span></button>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><b>Waste2Worth Management</b><br><small>Admin Workspace</small></div>
+    <div class="toolbar"><span class="tag" id="liveTag">DATABASE BACKUP</span></div>
+  </div>
+  <div class="page-heading"><div><h1>Database Backup &amp; Recovery</h1></div></div>
+  <p class="subtitle">Manage backups and recovery for the Module 5 PostgreSQL database. All actions are performed on the server and restricted to Admin accounts.</p>
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <section class="stats">
+    <div class="card">
+      <div class="stat-title">Target Database</div>
+      <div class="stat-number" id="databaseName">—</div>
+      <div class="stat-note">Module 5 PostgreSQL</div>
+    </div>
+    <div class="card">
+      <div class="stat-title">Total Backups</div>
+      <div class="stat-number" id="totalBackups">0</div>
+      <div class="stat-note">Recorded backup files</div>
+    </div>
+    <div class="card">
+      <div class="stat-title">Latest Backup</div>
+      <div class="stat-number" id="latestBackup">—</div>
+      <div class="stat-note" id="latestBackupNote">No completed backup yet</div>
+    </div>
+    <div class="card">
+      <div class="stat-title">Total Recoveries</div>
+      <div class="stat-number" id="totalRecoveries">0</div>
+      <div class="stat-note">Successful restore operations</div>
+    </div>
+    <div class="card">
+      <div class="stat-title">Latest Recovery</div>
+      <div class="stat-number" id="latestRecovery">—</div>
+      <div class="stat-note" id="latestRecoveryNote">No successful recovery yet</div>
+    </div>
+  </section>
+
+  <!-- =========================================
+     BACKUP CONFIGURATION
+    ========================================= -->
+
+    <section class="panel">
+
+        <div class="section-head">
+
+            <div>
+                <h2>Backup Configuration</h2>
+                <p class="section-desc">
+                    Manage your database backup operations.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="backup-config-grid">
+
+            <!-- Manual Backup -->
+
+            <div class="config-item">
+
+                <div class="config-item-header">
+
+                    <div>
+                        <h3>Manual Backup</h3>
+
+                        <p>
+                            Create a backup of the
+                            waste_tracking database whenever needed.
+                        </p>
+                    </div>
+
+                    <span class="status status-green">
+                        Available
+                    </span>
+
+                </div>
+
+                <button
+                    class="btn"
+                    id="createBackupBtn"
+                    type="button"
+                >
+                    + Create Manual Backup
+                </button>
+
+            </div>
+
+            <!-- Automatic Backup -->
+            <div class="config-item automatic-config">
+
+                <div class="config-item-header">
+                    <div>
+                        <h3>Automatic Backup</h3>
+                        <p id="scheduleNotice">
+                            Checking automatic backup configuration...
+                        </p>
+                    </div>
+
+                    <span
+                        class="status status-yellow"
+                        id="automaticBackupStatus"
+                    >
+                        Disabled
+                    </span>
+                </div>
+
+                <div class="automatic-backup-details">
+
+                    <div class="automatic-detail">
+                        <span>Last Automatic Backup</span>
+                        <strong id="lastAutomaticBackup">
+                            No automatic backup yet
+                        </strong>
+                    </div>
+
+                    <div class="automatic-detail">
+                        <span>Next Scheduled Backup</span>
+                        <strong id="nextAutomaticBackup">
+                            Checking schedule...
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            
+        </div>
+
+    </section>
+
+  <section class="panel">
+    <div class="section-head"><div><h2>Backup History</h2><p class="section-desc">Review generated backup files, validate their archive structure, or download them.</p></div><span class="status status-neutral" id="historyCount">0 records</span></div>
+    <div class="table-wrap">
+      <table class="backup-history-table">
+        <thead><tr><th>Created At</th><th>Backup File</th><th>Type</th><th>Size</th><th>Validation</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="backupsBody"><tr><td colspan="7" class="empty">Loading backup history...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+ <!-- =========================================
+     DATABASE RECOVERY
+========================================= -->
+
+<section class="panel">
+
+    <div class="section-head">
+
+        <div>
+            <h2>Database Recovery</h2>
+
+            <p class="section-desc">
+                Restore a selected backup to the Module 5 database.
+            </p>
+        </div>
+
+        <span class="status status-red">
+            Destructive operation
+        </span>
+
+    </div>
+
+
+    <div class="recovery-container">
+
+        <!-- Backup Selection -->
+
+        <div class="recovery-selection">
+
+            <div class="field">
+
+                <label for="restoreBackupSelect">
+                    Select Backup
+                </label>
+
+                <select id="restoreBackupSelect">
+                    <option value="">Choose a backup</option>
+                </select>
+
+                <small>
+                    Select a previously created database backup.
+                </small>
+
+            </div>
+
+
+            <div class="recovery-warning">
+
+                <div class="warning-title">
+                    <span>⚠</span>
+                    Important Recovery Information
+                </div>
+
+                <p>
+                    Restoring replaces existing database objects
+                    and data in <strong>waste_tracking</strong>.
+                    A safety backup will be created before restoration.
+                    The restore process is not atomic.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Restore Confirmation -->
+
+        <div class="recovery-confirmation">
+
+            <div class="field">
+
+                <label for="restoreConfirmation">
+                    Confirmation Phrase
+                </label>
+
+                <input
+                    id="restoreConfirmation"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="RESTORE waste_tracking"
+                >
+
+            </div>
+
+
+            <label class="confirm-line">
+
+                <input
+                    type="checkbox"
+                    id="restoreAcknowledgement"
+                >
+
+                <span>
+                    I understand that restoring a backup
+                    will change the current contents of
+                    the waste_tracking database.
+                </span>
+
+            </label>
+
+
+            <button
+                class="btn btn-danger"
+                id="restoreBtn"
+                type="button"
+                disabled
+            >
+                Restore Selected Backup
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>Recovery History</h2>
+        <p class="section-desc">Review database restoration attempts, including successful and failed operations.</p>
+      </div>
+      <span class="status status-neutral" id="recoveryCount">0 records</span>
+    </div>
+    <div class="table-wrap">
+      <table style="min-width:760px">
+        <thead><tr><th>Recovery Date &amp; Time</th><th>Backup File Used</th><th>Target Database</th><th>Status</th><th>Performed By</th></tr></thead>
+        <tbody id="recoveryBody"><tr><td colspan="5" class="empty">Loading recovery history...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+const API='/api/admin/backup-recovery';
+let backups=[];
+let busy=false;
+
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function formatDate(value){
+  if(!value)return '—';
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?'—':date.toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'});
+}
+function formatBytes(bytes){
+  const n=Number(bytes||0);
+  if(n<1024)return `${n} B`;
+  if(n<1024*1024)return `${(n/1024).toFixed(1)} KB`;
+  if(n<1024*1024*1024)return `${(n/1024/1024).toFixed(2)} MB`;
+  return `${(n/1024/1024/1024).toFixed(2)} GB`;
+}
+function showMessage(text,type='info'){
+  const box=document.getElementById('message');
+  box.textContent=text;box.className=type;box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function setBusy(value){
+  busy=value;
+  document.getElementById('createBackupBtn').disabled=value;
+  updateRestoreButton();
+}
+function updateRestoreButton(){
+  document.getElementById('restoreBtn').disabled=busy || !document.getElementById('restoreBackupSelect').value ||
+    document.getElementById('restoreConfirmation').value.trim()!=='RESTORE waste_tracking' ||
+    !document.getElementById('restoreAcknowledgement').checked;
+}
+async function apiJson(url,options={}){
+  const response=await fetch(url,{credentials:'include',...options});
+  let data;
+  try{data=await response.json();}catch{throw new Error(`Server returned an unreadable response (${response.status}).`);}
+  if(response.status===401){throw new Error('Your Admin session has expired. Please log in again.');}
+  if(response.status===403){throw new Error('Administrator access is required. Please log in with an Admin account.');}
+  if(!response.ok || data.success===false)throw new Error(data.message||`Request failed (${response.status}).`);
+  return data;
+}
+async function loadPage(){
+  try{
+    const [status,history]=await Promise.all([
+      apiJson(`${API}/status`),apiJson(`${API}/history`)
+    ]);
+    const cfg=status.data||{};
+    backups=Array.isArray(history.backups)?history.backups:[];
+    const events=Array.isArray(history.events)?history.events:[];
+    document.getElementById('databaseName').textContent=cfg.database||'—';
+
+
+    
+    // =========================================
+    // AUTOMATIC BACKUP INFORMATION
+    // =========================================
+
+    const automaticStatus = document.getElementById(
+        'automaticBackupStatus'
+    );
+
+    const scheduleNotice = document.getElementById(
+        'scheduleNotice'
+    );
+
+    const lastAutomaticBackup = document.getElementById(
+        'lastAutomaticBackup'
+    );
+
+    const nextAutomaticBackup = document.getElementById(
+        'nextAutomaticBackup'
+    );
+
+    if (cfg.scheduleEnabled) {
+
+        automaticStatus.textContent = 'Enabled';
+        automaticStatus.className = 'status status-green';
+
+        scheduleNotice.textContent =
+            'Automatic database backups follow the configured schedule.';
+
+    } else {
+
+        automaticStatus.textContent = 'Disabled';
+        automaticStatus.className = 'status status-yellow';
+
+        scheduleNotice.textContent =
+            'Automatic database backups are currently disabled.';
+    }
+
+    // Last successful scheduled backup
+    lastAutomaticBackup.textContent =
+        cfg.lastAutomaticBackup
+            ? formatDate(cfg.lastAutomaticBackup)
+            : 'No automatic backup yet';
+
+    // Next scheduled backup
+    nextAutomaticBackup.textContent =
+        cfg.nextAutomaticBackup
+            ? formatDate(cfg.nextAutomaticBackup)
+            : cfg.scheduleEnabled
+                ? 'Schedule information unavailable'
+                : 'Automatic backup is disabled';
+   
+
+    const completedBackups=backups.filter(item=>String(item.status||'').toLowerCase()==='completed');
+    const latestBackup=completedBackups
+      .slice()
+      .sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0))[0];
+
+    document.getElementById('totalBackups').textContent=completedBackups.length;
+    document.getElementById('latestBackup').textContent=latestBackup
+      ? formatDate(latestBackup.createdAt)
+      : '—';
+    document.getElementById('latestBackupNote').textContent=latestBackup
+      ? 'Most recently created backup'
+      : 'No completed backup yet';
+    document.getElementById('historyCount').textContent=`${backups.length} record${backups.length===1?'':'s'}`;
+    renderBackups();
+    renderRecoveryHistory(events, cfg.database || 'waste_tracking');
+    document.getElementById('liveTag').textContent='SERVER CONNECTED';
+  }catch(error){
+    showMessage(error.message,'error');
+    document.getElementById('backupsBody').innerHTML='<tr><td colspan="7" class="empty">Unable to load backup history.</td></tr>';
+  }
+}
+function renderBackups(){
+  const body=document.getElementById('backupsBody');
+  const select=document.getElementById('restoreBackupSelect');
+  const selected=select.value;
+  if(!backups.length){
+    body.innerHTML='<tr><td colspan="7" class="empty">No backups have been created yet.</td></tr>';
+    select.innerHTML='<option value="">No backup available</option>';
+    updateRestoreButton();return;
+  }
+  body.innerHTML=backups.map(item=>{
+    const validation=item.validationStatus||'not_checked';
+    const validationClass=validation==='valid'?'status-green':validation==='invalid'?'status-red':'status-yellow';
+    const backupId=encodeURIComponent(item.id);
+    return `<tr>
+      <td>${escapeHtml(formatDate(item.createdAt))}</td>
+      
+      <td>
+        <span
+            class="backup-filename"
+            title="${escapeHtml(item.filename)}"
+        >
+            ${escapeHtml(item.filename)}
+        </span>
+    </td>
+
+    <td>
+        <span
+            class="backup-type"
+            title="${escapeHtml(item.type)}"
+        >
+            ${item.type === 'pre_restore_safety'
+                ? 'Safety Backup'
+                : escapeHtml(item.type)}
+        </span>
+    </td>      
+    <td>${escapeHtml(formatBytes(item.sizeBytes))}</td>
+      <td><span class="status ${validationClass}">${escapeHtml(validation.replace('_',' '))}</span></td>
+      <td><span class="status ${item.status==='completed'?'status-green':'status-red'}">${escapeHtml(item.status||'unknown')}</span></td>
+      <td><div class="row-actions">
+        <button class="btn btn-light small-btn" type="button" data-validate="${backupId}">Validate</button>
+        <button class="btn small-btn" type="button" data-download="${backupId}">Download</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  select.innerHTML='<option value="">Choose a backup</option>'+backups.map(item=>
+    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.filename)} — ${escapeHtml(formatDate(item.createdAt))}</option>`
+  ).join('');
+  if(backups.some(item=>item.id===selected))select.value=selected;
+  updateRestoreButton();
+}
+function renderRecoveryHistory(events, databaseName){
+  const body=document.getElementById('recoveryBody');
+  const recoveryEvents=(Array.isArray(events)?events:[]).filter(event=>
+    String(event.action||'').toUpperCase()==='DATABASE_RESTORED'
+  );
+  const successfulRecoveries=recoveryEvents
+    .filter(event=>String(event.status||'').toUpperCase()==='SUCCESS')
+    .sort((a,b)=>new Date(b.timestamp||0)-new Date(a.timestamp||0));
+
+  document.getElementById('totalRecoveries').textContent=successfulRecoveries.length;
+  if(successfulRecoveries.length){
+    document.getElementById('latestRecovery').textContent=formatDate(successfulRecoveries[0].timestamp);
+    document.getElementById('latestRecoveryNote').textContent='Latest successful restoration';
+  }else{
+    document.getElementById('latestRecovery').textContent='—';
+    document.getElementById('latestRecoveryNote').textContent='No successful recovery yet';
+  }
+
+  document.getElementById('recoveryCount').textContent=
+    `${recoveryEvents.length} record${recoveryEvents.length===1?'':'s'}`;
+
+  if(!recoveryEvents.length){
+    body.innerHTML='<tr><td colspan="5" class="empty">No database recovery attempts have been recorded yet.</td></tr>';
+    return;
+  }
+
+  body.innerHTML=recoveryEvents.slice(0,100).map(event=>{
+    const backup=backups.find(item=>item.id===event.backupId);
+    const backupName=backup?.filename||'Backup file record unavailable';
+    const status=String(event.status||'UNKNOWN').toUpperCase();
+    const statusClass=status==='SUCCESS'?'status-green':status==='FAILED'?'status-red':'status-yellow';
+    return `<tr>
+      <td>${escapeHtml(formatDate(event.timestamp))}</td>
+      <td><span class="backup-filename" title="${escapeHtml(backupName)}">${escapeHtml(backupName)}</span></td>
+      <td>${escapeHtml(databaseName)}</td>
+      <td><span class="status ${statusClass}">${escapeHtml(status)}</span></td>
+      <td>${escapeHtml(event.actor||'—')}</td>
+    </tr>`;
+  }).join('');
+}
+async function createBackup(){
+  if(busy)return;
+  if(!confirm('Create a new backup of the waste_tracking database now?'))return;
+  setBusy(true);
+  try{
+    const result=await apiJson(`${API}/create`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    showMessage(result.message||'Database backup completed.','success');
+    await loadPage();
+  }catch(error){showMessage(error.message,'error');}
+  finally{setBusy(false);}
+}
+async function validateBackup(id){
+  if(busy)return;
+  setBusy(true);
+  try{
+    const result=await apiJson(`${API}/${encodeURIComponent(id)}/validate`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    showMessage(result.message||'Backup validation completed.','success');
+    await loadPage();
+  }catch(error){showMessage(error.message,'error');}
+  finally{setBusy(false);}
+}
+async function restoreBackup(){
+  if(busy)return;
+  const id=document.getElementById('restoreBackupSelect').value;
+  if(!id)return;
+  if(document.getElementById('restoreConfirmation').value.trim()!=='RESTORE waste_tracking' ||
+     !document.getElementById('restoreAcknowledgement').checked)return;
+  const item=backups.find(b=>b.id===id);
+  const ok=confirm(`FINAL WARNING\n\nYou are about to restore ${item?.filename||'the selected backup'} to waste_tracking.\n\nThe current database contents will be changed. A safety backup will be created first.\n\nContinue?`);
+  if(!ok)return;
+  setBusy(true);
+  try{
+    const result=await apiJson(`${API}/${encodeURIComponent(id)}/restore`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({confirmation:'RESTORE waste_tracking'})
+    });
+    showMessage(result.message||'Database restore completed.','success');
+    document.getElementById('restoreConfirmation').value='';
+    document.getElementById('restoreAcknowledgement').checked=false;
+    await loadPage();
+  }catch(error){showMessage(error.message,'error');}
+  finally{setBusy(false);}
+}
+document.getElementById('backupsBody').addEventListener('click',event=>{
+  const validate=event.target.closest('[data-validate]');
+  const download=event.target.closest('[data-download]');
+  if(validate)validateBackup(decodeURIComponent(validate.dataset.validate));
+  if(download)window.location.href=`${API}/${decodeURIComponent(download.dataset.download)}/download`;
+});
+document.getElementById('createBackupBtn').addEventListener('click',createBackup);
+document.getElementById('restoreBtn').addEventListener('click',restoreBackup);
+['restoreBackupSelect','restoreConfirmation','restoreAcknowledgement'].forEach(id=>
+  document.getElementById(id).addEventListener('input',updateRestoreButton));
+document.getElementById('restoreAcknowledgement').addEventListener('change',updateRestoreButton);
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+  try{await fetch('/api/auth/logout',{method:'POST',credentials:'include'});}finally{window.location.href='/login.html';}
+});
+(async()=>{
+  try{
+    const me=await fetch('/api/auth/me',{credentials:'include'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(me?.user){
+      document.getElementById('adminName').textContent=me.user.fullName||me.user.username||'Admin';
+      document.getElementById('adminRoleSub').textContent=`${me.user.role||'Admin'} Workspace`;
+    }else{
+      const stored=JSON.parse(sessionStorage.getItem('w2wUser')||'{}');
+      document.getElementById('adminName').textContent=stored.fullName||'Admin';
+    }
+  }catch{}
+  await loadPage();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,12 +7,233 @@
 
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="/admin/module5.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <style>
+    /* =====================================
+    GLOBAL FONT
+    ===================================== */
+    body,
+    body button,
+    body input,
+    body select,
+    body textarea,
+    table,
+    table th,
+    table td {
+        font-family: 'DM Sans', Arial, sans-serif;
+    }
+
+    .stat-value {
+        font-family: 'DM Sans', Arial, sans-serif;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================
+    WASTE ANALYTICS
+    ===================================== */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .analytics-card {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid #e4eae3;
+        border-radius: 12px;
+        background: #fbfdfb;
+    }
+
+    .analytics-card h3 {
+        margin: 0 0 6px;
+        color: #155b48;
+        font-size: 17px;
+        font-family: 'DM Sans', Arial, sans-serif;
+    }
+
+    .analytics-chart {
+        position: relative;
+        height: 190px;
+        max-width: 100%;
+        margin-top: 12px;
+    }
+
+    /* TRACKING SUMMARY CARDS - FOOD MANAGEMENT SIZE */
+    #wasteTrackingPanel > .donation-summary-stats {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        width: 100%;
+        margin: 18px 0 24px;
+    }
+
+    #wasteTrackingPanel > .donation-summary-stats .stat {
+        min-height: 110px;
+        height: 110px;
+        padding: 16px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #ffffff;
+        border: 1px solid #e4eae3;
+        border-radius: 14px;
+    }
+
+    #wasteTrackingPanel > .donation-summary-stats .stat-label {
+        margin: 0 0 8px;
+        color: #84918a;
+        font-size: 14px;
+    }
+
+    #wasteTrackingPanel > .donation-summary-stats .stat-value {
+        margin: 0;
+        color: #155b48;
+        font-size: 32px;
+        line-height: 1.2;
+        font-weight: 700;
+    }
+
+    /* TRACKING REPORT TABS - SLIM FOOD MANAGEMENT STYLE */
+    .report-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 5px;
+        margin: 20px 0 24px;
+        background: #eaf4ee;
+        border: 1px solid #e1ebe4;
+        border-radius: 14px;
+        min-height: 0;
+    }
+
+    .report-tabs .report-tab {
+        width: 100%;
+        height: 50px;
+        min-height: 50px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 11px;
+        background: transparent;
+        color: #87948d;
+        font-family: 'DM Sans', Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .report-tabs .report-tab.active {
+        background: #ffffff;
+        color: #155b48;
+        box-shadow: 0 2px 8px rgba(21, 91, 72, 0.06);
+    }
+
+    .report-tabs .report-tab:hover:not(.active) {
+        color: #155b48;
+    }
+
+    /* =====================================
+    GENERATE REPORT MODAL
+    ===================================== */
+    .report-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(20, 35, 29, 0.55);
+        overflow-y: auto;
+    }
+
+    .report-modal-overlay[hidden],
+    .report-modal [hidden] {
+        display: none !important;
+    }
+
+    .report-modal {
+        width: min(850px, 100%);
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 24px;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    }
+
+    .report-modal .panel-head {
+        align-items: flex-start;
+    }
+
+    .report-modal .stats {
+        margin-top: 15px;
+    }
+
+    .report-modal .insight-chart-wrap {
+        height: 180px;
+    }
+
+    .report-modal .form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .report-modal .form-grid .field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .report-modal .field input,
+    .report-modal .field select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .report-modal #calculatedPeriod {
+        margin-top: 6px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #edf5f0;
+        color: #17634f;
+        font-weight: 600;
+    }
+
+    /* =====================================
+    RESPONSIVE LAYOUT
+    ===================================== */
+    @media (max-width: 900px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        #wasteTrackingPanel > .donation-summary-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .report-tabs .report-tab {
+            padding: 10px;
+            font-size: 13px;
+        }
+    }
+    </style>
+
+
 </head>
 
 <body>
 <div class="layout">
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="logo">
@@ -21,19 +241,18 @@
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
-            <b id="adminName">Hub Branch Admin</b>
-            <small>Admin Workspace</small>
-        </div>
+        <a href="/admin/admin-profile.html"
+           class="profile"
+           style="display:block;color:inherit;text-decoration:none;">
+
+            <b id="adminName">Admin</b>
+            <small>Admin</small>
+        </a>
 
         <div class="nav-label">MAIN MENU</div>
 
         <a class="nav-btn" href="/admin/admin-dashboard.html">
             🏠 <span>Dashboard</span>
-        </a>
-
-        <a class="nav-btn" href="/admin/analytics-report.html">
-            📊 <span>Analytics Report</span>
         </a>
 
         <a class="nav-btn active" href="/admin/tracking-report.html">
@@ -43,8 +262,25 @@
         <a class="nav-btn" href="/admin/environmental-impact.html">
             🌳 <span>Environmental Impact</span>
         </a>
+                <a class="nav-btn" href="/admin/food-management.html">
+            🍱 <span>Food Management</span>
+        </a>
 
-        <div class="nav-label">ACCOUNT</div>
+        <a class="nav-btn" href="/admin/staff-management.html">
+             👥 <span>Staff Management</span> 
+        </a>
+
+         <a class="nav-btn" href="/admin/audit-trail.html">
+            🛡️ <span>System Audit Trail</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/backup-recovery.html">
+             💾 <span>Backup & Recovery</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
 
         <a class="nav-btn logout" href="#" id="logoutBtn">
             ↪ <span>Logout</span>
@@ -52,155 +288,471 @@
 
     </aside>
 
-    <!-- Main Content -->
+
+    <!-- MAIN CONTENT -->
     <main class="main">
 
         <div class="topbar">
             <div>
                 <b>Waste2Worth Management</b>
                 <br>
-                <small>Hub Branch Admin Workspace</small>
+                <small>Admin Workspace</small>
             </div>
 
             <span class="pill green">AUTOMATIC RECORDING</span>
         </div>
 
-        <!-- Page Heading -->
+
         <div class="page-heading">
             <div>
-                <h1>Waste Tracking Report</h1>
+                <h1>Tracking Report</h1>
 
-                <p>
-                    Review pickup outcomes and waste diversion records
-                    received from the integrated modules.
-                </p>
             </div>
+
+            <button type="button" class="btn" id="openGenerateReportBtn">
+                📄 Generate Report
+            </button>
         </div>
 
-        <div class="notice">
-            <b>Automatic process:</b>
-            Tracking records are inserted by the backend when a pickup
-            outcome is confirmed and the relevant data has been received
-            and validated. This page is for monitoring and does not
-            provide manual record creation.
-        </div>
+        <!-- REPORT TABS -->
+        <div class="report-tabs" role="tablist">
 
-        <!-- Summary Statistics -->
-        <div class="stats">
+            <button type="button"
+                    class="report-tab active"
+                    id="wasteTrackingTab"
+                    role="tab"
+                    aria-selected="true">
 
-            <div class="stat">
-                <p class="stat-label">Total Tracking Records</p>
-                <h2 class="stat-value" id="recordCount">—</h2>
-                <small class="stat-note">Records in this view</small>
-            </div>
+                Waste Tracking
 
-            <div class="stat">
-                <p class="stat-label">Successful Diversions</p>
-                <h2 class="stat-value" id="successfulCount">—</h2>
-                <small class="stat-note">Records marked Diverted</small>
-            </div>
+            </button>
 
-            <div class="stat">
-                <p class="stat-label">Estimated Carbon Savings</p>
-                <h2 class="stat-value" id="carbonTotal">—</h2>
-                <small class="stat-note">kg CO₂e</small>
-            </div>
+            <button type="button"
+                    class="report-tab"
+                    id="branchDonationTab"
+                    role="tab"
+                    aria-selected="false">
+
+                Branch Donation History
+
+            </button>
 
         </div>
 
-        <!-- Tracking Records -->
-        <section class="panel">
 
-            <div class="panel-head">
+        <!-- ================================= -->
+        <!-- TAB 1: WASTE TRACKING -->
+        <!-- ================================= -->
 
-                <div>
-                    <h2>Tracking Records</h2>
+        <div id="wasteTrackingPanel" class="report-tab-panel">
 
-                    <p class="panel-desc">
-                        Filter the records by waste type or diversion outcome.
-                    </p>
+          
+
+            <!-- SUMMARY STATISTICS -->
+            <div class="stats donation-summary-stats">
+
+                <div class="stat">
+                    <p class="stat-label">Total Tracking Records</p>
+                    <h2 class="stat-value" id="recordCount">—</h2>
                 </div>
 
-                <span class="pill green">DATABASE RECORDS</span>
-
-            </div>
-
-            <!-- Filters -->
-            <div class="filters">
-
-                <div class="field">
-                    <label for="typeFilter">Waste type</label>
-
-                    <select id="typeFilter">
-                        <option value="">All types</option>
-                        <option value="Coffee Waste">Coffee Waste</option>
-                        <option value="Surplus Food">Surplus Food</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="statusFilter">Diversion status</label>
-
-                    <select id="statusFilter">
-                        <option value="">All statuses</option>
-                        <option value="Diverted">Diverted</option>
-                        <option value="Not Diverted">Not Diverted</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="searchInput">
-                        Search pickup / tracking ID
-                    </label>
-
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="e.g. PU-102"
-                    >
+                <div class="stat">
+                    <p class="stat-label">Successful Recoveries</p>
+                    <h2 class="stat-value" id="successfulCount">—</h2>
                 </div>
 
             </div>
 
-            <!-- Table -->
-            <div class="table-wrap">
+            <!-- WASTE ANALYTICS -->
+            <section class="panel">
 
-                <table>
+                <div class="panel-head">
+                    <div>
+                        <h2>Waste Analytics</h2>
+                        <p class="panel-desc">
+                            Visualise waste recovery quantities and pickup performance.
+                        </p>
+                    </div>
 
-                    <thead>
-                        <tr>
-                            <th>Tracking ID</th>
-                            <th>Pickup ID</th>
-                            <th>Waste Type</th>
-                            <th>Actual Quantity</th>
-                            <th>Tracking Date & Time</th>
-                            <th>Diversion Status</th>
-                            <th>Carbon Savings</th>
-                        </tr>
-                    </thead>
+                    <span class="pill green">ANALYTICS</span>
+                </div>
 
-                    <tbody id="trackingRows">
-                        <tr>
-                            <td colspan="7" class="empty">
-                                Loading tracking records...
-                            </td>
-                        </tr>
-                    </tbody>
+                <div class="analytics-grid">
 
-                </table>
+                    <div class="analytics-card">
+                        <h3>Waste Quantity Overview</h3>
+                        <p class="panel-desc">
+                            Compare recorded coffee waste and surplus food quantities.
+                        </p>
+                        <div class="analytics-chart">
+                            <canvas id="wasteQuantityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3>Recovery Performance</h3>
+                        <p class="panel-desc">
+                            Compare successfully recovered and unrecovered records.
+                        </p>
+                        <div class="analytics-chart">
+                            <canvas id="recoveryPerformanceChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- TRACKING RECORDS -->
+            <section class="panel">
+
+                <div class="panel-head">
+                    <div>
+                        <h2>Tracking Records</h2>
+
+                        <p class="panel-desc">
+                            Filter the records by waste type or recovery status.
+                        </p>
+                    </div>
+
+                    <span class="pill green">DATABASE RECORDS</span>
+                </div>
+
+
+                <!-- TRACKING FILTERS -->
+                <div class="filters">
+
+                    <div class="field">
+                        <label for="typeFilter">Waste type</label>
+
+                        <select id="typeFilter">
+                            <option value="">All types</option>
+                            <option value="Coffee Waste">Coffee Waste</option>
+                            <option value="Surplus Food">Surplus Food</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="statusFilter">Recovery Status</label>
+
+                        <select id="statusFilter">
+                            <option value="">All statuses</option>
+                            <option value="Diverted">Successfully Recovered</option>
+                            <option value="Not Diverted">Not Recovered</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="searchInput">
+                            Search pickup / tracking ID
+                        </label>
+
+                        <input type="text"
+                               id="searchInput"
+                               placeholder="e.g. PU-102">
+                    </div>
+
+                </div>
+
+
+                <!-- TRACKING TABLE -->
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Tracking ID</th>
+                                <th>Pickup ID</th>
+                                <th>Branch</th>
+                                <th>Item Name</th>
+                                <th>Waste Type</th>
+                                <th>Actual Quantity</th>
+                                <th>Tracking Date & Time</th>
+                                <th>Recovery Status</th>
+                                <th>Carbon Savings</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="trackingRows">
+                            <tr>
+                                <td colspan="9" class="empty">
+                                    Loading tracking records...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- TAB 2: BRANCH DONATION HISTORY -->
+        <!-- ================================= -->
+
+        <section id="branchDonationPanel"
+                 class="report-tab-panel"
+                 hidden>
+
+
+            <!-- DONATION SUMMARY -->
+            <div class="stats donation-summary-stats">
+
+                <div class="stat">
+                    <p class="stat-label">Donation Item Records</p>
+                    <h2 class="stat-value" id="donationRecordCount">—</h2>
+                    <small class="stat-note">Items recorded as sent</small>
+                </div>
+
+                <div class="stat">
+                    <p class="stat-label">Contributing Locations</p>
+                    <h2 class="stat-value" id="donationBranchCount">—</h2>
+                    <small class="stat-note">Branches and Hub</small>
+                </div>
+
+                <div class="stat">
+                    <p class="stat-label">Donation Categories</p>
+                    <h2 class="stat-value" id="donationTypeCount">—</h2>
+                    <small class="stat-note">Food and coffee waste</small>
+                </div>
 
             </div>
+
+
+            <!-- DONATION HISTORY PANEL -->
+            <section class="panel donation-history-panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>Branch Donation History</h2>
+
+                        <p class="panel-desc">
+                            View what each branch or the Hub has sent,
+                            including the item, quantity and date/time sent.
+                        </p>
+                    </div>
+
+                    <div class="donation-panel-actions">
+
+                        <span class="pill green">DONATION RECORDS</span>
+
+                        <button type="button"
+                                class="btn secondary"
+                                id="refreshDonationsBtn">
+
+                            ↻ Refresh
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DONATION FILTERS -->
+                <div class="filters donation-history-filters">
+
+                    <div class="field">
+                        <label for="donationBranchFilter">Branch</label>
+
+                        <select id="donationBranchFilter">
+                            <option value="">All locations</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="donationTypeFilter">Waste type</label>
+
+                        <select id="donationTypeFilter">
+                            <option value="">All types</option>
+                            <option value="Surplus Food">Surplus Food</option>
+                            <option value="Coffee Waste">Coffee Waste</option>
+                        </select>
+                    </div>
+
+
+                    <div class="field">
+                        <label for="donationDateFrom">From date</label>
+
+                        <input type="date" id="donationDateFrom">
+                    </div>
+
+
+                    <div class="field">
+                        <label for="donationDateTo">To date</label>
+
+                        <input type="date" id="donationDateTo">
+                    </div>
+
+
+                    <div class="field">
+                        <label for="donationSearchInput">
+                            Search item / transfer ID
+                        </label>
+
+                        <input type="text"
+                               id="donationSearchInput"
+                               placeholder="Search donation records">
+                    </div>
+
+
+                    <div class="field donation-clear-field">
+                        <label>&nbsp;</label>
+
+                        <button type="button"
+                                class="btn outline"
+                                id="clearDonationFilters">
+
+                            Clear Filters
+
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <div class="donation-record-count"
+                     id="donationRecordSummary">
+
+                    Loading donation records...
+
+                </div>
+
+
+                <!-- DONATION TABLE -->
+                <div class="table-wrap">
+
+                    <table class="donation-history-table">
+
+                        <thead>
+                            <tr>
+                                <th>Transfer ID</th>
+                                <th>Branch</th>
+                                <th>Item Name</th>
+                                <th>Waste Type</th>
+                                <th>Quantity Sent</th>
+                                <th>Date & Time Sent</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="donationRows">
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Loading donation history...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <p class="footer-note">
+                Donation history is read-only. Records are retrieved from
+                the integrated donation API; no duplicate donation data
+                is entered in Module 5.
+            </p>
 
         </section>
 
-        <p class="footer-note">
-            Tracking records are read-only in the admin interface.
-            Records are retrieved from the Module 5 PostgreSQL database.
-        </p>
+        <!-- GENERATE REPORT MODAL -->
+        <div class="report-modal-overlay" id="generateReportModal" hidden>
+
+            <div class="report-modal">
+
+                <div class="panel-head">
+                    <div>
+                        <h2>Generate Analytics Report</h2>
+                        <p class="panel-desc">
+                            Select a report type and reporting period.
+                        </p>
+                    </div>
+
+                    <button type="button" class="btn secondary"
+                            id="closeGenerateReportBtn">
+                        ✕ Close
+                    </button>
+                </div>
+
+                <form id="reportForm">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="reportType">Report Type</label>
+                            <select id="reportType" required>
+                                <option value="Monthly Report">Monthly Report</option>
+                                <option value="Weekly Report">Weekly Report</option>
+                                <option value="Custom Report">Custom Report</option>
+                            </select>
+                        </div>
+
+                        <div class="field" id="monthField">
+                            <label for="reportMonth">Select Month and Year</label>
+                            <input type="month" id="reportMonth">
+                            <small class="field-help">The system will include the first and last day of the selected month.</small>
+                        </div>
+
+                        <div class="field" id="weekField" hidden>
+                            <label for="weekDate">Choose any date in the week</label>
+                            <input type="date" id="weekDate">
+                            <small class="field-help">
+                                You only need to choose one date. The system automatically sets the period from Monday to Sunday.
+                            </small>
+                        </div>
+
+                        <div class="field" id="customDateFields" hidden>
+                            <label for="startDate">Start Date</label>
+                            <input type="date" id="startDate">
+
+                            <label for="endDate" style="margin-top:12px">
+                                End Date
+                            </label>
+                            <input type="date" id="endDate">
+                            <small class="field-help">Choose the beginning and ending dates for your own reporting period.</small>
+                        </div>
+
+                        <div class="field" id="periodPreview">
+                            <label>Your Reporting Period</label>
+                            <p id="calculatedPeriod" class="field-help">Select the dates above to see the reporting period.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn">
+                            Generate Report
+                        </button>
+
+                        <button type="reset" class="btn secondary">
+                            Clear
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="toast" id="resultToast" role="status"></div>
+
+
+
+            </div>
+        </div>
 
     </main>
 
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 
@@ -221,7 +773,7 @@ document.getElementById('adminName').textContent =
 
 
 // ======================================
-// ELEMENT REFERENCES
+// TRACKING ELEMENTS
 // ======================================
 
 const rows = document.getElementById('trackingRows');
@@ -232,6 +784,118 @@ const searchInput = document.getElementById('searchInput');
 
 let trackingRecords = [];
 
+// ======================================
+// WASTE ANALYTICS CHARTS
+// ======================================
+
+let wasteQuantityChart = null;
+let recoveryPerformanceChart = null;
+
+function renderAnalyticsCharts(records) {
+
+    // Calculate waste quantities separately by category
+    const coffeeWaste = records
+        .filter(record => record.type === 'Coffee Waste')
+        .reduce((total, record) =>
+            total + Number(record.actual_quantity || 0), 0
+        );
+
+    const surplusFood = records
+        .filter(record => record.type === 'Surplus Food')
+        .reduce((total, record) =>
+            total + Number(record.actual_quantity || 0), 0
+        );
+
+    // Calculate recovery performance
+    const successfulRecords = records.filter(
+        record => record.diversion_status === 'Diverted'
+    ).length;
+
+    const failedRecords = records.filter(
+        record => record.diversion_status === 'Not Diverted'
+    ).length;
+
+    // Get chart elements
+    const wasteCanvas = document.getElementById('wasteQuantityChart');
+    const recoveryCanvas = document.getElementById('recoveryPerformanceChart');
+
+    if (!window.Chart || !wasteCanvas || !recoveryCanvas) {
+        return;
+    }
+
+    // Destroy previous charts before updating
+    if (wasteQuantityChart) {
+        wasteQuantityChart.destroy();
+    }
+
+    if (recoveryPerformanceChart) {
+        recoveryPerformanceChart.destroy();
+    }
+
+    // WASTE QUANTITY CHART
+    wasteQuantityChart = new Chart(wasteCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: ['Coffee Waste (kg)', 'Surplus Food (pcs/units)'],
+
+            datasets: [{
+                label: 'Recorded Quantity',
+                data: [coffeeWaste, surplusFood],
+                backgroundColor: ['#39866b', '#d9a45b'],
+                borderRadius: 7,
+                maxBarThickness: 65
+            }]
+        },
+
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        cutout: '65%',
+
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    boxWidth: 12,
+                    padding: 12,
+                    font: {
+                        size: 11
+                    }
+                }
+            }
+        }
+    }
+    });
+
+    // RECOVERY PERFORMANCE CHART
+    recoveryPerformanceChart = new Chart(recoveryCanvas, {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Successfully Recovered', 'Not Recovered'],
+
+            datasets: [{
+                data: [successfulRecords, failedRecords],
+                backgroundColor: ['#39866b', '#d98a7d'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
 
 // ======================================
 // FORMAT DATE AND TIME
@@ -243,6 +907,8 @@ function formatDateTime(value) {
 
     const date = new Date(value);
 
+    if (Number.isNaN(date.getTime())) return '-';
+
     return new Intl.DateTimeFormat('en-MY', {
         timeZone: 'Asia/Kuala_Lumpur',
         day: '2-digit',
@@ -253,7 +919,6 @@ function formatDateTime(value) {
         second: '2-digit',
         hour12: true
     }).format(date);
-
 }
 
 
@@ -262,22 +927,19 @@ function formatDateTime(value) {
 // ======================================
 
 function formatNumber(value) {
-
     return Number(value || 0).toFixed(2);
-
 }
 
 
 // ======================================
-// LOAD TRACKING RECORDS FROM POSTGRESQL
+// LOAD TRACKING RECORDS
 // ======================================
-
 
 async function loadTrackingRecords() {
 
     try {
 
-        const response = await fetch('/api/module5/tracking');
+        const response = await fetch('/api/admin/tracking');
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -286,7 +948,6 @@ async function loadTrackingRecords() {
             );
         }
 
-        // Get records from the API's data property
         trackingRecords = result.data || [];
 
         renderTrackingRecords();
@@ -297,7 +958,7 @@ async function loadTrackingRecords() {
 
         rows.innerHTML = `
             <tr>
-                <td colspan="7" class="empty">
+                <td colspan="9" class="empty">
                     Failed to load tracking records.
                 </td>
             </tr>
@@ -305,10 +966,12 @@ async function loadTrackingRecords() {
 
         document.getElementById('recordCount').textContent = '—';
         document.getElementById('successfulCount').textContent = '—';
-        document.getElementById('carbonTotal').textContent = '—';
+        const carbonTotalElement = document.getElementById('carbonTotal');
 
+        if (carbonTotalElement) {
+            carbonTotalElement.textContent = '—';
+        }
     }
-
 }
 
 
@@ -322,7 +985,6 @@ function renderTrackingRecords() {
     const selectedStatus = statusFilter.value;
     const searchText = searchInput.value.toLowerCase().trim();
 
-    // Apply filters
     const filteredRecords = trackingRecords.filter(record => {
 
         const matchesType =
@@ -334,15 +996,16 @@ function renderTrackingRecords() {
 
         const matchesSearch =
             !searchText ||
-            String(record.pickup_id).toLowerCase().includes(searchText) ||
-            String(record.tracking_id).includes(searchText);
+            String(record.pickup_id || '').toLowerCase().includes(searchText) ||
+            String(record.tracking_id || '').toLowerCase().includes(searchText) ||
+            String(record.branch_name || '').toLowerCase().includes(searchText) ||
+            String(record.item_name || '').toLowerCase().includes(searchText);
 
         return matchesType && matchesStatus && matchesSearch;
 
     });
 
 
-    // Update summary statistics based on filtered records
     const totalRecords = filteredRecords.length;
 
     const successfulRecords = filteredRecords.filter(
@@ -355,56 +1018,85 @@ function renderTrackingRecords() {
         0
     );
 
+
     document.getElementById('recordCount').textContent =
         totalRecords;
 
     document.getElementById('successfulCount').textContent =
         successfulRecords;
 
-    document.getElementById('carbonTotal').textContent =
-        formatNumber(totalCarbonSavings) + ' kg';
+   const carbonTotalElement = document.getElementById('carbonTotal');
 
+    if (carbonTotalElement) {
+        carbonTotalElement.textContent =
+            formatNumber(totalCarbonSavings) + ' kg CO₂e';
+    }
 
-    // Display empty message
+        // Update analytics using the currently filtered records
+        renderAnalyticsCharts(filteredRecords);
+
     if (filteredRecords.length === 0) {
 
         rows.innerHTML = `
             <tr>
-                <td colspan="7" class="empty">
+                <td colspan="9" class="empty">
                     No tracking records match your filters.
                 </td>
             </tr>
         `;
 
         return;
-
     }
 
 
-    // Display tracking records
     rows.innerHTML = '';
 
     filteredRecords.forEach(record => {
 
         const row = document.createElement('tr');
 
+        const quantityUnit = String(
+            record.quantity_unit ||
+            (record.type === 'Coffee Waste' ? 'kg' : 'units')
+        ).toLowerCase();
+
+        const displayUnit =
+            quantityUnit === 'pcs' ? 'pcs' : quantityUnit;
+
+        const quantityText =
+            formatNumber(record.actual_quantity) + ' ' + displayUnit;
+
+        const carbonText =
+            record.estimated_carbon_savings === null ||
+            record.estimated_carbon_savings === undefined
+                ? '-'
+                : formatNumber(record.estimated_carbon_savings) + ' kg CO₂e';
+
+
+        const recoveryStatusLabels = {
+            'Diverted': 'Successfully Recovered',
+            'Not Diverted': 'Not Recovered'
+        };
+
+        const displayStatus =
+            recoveryStatusLabels[record.diversion_status] ||
+            record.diversion_status ||
+            '-';
+
         const values = [
 
             '#TRK' + record.tracking_id,
-
-            record.pickup_id,
-
-            record.type,
-
-            formatNumber(record.actual_quantity) + ' kg',
-
+            record.pickup_id || '-',
+            record.branch_name || '-',
+            record.item_name || '-',
+            record.type || '-',
+            quantityText,
             formatDateTime(record.tracking_date_time),
-
-            record.diversion_status,
-
-            formatNumber(record.estimated_carbon_savings) + ' kg CO₂e'
+            displayStatus,
+            carbonText
 
         ];
+
 
         values.forEach((value, index) => {
 
@@ -412,14 +1104,13 @@ function renderTrackingRecords() {
 
             cell.textContent = value;
 
-            // Highlight diversion status
-            if (index === 5) {
+            if (index === 7) {
 
                 const status = document.createElement('span');
 
                 status.textContent = value;
 
-                if (value === 'Diverted') {
+                if (record.diversion_status === 'Diverted') {
                     status.className = 'status-success';
                 } else {
                     status.className = 'status-failed';
@@ -442,29 +1133,753 @@ function renderTrackingRecords() {
 
 
 // ======================================
-// FILTER EVENT LISTENERS
+// TRACKING FILTER LISTENERS
 // ======================================
 
 typeFilter.addEventListener('change', renderTrackingRecords);
-
 statusFilter.addEventListener('change', renderTrackingRecords);
-
 searchInput.addEventListener('input', renderTrackingRecords);
 
+
+// ======================================
+// REPORT TABS
+// ======================================
+
+const wasteTrackingTab =
+    document.getElementById('wasteTrackingTab');
+
+const branchDonationTab =
+    document.getElementById('branchDonationTab');
+
+const wasteTrackingPanel =
+    document.getElementById('wasteTrackingPanel');
+
+const branchDonationPanel =
+    document.getElementById('branchDonationPanel');
+
+function activateReportTab(selectedTab) {
+
+    const showDonations = selectedTab === 'donations';
+
+    wasteTrackingPanel.hidden = showDonations;
+    branchDonationPanel.hidden = !showDonations;
+
+    wasteTrackingTab.classList.toggle('active', !showDonations);
+    branchDonationTab.classList.toggle('active', showDonations);
+
+    wasteTrackingTab.setAttribute(
+        'aria-selected',
+        String(!showDonations)
+    );
+
+    branchDonationTab.setAttribute(
+        'aria-selected',
+        String(showDonations)
+    );
+
+    if (showDonations && !donationsLoaded) {
+        loadDonationRecords();
+    }
+}
+
+wasteTrackingTab.addEventListener(
+    'click',
+    () => activateReportTab('tracking')
+);
+
+branchDonationTab.addEventListener(
+    'click',
+    () => activateReportTab('donations')
+);
+
+
+// ======================================
+// BRANCH DONATION HISTORY
+// ======================================
+
+const donationRows = document.getElementById('donationRows');
+
+const donationBranchFilter =
+    document.getElementById('donationBranchFilter');
+
+const donationTypeFilter =
+    document.getElementById('donationTypeFilter');
+
+const donationDateFrom =
+    document.getElementById('donationDateFrom');
+
+const donationDateTo =
+    document.getElementById('donationDateTo');
+
+const donationSearchInput =
+    document.getElementById('donationSearchInput');
+
+const donationRecordSummary =
+    document.getElementById('donationRecordSummary');
+
+
+let donationRecords = [];
+let donationsLoaded = false;
+
+
+// ======================================
+// DONATION DATE FORMATTING
+// ======================================
+
+function formatDonationDateTime(value) {
+
+    if (!value) return '-';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return '-';
+
+    return new Intl.DateTimeFormat('en-MY', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    }).format(date);
+}
+
+
+function donationLocalDate(value) {
+
+    if (!value) return '';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(date);
+
+    const values = Object.fromEntries(
+        parts.map(part => [part.type, part.value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
+
+// ======================================
+// LOAD DONATION RECORDS
+// ======================================
+
+async function loadDonationRecords() {
+
+    donationRows.innerHTML = `
+        <tr>
+            <td colspan="6" class="empty">
+                Loading donation history...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch('/api/admin/donation');
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Unable to retrieve donation history.'
+            );
+        }
+
+        donationRecords = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        donationsLoaded = true;
+
+
+        // Populate branch filter
+        const branches = [
+            ...new Set(
+                donationRecords
+                    .map(record => record.branchname)
+                    .filter(Boolean)
+            )
+        ].sort((a, b) => a.localeCompare(b));
+
+
+        donationBranchFilter.innerHTML =
+            '<option value="">All locations</option>';
+
+        branches.forEach(branch => {
+
+            const option = document.createElement('option');
+
+            option.value = branch;
+            option.textContent = branch;
+
+            donationBranchFilter.appendChild(option);
+
+        });
+
+
+        // Update donation summary cards
+        document.getElementById('donationRecordCount').textContent =
+            donationRecords.length;
+
+        const uniqueBranches = new Set(
+            donationRecords.map(record =>
+                String(
+                    record.branchid ||
+                    record.branchname ||
+                    ''
+                ).toLowerCase()
+            )
+        );
+
+        document.getElementById('donationBranchCount').textContent =
+            uniqueBranches.size;
+
+        const uniqueTypes = new Set(
+            donationRecords
+                .map(record => record.itemtype)
+                .filter(Boolean)
+        );
+
+        document.getElementById('donationTypeCount').textContent =
+            uniqueTypes.size;
+
+
+        renderDonationRecords();
+
+    } catch (error) {
+
+        console.error('Donation history error:', error);
+
+        donationsLoaded = false;
+
+        donationRecordSummary.textContent =
+            'Unable to load donation records.';
+
+        donationRows.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    Failed to load donation history.
+                    Please check the donation API.
+                </td>
+            </tr>
+        `;
+
+        document.getElementById('donationRecordCount').textContent = '—';
+        document.getElementById('donationBranchCount').textContent = '—';
+        document.getElementById('donationTypeCount').textContent = '—';
+
+    }
+}
+
+
+// ======================================
+// DISPLAY DONATION RECORDS
+// ======================================
+
+function renderDonationRecords() {
+
+    const selectedBranch = donationBranchFilter.value;
+    const selectedType = donationTypeFilter.value;
+
+    const fromDate = donationDateFrom.value;
+    const toDate = donationDateTo.value;
+
+    const search =
+        donationSearchInput.value.toLowerCase().trim();
+
+
+    const filtered = donationRecords.filter(record => {
+
+        const matchesBranch =
+            !selectedBranch ||
+            record.branchname === selectedBranch;
+
+        const matchesType =
+            !selectedType ||
+            record.itemtype === selectedType;
+
+        const sentDate =
+            donationLocalDate(record.sentdatetime);
+
+        const matchesFrom =
+            !fromDate ||
+            (sentDate && sentDate >= fromDate);
+
+        const matchesTo =
+            !toDate ||
+            (sentDate && sentDate <= toDate);
+
+        const matchesSearch =
+            !search ||
+            String(record.transfer_id ?? '')
+                .toLowerCase().includes(search) ||
+            String(record.itemname || '')
+                .toLowerCase().includes(search) ||
+            String(record.branchname || '')
+                .toLowerCase().includes(search);
+
+        return (
+            matchesBranch &&
+            matchesType &&
+            matchesFrom &&
+            matchesTo &&
+            matchesSearch
+        );
+
+    });
+
+
+    donationRecordSummary.textContent =
+        `Showing ${filtered.length} of ${donationRecords.length} donation item records`;
+
+
+    if (filtered.length === 0) {
+
+        donationRows.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No donation records match your filters.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+
+    donationRows.innerHTML = '';
+
+    filtered.forEach(record => {
+
+        const row = document.createElement('tr');
+
+        const type = String(record.itemtype || '-');
+
+        const typeClass =
+            type === 'Coffee Waste' ? 'coffee' : 'food';
+
+        const quantity = Number(record.quantitysent || 0);
+
+        const quantityText =
+            `${Number.isInteger(quantity)
+                ? quantity
+                : quantity.toFixed(2)} ${record.unit || ''}`.trim();
+
+
+        const values = [
+
+            `#TR${record.transfer_id ?? '-'}`,
+            record.branchname || '-',
+            record.itemname || '-',
+            type,
+            quantityText,
+            formatDonationDateTime(record.sentdatetime)
+
+        ];
+
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement('td');
+
+            if (index === 3) {
+
+                const tag = document.createElement('span');
+
+                tag.className =
+                    `donation-type-tag ${typeClass}`;
+
+                tag.textContent = value;
+
+                cell.appendChild(tag);
+
+            } else {
+
+                cell.textContent = value;
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        donationRows.appendChild(row);
+
+    });
+
+}
+
+
+// ======================================
+// DONATION FILTER LISTENERS
+// ======================================
+
+[
+    donationBranchFilter,
+    donationTypeFilter,
+    donationDateFrom,
+    donationDateTo
+].forEach(element => {
+
+    element.addEventListener(
+        'change',
+        renderDonationRecords
+    );
+
+});
+
+
+donationSearchInput.addEventListener(
+    'input',
+    renderDonationRecords
+);
+
+
+// REFRESH BUTTON
+
+document.getElementById('refreshDonationsBtn')
+    .addEventListener('click', loadDonationRecords);
+
+
+// CLEAR FILTERS BUTTON
+
+document.getElementById('clearDonationFilters')
+    .addEventListener('click', () => {
+
+        donationBranchFilter.value = '';
+        donationTypeFilter.value = '';
+        donationDateFrom.value = '';
+        donationDateTo.value = '';
+        donationSearchInput.value = '';
+
+        renderDonationRecords();
+
+    });
+// ======================================
+// ANALYTICS REPORT DATE SELECTION + GENERATION
+// ======================================
+
+const reportForm = document.getElementById('reportForm');
+const reportTypeSelect = document.getElementById('reportType');
+const reportMonth = document.getElementById('reportMonth');
+const weekDate = document.getElementById('weekDate');
+const startDate = document.getElementById('startDate');
+const endDate = document.getElementById('endDate');
+const monthField = document.getElementById('monthField');
+const weekField = document.getElementById('weekField');
+const customDateFields = document.getElementById('customDateFields');
+const calculatedPeriod = document.getElementById('calculatedPeriod');
+const reportToast = document.getElementById('resultToast');
+
+function dateToInputValue(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function getReportPeriod() {
+    const type = reportTypeSelect.value;
+    let start;
+    let end;
+
+    if (type === 'Monthly Report') {
+        if (!reportMonth.value) throw new Error('Please select a month.');
+        const [year, month] = reportMonth.value.split('-').map(Number);
+        const lastDay = new Date(year, month, 0).getDate();
+        start = `${year}-${String(month).padStart(2, '0')}-01`;
+        end = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    } else if (type === 'Weekly Report') {
+        if (!weekDate.value) throw new Error('Please choose one date within the week.');
+        const selected = new Date(`${weekDate.value}T12:00:00`);
+        const monday = new Date(selected);
+        monday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        start = dateToInputValue(monday);
+        end = dateToInputValue(sunday);
+    } else if (type === 'Custom Report') {
+        if (!startDate.value || !endDate.value) {
+            throw new Error('Please select both the start date and end date.');
+        }
+        start = startDate.value;
+        end = endDate.value;
+    } else {
+        throw new Error('Please select a valid report type.');
+    }
+
+    if (end < start) throw new Error('End date cannot be earlier than start date.');
+    return { start, end };
+}
+
+function updateReportDateFields() {
+    const type = reportTypeSelect.value;
+
+    // Hide all three groups first. Only the selected report type is shown.
+    monthField.hidden = true;
+    weekField.hidden = true;
+    customDateFields.hidden = true;
+
+    reportMonth.required = false;
+    weekDate.required = false;
+    startDate.required = false;
+    endDate.required = false;
+
+    if (type === 'Monthly Report') {
+        monthField.hidden = false;
+        reportMonth.required = true;
+    } else if (type === 'Weekly Report') {
+        weekField.hidden = false;
+        weekDate.required = true;
+    } else if (type === 'Custom Report') {
+        customDateFields.hidden = false;
+        startDate.required = true;
+        endDate.required = true;
+    }
+
+    try {
+        const period = getReportPeriod();
+        calculatedPeriod.textContent = `${period.start} to ${period.end}`;
+    } catch (error) {
+        calculatedPeriod.textContent = 'Your reporting period will appear here after selecting the required date(s).';
+    }
+}
+
+reportTypeSelect.addEventListener('change', updateReportDateFields);
+[reportMonth, weekDate, startDate, endDate].forEach(input => {
+    input.addEventListener('change', updateReportDateFields);
+});
+
+// Set a useful default month, then initialize the correct date field.
+const todayForReport = new Date();
+reportMonth.value = `${todayForReport.getFullYear()}-${String(todayForReport.getMonth() + 1).padStart(2, '0')}`;
+updateReportDateFields();
+
+reportForm.addEventListener('reset', () => {
+    setTimeout(() => {
+        reportTypeSelect.value = 'Monthly Report';
+        reportMonth.value = `${todayForReport.getFullYear()}-${String(todayForReport.getMonth() + 1).padStart(2, '0')}`;
+        reportToast.textContent = '';
+        updateReportDateFields();
+    }, 0);
+});
+
+function downloadAnalyticsReportPDF(report, period, reportType) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('PDF generator could not be loaded. Please check your internet connection and try again.');
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 18;
+    const contentWidth = pageWidth - (margin * 2);
+
+    const coffee = Number(report.total_coffee_waste || 0);
+    const food = Number(report.total_surplus_food || 0);
+    const successful = Number(report.successful_pickup_count || 0);
+    const failed = Number(report.failed_pickup_count || 0);
+    const generatedAt = report.generated_at
+        ? new Date(report.generated_at).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' })
+        : new Date().toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+
+    // Header
+    doc.setFillColor(23, 99, 79);
+    doc.rect(0, 0, pageWidth, 39, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(21);
+    doc.text('Waste2Worth', margin, 17);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Every Leftover Deserves a Second Chance.', margin, 23);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('WASTE ANALYTICS REPORT', margin, 32);
+
+    let y = 51;
+    doc.setTextColor(35, 55, 47);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('Report Information', margin, y);
+    y += 9;
+
+    const info = [
+        ['Report ID', report.report_id ? `AR-${report.report_id}` : 'Generated report'],
+        ['Report Type', reportType],
+        ['Reporting Period', `${period.start} to ${period.end}`],
+        ['Generated At', generatedAt],
+        ['Generated By', user.fullName || user.staffName || 'Hub Branch Admin']
+    ];
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    info.forEach(([label, value], index) => {
+        if (index % 2 === 0) {
+            doc.setFillColor(242, 247, 243);
+            doc.rect(margin, y - 5, contentWidth, 9, 'F');
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.text(label, margin + 3, y);
+        doc.setFont('helvetica', 'normal');
+        doc.text(String(value), margin + 48, y, { maxWidth: contentWidth - 52 });
+        y += 9;
+    });
+
+    y += 8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('Executive Summary', margin, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const summary = `This report summarises the coffee waste and surplus food quantities recorded, together with pickup outcomes, for the selected reporting period (${period.start} to ${period.end}).`;
+    const summaryLines = doc.splitTextToSize(summary, contentWidth);
+    doc.text(summaryLines, margin, y);
+    y += summaryLines.length * 5 + 9;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('Waste Tracking Summary', margin, y);
+    y += 8;
+
+    const drawTableRow = (label, value, header = false) => {
+        if (header) {
+            doc.setFillColor(226, 239, 231);
+            doc.rect(margin, y - 5, contentWidth, 9, 'F');
+        }
+        doc.setDrawColor(210, 222, 214);
+        doc.line(margin, y + 4, margin + contentWidth, y + 4);
+        doc.setFont('helvetica', header ? 'bold' : 'normal');
+        doc.setFontSize(10);
+        doc.text(String(label), margin + 3, y);
+        doc.text(String(value), margin + contentWidth - 3, y, { align: 'right' });
+        y += 10;
+    };
+
+    drawTableRow('Waste Category', 'Total Quantity', true);
+    drawTableRow('Coffee Waste', `${coffee.toFixed(2)} kg`);
+    drawTableRow('Surplus Food', `${food.toFixed(2)} pcs / units`);
+
+    y += 8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('Pickup Performance', margin, y);
+    y += 8;
+    drawTableRow('Pickup Outcome', 'Total', true);
+    drawTableRow('Successful Pickups', successful);
+    drawTableRow('Failed Pickups', failed);
+    drawTableRow('Total Pickup Outcomes', successful + failed);
+
+    y += 12;
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8);
+    doc.setTextColor(110, 120, 114);
+    doc.text('Waste2Worth | Giving Waste a Purpose', pageWidth / 2, Math.min(y, 282), { align: 'center' });
+
+    const safeType = reportType.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const filename = `Waste2Worth_${safeType}_${period.start}_to_${period.end}.pdf`;
+    doc.save(filename);
+}
+
+reportForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    let period;
+    try {
+        period = getReportPeriod();
+    } catch (error) {
+        reportToast.textContent = error.message;
+        reportToast.classList.add('show');
+        return;
+    }
+
+    const submitButton = reportForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Generating...';
+    reportToast.classList.remove('show');
+
+    try {
+        const response = await fetch('/api/admin/analytics/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                report_type: reportTypeSelect.value,
+                period_start_date: period.start,
+                period_end_date: period.end,
+                staff_id: user.staffId || user.staff_id || 'ADMIN001'
+            })
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to generate the report.');
+        }
+
+        const report = result.report || result.data || result;
+
+        // Download the PDF immediately; no on-screen preview is shown.
+        downloadAnalyticsReportPDF(report, period, reportTypeSelect.value);
+
+        generateReportModal.hidden = true;
+        reportToast.textContent = 'Report generated and downloaded successfully.';
+        reportToast.classList.add('show');
+    } catch (error) {
+        console.error('Analytics report generation error:', error);
+        reportToast.textContent = error.message || 'Report generation failed.';
+        reportToast.classList.add('show');
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Generate Report';
+    }
+});
+
+// ======================================
+// GENERATE REPORT MODAL CONTROLS
+// ======================================
+
+const generateReportModal =
+    document.getElementById('generateReportModal');
+
+document.getElementById('openGenerateReportBtn')
+    .addEventListener('click', () => {
+        generateReportModal.hidden = false;
+    });
+
+document.getElementById('closeGenerateReportBtn')
+    .addEventListener('click', () => {
+        generateReportModal.hidden = true;
+    });
+
+generateReportModal.addEventListener('click', (event) => {
+    if (event.target === generateReportModal) {
+        generateReportModal.hidden = true;
+    }
+});
 
 // ======================================
 // LOGOUT
 // ======================================
 
-document.getElementById('logoutBtn').addEventListener('click', (event) => {
+document.getElementById('logoutBtn')
+    .addEventListener('click', (event) => {
 
-    event.preventDefault();
+        event.preventDefault();
 
-    sessionStorage.removeItem('w2wUser');
+        sessionStorage.removeItem('w2wUser');
 
-    location.href = '/login.html';
+        location.href = '/login.html';
 
-});
+    });
 
 
 // ======================================

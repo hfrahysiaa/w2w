@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="/admin/module5.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
 
     <style>
         /* Food Management tabs */
@@ -43,6 +44,126 @@
         .food-tab-content { display: none; }
         .food-tab-content.active { display: block; }
 
+        /* Waste record type badges */
+        .waste-type-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .waste-type-rejected {
+            background: #fbeaea;
+            color: #a64d48;
+        }
+
+        .waste-type-unclaimed {
+            background: #fff3dc;
+            color: #946b20;
+        }
+
+
+        /* Waste Directory Summary Cards */
+
+        .waste-summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .waste-stat {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+            padding: 20px 16px;
+            border: 1px solid var(--m5-border);
+            border-radius: 13px;
+            background: var(--m5-white);
+        }
+
+        .waste-stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            font-size: 23px;
+        }
+
+        .waste-stat-content {
+            min-width: 0;
+        }
+
+        .waste-stat-content p {
+            margin: 0 0 8px;
+            color: var(--m5-muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .waste-stat-content h2 {
+            margin: 0 0 5px;
+            color: var(--m5-green);
+            font-size: 25px;
+        }
+
+        .waste-stat-content span {
+            color: var(--m5-muted);
+            font-size: 12px;
+        }
+
+        .total-waste-stat {
+            border-left: 3px solid #38b981;
+        }
+
+        .total-waste-stat .waste-stat-icon {
+            background: #e0f7eb;
+        }
+
+        .unclaimed-waste-stat {
+            border-left: 3px solid #e5ad43;
+        }
+
+        .unclaimed-waste-stat .waste-stat-icon {
+            background: #fff4d9;
+        }
+
+        .rejected-waste-stat {
+            border-left: 3px solid #ef7185;
+        }
+
+        .rejected-waste-stat .waste-stat-icon {
+            background: #fde8ed;
+        }
+
+        .waste-quantity-stat {
+            border-left: 3px solid #a78bdf;
+        }
+
+        .waste-quantity-stat .waste-stat-icon {
+            background: #f0eafd;
+        }
+
+        @media (max-width: 1100px) {
+            .waste-summary-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .waste-summary-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+       
         /* Food status */
         .food-status {
             display: inline-block;
@@ -416,6 +537,173 @@
                 align-items: flex-start;
             }
         }
+        /* Waste Records Pagination */
+
+        .waste-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid var(--m5-border);
+            flex-wrap: wrap;
+        }
+
+        .waste-pagination-info {
+            color: var(--m5-muted);
+            font-size: 13px;
+        }
+
+        .waste-pagination-info strong {
+            color: var(--m5-green);
+        }
+
+        .waste-pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .waste-pagination-controls span {
+            color: var(--m5-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .waste-page-btn {
+            padding: 8px 13px;
+            border: 1px solid var(--m5-border);
+            border-radius: 7px;
+            background: var(--m5-white);
+            color: var(--m5-green);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .waste-page-btn:hover:not(:disabled) {
+            background: var(--m5-sage);
+        }
+
+        .waste-page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .waste-pagination {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        /* =========================================
+            WASTE DIRECTORY TABLE ALIGNMENT
+            ========================================= */
+
+            .waste-table {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+            }
+
+            /* Fixed column widths */
+            .waste-table th:nth-child(1),
+            .waste-table td:nth-child(1) {
+                width: 15%;
+            }
+
+            .waste-table th:nth-child(2),
+            .waste-table td:nth-child(2) {
+                width: 19%;
+            }
+
+            .waste-table th:nth-child(3),
+            .waste-table td:nth-child(3) {
+                width: 11%;
+            }
+
+            .waste-table th:nth-child(4),
+            .waste-table td:nth-child(4) {
+                width: 10%;
+            }
+
+            .waste-table th:nth-child(5),
+            .waste-table td:nth-child(5) {
+                width: 18%;
+            }
+
+            .waste-table th:nth-child(6),
+            .waste-table td:nth-child(6) {
+                width: 27%;
+            }
+
+            .waste-table th,
+            .waste-table td {
+                padding: 14px 12px;
+                text-align: left;
+                vertical-align: middle;
+                box-sizing: border-box;
+            }
+
+            .waste-table th {
+                white-space: nowrap;
+            }
+
+            .waste-table td {
+                overflow-wrap: break-word;
+                line-height: 1.5;
+            }
+
+            /* Food name and ID */
+            .waste-table .food-item-name {
+                display: block;
+            }
+
+            .waste-table .food-item-id {
+                display: block;
+            }
+
+            /* Details button below inspection notes */
+            .waste-table .food-view-btn {
+                display: block;
+                margin-top: 7px;
+            }
+            /* Prevent Status / Notes content from overlapping */
+            .waste-table td:last-child {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .waste-status-cell {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                min-width: 0;
+            }
+
+            .waste-status-cell .waste-status-text {
+                display: block;
+                width: 100%;
+                line-height: 1.6;
+                overflow-wrap: anywhere;
+            }
+
+            .waste-status-cell .food-view-btn {
+                display: inline-block;
+                margin: 0;
+                flex-shrink: 0;
+            }
+            /* =========================================
+                STANDARDIZE FOOD MANAGEMENT FONT
+                ========================================= */
+
+                .food-main,
+                .food-main *,
+                .food-modal,
+                .food-modal * {
+                    font-family: 'DM Sans', Arial, sans-serif !important;
+                }
     </style>
 </head>
 
@@ -442,10 +730,6 @@
             🏠 <span>Dashboard</span>
         </a>
 
-        <a class="nav-btn" href="/admin/analytics-report.html">
-            📊 <span>Analytics Report</span>
-        </a>
-
         <a class="nav-btn" href="/admin/tracking-report.html">
             📍 <span>Tracking Report</span>
         </a>
@@ -454,12 +738,20 @@
             🌳 <span>Environmental Impact</span>
         </a>
 
-        <a class="nav-btn" href="/admin/food-management.html" aria-current="page">
+        <a class="nav-btn active" href="/admin/food-management.html" aria-current="page">
             📦 <span>Food Management</span>
         </a>
 
         <a class="nav-btn" href="/admin/staff-management.html">
             👥 <span>Staff Management</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/audit-trail.html">
+            🛡️ <span>System Audit Trail</span>
+        </a>
+
+        <a class="nav-btn" href="/admin/backup-recovery.html">
+             💾 <span>Backup & Recovery</span>
         </a>
 
         <a class="nav-btn" href="/admin/admin-profile.html">
@@ -489,7 +781,6 @@
         <div class="page-heading">
             <div>
                 <h1>Food Management</h1>
-                <p>Manage the approved food menu and monitor unclaimed and rejected food.</p>
             </div>
 
             <button class="btn" id="refreshFoodBtn" type="button">
@@ -498,19 +789,15 @@
         </div>
 
 
-        <!-- TAB NAVIGATION -->
+        <!-- MAIN TAB NAVIGATION -->
         <div class="food-tabs">
 
             <button class="food-tab active" data-tab="listings" type="button">
                 🍱 Food Directory
             </button>
 
-            <button class="food-tab" data-tab="unclaimed" type="button">
-                🕒 Unclaimed Food
-            </button>
-
-            <button class="food-tab" data-tab="rejected" type="button">
-                ⚠️ Rejected Food
+            <button class="food-tab" data-tab="waste" type="button">
+                ♻️ Waste Directory
             </button>
 
         </div>
@@ -578,7 +865,7 @@
                 <!-- FOOD MENU TABLE -->
                 <div class="table-wrap food-table-wrap">
 
-                    <table class="table food-table">
+                    <table class="table food-table waste-table">
 
                         <thead>
                             <tr>
@@ -611,109 +898,160 @@
 
         </section>
 
+       
+        <!-- TAB 2: WASTE DIRECTORY -->
+        <section class="food-tab-content" id="tab-waste">
 
+                <!-- WASTE DIRECTORY SUMMARY -->
+                <div class="stats food-stats waste-summary-stats">
 
-        
-        <!-- TAB 2: UNCLAIMED FOOD -->
-        <section class="food-tab-content" id="tab-unclaimed">
+                    <!-- TOTAL WASTE RECORDS -->
+                    <div class="stat food-stat waste-stat total-waste-stat">
+                        <div class="waste-stat-icon">📋</div>
+                        <div class="waste-stat-content">
+                            <p>Total Waste Records</p>
+                            <h2 id="totalWasteRecords">—</h2>
+                            <span>All waste records</span>
+                        </div>
+                    </div>
 
-            <div class="stats food-stats">
+                    <!-- UNCLAIMED FOOD -->
+                    <div class="stat food-stat waste-stat unclaimed-waste-stat">
+                        <div class="waste-stat-icon">📦</div>
+                        <div class="waste-stat-content">
+                            <p>Unclaimed Food</p>
+                            <h2 id="unclaimedFoodCount">—</h2>
+                            <span>Unclaimed listings</span>
+                        </div>
+                    </div>
 
-                <div class="stat food-stat">
-                    <p>Unclaimed Listings</p>
-                    <h2 id="unclaimedCount">—</h2>
+                    <!-- REJECTED FOOD -->
+                    <div class="stat food-stat waste-stat rejected-waste-stat">
+                        <div class="waste-stat-icon">🚫</div>
+                        <div class="waste-stat-content">
+                            <p>Rejected Food</p>
+                            <h2 id="rejectedFoodCount">—</h2>
+                            <span>Rejected records</span>
+                        </div>
+                    </div>
+
+                    <!-- TOTAL WASTE QUANTITY -->
+                    <div class="stat food-stat waste-stat waste-quantity-stat">
+                        <div class="waste-stat-icon">⚖️</div>
+                        <div class="waste-stat-content">
+                            <p>Unclaimed / Expired Quantity</p>
+                            <h2 id="totalWasteQuantity">—</h2>
+                            <span>Surplus food (PCS)</span>
+                        </div>
+                    </div>
+
                 </div>
 
-                <div class="stat food-stat">
-                    <p>Total Quantity</p>
-                    <h2 id="unclaimedQuantity">—</h2>
-                </div>
 
-                <div class="stat food-stat">
-                    <p>Near Expiry</p>
-                    <h2 id="unclaimedNearExpiry">—</h2>
-                </div>
 
-                <div class="stat food-stat">
-                    <p>Branches Affected</p>
-                    <h2 id="unclaimedBranches">—</h2>
-                </div>
-
-            </div>
-
+            <!-- WASTE RECORDS -->
             <div class="panel food-panel">
 
                 <div class="panel-head food-panel-head">
-                    <h2>Unclaimed Food Records</h2>
-                    <span class="food-count">Unclaimed food monitoring</span>
+                    <div>
+                        <h2>Waste Records</h2>
+                        <p class="food-section-description">
+                            Monitor food that remains unclaimed or is rejected
+                            during quality inspection.
+                        </p>
+                    </div>
                 </div>
 
-                <p class="food-section-description">
-                    Monitor food listings that were not successfully claimed or collected by receivers.
+
+                <!-- WASTE RECORD FILTERS -->
+                <div class="filters food-filters">
+
+                    <input
+                        type="search"
+                        id="wasteSearch"
+                        placeholder="Search food name..."
+                    >
+
+                    <select id="wasteTypeFilter">
+                        <option value="All">All Waste Types</option>
+                        <option value="Unclaimed">Unclaimed Food</option>
+                        <option value="Expired">Expired Food</option>
+                        <option value="Rejected">Rejected Food</option>
+                    </select>
+
+                    <select id="wasteSortFilter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name-asc">Food Name (A-Z)</option>
+                        <option value="name-desc">Food Name (Z-A)</option>
+                        <option value="quantity-desc">Quantity (Highest)</option>
+                        <option value="quantity-asc">Quantity (Lowest)</option>
+                    </select>
+
+                </div>
+
+
+                <!-- WASTE TABLE -->
+                <div class="table-wrap food-table-wrap">
+
+                    <table class="table food-table">
+
+                        <thead>
+                            <tr>
+                                <th>RECORD TYPE</th>
+                                <th>FOOD NAME</th>
+                                <th>CATEGORY</th>
+                                <th>QUANTITY</th>
+                                <th>DATE</th>
+                                <th>STATUS / NOTES</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="wasteTableBody">
+
+                            <tr>
+                                <td colspan="6" class="food-empty">
+                                    Select a waste type to view its records.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- WASTE RECORDS PAGINATION -->
+                <div class="waste-pagination" id="wastePagination">
+                    <div class="waste-pagination-info">
+                        Showing <strong id="wasteShowingFrom">0</strong> -
+                        <strong id="wasteShowingTo">0</strong>
+                        of <strong id="wasteTotalRecords">0</strong> records
+                    </div>
+
+                    <div class="waste-pagination-controls">
+                        <button type="button" id="wastePreviousPage" class="waste-page-btn">
+                            Previous
+                        </button>
+                        <span id="wastePageInfo">Page 1 of 1</span>
+                        <button type="button" id="wasteNextPage" class="waste-page-btn">
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <p class="food-footnote">
+                    Unclaimed food includes available listings that have not
+                    passed their expiry date. Expired food is identified using
+                    its expiry date, while rejected food comes from quality
+                    inspection records.
                 </p>
-
-                <div class="food-coming-soon">
-                    <div class="food-placeholder-icon">🕒</div>
-                    <h3>Unclaimed Food Records</h3>
-                    <p>
-                        Unclaimed food records will appear here after connecting the existing claim and pickup databases.
-                    </p>
-                </div>
 
             </div>
 
         </section>
 
 
-        <!-- TAB 3: REJECTED FOOD -->
-        <section class="food-tab-content" id="tab-rejected">
-
-            <div class="stats food-stats">
-
-                <div class="stat food-stat">
-                    <p>Rejected Listings</p>
-                    <h2 id="rejectedCount">—</h2>
-                </div>
-
-                <div class="stat food-stat">
-                    <p>Total Rejected Quantity</p>
-                    <h2 id="rejectedQuantity">—</h2>
-                </div>
-
-                <div class="stat food-stat">
-                    <p>Quality Issues</p>
-                    <h2 id="rejectedQuality">—</h2>
-                </div>
-
-                <div class="stat food-stat">
-                    <p>Expiry Issues</p>
-                    <h2 id="rejectedExpiry">—</h2>
-                </div>
-
-            </div>
-
-            <div class="panel food-panel">
-
-                <div class="panel-head food-panel-head">
-                    <h2>Rejected Food Records</h2>
-                    <span class="food-count">Quality check monitoring</span>
-                </div>
-
-                <p class="food-section-description">
-                    Review food rejected during the quality-check process.
-                </p>
-
-                <div class="food-coming-soon">
-                    <div class="food-placeholder-icon">⚠️</div>
-                    <h3>Rejected Food Records</h3>
-                    <p>
-                        Rejected food records will appear here after connecting the existing Quality Check database.
-                    </p>
-                </div>
-
-            </div>
-
-        </section>
 
     </main>
 
@@ -767,6 +1105,95 @@
     </div>
 </div>
 
+
+<!-- WASTE RECORD DETAILS MODAL -->
+<div class="food-modal-overlay" id="wasteDetailsModal" aria-hidden="true">
+
+    <div class="food-modal food-details-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="wasteDetailsTitle">
+
+        <div class="food-modal-header">
+            <div>
+                <h2 id="wasteDetailsTitle">Waste Record Details</h2>
+                <p>View quality inspection information.</p>
+            </div>
+
+            <button class="food-modal-close"
+                    id="closeWasteDetailsModal"
+                    type="button"
+                    aria-label="Close details">
+                &times;
+            </button>
+        </div>
+
+
+        <div class="food-details-grid">
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Quality ID</span>
+                <div class="food-detail-value" id="wasteQualityID">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Food Name</span>
+                <div class="food-detail-value" id="wasteFoodName">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Category</span>
+                <div class="food-detail-value" id="wasteFoodCategory">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Quality Status</span>
+                <div class="food-detail-value" id="wasteQualityStatus">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Quantity Received</span>
+                <div class="food-detail-value" id="wasteQuantityReceived">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Quantity Passed</span>
+                <div class="food-detail-value" id="wasteQuantityPassed">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Quantity Rejected</span>
+                <div class="food-detail-value" id="wasteQuantityRejected">—</div>
+            </div>
+
+            <div class="food-detail-card">
+                <span class="food-detail-label">Inspection Date</span>
+                <div class="food-detail-value" id="wasteInspectionDate">—</div>
+            </div>
+
+            <div class="food-detail-card full-width">
+                <span class="food-detail-label">Inspection Notes</span>
+                <div class="food-detail-value" id="wasteInspectionNotes">—</div>
+            </div>
+
+            <div class="food-detail-card full-width">
+                <span class="food-detail-label">Listing Status</span>
+                <div class="food-detail-value" id="wasteListingStatus">—</div>
+            </div>
+
+        </div>
+
+        <div class="food-modal-actions">
+            <button class="food-cancel-btn"
+                    id="doneWasteDetails"
+                    type="button">
+                Close
+            </button>
+        </div>
+
+    </div>
+
+</div>
 
 <!-- ADD / EDIT FOOD MENU MODAL -->
 <div class="food-modal-overlay" id="foodMenuModal">
@@ -913,6 +1340,144 @@
         window.location.href = '/login.html';
     });
 
+    
+    // =========================================
+    // FOOD MANAGEMENT TAB NAVIGATION
+    // =========================================
+    const foodTabs = document.querySelectorAll('.food-tab');
+    const foodTabContents = document.querySelectorAll('.food-tab-content');
+
+    const wasteSubtabs = document.querySelectorAll('.waste-subtab');
+    const wasteSubtabContents = document.querySelectorAll(
+        '.waste-subtab-content'
+    );
+
+
+    // MAIN TAB NAVIGATION
+    foodTabs.forEach(tab => {
+        tab.addEventListener('click', function () {
+
+            const selectedTab = this.dataset.tab;
+
+            foodTabs.forEach(item => {
+                item.classList.remove('active');
+            });
+
+            foodTabContents.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            this.classList.add('active');
+
+            const selectedSection = document.getElementById(
+                `tab-${selectedTab}`
+            );
+
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+            // Load waste records when Waste Directory is opened
+            if (selectedTab === 'waste') {
+                loadRejectedFood();
+            }
+
+        });
+    });
+
+    // Load Waste Directory automatically if it is the active tab on page load
+        const activeFoodTab = document.querySelector('.food-tab.active');
+
+        if (activeFoodTab && activeFoodTab.dataset.tab === 'waste') {
+            loadRejectedFood();
+        }
+
+
+    // WASTE DIRECTORY SUB-TAB NAVIGATION
+    wasteSubtabs.forEach(tab => {
+        tab.addEventListener('click', function () {
+
+            const selectedSubtab = this.dataset.subtab;
+
+            wasteSubtabs.forEach(item => {
+                item.classList.remove('active');
+            });
+
+            wasteSubtabContents.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            this.classList.add('active');
+
+            const selectedSection = document.getElementById(
+                `waste-${selectedSubtab}`
+            );
+
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+
+            // Load all waste records when a waste sub-tab is selected
+            if (selectedSubtab === 'rejected') {
+                loadRejectedFood();
+            }
+        });
+    });
+    
+    // WASTE DIRECTORY FILTERS, ACTIONS AND PAGINATION
+    document.getElementById('wasteTypeFilter').addEventListener(
+        'change',
+        function() {
+            currentWastePage = 1;
+            displayRejectedFood();
+        }
+    );
+
+    document.getElementById('wasteSearch').addEventListener(
+        'input',
+        function() {
+            currentWastePage = 1;
+            displayRejectedFood();
+        }
+    );
+
+    document.getElementById('wasteSortFilter').addEventListener(
+        'change',
+        function() {
+            currentWastePage = 1;
+            displayRejectedFood();
+        }
+    );
+
+    document.getElementById('wastePreviousPage').addEventListener(
+        'click',
+        function() {
+            if (currentWastePage > 1) {
+                currentWastePage--;
+                displayRejectedFood();
+            }
+        }
+    );
+
+    document.getElementById('wasteNextPage').addEventListener(
+        'click',
+        function() {
+            currentWastePage++;
+            displayRejectedFood();
+        }
+    );
+
+    document.getElementById('wasteTableBody').addEventListener(
+        'click',
+        function(event) {
+            const button = event.target.closest(
+                'button[data-action="view-waste"]'
+            );
+
+            if (!button) return;
+            openWasteDetails(button.dataset.id);
+        }
+    );
+
 
     // =========================================
     // FOOD DIRECTORY VARIABLES
@@ -1058,32 +1623,353 @@
 
 
     // =========================================
-    // DISPLAY FOOD DIRECTORY
+    // REJECTED FOOD - FRONTEND
     // =========================================
 
-    function displayFoodListings() {
+    let rejectedFoodRecords = [];
+    let unclaimedFoodRecords = [];
+    
+    // Waste Records Pagination
+    let currentWastePage = 1;
+    const wasteRecordsPerPage = 10;
 
-        const searchValue = document.getElementById('foodSearch')
-            .value.toLowerCase().trim();
+    function formatFoodDate(dateValue) {
+        if (!dateValue) return '—';
 
-        const categoryValue = document.getElementById('categoryFilter')
-            .value;
+        const date = new Date(dateValue);
 
-        const statusValue = document.getElementById('statusFilter')
-            .value;
+        if (Number.isNaN(date.getTime())) return '—';
 
-        const filteredFoods = foodListings.filter(food => {
+        return date.toLocaleString('en-MY', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
 
-            const name = String(food.food_name || '').toLowerCase();
+    function displayRejectedFood() {
+        const tableBody = document.getElementById('wasteTableBody');
+        const selectedType = document.getElementById('wasteTypeFilter').value;
+        const searchValue = document.getElementById('wasteSearch').value.toLowerCase().trim();
+        const sortValue = document.getElementById('wasteSortFilter').value;
 
-            return (
-                name.includes(searchValue) &&
-                (!categoryValue || food.food_category === categoryValue) &&
-                (!statusValue || food.menu_status === statusValue)
-            );
+        if (!tableBody) return;
+
+        let filteredRecords = [];
+
+        if (selectedType === 'Rejected') {
+            filteredRecords = rejectedFoodRecords.map(item => ({
+                ...item,
+                waste_type: 'Rejected',
+                display_name: item.food_name || item.item_name || 'Unknown',
+                display_quantity: item.quantity_rejected,
+                display_date: item.check_datetime,
+                search_text: `${item.food_name || item.item_name || ''} ${item.category || ''} ${item.inspection_notes || ''}`
+            }));
+        } else if (selectedType === 'Unclaimed' || selectedType === 'Expired') {
+            filteredRecords = unclaimedFoodRecords
+                .filter(item => item.waste_type === selectedType)
+                .map(item => ({
+                    ...item,
+                    display_name: item.food_name || 'Unknown',
+                    display_quantity: item.quantity,
+                    display_date: item.expiry_datetime,
+                    search_text: `${item.food_name || ''} ${item.category || ''} ${item.food_safety_tag || ''}`
+                }));
+        } else {
+            filteredRecords = [
+                ...unclaimedFoodRecords.map(item => ({
+                    ...item,
+                    display_name: item.food_name || 'Unknown',
+                    display_quantity: item.quantity,
+                    display_date: item.expiry_datetime,
+                    search_text: `${item.food_name || ''} ${item.category || ''} ${item.food_safety_tag || ''}`
+                })),
+                ...rejectedFoodRecords.map(item => ({
+                    ...item,
+                    waste_type: 'Rejected',
+                    display_name: item.food_name || item.item_name || 'Unknown',
+                    display_quantity: item.quantity_rejected,
+                    display_date: item.check_datetime,
+                    search_text: `${item.food_name || item.item_name || ''} ${item.category || ''} ${item.inspection_notes || ''}`
+                }))
+            ];
+        }
+
+        filteredRecords = filteredRecords.filter(item =>
+            String(item.search_text || '').toLowerCase().includes(searchValue)
+        );
+
+        filteredRecords.sort((a, b) => {
+            const nameA = String(a.display_name || '').toLowerCase();
+            const nameB = String(b.display_name || '').toLowerCase();
+            const quantityA = Number(a.display_quantity) || 0;
+            const quantityB = Number(b.display_quantity) || 0;
+            const dateA = new Date(a.display_date || 0).getTime() || 0;
+            const dateB = new Date(b.display_date || 0).getTime() || 0;
+
+            switch (sortValue) {
+                case 'newest': return dateB - dateA;
+                case 'oldest': return dateA - dateB;
+                case 'name-asc': return nameA.localeCompare(nameB);
+                case 'name-desc': return nameB.localeCompare(nameA);
+                case 'quantity-desc': return quantityB - quantityA;
+                case 'quantity-asc': return quantityA - quantityB;
+                default: return 0;
+            }
         });
 
-       const foodCountLabel = document.getElementById('foodCountLabel');
+        const totalRecords = filteredRecords.length;
+        const totalPages = Math.max(1, Math.ceil(totalRecords / wasteRecordsPerPage));
+        currentWastePage = Math.min(currentWastePage, totalPages);
+        const startIndex = (currentWastePage - 1) * wasteRecordsPerPage;
+        const endIndex = Math.min(startIndex + wasteRecordsPerPage, totalRecords);
+        const pageRecords = filteredRecords.slice(startIndex, endIndex);
+
+        updateWastePagination(totalRecords, totalPages, startIndex, endIndex);
+
+        if (totalRecords === 0) {
+            tableBody.innerHTML = `
+                <tr><td colspan="6" class="food-empty">No matching waste records found.</td></tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = pageRecords.map(item => {
+            const typeLabel = item.waste_type === 'Rejected'
+                ? 'Rejected Food'
+                : item.waste_type === 'Expired' ? 'Expired Food' : 'Unclaimed Food';
+            const badgeClass = item.waste_type === 'Rejected'
+                ? 'waste-type-rejected' : 'waste-type-unclaimed';
+            const reference = item.waste_type === 'Rejected'
+                ? `Quality ID: ${escapeHTML(item.quality_id)}`
+                : `Food ID: ${escapeHTML(item.food_id)}`;
+            const statusText = item.waste_type === 'Rejected'
+                ? escapeHTML(
+                    item.inspection_notes ||
+                    item.quality_status ||
+                    'Rejected during quality inspection'
+                )
+                : `Status: ${escapeHTML(item.food_status || 'Available')}`;
+
+            const detailsButton = item.waste_type === 'Rejected'
+                ? `<button
+                        type="button"
+                        class="food-action-btn food-view-btn"
+                        data-action="view-waste"
+                        data-id="${Number(item.quality_id)}">
+                        View Details
+                </button>`
+                : '';
+
+            return `
+                <tr>
+                    <td><span class="waste-type-badge ${badgeClass}">${typeLabel}</span></td>
+                    <td><span class="food-item-name">${escapeHTML(item.display_name)}</span><span class="food-item-id">${reference}</span></td>
+                    <td>${escapeHTML(item.category || '—')}</td>
+                    <td><strong>${escapeHTML(item.display_quantity ?? '—')}</strong> ${item.waste_type === 'Rejected' ? '' : 'PCS'}</td>
+                    <td>${escapeHTML(formatFoodDate(item.display_date))}</td>
+                    <td>
+                        <div class="waste-status-cell">
+                            <span class="waste-status-text">${statusText}</span>
+                            ${detailsButton}
+                        </div>
+                    </td>                
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function updateWastePagination(totalRecords, totalPages, startIndex = 0, endIndex = 0) {
+        document.getElementById('wasteShowingFrom').textContent =
+            totalRecords === 0 ? 0 : startIndex + 1;
+
+        document.getElementById('wasteShowingTo').textContent = endIndex;
+        document.getElementById('wasteTotalRecords').textContent = totalRecords;
+        document.getElementById('wastePageInfo').textContent =
+            `Page ${currentWastePage} of ${totalPages}`;
+
+        document.getElementById('wastePreviousPage').disabled =
+            currentWastePage <= 1 || totalRecords === 0;
+
+        document.getElementById('wasteNextPage').disabled =
+            currentWastePage >= totalPages || totalRecords === 0;
+    }
+
+
+    // =========================================
+    // VIEW WASTE RECORD DETAILS
+    // =========================================
+
+    function openWasteDetails(qualityID) {
+
+        const item = rejectedFoodRecords.find(
+            record => Number(record.quality_id) === Number(qualityID)
+        );
+
+        if (!item) {
+            alert('Waste record not found.');
+            return;
+        }
+
+        document.getElementById('wasteQualityID').textContent =
+            item.quality_id || '—';
+
+        document.getElementById('wasteFoodName').textContent =
+            item.food_name || item.item_name || 'Unknown';
+
+        document.getElementById('wasteFoodCategory').textContent =
+            item.category || '—';
+
+        document.getElementById('wasteQualityStatus').textContent =
+            item.quality_status || '—';
+
+        document.getElementById('wasteQuantityReceived').textContent =
+            item.quantity_received ?? '—';
+
+        document.getElementById('wasteQuantityPassed').textContent =
+            item.quantity_passed ?? '—';
+
+        document.getElementById('wasteQuantityRejected').textContent =
+            item.quantity_rejected ?? '—';
+
+        document.getElementById('wasteInspectionDate').textContent =
+            formatFoodDate(item.check_datetime);
+
+        document.getElementById('wasteInspectionNotes').textContent =
+            item.inspection_notes || 'No inspection notes provided.';
+
+        document.getElementById('wasteListingStatus').textContent =
+            item.food_status || 'No Listing';
+
+        const modal = document.getElementById('wasteDetailsModal');
+
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+
+    // CLOSE WASTE DETAILS MODAL
+
+    function closeWasteDetails() {
+
+        const modal = document.getElementById('wasteDetailsModal');
+
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+
+    document.getElementById('closeWasteDetailsModal').addEventListener(
+        'click',
+        closeWasteDetails
+    );
+
+    document.getElementById('doneWasteDetails').addEventListener(
+        'click',
+        closeWasteDetails
+    );
+
+    document.getElementById('wasteDetailsModal').addEventListener(
+        'click',
+        function(event) {
+            if (event.target === this) {
+                closeWasteDetails();
+            }
+        }
+    );
+
+
+    async function loadRejectedFood() {
+        const tableBody = document.getElementById('wasteTableBody');
+        if (!tableBody) return;
+
+        tableBody.innerHTML = `
+            <tr><td colspan="6" class="food-empty">Loading waste records...</td></tr>
+        `;
+
+        try {
+            const [rejectedResponse, unclaimedResponse] = await Promise.all([
+                fetch('/api/admin/food-management/rejected', {
+                    method: 'GET', credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                }),
+                fetch('/api/admin/food-management/unclaimed', {
+                    method: 'GET', credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                })
+            ]);
+
+            const [rejectedResult, unclaimedResult] = await Promise.all([
+                rejectedResponse.json(), unclaimedResponse.json()
+            ]);
+
+            if (!rejectedResponse.ok || !rejectedResult.success) {
+                throw new Error(rejectedResult.message || 'Unable to load rejected food records.');
+            }
+            if (!unclaimedResponse.ok || !unclaimedResult.success) {
+                throw new Error(unclaimedResult.message || 'Unable to load unclaimed food records.');
+            }
+
+            rejectedFoodRecords = Array.isArray(rejectedResult.data) ? rejectedResult.data : [];
+            unclaimedFoodRecords = Array.isArray(unclaimedResult.data) ? unclaimedResult.data : [];
+
+            const summary = unclaimedResult.summary || {};
+            document.getElementById('unclaimedFoodCount').textContent = summary.unclaimed_count ?? 0;
+            document.getElementById('rejectedFoodCount').textContent = rejectedResult.summary?.rejected_count ?? 0;
+            document.getElementById('totalWasteRecords').textContent =
+                (summary.total_count || 0) + rejectedFoodRecords.length;
+            document.getElementById('totalWasteQuantity').textContent =
+                `${summary.total_quantity ?? 0} PCS`;
+
+            displayRejectedFood();
+        } catch (error) {
+            console.error('Waste Directory Error:', error);
+            rejectedFoodRecords = [];
+            unclaimedFoodRecords = [];
+            tableBody.innerHTML = `
+                <tr><td colspan="6" class="food-empty">Unable to load waste records. Please refresh and try again.</td></tr>
+            `;
+        }
+    }
+
+    // Automatically load Waste Directory when it is the active tab
+        const initialActiveTab = document.querySelector('.food-tab.active');
+
+        if (initialActiveTab?.dataset.tab === 'waste') {
+            loadRejectedFood();
+        }
+
+
+       // =========================================
+        // DISPLAY FOOD DIRECTORY
+        // =========================================
+
+        function displayFoodListings() {
+
+            const searchValue = document.getElementById('foodSearch')
+                .value.toLowerCase().trim();
+
+            const categoryValue = document.getElementById('categoryFilter')
+                .value;
+
+            const statusValue = document.getElementById('statusFilter')
+                .value;
+
+            const filteredFoods = foodListings.filter(food => {
+
+                const name = String(food.food_name || '').toLowerCase();
+
+                return (
+                    name.includes(searchValue) &&
+                    (!categoryValue || food.food_category === categoryValue) &&
+                    (!statusValue || food.menu_status === statusValue)
+                );
+            });
+
+            const foodCountLabel = document.getElementById('foodCountLabel');
 
         if (foodCountLabel) {
             foodCountLabel.textContent =

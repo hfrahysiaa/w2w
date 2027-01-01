@@ -41,7 +41,13 @@
     .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
     .topbar small { color:var(--muted); font-size:12px; }
     .tag { background:#e7f5ed; color:var(--green); padding:7px 12px; border-radius:30px; font-size:10px; font-weight:bold; }
-    h1 { font-family:Georgia,serif; color:var(--green); font-size:30px; margin:0 0 6px; }
+    h1 {
+    font-family: Georgia, serif;
+    color: var(--green);
+    font-size: 34px;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
     .subtitle { color:var(--muted); font-size:13px; margin:0 0 20px; }
     .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin:18px 0 22px; }
     .card,.panel { background:white; border:1px solid var(--border); border-radius:13px; padding:20px; margin-bottom:18px; }
@@ -96,39 +102,48 @@
     <aside class="sidebar">
       <div class="logo">Waste2Worth<small>GIVING WASTE A PURPOSE</small></div>
       <div class="profile">
-        <strong id="adminName">Hub Branch Admin</strong>
-        <small id="adminRoleSub">Admin Workspace</small>
+        <strong id="adminName">Azra</strong>
+        <small id="adminRoleSub">Admin</small>
       </div>
       <div class="nav-label">MAIN MENU</div>
       <a class="nav-btn" href="/admin/admin-dashboard.html">🏠 <span>Dashboard</span></a>
-      <a class="nav-btn" href="/admin/analytics-report.html">📊 <span>Analytics Report</span></a>
       <a class="nav-btn" href="/admin/tracking-report.html">📍 <span>Tracking Report</span></a>
       <a class="nav-btn" href="/admin/environmental-impact.html">🌳 <span>Environmental Impact</span></a>
+      <a class="nav-btn" href="/admin/food-management.html">🍱 <span>Food Management</span></a>
+      <a class="nav-btn" href="/admin/staff-management.html">👥 <span>Staff Management</span></a>
       <a class="nav-btn active" href="/admin/audit-trail.html">🛡️ <span>System Audit Trail</span></a>
-      <div class="nav-label" style="margin-top:14px;">ACCOUNT</div>
+      <a class="nav-btn" href="/admin/backup-recovery.html"> 💾 <span>Backup & Recovery</span></a>
       <a class="nav-btn" href="/admin/admin-profile.html">👤 <span>My Profile</span></a>
       <button class="nav-btn logout" id="logoutBtn" type="button">🚪 <span>Logout</span></button>
     </aside>
 
     <main class="main">
-      <div class="topbar">
+    <div class="topbar">
         <div>
-          <small>Admin Portal / System Audit Trail</small>
-          <h1>System Audit Trail</h1>
+            <b>Waste2Worth Management</b>
+            <br>
+            <small>Admin Workspace</small>
         </div>
+
         <div class="toolbar-controls">
-          <label class="toggle-wrap" for="autoRefreshToggle">
-            <span class="switch">
-              <input type="checkbox" id="autoRefreshToggle" />
-              <span class="slider"></span>
-            </span>
-            <span>Auto-refresh (30s)</span>
-          </label>
-          <button class="btn btn-light" id="refreshBtn" type="button">🔄 Refresh Log</button>
-          <span class="tag" id="lastUpdated">LIVE DATABASE</span>
+            <label class="toggle-wrap" for="autoRefreshToggle">
+                <span class="switch">
+                    <input type="checkbox" id="autoRefreshToggle" />
+                    <span class="slider"></span>
+                </span>
+                <span>Auto-refresh (30s)</span>
+            </label>
+
+            <button class="btn btn-light" id="refreshBtn" type="button">
+                🔄 Refresh Log
+            </button>
+
+            <span class="tag" id="lastUpdated">LIVE DATABASE</span>
         </div>
-      </div>
-      <p class="subtitle">Monitor internal staff logins, quality checks, transfers, and cross-branch security events.</p>
+    </div>
+
+    <h1>System Audit Trail</h1>
+
 
       <div class="stats">
         <div class="card"><div class="stat-title">Total Logs</div><div class="stat-number" id="kpiTotal">0</div><div class="stat-note">All-time staff records</div></div>
@@ -297,7 +312,7 @@
         .then(r => (r.ok ? r.json() : null))
         .catch(() => null);
       if (me?.user?.role) {
-        document.getElementById('adminRoleSub').textContent = `${me.user.role} Workspace`;
+      document.getElementById('adminRoleSub').textContent = me.user.role;
       }
       loadLogs();
       applyRefreshMode();

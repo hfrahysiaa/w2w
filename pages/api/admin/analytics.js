@@ -41,6 +41,7 @@ router.post('/generate', async (req, res) => {
             });
         }
 
+        // Validate reporting period
         if (period_end_date < period_start_date) {
             return res.status(400).json({
                 success: false,
@@ -48,73 +49,41 @@ router.post('/generate', async (req, res) => {
             });
         }
 
-        // Calculate pickup analytics only.
-        // Quality Check records are excluded to prevent double-counting.
-        const summary = await pool.query(
+        // Call PostgreSQL stored procedure
+        const procedureResult = await pool.query(
             `
-            SELECT
-                COALESCE(SUM(
-                    CASE
-                        WHEN type = 'Coffee Waste'
-                         AND quantity_unit = 'kg'
-                        THEN actual_quantity
-                        ELSE 0
-                    END
-                ), 0) AS total_coffee_waste,
-
-                COALESCE(SUM(
-                    CASE
-                        WHEN type = 'Surplus Food'
-                         AND quantity_unit IN ('pcs', 'units')
-                        THEN actual_quantity
-                        ELSE 0
-                    END
-                ), 0) AS total_surplus_food,
-
-                COUNT(*) FILTER (
-                    WHERE diversion_status = 'Diverted'
-                ) AS successful_pickup_count,
-
-                COUNT(*) FILTER (
-                    WHERE diversion_status = 'Not Diverted'
-                ) AS failed_pickup_count
-
-            FROM tracking_report
-
-            WHERE pickup_id IS NOT NULL
-              AND tracking_date_time >= $1::date
-              AND tracking_date_time < ($2::date + INTERVAL '1 day');
-            `,
-            [period_start_date, period_end_date]
-        );
-
-        // Save generated report
-        const result = await pool.query(
-            `
-            INSERT INTO analytics_report (
-                report_type,
-                period_start_date,
-                period_end_date,
-                total_coffee_waste,
-                total_surplus_food,
-                successful_pickup_count,
-                failed_pickup_count,
-                staff_id
-            )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            RETURNING *;
+            CALL public.generate_analytics_report(
+                $1, $2, $3, $4, NULL
+            );
             `,
             [
                 report_type,
                 period_start_date,
                 period_end_date,
-                summary.rows[0].total_coffee_waste,
-                summary.rows[0].total_surplus_food,
-                summary.rows[0].successful_pickup_count,
-                summary.rows[0].failed_pickup_count,
                 staff_id
             ]
         );
+
+        // Retrieve generated report ID
+        const reportId = procedureResult.rows[0].p_report_id;
+
+        if (!reportId) {
+            throw new Error('Stored procedure did not return a report ID.');
+        }
+
+        // Retrieve generated report
+        const result = await pool.query(
+            `
+            SELECT *
+            FROM public.analytics_report
+            WHERE report_id = $1;
+            `,
+            [reportId]
+        );
+
+        if (result.rows.length === 0) {
+            throw new Error('Generated report could not be retrieved.');
+        }
 
         return res.status(201).json({
             success: true,
@@ -123,7 +92,7 @@ router.post('/generate', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Analytics report error:', error);
+        console.error('Generate analytics report error:', error);
 
         return res.status(500).json({
             success: false,
@@ -141,7 +110,7 @@ router.get('/', async (req, res) => {
         const result = await pool.query(
             `
             SELECT *
-            FROM analytics_report
+            FROM public.analytics_report
             ORDER BY generated_at DESC;
             `
         );
@@ -172,7 +141,7 @@ router.get('/:report_id', async (req, res) => {
         const result = await pool.query(
             `
             SELECT *
-            FROM analytics_report
+            FROM public.analytics_report
             WHERE report_id = $1;
             `,
             [report_id]

@@ -1,29 +1,197 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Analytics Report | Waste2Worth</title>
 
     <link rel="stylesheet" href="/assets/style.css">
     <link rel="stylesheet" href="/admin/module5.css">
+    <style>
+     [hidden] {
+        display: none !important;
+    }
+
+    /* ======================================
+    FORMAL PDF REPORT
+    ====================================== */
+
+    .print-report {
+        background: white;
+        color: #263b35;
+        padding: 28px;
+        font-family: Arial, sans-serif;
+    }
+
+    .print-header {
+        text-align: center;
+        border-bottom: 3px solid #17634f;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+
+    .print-header h1 {
+        color: #17634f;
+        margin: 0 0 4px;
+        font-size: 25px;
+    }
+
+    .print-header p {
+        color: #718078;
+        margin: 3px 0;
+        font-size: 11px;
+    }
+
+    .print-header h2 {
+        margin: 10px 0 3px;
+        font-size: 16px;
+    }
+
+    .print-report h2 {
+        color: #17634f;
+        margin: 14px 0 7px;
+        font-size: 14px;
+    }
+
+    .print-report > p {
+        margin: 5px 0 10px;
+        font-size: 10.5px;
+        line-height: 1.35;
+    }
+
+    .print-details {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 7px 0 12px;
+        font-size: 10.5px;
+    }
+
+    .print-details th,
+    .print-details td {
+        border: 1px solid #dce5df;
+        padding: 7px 9px;
+        text-align: left;
+        line-height: 1.2;
+    }
+
+    .print-details th {
+        background: #edf5f0;
+    }
+
+    .print-footer {
+        border-top: 1px solid #dce5df;
+        margin-top: 17px;
+        padding-top: 8px;
+        text-align: center;
+        color: #718078;
+        font-size: 9px;
+    }
+
+    .print-footer p {
+        margin: 3px 0;
+    }
+
+    .print-actions {
+        margin-top: 20px;
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        html, body {
+            width: 190mm;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #printReport,
+        #printReport * {
+            visibility: visible !important;
+        }
+
+        #printReport {
+            display: block !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            box-sizing: border-box !important;
+            font-size: 10.5px !important;
+            break-inside: avoid;
+        }
+
+        #printReport h2,
+        #printReport table,
+        #printReport .print-header,
+        #printReport .print-footer {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        #printReport .print-actions {
+            display: none !important;
+        }
+    }
+
+    /* Analytics report interface enhancements */
+    .report-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .report-preview-grid .stat{padding:15px 16px}
+    .report-preview-grid .stat-value{font-size:24px}
+    .report-insight{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:16px;margin-top:16px}
+    .insight-card{border:1px solid #e4eae3;border-radius:12px;padding:16px;background:#fbfdfb;min-width:0}
+    .insight-card h3{font:17px Georgia,serif;color:#155b48;margin:0 0 6px}
+    .insight-card p{font-size:11px;color:#82918a;margin:0 0 12px}
+    .insight-chart-wrap{height:210px;position:relative}
+    .history-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+    .history-tools input,.history-tools select{border:1px solid #dce5dc;border-radius:8px;padding:10px 12px;background:#fff;color:#263b34;font:12px Arial,sans-serif}
+    .history-tools input{min-width:230px;flex:1}
+    .history-tools select{min-width:160px}
+    .history-count{font-size:11px;color:#82918a;white-space:nowrap}
+    .report-period-chip{display:inline-block;background:#edf5f0;color:#155b48;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700}
+    @media(max-width:900px){.report-insight{grid-template-columns:1fr}}
+    @media(max-width:620px){.report-preview-grid{grid-template-columns:1fr 1fr}.report-preview-grid .stat-value{font-size:20px}.history-tools input{min-width:100%}}
+    @media print{.report-insight,.history-tools{display:none!important}}
+
+</style>
+
 </head>
 
 <body>
+
 <div class="layout">
 
     <!-- Sidebar -->
     <aside class="sidebar">
+
         <div class="logo">
             Waste2Worth
             <small>GIVING WASTE A PURPOSE</small>
         </div>
 
-        <div class="profile">
-            <b id="adminName">Hub Branch Admin</b>
-            <small>Admin Workspace</small>
-        </div>
+        <a href="/admin/admin-profile.html"
+           class="profile"
+           style="display:block; color:inherit; text-decoration:none;">
+
+            <b id="adminName">Admin</b>
+            <small>Admin</small>
+
+        </a>
 
         <div class="nav-label">MAIN MENU</div>
 
@@ -31,77 +199,92 @@
             🏠 <span>Dashboard</span>
         </a>
 
-        <a class="nav-btn active" href="/admin/analytics-report.html">
-            📊 <span>Analytics Report</span>
-        </a>
-
         <a class="nav-btn" href="/admin/tracking-report.html">
             📍 <span>Tracking Report</span>
+        </a>
+
+        <a class="nav-btn active" href="/admin/analytics-report.html">
+            📊 <span>Analytics Report</span>
         </a>
 
         <a class="nav-btn" href="/admin/environmental-impact.html">
             🌳 <span>Environmental Impact</span>
         </a>
+                <a class="nav-btn" href="/admin/food-management.html">
+            🍱 <span>Food Management</span>
+        </a>
 
-        <div class="nav-label">ACCOUNT</div>
+        <a class="nav-btn" href="/admin/staff-management.html">
+             👥 <span>Staff Management</span> 
+        </a>
+
+        <a class="nav-btn" href="/admin/admin-profile.html">
+            👤 <span>My Profile</span>
+        </a>
 
         <a class="nav-btn logout" href="#" id="logoutBtn">
             ↪ <span>Logout</span>
         </a>
+
     </aside>
+
 
     <!-- Main Content -->
     <main class="main">
 
         <div class="topbar">
+
             <div>
                 <b>Waste2Worth Management</b>
                 <br>
-                <small>Hub Branch Admin Workspace</small>
+                <small>Admin Workspace</small>
             </div>
 
             <span class="pill">MANUAL GENERATION</span>
+
         </div>
+
 
         <!-- Page Heading -->
         <div class="page-heading">
+
             <div>
                 <h1>Analytics Reports</h1>
-                <p>
-                    Generate a report for a selected period using
-                    available tracking records.
-                </p>
             </div>
-        </div>
 
-        <div class="notice">
-            <b>Manual report generation:</b>
-            The Hub Branch Admin chooses the report type and date range.
-            The system calculates the waste quantities and pickup results
-            from tracking records, then saves the report in PostgreSQL.
         </div>
 
         <!-- Generate Report -->
         <section class="panel" id="generate">
 
             <div class="panel-head">
+
                 <div>
                     <h2>Generate New Report</h2>
+
                     <p class="panel-desc">
-                        Select the reporting period. Report figures are
-                        calculated from tracking records in the connected system.
+                        Select the report type and reporting period.
+                        The system automatically calculates the dates
+                        for monthly and weekly reports.
                     </p>
                 </div>
+
             </div>
+
 
             <form id="reportForm">
 
                 <div class="form-grid">
 
+                    <!-- Report Type -->
                     <div class="field">
-                        <label for="reportType">Report type</label>
+
+                        <label for="reportType">
+                            Report Type
+                        </label>
 
                         <select id="reportType" required>
+
                             <option value="Monthly Report">
                                 Monthly Report
                             </option>
@@ -113,22 +296,97 @@
                             <option value="Custom Report">
                                 Custom Report
                             </option>
+
                         </select>
+
                     </div>
 
-                    <div class="field">
-                        <label for="startDate">Period start date</label>
-                        <input type="date" id="startDate" required>
+
+                    <!-- Monthly Report -->
+                    <div class="field" id="monthField" hidden>
+
+                        <label for="reportMonth">
+                            Select Month and Year
+                        </label>
+
+                        <input
+                            type="month"
+                            id="reportMonth"
+                        >
+
                     </div>
 
-                    <div class="field">
-                        <label for="endDate">Period end date</label>
-                        <input type="date" id="endDate" required>
+
+                    <!-- Weekly Report -->
+                    <div class="field" id="weekField" hidden>
+
+                        <label for="weekDate">
+                            Select a Date Within the Week
+                        </label>
+
+                        <input
+                            type="date"
+                            id="weekDate"
+                        >
+
+                        <small class="field-help">
+                            The report period will automatically
+                            cover Monday to Sunday.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Custom Report -->
+                    <div class="field"
+                         id="customDateFields"
+                         hidden>
+
+                        <label for="startDate">
+                            Period Start Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="startDate"
+                        >
+
+                        <label for="endDate"
+                               style="margin-top:12px">
+
+                            Period End Date
+
+                        </label>
+
+                        <input
+                            type="date"
+                            id="endDate"
+                        >
+
+                    </div>
+
+
+                    <!-- Calculated Period Preview -->
+                    <div class="field"
+                         id="periodPreview"
+                         hidden>
+
+                        <label>
+                            Calculated Reporting Period
+                        </label>
+
+                        <p id="calculatedPeriod"
+                           class="field-help">
+                        </p>
+
                     </div>
 
                 </div>
 
+
+                <!-- Form Buttons -->
                 <div class="actions">
+
                     <button class="btn" type="submit">
                         Generate Report
                     </button>
@@ -136,43 +394,187 @@
                     <button class="btn secondary" type="reset">
                         Clear
                     </button>
+
                 </div>
 
             </form>
 
-            <div class="toast" id="resultToast" role="status"></div>
+
+            <!-- Result Message -->
+            <div class="toast"
+                 id="resultToast"
+                 role="status">
+            </div>
+
 
             <!-- Generated Report Preview -->
-            <div id="preview" hidden style="margin-top:18px">
+            <div id="preview"
+                 hidden
+                 style="margin-top:18px">
 
                 <h2>Generated Report Preview</h2>
 
                 <div class="stats">
 
                     <div class="stat">
-                        <p class="stat-label">Coffee Waste</p>
-                        <h2 class="stat-value" id="previewCoffee">—</h2>
+
+                        <p class="stat-label">
+                            Coffee Waste
+                        </p>
+
+                        <h2 class="stat-value"
+                            id="previewCoffee">
+                            —
+                        </h2>
+
                     </div>
 
-                    <div class="stat">
-                        <p class="stat-label">Surplus Food</p>
-                        <h2 class="stat-value" id="previewFood">—</h2>
-                    </div>
 
                     <div class="stat">
+
+                        <p class="stat-label">
+                            Surplus Food
+                        </p>
+
+                        <h2 class="stat-value"
+                            id="previewFood">
+                            —
+                        </h2>
+
+                    </div>
+
+
+                    <div class="stat">
+
                         <p class="stat-label">
                             Successful / Failed Pickups
                         </p>
-                        <h2 class="stat-value" id="previewPickups">—</h2>
+
+                        <h2 class="stat-value"
+                            id="previewPickups">
+                            —
+                        </h2>
+
                     </div>
 
                 </div>
 
-                <p class="field-help">
-                    This report has been successfully saved
-                    in the PostgreSQL database.
+
+                <div class="report-insight">
+                    <div class="insight-card">
+                        <h3>Pickup Performance</h3>
+                        <p>Successful and failed pickup outcomes in this reporting period.</p>
+                        <div class="insight-chart-wrap"><canvas id="reportPickupChart" aria-label="Pickup performance chart"></canvas></div>
+                    </div>
+                    <div class="insight-card">
+                        <h3>Report Overview</h3>
+                        <p>A quick summary of the selected reporting period.</p>
+                        <div class="metric-row"><span>Reporting period</span><strong id="previewPeriod">—</strong></div>
+                        <div class="metric-row"><span>Report type</span><strong id="previewType">—</strong></div>
+                        <div class="metric-row"><span>Total pickup outcomes</span><strong id="previewTotalPickups">—</strong></div>
+                    </div>
+                </div>
+
+                <p class="field-help" style="margin-top:14px">
+                    This report has been successfully saved in the PostgreSQL database.
                 </p>
 
+            </div>
+
+        </section>
+        <!-- ======================================
+            FORMAL REPORT PREVIEW FOR PDF
+        ====================================== -->
+
+        <section class="panel print-report" id="printReport" hidden>
+
+            <div class="print-header">
+                <h1>Waste2Worth</h1>
+                <p>GIVING WASTE A PURPOSE</p>
+                <h2>WASTE TRACKING & ANALYTICS REPORT</h2>
+                <p>Hub Branch Administration</p>
+            </div>
+
+            <h2>Report Information</h2>
+
+            <table class="print-details">
+                <tr>
+                    <th>Report ID</th>
+                    <td id="printReportId">-</td>
+                </tr>
+                <tr>
+                    <th>Report Type</th>
+                    <td id="printReportType">-</td>
+                </tr>
+                <tr>
+                    <th>Reporting Period</th>
+                    <td id="printReportPeriod">-</td>
+                </tr>
+                <tr>
+                    <th>Generated Date</th>
+                    <td id="printGeneratedDate">-</td>
+                </tr>
+                <tr>
+                    <th>Generated By</th>
+                    <td id="printGeneratedBy">-</td>
+                </tr>
+            </table>
+
+            <h2>Executive Summary</h2>
+
+            <p>
+                This report presents the waste tracking quantities and
+                pickup performance recorded by the Waste2Worth system
+                during the selected reporting period.
+            </p>
+
+            <h2>Waste Tracking Summary</h2>
+
+            <table class="print-details">
+                <tr>
+                    <th>Waste Category</th>
+                    <th>Total Quantity</th>
+                </tr>
+                <tr>
+                    <td>Coffee Waste</td>
+                    <td id="printCoffee">0.00 kg</td>
+                </tr>
+                <tr>
+                    <td>Surplus Food</td>
+                    <td id="printFood">0.00 pcs</td>
+                </tr>
+            </table>
+
+            <h2>Pickup Performance</h2>
+
+            <table class="print-details">
+                <tr>
+                    <th>Pickup Outcome</th>
+                    <th>Total</th>
+                </tr>
+                <tr>
+                    <td>Successful Pickups</td>
+                    <td id="printSuccessful">0</td>
+                </tr>
+                <tr>
+                    <td>Failed Pickups</td>
+                    <td id="printFailed">0</td>
+                </tr>
+            </table>
+
+            <div class="print-footer">
+                <p>
+                    Waste2Worth – Giving Waste a Purpose
+                </p>
+                <p>
+                    This report was generated from saved analytics records.
+                </p>
+            </div>
+
+            <div class="print-actions">
+                <button type="button" class="btn" id="printPdfBtn">
+                    Print / Save as PDF
+                </button>
             </div>
 
         </section>
@@ -181,20 +583,39 @@
         <section class="panel">
 
             <div class="panel-head">
+
                 <div>
                     <h2>Report History</h2>
+
                     <p class="panel-desc">
                         Previously generated analytics reports.
                     </p>
                 </div>
 
-                <span class="pill">DATABASE RECORDS</span>
+                <span class="pill">
+                    DATABASE RECORDS
+                </span>
+
+            </div>
+
+
+            <div class="history-tools">
+                <input type="search" id="historySearch" placeholder="Search report ID or reporting period..." aria-label="Search report history">
+                <select id="historyTypeFilter" aria-label="Filter by report type">
+                    <option value="">All report types</option>
+                    <option value="Monthly Report">Monthly Report</option>
+                    <option value="Weekly Report">Weekly Report</option>
+                    <option value="Custom Report">Custom Report</option>
+                </select>
+                <span class="history-count" id="historyCount">Loading reports...</span>
             </div>
 
             <div class="table-wrap">
 
                 <table>
+
                     <thead>
+
                         <tr>
                             <th>Report ID</th>
                             <th>Report Type</th>
@@ -204,21 +625,28 @@
                             <th>Successful Pickups</th>
                             <th>Failed Pickups</th>
                             <th>Generated At</th>
+                            <th>Actions</th>
                         </tr>
+
                     </thead>
 
+
                     <tbody id="reportRows">
+
                         <tr>
-                            <td colspan="8" class="empty">
+                            <td colspan="9" class="empty">
                                 Loading analytics reports...
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
 
             </div>
 
         </section>
+
 
         <p class="footer-note">
             Reports are generated manually by the Hub Branch Admin.
@@ -226,8 +654,10 @@
         </p>
 
     </main>
+
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 
 // ======================================
@@ -235,19 +665,29 @@
 // ======================================
 
 const user = (() => {
+
     try {
-        return JSON.parse(sessionStorage.getItem('w2wUser')) || {};
+        return JSON.parse(
+            sessionStorage.getItem('w2wUser')
+        ) || {};
+
     } catch (error) {
         return {};
     }
+
 })();
+
 
 document.getElementById('adminName').textContent =
     user.fullName || 'Hub Branch Admin';
 
+
 const tbody = document.getElementById('reportRows');
+
 const form = document.getElementById('reportForm');
+
 const toast = document.getElementById('resultToast');
+
 
 
 // ======================================
@@ -266,92 +706,415 @@ function formatDate(value) {
         month: '2-digit',
         day: '2-digit'
     }).format(date);
+
+}
+
+
+function formatLocalDate(date) {
+
+    const year = date.getFullYear();
+
+    const month = String(
+        date.getMonth() + 1
+    ).padStart(2, '0');
+
+    const day = String(
+        date.getDate()
+    ).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+
+// ======================================
+// AUTOMATIC REPORT PERIOD CALCULATION
+// ======================================
+
+const reportTypeSelect =
+    document.getElementById('reportType');
+
+
+const monthField =
+    document.getElementById('monthField');
+
+const weekField =
+    document.getElementById('weekField');
+
+const customDateFields =
+    document.getElementById('customDateFields');
+
+const periodPreview =
+    document.getElementById('periodPreview');
+
+
+const reportMonth =
+    document.getElementById('reportMonth');
+
+const weekDate =
+    document.getElementById('weekDate');
+
+const startDate =
+    document.getElementById('startDate');
+
+const endDate =
+    document.getElementById('endDate');
+
+
+const calculatedPeriod =
+    document.getElementById('calculatedPeriod');
+
+// ======================================
+// SHOW CORRECT DATE FIELDS
+// ======================================
+
+function updateDateFields() {
+    const reportType = reportTypeSelect.value;
+
+    // Show only the selected report type
+    monthField.hidden = reportType !== 'Monthly Report';
+
+    weekField.hidden = reportType !== 'Weekly Report';
+
+    customDateFields.hidden = reportType !== 'Custom Report';
+
+    // Update calculated reporting period
+    updatePeriodPreview();
+}
+
+
+
+// ======================================
+// GET REPORT PERIOD
+// ======================================
+
+function getReportPeriod() {
+
+    const type = reportTypeSelect.value;
+
+    let start;
+
+    let end;
+
+
+    // MONTHLY REPORT
+    if (type === 'Monthly Report') {
+
+        if (!reportMonth.value) {
+            throw new Error(
+                'Please select a month.'
+            );
+        }
+
+        const [year, month] =
+            reportMonth.value.split('-').map(Number);
+
+
+        // First day of selected month
+        start =
+            `${year}-${String(month).padStart(2, '0')}-01`;
+
+
+        // Last day of selected month
+        const lastDay =
+            new Date(year, month, 0).getDate();
+
+
+        end =
+            `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+
+    }
+
+
+    // WEEKLY REPORT
+    else if (type === 'Weekly Report') {
+
+        if (!weekDate.value) {
+            throw new Error(
+                'Please select a date within the week.'
+            );
+        }
+
+        const selectedDate =
+            new Date(weekDate.value + 'T00:00:00');
+
+
+        // Monday = 0, Tuesday = 1, ..., Sunday = 6
+        const daysFromMonday =
+            (selectedDate.getDay() + 6) % 7;
+
+
+        // Calculate Monday
+        const monday =
+            new Date(selectedDate);
+
+        monday.setDate(
+            selectedDate.getDate() - daysFromMonday
+        );
+
+
+        // Calculate Sunday
+        const sunday =
+            new Date(monday);
+
+        sunday.setDate(
+            monday.getDate() + 6
+        );
+
+
+        start = formatLocalDate(monday);
+
+        end = formatLocalDate(sunday);
+
+    }
+
+
+    // CUSTOM REPORT
+    else if (type === 'Custom Report') {
+
+        if (!startDate.value || !endDate.value) {
+            throw new Error(
+                'Please select both start and end dates.'
+            );
+        }
+
+        start = startDate.value;
+
+        end = endDate.value;
+
+    }
+
+
+    else {
+
+        throw new Error(
+            'Invalid report type.'
+        );
+
+    }
+
+
+    // Validate date range
+    if (end < start) {
+
+        throw new Error(
+            'The end date cannot be earlier than the start date.'
+        );
+
+    }
+
+
+    return {
+        start,
+        end
+    };
+
+}
+
+
+
+// ======================================
+// UPDATE PERIOD PREVIEW
+// ======================================
+
+function updatePeriodPreview() {
+
+    try {
+
+        const period = getReportPeriod();
+
+        calculatedPeriod.textContent =
+            `${period.start} to ${period.end}`;
+
+        periodPreview.hidden = false;
+
+    } catch (error) {
+
+        periodPreview.hidden = true;
+
+    }
+
+}
+
+
+
+// ======================================
+// DATE FIELD EVENTS
+// ======================================
+
+reportTypeSelect.addEventListener(
+    'change',
+    updateDateFields
+);
+
+
+[
+    reportMonth,
+    weekDate,
+    startDate,
+    endDate
+].forEach(input => {
+
+    input.addEventListener(
+        'change',
+        updatePeriodPreview
+    );
+
+});
+
+
+
+// ======================================
+// INITIALIZE DATE FIELDS
+// ======================================
+
+function initializeDateFields() {
+
+    updateDateFields();
+
+    // Default to current month
+    reportMonth.value =
+        formatLocalDate(new Date()).slice(0, 7);
+
+    updatePeriodPreview();
+
+}
+
+initializeDateFields();
+
+
+
+// ======================================
+// LOAD AND FILTER ANALYTICS REPORTS
+// ======================================
+
+let allReports = [];
+let pickupPerformanceChart = null;
+
+function renderReportHistory() {
+    const searchValue = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+    const typeValue = document.getElementById('historyTypeFilter')?.value || '';
+
+    const filteredReports = allReports.filter(report => {
+        const searchable = [
+            `#AR${report.report_id}`,
+            report.report_type,
+            formatDate(report.period_start_date),
+            formatDate(report.period_end_date)
+        ].join(' ').toLowerCase();
+
+        return (!searchValue || searchable.includes(searchValue)) &&
+               (!typeValue || report.report_type === typeValue);
+    });
+
+    tbody.innerHTML = '';
+    document.getElementById('historyCount').textContent =
+        `${filteredReports.length} of ${allReports.length} report(s)`;
+
+    if (filteredReports.length === 0) {
+        tbody.innerHTML = `
+            <tr><td colspan="9" class="empty">No matching analytics reports found.</td></tr>
+        `;
+        return;
+    }
+
+    filteredReports.forEach(report => {
+        const row = document.createElement('tr');
+        const values = [
+            '#AR' + report.report_id,
+            report.report_type,
+            formatDate(report.period_start_date) + ' to ' + formatDate(report.period_end_date),
+            Number(report.total_coffee_waste || 0).toFixed(2) + ' kg',
+            Number(report.total_surplus_food || 0).toFixed(2) + ' pcs',
+            report.successful_pickup_count,
+            report.failed_pickup_count,
+            formatDate(report.generated_at)
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement('td');
+        const viewButton = document.createElement('button');
+        viewButton.type = 'button';
+        viewButton.className = 'btn';
+        viewButton.textContent = 'View / Print';
+        viewButton.addEventListener('click', () => showPrintReport(report));
+        actionCell.appendChild(viewButton);
+        row.appendChild(actionCell);
+        tbody.appendChild(row);
+    });
+}
+
+document.getElementById('historySearch').addEventListener('input', renderReportHistory);
+document.getElementById('historyTypeFilter').addEventListener('change', renderReportHistory);
+
+async function loadReports() {
+    try {
+        const response = await fetch('/api/admin/analytics');
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Unable to load analytics reports.');
+        }
+
+        allReports = Array.isArray(data.reports) ? data.reports : [];
+        renderReportHistory();
+    } catch (error) {
+        console.error('Load reports error:', error);
+        tbody.innerHTML = `
+            <tr><td colspan="9" class="empty">Failed to load analytics reports.</td></tr>
+        `;
+        document.getElementById('historyCount').textContent = 'Unable to load reports';
+    }
 }
 
 
 // ======================================
-// LOAD ANALYTICS REPORTS
+// DISPLAY FORMAL PRINT REPORT
 // ======================================
 
-async function loadReports() {
+function showPrintReport(report) {
 
-    try {
+    document.getElementById('printReportId').textContent =
+        '#AR' + report.report_id;
 
-        const response = await fetch('/api/module5/analytics');
-        const data = await response.json();
+    document.getElementById('printReportType').textContent =
+        report.report_type;
 
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || 'Unable to load analytics reports.'
-            );
-        }
+    document.getElementById('printReportPeriod').textContent =
+        formatDate(report.period_start_date) +
+        ' to ' +
+        formatDate(report.period_end_date);
 
-        tbody.innerHTML = '';
+    document.getElementById('printGeneratedDate').textContent =
+        formatDate(report.generated_at);
 
-        if (data.reports.length === 0) {
+    document.getElementById('printGeneratedBy').textContent =
+        report.staff_id || 'Hub Branch Admin';
 
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="8" class="empty">
-                        No analytics reports have been generated.
-                    </td>
-                </tr>
-            `;
+    document.getElementById('printCoffee').textContent =
+        Number(report.total_coffee_waste).toFixed(2) + ' kg';
 
-            return;
-        }
+    document.getElementById('printFood').textContent =
+        Number(report.total_surplus_food).toFixed(2) + ' pcs';
 
-        data.reports.forEach(report => {
+    document.getElementById('printSuccessful').textContent =
+        report.successful_pickup_count;
 
-            const row = document.createElement('tr');
+    document.getElementById('printFailed').textContent =
+        report.failed_pickup_count;
 
-            const values = [
-                '#AR' + report.report_id,
+    document.getElementById('printReport').hidden = false;
 
-                report.report_type,
-
-                formatDate(report.period_start_date) +
-                    ' to ' +
-                    formatDate(report.period_end_date),
-
-                Number(report.total_coffee_waste).toFixed(2) + ' kg',
-
-                Number(report.total_surplus_food).toFixed(2) + ' kg',
-
-                report.successful_pickup_count,
-
-                report.failed_pickup_count,
-
-                formatDate(report.generated_at)
-            ];
-
-            values.forEach(value => {
-
-                const cell = document.createElement('td');
-
-                cell.textContent = value;
-
-                row.appendChild(cell);
-
-            });
-
-            tbody.appendChild(row);
-
-        });
-
-    } catch (error) {
-
-        console.error('Load reports error:', error);
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="8" class="empty">
-                    Failed to load analytics reports.
-                </td>
-            </tr>
-        `;
-
-    }
+    document.getElementById('printReport').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
 }
 
 
@@ -363,22 +1126,33 @@ form.addEventListener('submit', async (event) => {
 
     event.preventDefault();
 
+
     const reportType =
-        document.getElementById('reportType').value;
+        reportTypeSelect.value;
 
-    const start =
-        document.getElementById('startDate').value;
 
-    const end =
-        document.getElementById('endDate').value;
+    let start;
 
-    // Validate date range
-    if (end < start) {
+    let end;
 
-        alert('The end date cannot be earlier than the start date.');
+
+    // Get automatically calculated dates
+    try {
+
+        const period = getReportPeriod();
+
+        start = period.start;
+
+        end = period.end;
+
+    } catch (error) {
+
+        alert(error.message);
 
         return;
+
     }
+
 
     // Get logged-in staff ID
     const staffId =
@@ -386,10 +1160,11 @@ form.addEventListener('submit', async (event) => {
         user.staff_id ||
         'ADMIN001';
 
+
     try {
 
         const response = await fetch(
-            '/api/module5/analytics/generate',
+            '/api/admin/analytics/generate',
             {
                 method: 'POST',
 
@@ -408,47 +1183,116 @@ form.addEventListener('submit', async (event) => {
                     staff_id: staffId
 
                 })
+
             }
         );
 
+
         const data = await response.json();
+
 
         if (!response.ok || !data.success) {
 
             throw new Error(
-                data.message || 'Report generation failed.'
+                data.message ||
+                'Report generation failed.'
             );
 
         }
 
+
         const report = data.report;
 
-        // Display generated report preview
-        document.getElementById('previewCoffee').textContent =
-            Number(report.total_coffee_waste).toFixed(2) + ' kg';
 
-        document.getElementById('previewFood').textContent =
-            Number(report.total_surplus_food).toFixed(2) + ' kg';
+        // ======================================
+        // DISPLAY GENERATED REPORT PREVIEW
+        // ======================================
 
-        document.getElementById('previewPickups').textContent =
+        document.getElementById(
+            'previewCoffee'
+        ).textContent =
+
+            Number(
+                report.total_coffee_waste
+            ).toFixed(2) + ' kg';
+
+
+        document.getElementById(
+            'previewFood'
+        ).textContent =
+
+            Number(
+                report.total_surplus_food
+            ).toFixed(2) + ' pcs';
+
+
+        document.getElementById(
+            'previewPickups'
+        ).textContent =
             report.successful_pickup_count +
             ' / ' +
             report.failed_pickup_count;
 
+        document.getElementById('previewPeriod').textContent =
+            `${formatDate(start)} to ${formatDate(end)}`;
+        document.getElementById('previewType').textContent = reportType;
+        document.getElementById('previewTotalPickups').textContent =
+            Number(report.successful_pickup_count || 0) + Number(report.failed_pickup_count || 0);
+
         document.getElementById('preview').hidden = false;
+
+        const chartCanvas = document.getElementById('reportPickupChart');
+        if (window.Chart && chartCanvas) {
+            if (pickupPerformanceChart) pickupPerformanceChart.destroy();
+            pickupPerformanceChart = new Chart(chartCanvas, {
+                type: 'bar',
+                data: {
+                    labels: ['Successful', 'Failed'],
+                    datasets: [{
+                        label: 'Pickup records',
+                        data: [
+                            Number(report.successful_pickup_count || 0),
+                            Number(report.failed_pickup_count || 0)
+                        ],
+                        backgroundColor: ['#39866b', '#d98a7d'],
+                        borderRadius: 7,
+                        maxBarThickness: 58
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Display the formal printable report
+        showPrintReport(report);
 
         // Success message
         toast.textContent =
             'Analytics report generated and saved successfully!';
 
+
         toast.classList.add('show');
 
-        // Refresh report history from PostgreSQL
+
+        // Refresh report history
         await loadReports();
+
 
     } catch (error) {
 
-        console.error('Generate report error:', error);
+        console.error(
+            'Generate report error:',
+            error
+        );
+
 
         toast.textContent = error.message;
 
@@ -459,16 +1303,44 @@ form.addEventListener('submit', async (event) => {
 });
 
 
+
 // ======================================
 // CLEAR FORM
 // ======================================
 
 form.addEventListener('reset', () => {
 
-    document.getElementById('preview').hidden = true;
+    document.getElementById(
+        'preview'
+    ).hidden = true;
+
 
     toast.classList.remove('show');
 
+
+    setTimeout(() => {
+
+        // Restore default Monthly Report
+        reportTypeSelect.value = 'Monthly Report';
+
+        // Reset to current month
+        reportMonth.value =
+            formatLocalDate(new Date()).slice(0, 7);
+
+        updateDateFields();
+
+    }, 0);
+
+});
+
+
+
+// ======================================
+// PRINT / SAVE AS PDF
+// ======================================
+
+document.getElementById('printPdfBtn').addEventListener('click', () => {
+    window.print();
 });
 
 
@@ -476,16 +1348,18 @@ form.addEventListener('reset', () => {
 // LOGOUT
 // ======================================
 
-document.getElementById('logoutBtn').addEventListener('click', (event) => {
+document.getElementById('logoutBtn').addEventListener(
+    'click',
+    (event) => {
 
-    event.preventDefault();
+        event.preventDefault();
 
-    sessionStorage.removeItem('w2wUser');
+        sessionStorage.removeItem('w2wUser');
 
-    location.href = '/login.html';
+        location.href = '/login.html';
 
-});
-
+    }
+);
 
 // ======================================
 // INITIALIZE PAGE

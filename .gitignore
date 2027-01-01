@@ -413,3 +413,28 @@ node_modules/
 
 # Local Module 5 backup
 module5_backup/
+
+
+# Python virtual environments
+image_processing_api/venv/
+image_processing_api/.venv/
+venv/
+.venv/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE and operating system files
+.vscode/
+.DS_Store
+
+# Image Processing API
+/public/hub/image-quality-check.html
+
+/backups/
