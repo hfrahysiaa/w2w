@@ -34,7 +34,7 @@ function sessionStaffID(req) {
 }
 
 // Status QC terkini bagi senarai BatchID (SQL Server, dibaca sahaja).
-// Pulangkan { available, map: BatchID -> 'passed' | 'partially passed' | 'rejected' }.
+// Pulangkan { available, map: BatchID -> 'passed' | 'partially passed' | 'wastage' (atau 'rejected' lama) }.
 async function qcStatusByBatch(batchIDs) {
     const map = new Map();
     const ids = [...new Set(batchIDs.map(Number).filter(validID))];
@@ -193,7 +193,8 @@ router.get('/recent', async (req, res) => {
                 checked_batches: checked,
                 passed: results.filter(r => r === 'passed').length,
                 partially_passed: results.filter(r => r === 'partially passed').length,
-                rejected: results.filter(r => r === 'rejected').length,
+                // QC kini menyimpan status 'Wastage' (dahulu 'Rejected'): kira kedua-duanya sebagai gagal
+                rejected: results.filter(r => r === 'rejected' || r === 'wastage' || r === 'waste').length,
                 qc_available: qcAvailable,
                 transferstatus: status
             };
