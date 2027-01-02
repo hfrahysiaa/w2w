@@ -10,7 +10,19 @@
         .msg.error { display:block; background:#fdebea; color:#b64b45; }
         .msg.success { display:block; background:#e7f5ed; color:#287653; }
         .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+        .toolbar-filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+        .toolbar-filters label { font-size:12px; color:#4b5f54; font-weight:bold; }
+        .toolbar-filters input[type=date], .toolbar-filters input[type=search] { width:auto; padding:10px 12px; border:1px solid #dce5dc; border-radius:8px; background:white; font:inherit; font-size:13px; }
+        .toolbar-filters input[type=search] { min-width:250px; }
         .toolbar select { width:auto; min-width:170px; padding:10px 12px; border:1px solid #dce5dc; border-radius:8px; background:white; }
+        .status-tabs { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+        .status-tabs .tab { border:1px solid #dce5dc; background:#fff; border-radius:20px; padding:7px 14px; font-size:12px; font-weight:bold; color:#4b5f54; cursor:pointer; font-family:inherit; }
+        .status-tabs .tab:hover { border-color:#155746; color:#155746; }
+        .status-tabs .tab.on { background:#155746; border-color:#155746; color:#fff; }
+        .status-tabs .tab em { font-style:normal; font-weight:normal; opacity:.75; margin-left:4px; }
+        .rec-summary { margin-left:auto; font-size:12px; color:#6f7f75; }
+        .btn.on-all { background:#155746; color:#fff; }
+        .rec-foot { display:flex; justify-content:center; padding:12px 0 2px; }
         .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
         .row-actions .btn { padding:8px 12px; }
         .code { font-family:monospace; letter-spacing:1px; font-weight:bold; color:var(--green); }
@@ -19,7 +31,23 @@
         .window-card.is-open { border-color:#79b79c; background:#f3faf6; }
         .window-card.is-full { border-color:#e6cf8a; background:#fffaf0; }
         .window-card.is-closed { border-color:#e6c2be; background:#fbf4f3; }
-        .window-card.is-ended { opacity:.6; }
+        .window-card.is-ended { background:#f5f6f5; border-color:#dfe4e0; }
+        .window-card.is-ended h3, .window-card.is-ended .booked { color:#7b8880; }
+        .window-card.is-now { border:2px solid #1d6b4f; background:#f0faf4; padding:15px; }
+        .window-card.is-upcoming { border-color:#cfdcd3; background:#fff; }
+        .pill { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.3px; padding:4px 10px; border-radius:999px; }
+        .pill.now { background:#1d6b4f; color:#fff; }
+        .pill.upcoming { background:#eaf1fb; color:#275ca8; }
+        .pill.ended { background:#e6e9e7; color:#5d6d63; }
+        .pill.closed { background:#fff3cd; color:#8a6512; }
+        .pill.wait { background:#fff3cd; color:#8a6512; }
+        .wprog { height:7px; border-radius:4px; background:#dfe8e2; overflow:hidden; }
+        .wprog i { display:block; height:100%; background:#1d9e75; }
+        .wstats { display:flex; gap:6px; flex-wrap:wrap; }
+        .wstat { font-size:11px; font-weight:700; padding:3px 9px; border-radius:6px; }
+        .wstat.done { background:#dff4e5; color:#237647; } .wstat.wait { background:#e4eefc; color:#275ca8; } .wstat.miss { background:#fde8e8; color:#b42318; }
+        .window-card .view { font-size:12px; color:#1b5fb0; margin-top:auto; }
+        .window-card .wclose { align-self:flex-start; border:0; background:none; padding:0; font:inherit; font-size:12px; color:#a33a34; cursor:pointer; text-decoration:underline; width:auto; }
         .window-card h3 { margin:0; font-size:16px; }
         .window-card .name { color:#6f7f75; font-size:12px; margin-top:-4px; }
         .window-card .meta { font-size:12px; color:#4b5f54; min-height:34px; line-height:1.5; }
@@ -48,6 +76,33 @@
         .chip.done { background:#e1f2e5; }
         .modal-empty { text-align:center; color:#6f7f75; padding:28px 0; font-size:13px; }
         .modal-note { font-size:11px; color:#94570c; background:#fff6e5; border-radius:8px; padding:8px 10px; margin-bottom:10px; }
+        .stat-scope { margin:0 0 10px; font-size:13px; color:#4b5f54; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .stat-scope b { color:#15392c; }
+        .stat-scope button { border:0; background:none; padding:0; font:inherit; font-size:13px; color:#1b5fb0; text-decoration:underline; cursor:pointer; }
+        .stats .stat-click { cursor:pointer; transition:.15s; position:relative; }
+        .stats .stat-click:hover, .stats .stat-click:focus { box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateY(-1px); outline:none; }
+        .stats .stat-click::after { content:'\203A'; position:absolute; right:16px; top:50%; font-size:22px; color:#a9b8ae; }
+        .stats .card.warn .stat-number { color:#9a6a12; }
+        .stats .card.bad .stat-number { color:#b42318; }
+        .stats .stat-extra { display:block; margin-top:4px; font-size:11px; font-weight:700; color:#9a6a12; }
+        .rcv-chips { display:flex; gap:8px; flex-wrap:wrap; padding:0 22px 12px; }
+        .rcv-chip { border:1px solid #cfdcd3; background:#fff; color:#33453b; border-radius:999px; padding:5px 13px; font-size:12px; font-weight:600; cursor:pointer; font:inherit; font-size:12px; }
+        .rcv-chip.on { background:#155746; border-color:#155746; color:#fff; }
+        .rcv-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+        .rcv-tel { color:#1b5fb0; text-decoration:none; font-size:13px; }
+        .rcv-mail { font-size:11px; color:#7b8880; margin-top:2px; }
+        .rcv-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #edf1ed; font-size:13px; }
+        .rcv-item:first-of-type { border-top:0; }
+        .rcv-dot { width:9px; height:9px; border-radius:50%; flex:none; }
+        .rcv-dot.waiting { background:#378add; } .rcv-dot.collected { background:#1d9e75; } .rcv-dot.missed { background:#e24b4a; }
+        .rcv-lab { flex:1; min-width:0; }
+        .rcv-lab small { display:block; color:#6f7f75; font-size:12px; }
+        .rcv-go { text-decoration:none; font-size:12px; font-weight:700; background:#1d6b4f; color:#fff; border-radius:8px; padding:6px 13px; }
+        .rcv-tag { font-size:11px; font-weight:700; border-radius:6px; padding:2px 8px; }
+        .rcv-tag.collected { background:#dff4e5; color:#237647; } .rcv-tag.missed { background:#fde8e8; color:#b42318; }
+        .rcv-foot { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 22px 16px; border-top:1px solid #e3ebe3; font-size:13px; }
+        .rcv-foot span:first-child { color:#6f7f75; } .rcv-foot span:last-child { font-weight:700; color:#15392c; }
+        .modal-head h3 .pill { margin-left:8px; vertical-align:2px; }
         @media (max-width: 1100px) { .window-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 560px) { .window-grid { grid-template-columns:1fr; } }
     </style>
@@ -72,24 +127,43 @@
 
         <div id="message" class="msg"></div>
 
+        <p class="stat-scope" id="statScope"></p>
         <div class="stats">
-            <div class="card"><p class="stat-title">Scheduled</p><h2 class="stat-number" id="sScheduled">-</h2><small class="stat-note">Waiting for collection</small></div>
-            <div class="card"><p class="stat-title">Completed</p><h2 class="stat-number" id="sCompleted">-</h2><small class="stat-note">Collected by receivers</small></div>
-            <div class="card"><p class="stat-title">Missed or cancelled</p><h2 class="stat-number" id="sMissed">-</h2><small class="stat-note">Not collected</small></div>
-            <div class="card"><p class="stat-title">Total pickups</p><h2 class="stat-number" id="sTotal">-</h2><small class="stat-note">All records</small></div>
+            <div class="card stat-click" id="cardSched" role="button" tabindex="0" data-s="SCHEDULED"><p class="stat-title">Waiting</p><h2 class="stat-number" id="sScheduled">-</h2><small class="stat-note" id="nScheduled">Waiting for collection</small><small class="stat-extra" id="xScheduled" hidden></small></div>
+            <div class="card stat-click" id="cardDone" role="button" tabindex="0" data-s="COMPLETED"><p class="stat-title">Completed</p><h2 class="stat-number" id="sCompleted">-</h2><small class="stat-note" id="nCompleted">Collected by receivers</small></div>
+            <div class="card stat-click" id="cardMiss" role="button" tabindex="0" data-s="MISSED"><p class="stat-title">Missed</p><h2 class="stat-number" id="sMissed">-</h2><small class="stat-note" id="nMissed">Not collected in time</small></div>
+            <div class="card" id="cardRate"><p class="stat-title">Collection rate</p><h2 class="stat-number" id="sTotal">-</h2><small class="stat-note" id="nRate">Completed out of finished pickups</small></div>
         </div>
 
         <section class="panel">
             <h2>Pickup Records</h2>
             <div class="toolbar">
-                <select id="statusFilter">
-                    <option value="">All statuses</option>
-                    <option value="SCHEDULED">Scheduled</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="MISSED">Missed</option>
-                    <option value="CANCELLED">Cancelled</option>
-                </select>
+                <div class="toolbar-filters">
+                    <button type="button" class="btn btn-light" id="recPrev" title="Previous day">&lsaquo;</button>
+                    <input type="date" id="recDate">
+                    <button type="button" class="btn btn-light" id="recNext" title="Next day">&rsaquo;</button>
+                    <button type="button" class="btn btn-light" id="recToday">Today</button>
+                    <button type="button" class="btn btn-light" id="recAllDates" title="Show every date">All dates</button>
+                    <select id="recPeriod">
+                        <option value="">All slots</option>
+                        <option value="morning">Morning (10 AM - 12 PM)</option>
+                        <option value="afternoon">Afternoon (2 PM - 4 PM)</option>
+                        <option value="evening">Evening (6 PM - 8 PM)</option>
+                        <option value="night">Night (10 PM - 12 AM)</option>
+                    </select>
+                    <input type="search" id="recSearch" placeholder="Search receiver name, phone or code...">
+                    <button type="button" class="btn btn-light" id="recClear">Clear</button>
+                </div>
                 <a class="btn" href="/hub-staff/verify-pickup.html">Verify a pickup</a>
+            </div>
+            <input type="hidden" id="statusFilter" value="">
+            <div class="status-tabs" id="statusTabs" role="group" aria-label="Filter by status">
+                <button type="button" class="tab on" data-s="">All<em>(0)</em></button>
+                <button type="button" class="tab" data-s="SCHEDULED">Scheduled<em>(0)</em></button>
+                <button type="button" class="tab" data-s="COMPLETED">Completed<em>(0)</em></button>
+                <button type="button" class="tab" data-s="MISSED">Missed<em>(0)</em></button>
+                <button type="button" class="tab" data-s="CANCELLED">Cancelled<em>(0)</em></button>
+                <span class="rec-summary" id="recSummary"></span>
             </div>
             <div class="table-wrap">
                 <table>
@@ -102,18 +176,25 @@
                     <tbody id="pickupTable"><tr><td colspan="8" class="empty">Loading pickups...</td></tr></tbody>
                 </table>
             </div>
+            <div class="rec-foot"><button type="button" class="btn btn-light" id="recMore" style="display:none"></button></div>
         </section>
 
-        <section class="panel">
+        <section class="panel" id="windows">
             <h2>Pickup Windows</h2>
             <p class="subtitle">Click a row to see the receivers who booked that window.</p>
             <div class="toolbar">
-                <select id="slotFilter">
-                    <option value="">All windows</option>
-                    <option value="OPEN">Open</option>
-                    <option value="CLOSED">Closed</option>
-                    <option value="PAST">Past</option>
-                </select>
+                <div class="toolbar-filters">
+                    <button type="button" class="btn btn-light" id="dayPrev" title="Previous day">&lsaquo;</button>
+                    <input type="date" id="slotDate">
+                    <button type="button" class="btn btn-light" id="dayNext" title="Next day">&rsaquo;</button>
+                    <button type="button" class="btn btn-light" id="dayToday">Today</button>
+                    <select id="slotFilter">
+                        <option value="">All windows</option>
+                        <option value="OPEN">Open</option>
+                        <option value="CLOSED">Closed</option>
+                        <option value="PAST">Past</option>
+                    </select>
+                </div>
                 <span class="subtitle" id="slotSummary"></span>
             </div>
             <div class="table-wrap">
@@ -144,8 +225,10 @@
             <div><h3 id="rcvTitle">Booked receivers</h3><small id="rcvSub"></small></div>
             <button type="button" class="modal-x" id="rcvClose" aria-label="Close">×</button>
         </div>
-        <div class="modal-search"><input type="search" id="rcvSearch" placeholder="Search by name, email or phone number"></div>
+        <div class="modal-search"><input type="search" id="rcvSearch" placeholder="Search by name or phone number"></div>
+        <div class="rcv-chips" id="rcvChips"></div>
         <div class="modal-body" id="rcvBody"></div>
+        <div class="rcv-foot hidden" id="rcvFoot" style="display:none"><span>Still to hand over</span><span id="rcvToGive"></span></div>
     </div>
 </div>
 
@@ -159,6 +242,18 @@
         SCHEDULED: 'status-yellow', COMPLETED: 'status-green',
         MISSED: 'status-red', CANCELLED: 'status-red', EXPIRED: 'status-red'
     };
+
+    // Masa tempahan disimpan dalam scheduled_pickup_time (jika slot sudah bermula ia ialah waktu menempah, cth. 14:05).
+    // Masa mula slot sebenar = slot_end tolak 2 jam, supaya semua penerima dalam slot yang sama kelihatan di bawah satu slot.
+    function normalizeSlot(p) {
+        const m = p && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(p.slot_end || '');
+        if (!m) return p;
+        const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 120 * 60000);
+        const z = n => String(n).padStart(2, '0');
+        if (p.booked_at === undefined) p.booked_at = p.scheduled_pickup_time;
+        p.scheduled_pickup_time = `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}T${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:00`;
+        return p;
+    }
 
     let pickups = [];
 
@@ -182,41 +277,157 @@
         });
     }
 
+    // Kad ringkasan mengikut tarikh yang dipilih dalam Pickup Records ('' = semua tarikh). Klik kad = tapis senarai mengikut status.
     function renderStats() {
-        const count = list => pickups.filter(p => list.includes(p.pickup_status)).length;
-        document.getElementById('sScheduled').textContent = count(['SCHEDULED']);
-        document.getElementById('sCompleted').textContent = count(['COMPLETED']);
-        document.getElementById('sMissed').textContent = count(['MISSED', 'CANCELLED', 'EXPIRED']);
-        document.getElementById('sTotal').textContent = pickups.length;
+        const day = document.getElementById('recDate').value;
+        const today = todayISO();
+        const inScope = day ? pickups.filter(p => String(p.scheduled_pickup_time || '').slice(0, 10) === day) : pickups;
+        const n = st => inScope.filter(p => p.pickup_status === st).length;
+        const all = st => pickups.filter(p => p.pickup_status === st).length;
+        const set = (id, v) => { document.getElementById(id).textContent = v; };
+
+        const label = !day ? 'All dates' : day === today ? 'Today' : slotDate(day + 'T12:00:00');
+        const sc = document.getElementById('statScope');
+        sc.replaceChildren();
+        sc.append(document.createTextNode('Showing '), el('b', '', label + (day === today ? ' (' + slotDate(day + 'T12:00:00') + ')' : '')));
+        if (day) {
+            const b = el('button', '', 'Show all dates'); b.type = 'button';
+            b.addEventListener('click', () => { document.getElementById('recDate').value = ''; recRefresh(); });
+            sc.appendChild(b);
+        } else {
+            const b = el('button', '', 'Back to today'); b.type = 'button';
+            b.addEventListener('click', () => { document.getElementById('recDate').value = todayISO(); recRefresh(); });
+            sc.appendChild(b);
+        }
+
+        // Waiting: pickup SCHEDULED daripada slot yang sudah tamat dipaparkan berasingan
+        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+        const scheduled = inScope.filter(p => p.pickup_status === 'SCHEDULED');
+        const isPast = p => day === today && (() => { const m = /T(\d{2}):(\d{2})/.exec(p.scheduled_pickup_time || ''); return m && (Number(m[1]) * 60 + Number(m[2]) + 120 <= nowMin); })();
+        const past = scheduled.filter(isPast).length;
+        set('sScheduled', scheduled.length - past);
+        const x = document.getElementById('xScheduled');
+        x.hidden = !past;
+        x.textContent = past ? `+${past} from past slot${past > 1 ? 's' : ''}` : '';
+        set('nScheduled', day ? 'Waiting for collection' : 'Waiting for collection, all dates');
+        if (!day) { set('sScheduled', scheduled.length); x.hidden = true; }
+
+        set('sCompleted', n('COMPLETED'));
+        set('nCompleted', day ? 'All time: ' + all('COMPLETED') : 'Collected by receivers');
+
+        const missed = n('MISSED');
+        set('sMissed', missed);
+        const cancelled = n('CANCELLED') + n('EXPIRED');
+        set('nMissed', cancelled ? `${cancelled} cancelled` + (day ? ' \u00B7 all time: ' + all('MISSED') : '') : (day ? 'All time: ' + all('MISSED') : 'Not collected in time'));
+        document.getElementById('cardMiss').classList.toggle('bad', missed > 0);
+
+        const done = n('COMPLETED');
+        const finished = done + missed;
+        set('sTotal', finished ? Math.round(done / finished * 100) + '%' : '\u2013');
+        const allFinished = all('COMPLETED') + all('MISSED');
+        set('nRate', finished ? `${done} of ${finished} finished pickups` +
+            (day && allFinished ? ' \u00B7 all time: ' + Math.round(all('COMPLETED') / allFinished * 100) + '%' : '')
+            : 'No finished pickups yet');
     }
 
+    // Tetingkap pickup ikut jam mula: Morning 10-12, Afternoon 14-16, Evening 18-20, Night 22-00
+    function slotPeriod(iso) {
+        const match = /T(\d{2}):/.exec(iso || '');
+        if (!match) return '';
+        const h = Number(match[1]);
+        if (h >= 22 || h < 5) return 'night';
+        if (h < 12) return 'morning';
+        if (h < 18) return 'afternoon';
+        return 'evening';
+    }
+
+    const REC_PAGE = 10;
+    let recShowAll = false;
+
     function renderTable() {
-        const filter = document.getElementById('statusFilter').value;
-        const rows = pickups.filter(p => !filter || p.pickup_status === filter);
+        const status = document.getElementById('statusFilter').value;
+        const day = document.getElementById('recDate').value;            // YYYY-MM-DD ('' = semua tarikh)
+        const period = document.getElementById('recPeriod').value;       // morning | afternoon | evening | night
+        const q = document.getElementById('recSearch').value.trim().toLowerCase();
+        const qDigits = q.replace(/\D/g, '');
+
+        // Penapis tarikh, slot dan carian (status dikira berasingan untuk kiraan pada tab)
+        const base = pickups.filter(p => {
+            if (day && String(p.scheduled_pickup_time || '').slice(0, 10) !== day) return false;
+            if (period && slotPeriod(p.scheduled_pickup_time) !== period) return false;
+            if (q) {
+                const name = String(p.receiver_name || '').toLowerCase();
+                const phone = String(p.receiver_phone || '').replace(/\D/g, '');
+                const code = String(p.verification_code || '').toLowerCase();
+                const id = ('#pk' + p.pickup_id).toLowerCase();
+                const hit = name.includes(q) || code.includes(q) || id.includes(q) ||
+                    (qDigits.length >= 3 && phone.includes(qDigits));
+                if (!hit) return false;
+            }
+            return true;
+        });
+
+        // Kiraan pada tab status
+        const countOf = s => s === '' ? base.length : base.filter(p => p.pickup_status === s).length;
+        document.querySelectorAll('#statusTabs .tab').forEach(t => {
+            const s = t.dataset.s;
+            t.classList.toggle('on', s === status);
+            t.querySelector('em').textContent = '(' + countOf(s) + ')';
+        });
+
+        const matched = status ? base.filter(p => p.pickup_status === status) : base.slice();
+        // Satu hari: ikut masa slot (awal ke lewat). Semua tarikh: terkini dahulu (seperti asal)
+        if (day) matched.sort((x, y) => String(x.scheduled_pickup_time).localeCompare(String(y.scheduled_pickup_time)) || x.pickup_id - y.pickup_id);
+
+        document.getElementById('recSummary').textContent =
+            (day ? slotDate(day + 'T12:00:00') : 'All dates') + ' \u00B7 ' + matched.length + ' pickup' + (matched.length === 1 ? '' : 's');
+        document.getElementById('recAllDates').classList.toggle('on-all', !day);
+
+        const rows = recShowAll ? matched : matched.slice(0, REC_PAGE);
+        const more = document.getElementById('recMore');
+        if (matched.length > REC_PAGE) {
+            more.textContent = recShowAll ? 'Show fewer' : `Show all ${matched.length} pickups`;
+            more.style.display = '';
+        } else more.style.display = 'none';
+
         const body = document.getElementById('pickupTable');
         body.innerHTML = '';
 
-        if (rows.length === 0) {
-            const tr = el('tr'); const td = el('td', 'empty', 'No pickups found.');
+        if (matched.length === 0) {
+            const tr = el('tr');
+            const td = el('td', 'empty', day ? 'No pickups for this date. Try another day or choose "All dates".' : 'No pickups found.');
             td.colSpan = 8; tr.appendChild(td); body.appendChild(tr);
             return;
         }
 
         rows.forEach(p => {
             const tr = el('tr');
-            const cells = [
-                '#PK' + p.pickup_id,
-                p.receiver_name,
+            tr.appendChild(el('td', '', '#PK' + p.pickup_id));
+
+            const rcv = el('td', '', p.receiver_name || '-');
+            if (p.receiver_phone) {
+                const ph = el('div', '', p.receiver_phone);
+                ph.style.cssText = 'font-size:11px;color:#6f7f75;margin-top:2px;';
+                rcv.appendChild(ph);
+            }
+            tr.appendChild(rcv);
+
+            [
                 p.item_name,
                 `${p.claimed_quantity} ${p.unit || ''}`.trim(),
                 formatWhen(p.scheduled_pickup_time)
-            ];
-            cells.forEach(v => tr.appendChild(el('td', '', v)));
+            ].forEach(v => tr.appendChild(el('td', '', v)));
 
             tr.appendChild(el('td', 'code', p.verification_code));
 
             const statusCell = el('td');
             statusCell.appendChild(el('span', 'status ' + (STATUS_CLASS[p.pickup_status] || 'status-yellow'), p.pickup_status));
+            if (p.pickup_status === 'MISSED' && /^auto:/i.test(String(p.remarks || ''))) {
+                const why = el('div', '', 'Not collected in time');
+                why.title = p.remarks;
+                why.style.cssText = 'font-size:11px;color:#6f7f75;margin-top:4px;';
+                statusCell.appendChild(why);
+            }
             tr.appendChild(statusCell);
 
             const actionCell = el('td');
@@ -243,9 +454,10 @@
             const res = await fetch(`${API}/list`);
             const json = await res.json();
             if (!res.ok || !json.success) throw new Error();
-            pickups = json.data;
+            pickups = json.data.map(normalizeSlot);
             renderStats();
             renderTable();
+            renderWindowCards();
         } catch (e) {
             const body = document.getElementById('pickupTable');
             body.innerHTML = '';
@@ -285,18 +497,36 @@
         return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     }
 
+    // ----- Paparan satu hari (4 tetingkap sehari) -----
+    const pad2 = n => String(n).padStart(2, '0');
+    const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const todayISO = () => isoOf(new Date());
+    function shiftDay(iso, n) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return isoOf(new Date(y, m - 1, d + n));
+    }
+
     function renderSlots() {
         const filter = document.getElementById('slotFilter').value;
-        const rows = slots.filter(s => !filter || s.slot_state === filter);
+        const dateInput = document.getElementById('slotDate');
+        if (!dateInput.value) dateInput.value = todayISO();
+        const day = dateInput.value;
+
+        const dayRows = slots
+            .filter(s => String(s.slot_start || '').slice(0, 10) === day)
+            .sort((a, b) => String(a.slot_start).localeCompare(String(b.slot_start)));
+        const rows = dayRows.filter(s => !filter || s.slot_state === filter);
         const body = document.getElementById('slotTable');
         body.innerHTML = '';
 
         const open = slots.filter(s => s.slot_state === 'OPEN').length;
+        const [yy, mm, dd] = day.split('-').map(Number);
+        const dayLabel = new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
         document.getElementById('slotSummary').textContent =
-            `${open} open now, ${slots.length} window(s) in total`;
+            `${dayRows.length} window(s) on ${dayLabel} · ${open} open now · ${slots.length} in total`;
 
         if (rows.length === 0) {
-            const tr = el('tr'); const td = el('td', 'empty', 'No pickup windows found.');
+            const tr = el('tr'); const td = el('td', 'empty', 'No pickup windows for this date.');
             td.colSpan = 7; tr.appendChild(td); body.appendChild(tr);
             return;
         }
@@ -355,8 +585,66 @@
     }
 
     document.getElementById('slotFilter').addEventListener('change', renderSlots);
+    document.getElementById('slotDate').value = todayISO();
+    document.getElementById('slotDate').addEventListener('change', renderSlots);
+    document.getElementById('dayPrev').addEventListener('click', () => {
+        const input = document.getElementById('slotDate');
+        input.value = shiftDay(input.value || todayISO(), -1);
+        renderSlots();
+    });
+    document.getElementById('dayNext').addEventListener('click', () => {
+        const input = document.getElementById('slotDate');
+        input.value = shiftDay(input.value || todayISO(), 1);
+        renderSlots();
+    });
+    document.getElementById('dayToday').addEventListener('click', () => {
+        document.getElementById('slotDate').value = todayISO();
+        renderSlots();
+    });
 
-    document.getElementById('statusFilter').addEventListener('change', renderTable);
+    // ----- Penapis Pickup Records: navigasi hari, tab status, paparan ringkas -----
+    document.getElementById('recDate').value = todayISO();
+    const recRefresh = () => { recShowAll = false; renderTable(); renderStats(); };
+    document.getElementById('recDate').addEventListener('change', recRefresh);
+    document.getElementById('recPeriod').addEventListener('change', recRefresh);
+    document.getElementById('recSearch').addEventListener('input', recRefresh);
+    document.getElementById('recPrev').addEventListener('click', () => {
+        const input = document.getElementById('recDate');
+        input.value = shiftDay(input.value || todayISO(), -1); recRefresh();
+    });
+    document.getElementById('recNext').addEventListener('click', () => {
+        const input = document.getElementById('recDate');
+        input.value = shiftDay(input.value || todayISO(), 1); recRefresh();
+    });
+    document.getElementById('recToday').addEventListener('click', () => {
+        document.getElementById('recDate').value = todayISO(); recRefresh();
+    });
+    document.getElementById('recAllDates').addEventListener('click', () => {
+        document.getElementById('recDate').value = ''; recRefresh();
+    });
+    document.getElementById('statusTabs').addEventListener('click', event => {
+        const tab = event.target.closest('.tab');
+        if (!tab) return;
+        document.getElementById('statusFilter').value = tab.dataset.s;
+        recRefresh();
+    });
+    function pickStat(card) {
+        document.getElementById('statusFilter').value = card.dataset.s;
+        recRefresh();
+        document.getElementById('recSummary').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    document.querySelectorAll('.stat-click').forEach(card => {
+        card.addEventListener('click', () => pickStat(card));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickStat(card); } });
+    });
+    document.getElementById('recMore').addEventListener('click', () => { recShowAll = !recShowAll; renderTable(); });
+    document.getElementById('recClear').addEventListener('click', () => {
+        document.getElementById('statusFilter').value = '';
+        document.getElementById('recDate').value = todayISO();
+        document.getElementById('recPeriod').value = '';
+        document.getElementById('recSearch').value = '';
+        recRefresh();
+    });
 
     function showSlotMessage(text, type) {
         const box = document.getElementById('slotMessage');
@@ -402,24 +690,46 @@
         return { kind: 'idle' };
     }
 
+    // Pickup dalam satu tetingkap (padanan melalui masa tamat slot)
+    function pickupsOfSlot(slot) {
+        const end = String(slot.slot_end).slice(0, 16);
+        return pickups.filter(p => String(p.slot_end || '').slice(0, 16) === end);
+    }
+
+    function untilText(target) {
+        const min = Math.max(1, Math.round((target - new Date()) / 60000));
+        if (min < 60) return min + ' min';
+        const h = Math.floor(min / 60), m = min % 60;
+        return h + ' h' + (m ? ' ' + m + ' min' : '');
+    }
+
     function renderWindowCards() {
         const grid = document.getElementById('windowGrid');
         grid.replaceChildren();
         document.getElementById('todayLabel').textContent =
             new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-            '. Four windows open automatically every day from 7:00 AM and close by themselves when their time ends. Click a window to see who booked it.';
+            '. Four windows open automatically every day from 7:00 AM and close by themselves when their time ends.';
 
+        const now = new Date();
         windows.forEach((w, index) => {
             const st = windowStatus(w);
             const hasSlot = !!st.slot;
-            const card = el('div', 'window-card is-' + st.kind + (hasSlot ? ' clickable' : ''));
+            const date = todayText();
+            const startAt = new Date(stamp(date, minutesOf(w.start)));
+            const endAt = new Date(stamp(date, minutesOf(w.end)));
+            // "open" dibahagi dua: sedang berjalan (now) dan belum bermula (upcoming)
+            const kind = st.kind === 'open' ? (startAt <= now ? 'now' : 'upcoming') : st.kind;
+
+            const card = el('div', 'window-card is-' + kind + (hasSlot ? ' clickable' : ''));
             card.appendChild(el('h3', '', w.label));
             card.appendChild(el('div', 'name', WINDOW_NAMES[index] || 'Pickup window'));
 
-            const pill = { open: ['OPEN', 'status-green'], closed: ['CLOSED', 'status-red'], ended: ['ENDED', 'status-red'],
-                           waiting: ['OPENS 7:00 AM', 'status-yellow'], idle: ['PREPARING', 'status-yellow'] }[st.kind];
+            const pillText = {
+                now: 'NOW', upcoming: 'OPENS IN ' + untilText(startAt).toUpperCase(), ended: 'ENDED', closed: 'CLOSED',
+                waiting: 'OPENS 7:00 AM', idle: 'PREPARING'
+            }[kind];
             const pillWrap = el('div');
-            pillWrap.appendChild(el('span', 'status ' + pill[1], pill[0]));
+            pillWrap.appendChild(el('span', 'pill ' + ({ now: 'now', upcoming: 'upcoming', ended: 'ended', closed: 'closed' }[kind] || 'wait'), pillText));
             card.appendChild(pillWrap);
 
             const count = hasSlot ? Number(st.slot.current_bookings) || 0 : 0;
@@ -427,20 +737,47 @@
             booked.appendChild(el('small', '', count === 1 ? 'receiver booked' : 'receivers booked'));
             card.appendChild(booked);
 
-            const note = {
-                open: 'Receivers can book this window until it ends.',
-                closed: 'Closed by staff. Receivers cannot book it.',
-                ended: 'This window has ended.',
-                waiting: 'Opens automatically at 7:00 AM.',
-                idle: 'Preparing this window. Refresh in a moment.'
-            }[st.kind];
-            card.appendChild(el('div', 'meta', note));
+            // Kemajuan / hasil daripada senarai pickup
+            const list = hasSlot ? pickupsOfSlot(st.slot) : [];
+            const done = list.filter(p => p.pickup_status === 'COMPLETED').length;
+            const waiting = list.filter(p => p.pickup_status === 'SCHEDULED').length;
+            const missed = list.filter(p => p.pickup_status === 'MISSED').length;
 
-            if (st.kind === 'open') {
-                const button = el('button', 'btn btn-danger', 'Close window');
-                button.addEventListener('click', event => { event.stopPropagation(); closeWindow(st.slot); });
-                card.appendChild(button);
-            } else if (st.kind === 'closed') {
+            if (kind === 'now') {
+                const total = done + waiting + missed;
+                const bar = el('div', 'wprog'); const fill = el('i'); fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+                bar.appendChild(fill); card.appendChild(bar);
+                const stats = el('div', 'wstats');
+                stats.appendChild(el('span', 'wstat done', done + ' collected'));
+                stats.appendChild(el('span', 'wstat wait', waiting + ' waiting'));
+                if (missed) stats.appendChild(el('span', 'wstat miss', missed + ' missed'));
+                card.appendChild(stats);
+                card.appendChild(el('div', 'meta', 'Closes in ' + untilText(endAt) + '.'));
+            } else if (kind === 'ended') {
+                const stats = el('div', 'wstats');
+                if (done) stats.appendChild(el('span', 'wstat done', done + ' completed'));
+                if (waiting) stats.appendChild(el('span', 'wstat wait', waiting + ' not collected yet'));
+                if (missed) stats.appendChild(el('span', 'wstat miss', missed + ' missed'));
+                if (!stats.children.length) stats.appendChild(el('span', 'wstat wait', 'No pickups'));
+                card.appendChild(stats);
+            } else if (kind === 'upcoming') {
+                card.appendChild(el('div', 'meta', 'Receivers can already book this window.'));
+            } else {
+                card.appendChild(el('div', 'meta', {
+                    closed: 'Closed by staff. Receivers cannot book it.',
+                    waiting: 'Opens automatically at 7:00 AM.',
+                    idle: 'Preparing this window. Refresh in a moment.'
+                }[kind] || ''));
+            }
+
+            if (hasSlot) card.appendChild(el('div', 'view', 'View receivers \u203A'));
+
+            if (kind === 'now' || kind === 'upcoming') {
+                const close = el('button', 'wclose', 'Close window');
+                close.type = 'button';
+                close.addEventListener('click', event => { event.stopPropagation(); closeWindow(st.slot); });
+                card.appendChild(close);
+            } else if (kind === 'closed') {
                 const button = el('button', 'btn', 'Reopen window');
                 button.addEventListener('click', event => { event.stopPropagation(); reopenWindow(st.slot); });
                 card.appendChild(button);
@@ -492,37 +829,131 @@
         modal.setAttribute('aria-hidden', 'true');
     }
 
+    let rcvFilter = '';
+    let rcvSlot = null;
+    const STATE_OF = { SCHEDULED: 'waiting', COMPLETED: 'collected', MISSED: 'missed' };
+    const codeOfPickup = id => { const p = pickups.find(x => Number(x.pickup_id) === Number(id)); return p ? p.verification_code : ''; };
+    const fmtQty = (q, unit) => {
+        const n = Math.round(Number(q) * 100) / 100;
+        return `${Number.isFinite(n) ? n : q} ${unit || ''}`.trim();
+    };
+
+    // API hanya menghantar SCHEDULED dan COMPLETED; pickup MISSED ditambah daripada senarai pickup halaman ini
+    function withMissed(receivers, slot) {
+        const list = receivers.map(r => ({ ...r, items: r.items.map(i => ({ ...i })) }));
+        pickupsOfSlot(slot).filter(p => p.pickup_status === 'MISSED').forEach(p => {
+            let r = list.find(x => Number(x.receiver_id) === Number(p.receiver_id));
+            if (!r) { r = { receiver_id: p.receiver_id, name: p.receiver_name, email: null, phone: p.receiver_phone || null, items: [] }; list.push(r); }
+            if (!r.items.some(i => Number(i.pickup_id) === Number(p.pickup_id))) {
+                r.items.push({ pickup_id: p.pickup_id, item_name: p.item_name, quantity: p.claimed_quantity, unit: p.unit, status: 'MISSED' });
+            }
+        });
+        return list;
+    }
+
     function renderReceivers() {
         const q = document.getElementById('rcvSearch').value.trim().toLowerCase();
         const body = document.getElementById('rcvBody');
         body.replaceChildren();
+
+        const all = modalReceivers.flatMap(r => r.items.map(i => ({ r, i, state: STATE_OF[i.status] || 'waiting' })));
+        const count = st => all.filter(x => !st || x.state === st).length;
+        const chips = document.getElementById('rcvChips');
+        chips.replaceChildren();
+        [['', 'All'], ['waiting', 'Waiting'], ['collected', 'Collected'], ['missed', 'Missed']].forEach(([key, label]) => {
+            const b = el('button', 'rcv-chip' + (rcvFilter === key ? ' on' : ''), `${label} (${count(key)})`);
+            b.type = 'button';
+            b.addEventListener('click', () => { rcvFilter = key; renderReceivers(); });
+            chips.appendChild(b);
+        });
+
+        // Ringkasan dalam sub-tajuk
+        const sum = `${all.length} pickup${all.length === 1 ? '' : 's'} \u00B7 ${count('collected')} collected \u00B7 ${count('waiting')} waiting` +
+            (count('missed') ? ` \u00B7 ${count('missed')} missed` : '');
+        document.getElementById('rcvSub').textContent = `${rcvSlot ? slotDate(rcvSlot.slot_start) + ' \u00B7 ' + rcvSlot.branch_name + ' \u00B7 ' : ''}${sum}`;
+
+        // Jumlah yang masih perlu diserahkan
+        const give = {};
+        all.filter(x => x.state === 'waiting').forEach(x => {
+            const key = (x.i.item_name || 'Item') + '|' + (x.i.unit || '');
+            give[key] = (give[key] || 0) + Number(x.i.quantity || 0);
+        });
+        const foot = document.getElementById('rcvFoot');
+        const giveText = Object.keys(give).map(k => { const [name, unit] = k.split('|'); return `${fmtQty(give[k], unit)} ${name}`; }).join(', ');
+        document.getElementById('rcvToGive').textContent = giveText;
+        foot.style.display = giveText ? 'flex' : 'none';
+
         const rows = modalReceivers.filter(r => !q ||
-            [r.name, r.email, r.phone].some(v => String(v || '').toLowerCase().includes(q)));
+            [r.name, r.email, r.phone].some(v => String(v || '').toLowerCase().includes(q)))
+            .map(r => ({ r, items: r.items.filter(i => !rcvFilter || (STATE_OF[i.status] || 'waiting') === rcvFilter) }))
+            .filter(x => x.items.length);
+        // Receiver yang masih menunggu di atas
+        const hasWaiting = x => x.items.some(i => (STATE_OF[i.status] || 'waiting') === 'waiting') ? 0 : 1;
+        rows.sort((a, b) => hasWaiting(a) - hasWaiting(b) || String(a.r.name || '').localeCompare(String(b.r.name || '')));
+
         if (!rows.length) {
-            body.appendChild(el('div', 'modal-empty', modalReceivers.length ? 'No receiver matches your search.' : 'No receiver has booked this window yet.'));
+            body.appendChild(el('div', 'modal-empty', modalReceivers.length ? 'Nothing matches your search or filter.' : 'No receiver has booked this window yet.'));
             return;
         }
-        rows.forEach(r => {
+        rows.forEach(({ r, items }) => {
             const box = el('div', 'rcv');
-            box.appendChild(el('div', 'rcv-name', r.name || 'Receiver #' + r.receiver_id));
-            const contact = el('div', 'rcv-contact');
-            contact.appendChild(el('span', '', '✉ ' + (r.email || 'No email')));
-            contact.appendChild(el('span', '', '☎ ' + (r.phone || 'No phone number')));
-            box.appendChild(contact);
-            const items = el('div', 'rcv-items');
-            r.items.forEach(i => items.appendChild(el('span', 'chip' + (i.status === 'COMPLETED' ? ' done' : ''),
-                `${i.item_name} · ${i.quantity} ${i.unit || ''}`.trim() + (i.status === 'COMPLETED' ? ' · collected' : ''))));
-            box.appendChild(items);
+            const head = el('div', 'rcv-row');
+            head.appendChild(el('div', 'rcv-name', r.name || 'Receiver #' + r.receiver_id));
+            if (r.phone) {
+                const tel = el('a', 'rcv-tel', '\u260E ' + r.phone);
+                tel.href = 'tel:' + String(r.phone).replace(/[^\d+]/g, '');
+                head.appendChild(tel);
+            } else head.appendChild(el('span', 'rcv-mail', 'No phone number'));
+            box.appendChild(head);
+            if (r.email) box.appendChild(el('div', 'rcv-mail', r.email));
+
+            // Item yang sudah selesai / missed dengan nama sama digabung; item waiting kekal berasingan (setiap satu ada kod Verify sendiri)
+            const groups = [];
+            items.forEach(i => {
+                const state = STATE_OF[i.status] || 'waiting';
+                const g = state !== 'waiting' && groups.find(x => x.state === state && x.item_name === i.item_name && x.unit === i.unit);
+                if (g) { g.qty += Number(i.quantity || 0); g.n += 1; }
+                else groups.push({ state, item_name: i.item_name, unit: i.unit, qty: Number(i.quantity || 0), n: 1, pickup_id: i.pickup_id });
+            });
+            groups.forEach(g => {
+                const row = el('div', 'rcv-item');
+                row.appendChild(el('span', 'rcv-dot ' + g.state));
+                const lab = el('div', 'rcv-lab', g.item_name + (g.n > 1 ? ` \u00D7 ${g.n}` : ''));
+                lab.appendChild(el('small', '', (g.n > 1 ? fmtQty(g.qty, g.unit) + ' in total' : fmtQty(g.qty, g.unit)) + (g.state === 'waiting' ? ' \u00B7 waiting' : '')));
+                row.appendChild(lab);
+                if (g.state === 'waiting') {
+                    const code = codeOfPickup(g.pickup_id);
+                    if (code) {
+                        const go = el('a', 'rcv-go', 'Verify');
+                        go.href = '/hub-staff/verify-pickup.html?code=' + encodeURIComponent(code);
+                        row.appendChild(go);
+                    }
+                } else row.appendChild(el('span', 'rcv-tag ' + g.state, g.state));
+                box.appendChild(row);
+            });
             body.appendChild(box);
         });
     }
 
     async function openReceivers(slot) {
         const modal = document.getElementById('rcvModal');
-        document.getElementById('rcvTitle').textContent = `Window #S${slot.slot_id}`;
+        rcvSlot = slot;
+        rcvFilter = '';
+        // Tajuk: nama tetingkap + masa + keadaan (bukan ID dalaman)
+        const wIndex = windows.findIndex(w => w.start === slotTime(slot.slot_start));
+        const title = document.getElementById('rcvTitle');
+        title.textContent = wIndex >= 0
+            ? `${WINDOW_NAMES[wIndex] || 'Pickup window'} \u00B7 ${windows[wIndex].label.replace(/ \(.*\)$/, '')}`
+            : `${slotTime(slot.slot_start)} - ${slotTime(slot.slot_end)}`;
+        const nowTs = new Date();
+        const started = new Date(slot.slot_start) <= nowTs, ended = new Date(slot.slot_end) <= nowTs;
+        const kind = slot.slot_state === 'CLOSED' ? 'closed' : ended ? 'ended' : started ? 'now' : 'upcoming';
+        title.appendChild(el('span', 'pill ' + kind, { closed: 'CLOSED', ended: 'ENDED', now: 'NOW', upcoming: 'UPCOMING' }[kind]));
         document.getElementById('rcvSub').textContent =
-            `${slotDate(slot.slot_start)} · ${slotTime(slot.slot_start)} - ${slotTime(slot.slot_end)} · ${slot.branch_name}`;
+            `${slotDate(slot.slot_start)} \u00B7 ${slot.branch_name}`;
         document.getElementById('rcvSearch').value = '';
+        document.getElementById('rcvChips').replaceChildren();
+        document.getElementById('rcvFoot').style.display = 'none';
         const body = document.getElementById('rcvBody');
         body.replaceChildren(el('div', 'modal-empty', 'Loading receivers...'));
         modal.classList.add('show');
@@ -531,8 +962,7 @@
             const res = await fetch(`${API}/slots/${slot.slot_id}/receivers`, { cache: 'no-store' });
             const json = await res.json();
             if (!res.ok || !json.success) throw new Error(json.message || 'Unable to load the receivers.');
-            modalReceivers = json.data.receivers;
-            document.getElementById('rcvSub').textContent += ` · ${modalReceivers.length} receiver(s)`;
+            modalReceivers = withMissed(json.data.receivers, slot);
             renderReceivers();
             if (json.data.note) {
                 body.prepend(el('div', 'modal-note', json.data.note));
@@ -557,9 +987,28 @@
         location.href = '/login.html';
     });
 
+    // Pautan dari dashboard: ?status=COMPLETED | MISSED | SCHEDULED | CANCELLED
+    (function () {
+        const want = String(new URLSearchParams(location.search).get('status') || '').toUpperCase();
+        if (!['SCHEDULED', 'COMPLETED', 'MISSED', 'CANCELLED'].includes(want)) return;
+        document.getElementById('statusFilter').value = want;
+        document.querySelectorAll('#statusTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.s === want));
+    })();
+
     loadPickups();
     loadSlots();
-    setInterval(loadSlots, 30000);   // kapasiti masa nyata: muat semula setiap 30 saat
+    setInterval(loadSlots, 30000);
+    // Kemajuan pada kad tetingkap: muat semula senyap supaya kiraan collected / waiting sentiasa terkini
+    setInterval(async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(`${API}/list`);
+            const json = await res.json();
+            if (!res.ok || !json.success) return;
+            pickups = json.data.map(normalizeSlot);
+            renderWindowCards();
+        } catch (e) { /* senyap */ }
+    }, 30000);   // kapasiti masa nyata: muat semula setiap 30 saat
 </script>
 </body>
 </html>

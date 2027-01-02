@@ -10,11 +10,17 @@
         .msg.error { display:block; background:#fdebea; color:#b64b45; }
         .msg.success { display:block; background:#e7f5ed; color:#287653; }
 
-        .quick-actions { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:12px; }
-        .quick-actions a { display:block; text-decoration:none; color:inherit; border:1px solid #dce5dc; border-radius:12px; padding:14px 16px; background:white; transition:.15s; }
-        .quick-actions a:hover { border-color:var(--green); background:#f3f8f4; }
-        .quick-actions strong { display:block; font-size:14px; margin-bottom:2px; }
-        .quick-actions small { color:#6f7f75; font-size:11px; }
+        .attn-list { display:grid; gap:10px; margin-top:12px; }
+        .attn { display:flex; align-items:center; gap:14px; padding:12px 14px; border:1px solid #dce5dc; border-left:5px solid #9bb0a3; border-radius:12px; background:white; }
+        .attn.warn { border-left-color:#e0a21a; background:#fffaf0; }
+        .attn.info { border-left-color:#2f6fd0; background:#f5f9ff; }
+        .attn .ai { font-size:22px; line-height:1; }
+        .attn .at { flex:1; min-width:0; }
+        .attn .at strong { display:block; font-size:14px; }
+        .attn .at small { color:#6f7f75; font-size:12px; }
+        .attn .abtn { flex:none; text-decoration:none; font-size:13px; font-weight:700; color:white; background:var(--green, #155746); border-radius:9px; padding:8px 14px; white-space:nowrap; }
+        .attn .abtn:hover { filter:brightness(1.08); }
+        .attn-clear { margin-top:12px; padding:14px 16px; border:1px solid #cfe5d6; background:#f1f9f3; border-radius:12px; color:#1d6b4f; font-weight:600; font-size:14px; }
 
         .chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:20px 0; }
         .chart-card { margin:0; }
@@ -33,6 +39,34 @@
         .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; background:#1d6b4f; }
         .legend i.alt { background:#7a4a2b; }
 
+        /* ===== Today overview ===== */
+        .next-slot { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid #dce5dc; border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+        .next-slot .ns-ic { width:42px; height:42px; border-radius:11px; background:#e8f0fe; color:#1d4ed8; display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+        .next-slot.live .ns-ic { background:#e7f5ed; color:#287653; }
+        .next-slot.none .ns-ic { background:#f1f3f1; color:#6f7f75; }
+        .next-slot .ns-tx { flex:1; min-width:0; }
+        .next-slot .ns-tx b { display:block; font-size:15px; color:#18382d; }
+        .next-slot .ns-tx span { font-size:12.5px; color:#6f7f75; }
+        .next-slot .btn { white-space:nowrap; }
+        .today-cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+        .tcard { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #dce5dc; border-radius:14px; padding:14px 16px; text-decoration:none; color:inherit; transition:.15s; }
+        .tcard:hover { border-color:#155746; background:#f8fbf8; }
+        .tcard .ti { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; background:#f1f3f1; color:#6f7f75; }
+        .tcard .tn { font-family:Georgia, serif; font-size:26px; font-weight:bold; line-height:1.1; color:#18382d; }
+        .tcard .tl { font-size:12px; color:#6f7f75; margin-top:2px; }
+        .tcard .tpast { color:#936500; font-weight:bold; }
+        .tcard .tpast[hidden] { display:none; }
+        .tcard .go { margin-left:auto; color:#9aa8a0; font-size:18px; }
+        .tcard.blue .ti { background:#e8f0fe; color:#1d4ed8; }
+        .tcard.green .ti { background:#e7f5ed; color:#287653; }
+        .tcard.red { border-color:#f1c4c1; } .tcard.red .ti { background:#fdebea; color:#b64b45; } .tcard.red .tn { color:#b64b45; }
+        .tcard.amber { border-color:#f1dfae; } .tcard.amber .ti { background:#fff3d6; color:#936500; } .tcard.amber .tn { color:#936500; }
+        .all-time { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 2px 0; font-size:12.5px; color:#6f7f75; }
+        .all-time .bar { flex:0 0 120px; height:6px; border-radius:3px; background:#e4e9e5; overflow:hidden; }
+        .all-time .bar i { display:block; height:100%; background:#287653; border-radius:3px; }
+        @media (max-width: 1000px) { .today-cards { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+        @media (max-width: 560px) { .today-cards { grid-template-columns:1fr; } .next-slot { flex-wrap:wrap; } .next-slot .btn { width:100%; text-align:center; } }
+
         .stats.three { grid-template-columns:repeat(3, 1fr); }
         .transfer-note { display:block; margin-top:8px; font-size:12px; color:#6f7f75; text-align:center; }
         @media (max-width: 700px) { .stats.three { grid-template-columns:1fr; } }
@@ -41,6 +75,8 @@
         .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
         .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
         .filters label { font-size:12px; color:#4b5f54; font-weight:bold; }
+        .filters input[type=date], .filters input[type=search] { width:auto; padding:9px 12px; border:1px solid #dce5dc; border-radius:8px; background:white; font:inherit; font-size:13px; }
+        .filters input[type=search] { min-width:250px; }
         .filters select { width:auto; min-width:150px; padding:9px 12px; border:1px solid #dce5dc; border-radius:8px; background:white; }
         .code { font-family:monospace; letter-spacing:1px; font-weight:bold; color:var(--green); }
         .row-actions .btn { padding:7px 12px; }
@@ -48,10 +84,10 @@
 
         @media (max-width: 1000px) {
             .chart-grid { grid-template-columns:1fr; }
-            .quick-actions { grid-template-columns:1fr 1fr; }
         }
         @media (max-width: 560px) {
-            .quick-actions { grid-template-columns:1fr; }
+            .attn { flex-wrap:wrap; }
+            .attn .abtn { width:100%; text-align:center; }
         }
     </style>
 </head>
@@ -75,21 +111,32 @@
 
         <div id="message" class="msg" role="status"></div>
 
-        <div class="stats">
-            <div class="card"><p class="stat-title">Total Pickups</p><h2 class="stat-number" id="sTotal">-</h2><small class="stat-note">All booked pickups</small></div>
-            <div class="card"><p class="stat-title">Scheduled Pickups</p><h2 class="stat-number" id="sScheduled">-</h2><small class="stat-note">Waiting for collection</small></div>
-            <div class="card"><p class="stat-title">Completed Pickups</p><h2 class="stat-number" id="sCompleted">-</h2><small class="stat-note">Collected by receivers</small></div>
-            <div class="card"><p class="stat-title">Open Slots</p><h2 class="stat-number" id="sSlots">-</h2><small class="stat-note">Available to book</small></div>
+        <div class="next-slot" id="nextSlot">
+            <div class="ns-ic" aria-hidden="true">&#128337;</div>
+            <div class="ns-tx"><b id="nsTitle">Loading pickup slots...</b><span id="nsSub"></span></div>
+            <a class="btn" id="nsBtn" href="/hub-staff/verify-pickup.html">Verify pickup</a>
         </div>
 
-        <section class="panel" style="margin-top:20px;">
-            <h2>Quick Actions</h2>
-            <p class="subtitle" style="margin:0;">Jump straight to your daily tasks.</p>
-            <div class="quick-actions">
-                <a href="/hub-staff/verify-pickup.html"><strong>✅ Verify Pickup</strong><small>Scan a QR code or type the 6-character code.</small></a>
-                <a href="/hub-staff/pickup-management.html"><strong>📦 Manage Pickups</strong><small>Open slots and track every pickup.</small></a>
-                <a href="/hub-staff/send-to-qc.html"><strong>🚚 Send to QC</strong><small>Send Hub items for quality inspection.</small></a>
-            </div>
+        <div class="today-cards">
+            <a class="tcard blue" href="/hub-staff/verify-pickup.html" title="Open Verify Pickup">
+                <div class="ti" aria-hidden="true">&#9203;</div><div><div class="tn" id="cWaiting">-</div><div class="tl">Waiting today</div><div class="tl tpast" id="cWaitPast" hidden></div></div><span class="go" aria-hidden="true">&rsaquo;</span>
+            </a>
+            <a class="tcard green" href="/hub-staff/pickup-management.html?status=COMPLETED" title="See today's completed pickups">
+                <div class="ti" aria-hidden="true">&#9989;</div><div><div class="tn" id="cDone">-</div><div class="tl">Completed today</div></div><span class="go" aria-hidden="true">&rsaquo;</span>
+            </a>
+            <a class="tcard" id="cardMissed" href="/hub-staff/pickup-management.html?status=MISSED" title="See today's missed pickups">
+                <div class="ti" aria-hidden="true">&#9888;</div><div><div class="tn" id="cMissed">-</div><div class="tl">Missed today</div></div><span class="go" aria-hidden="true">&rsaquo;</span>
+            </a>
+            <a class="tcard" id="cardSlots" href="/hub-staff/pickup-management.html#windows" title="Manage pickup windows">
+                <div class="ti" aria-hidden="true">&#128197;</div><div><div class="tn" id="cSlots">-</div><div class="tl">Open slots today</div></div><span class="go" aria-hidden="true">&rsaquo;</span>
+            </a>
+        </div>
+        <div class="all-time"><span id="allTimeText">All time: -</span><div class="bar" aria-hidden="true"><i id="allTimeBar" style="width:0"></i></div></div>
+
+        <section class="panel" id="needsAttention" style="margin-top:20px;" hidden>
+            <h2>Needs attention</h2>
+            <p class="subtitle" style="margin:0;">Only what needs action right now. It updates by itself.</p>
+            <div class="attn-list" id="attnList"></div>
         </section>
 
         <div class="chart-grid">
@@ -150,6 +197,18 @@
                         <option value="Surplus Food">Surplus Food</option>
                         <option value="Coffee Waste">Coffee Waste</option>
                     </select>
+                    <label for="dateFilter">Slot date</label>
+                    <input type="date" id="dateFilter">
+                    <label for="slotFilter">Time slot</label>
+                    <select id="slotFilter">
+                        <option value="">All Slots</option>
+                        <option value="morning">Morning (10 AM - 12 PM)</option>
+                        <option value="afternoon">Afternoon (2 PM - 4 PM)</option>
+                        <option value="evening">Evening (6 PM - 8 PM)</option>
+                        <option value="night">Night (10 PM - 12 AM)</option>
+                    </select>
+                    <input type="search" id="searchBox" placeholder="Search receiver name or phone...">
+                    <button type="button" class="btn btn-light" id="clearFilters">Clear</button>
                 </div>
             </div>
 
@@ -209,17 +268,205 @@
         return match ? { year: Number(match[1]), month: Number(match[2]) - 1 } : null;
     }
 
+    // Tetingkap pickup ikut jam mula: Morning 10-12, Afternoon 14-16, Evening 18-20, Night 22-00
+    function slotPeriod(iso) {
+        const match = /T(\d{2}):/.exec(iso || '');
+        if (!match) return '';
+        const h = Number(match[1]);
+        if (h >= 22 || h < 5) return 'night';
+        if (h < 12) return 'morning';
+        if (h < 18) return 'afternoon';
+        return 'evening';
+    }
+
     function formatWhen(iso) {
         if (!iso) return '-';
         return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
 
-    // ----- Kad statistik -----
+    // Masa tempahan disimpan dalam scheduled_pickup_time (jika slot sudah bermula ia ialah waktu menempah, cth. 14:05).
+    // Masa mula slot sebenar = slot_end tolak 2 jam, supaya semua penerima dalam slot yang sama kelihatan di bawah satu slot.
+    function normalizeSlot(p) {
+        const m = p && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(p.slot_end || '');
+        if (!m) return p;
+        const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 120 * 60000);
+        const z = n => String(n).padStart(2, '0');
+        if (p.booked_at === undefined) p.booked_at = p.scheduled_pickup_time;
+        p.scheduled_pickup_time = `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}T${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:00`;
+        return p;
+    }
+
+    // ----- Hari ini (waktu Malaysia) -----
+    function klNow() {
+        const p = {};
+        new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+            .formatToParts(new Date()).forEach(x => { if (x.type !== 'literal') p[x.type] = x.value; });
+        return { date: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+    }
+    const dateOf = iso => String(iso || '').slice(0, 10);
+    function minOf(iso) {
+        const m = /T(\d{2}):(\d{2})/.exec(iso || '');
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    }
+    function clock(min) {
+        const h24 = Math.floor(min / 60) % 24, m = min % 60;
+        return ((h24 % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h24 < 12 ? 'AM' : 'PM');
+    }
+    function duration(min) {
+        const h = Math.floor(min / 60), m = min % 60;
+        return h ? h + ' hr ' + m + ' min' : m + ' min';
+    }
+    const PERIOD_NAME = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' };
+
+    // ----- Kad statistik hari ini + baris jumlah keseluruhan -----
     function renderStats() {
-        $('sTotal').textContent = pickups.length;
-        $('sScheduled').textContent = pickups.filter(p => p.pickup_status === 'SCHEDULED').length;
-        $('sCompleted').textContent = pickups.filter(p => p.pickup_status === 'COMPLETED').length;
-        $('sSlots').textContent = slots.filter(s => s.slot_state === 'OPEN').length;
+        const today = klNow().date;
+        const todays = pickups.filter(p => dateOf(p.scheduled_pickup_time) === today);
+        const count = status => todays.filter(p => p.pickup_status === status).length;
+        const missed = count('MISSED');
+        const openSlots = slots.filter(s => dateOf(s.slot_start) === today && s.slot_state === 'OPEN').length;
+
+        // "Waiting" = slot sedang berjalan atau akan datang. Pickup SCHEDULED dari slot yang sudah tamat
+        // dipaparkan berasingan sebagai "from past slots" (belum ditanda Missed / belum diambil).
+        const nowMin = klNow().min;
+        const scheduled = todays.filter(p => p.pickup_status === 'SCHEDULED');
+        const isPast = p => { const st = minOf(p.scheduled_pickup_time); return st !== null && st + 120 <= nowMin; };
+        const past = scheduled.filter(isPast).length;
+        $('cWaiting').textContent = scheduled.length - past;
+        $('cWaitPast').hidden = past === 0;
+        $('cWaitPast').textContent = past ? `+${past} from past slot${past > 1 ? 's' : ''}` : '';
+        $('cDone').textContent = count('COMPLETED');
+        $('cMissed').textContent = missed;
+        $('cSlots').textContent = openSlots;
+        $('cardMissed').classList.toggle('red', missed > 0);
+        $('cardSlots').classList.toggle('amber', openSlots === 0);
+        $('cardSlots').title = openSlots === 0 ? 'No open slot today: receivers cannot book. Manage pickup windows.' : 'Manage pickup windows';
+
+        const total = pickups.length;
+        const done = pickups.filter(p => p.pickup_status === 'COMPLETED').length;
+        const pct = total ? Math.round(done / total * 100) : 0;
+        $('allTimeText').textContent = `All time: ${total} booked, ${done} completed (${pct}%)`;
+        $('allTimeBar').style.width = pct + '%';
+    }
+
+    // ----- Perlu perhatian: kad hanya muncul bila ada kerja -----
+    const QC_REMIND_HOUR = 15;     // peringatan "belum hantar ke QC" hanya selepas jam ini (waktu Malaysia)
+    const SLOT_REMIND_UNTIL = 20;  // amaran "tiada slot terbuka" hanya sebelum jam ini
+    let transfersToday = null;     // null = belum diketahui / gagal dimuat
+
+    function attnItem(cls, icon, title, sub, href, label) {
+        const row = el('div', 'attn ' + cls);
+        row.appendChild(el('div', 'ai', icon));
+        const text = el('div', 'at');
+        text.appendChild(el('strong', '', title));
+        text.appendChild(el('small', '', sub));
+        row.appendChild(text);
+        const a = el('a', 'abtn', label);
+        a.href = href;
+        row.appendChild(a);
+        return row;
+    }
+
+    function renderAttention() {
+        const box = $('needsAttention');
+        const list = $('attnList');
+        if (!pickups || !slots) return;
+        const now = klNow();
+        const today = now.date;
+        const hour = Math.floor(now.min / 60);
+        const scheduled = pickups.filter(p => dateOf(p.scheduled_pickup_time) === today && p.pickup_status === 'SCHEDULED');
+        const isPast = p => { const st = minOf(p.scheduled_pickup_time); return st !== null && st + 120 <= now.min; };
+        const past = scheduled.filter(isPast).length;
+        const waiting = scheduled.length - past;
+        const openSlots = slots.filter(s => dateOf(s.slot_start) === today && s.slot_state === 'OPEN').length;
+
+        const items = [];
+        if (waiting > 0) {
+            items.push(attnItem('info', '\u2705', waiting + ' pickup' + (waiting > 1 ? 's' : '') + ' waiting to be collected',
+                'Scan the QR code or type the 6-character code when the receiver arrives.', '/hub-staff/verify-pickup.html', 'Verify pickup'));
+        }
+        if (past > 0) {
+            items.push(attnItem('warn', '\u23F0', past + ' pickup' + (past > 1 ? 's' : '') + ' from a past slot not collected',
+                'The slot has ended. Verify it if the receiver came, otherwise it will be marked Missed.', '/hub-staff/pickup-management.html?status=SCHEDULED', 'Review'));
+        }
+        if (openSlots === 0 && hour < SLOT_REMIND_UNTIL) {
+            items.push(attnItem('warn', '\uD83D\uDCC5', 'No open pickup slot left today',
+                'Receivers cannot book a pickup for today. Open or adjust a pickup window.', '/hub-staff/pickup-management.html#windows', 'Manage windows'));
+        }
+        if (transfersToday === 0 && hour >= QC_REMIND_HOUR) {
+            items.push(attnItem('warn', '\uD83D\uDE9A', 'Nothing sent to QC today',
+                'Send today\u2019s Hub items for quality inspection before the day ends.', '/hub-staff/send-to-qc.html', 'Send to QC'));
+        }
+
+        list.replaceChildren();
+        if (items.length) items.forEach(i => list.appendChild(i));
+        else list.appendChild(el('div', 'attn-clear', '\u2713 All clear. Nothing needs your attention right now.'));
+        box.hidden = false;
+    }
+
+    async function loadTransfersToday() {
+        try {
+            const rows = await getJson('/api/hub-transfers');
+            const today = klNow().date;
+            transfersToday = rows.filter(t => {
+                const d = new Date(t.sentdatetime);
+                if (isNaN(d.getTime())) return false;
+                const p = {};
+                new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' })
+                    .formatToParts(d).forEach(x => { if (x.type !== 'literal') p[x.type] = x.value; });
+                return `${p.year}-${p.month}-${p.day}` === today;
+            }).length;
+        } catch (e) { transfersToday = null; }
+        if (pickups.length || slots.length) renderAttention();
+    }
+
+    // ----- Banner slot semasa / seterusnya -----
+    function renderNextSlot() {
+        const now = klNow();
+        const box = $('nextSlot'), btn = $('nsBtn');
+        const list = slots
+            .filter(s => dateOf(s.slot_start) === now.date && s.slot_state !== 'CLOSED')
+            .map(s => {
+                const start = minOf(s.slot_start);
+                let end = minOf(s.slot_end);
+                if (start === null || end === null) return null;
+                if (dateOf(s.slot_end) > dateOf(s.slot_start)) end += 1440;      // Night: 22:00 - 00:00
+                return { s, start, end };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.start - b.start);
+
+        const current = list.find(x => now.min >= x.start && now.min < x.end);
+        const next = list.find(x => x.start > now.min);
+        const pick = current || next;
+
+        btn.href = '/hub-staff/verify-pickup.html';
+        btn.textContent = 'Verify pickup';
+        box.classList.toggle('live', Boolean(current));
+        box.classList.toggle('none', !pick);
+
+        if (!pick) {
+            $('nsTitle').textContent = 'No more pickup slots today';
+            $('nsSub').textContent = 'Open a pickup window so receivers can book.';
+            btn.href = '/hub-staff/pickup-management.html#windows';
+            btn.textContent = 'Manage windows';
+            return;
+        }
+
+        const s = pick.s;
+        const booked = Number(s.current_bookings) || 0;
+        const waiting = pickups.filter(p => p.pickup_status === 'SCHEDULED' &&
+            String(p.scheduled_pickup_time).slice(0, 16) === String(s.slot_start).slice(0, 16)).length;
+        const name = PERIOD_NAME[slotPeriod(s.slot_start)] || 'Slot';
+        const range = clock(pick.start) + ' - ' + clock(pick.end);
+
+        if (current) {
+            $('nsTitle').textContent = `Now open: ${name} ${range}`;
+            $('nsSub').textContent = `${booked} booked \u00B7 ${waiting} waiting \u00B7 Closes in ${duration(pick.end - now.min)}`;
+        } else {
+            $('nsTitle').textContent = `Next: ${name} ${range}`;
+            $('nsSub').textContent = `${booked} booked \u00B7 Starts in ${duration(pick.start - now.min)}`;
+        }
     }
 
     // ----- Carta bar (SVG, tanpa pustaka luar) -----
@@ -313,9 +560,31 @@
     function renderHistory() {
         const status = $('statusFilter').value;
         const type = $('typeFilter').value;
-        const rows = pickups
-            .filter(p => (!status || p.pickup_status === status) && (!type || p.waste_type === type))
-            .slice(0, HISTORY_ROWS);
+        const day = $('dateFilter').value;                       // YYYY-MM-DD
+        const period = $('slotFilter').value;                    // morning | afternoon | evening | night
+        const q = $('searchBox').value.trim().toLowerCase();
+        const qDigits = q.replace(/\D/g, '');
+        const filtering = Boolean(status || type || day || period || q);
+
+        const matched = pickups.filter(p => {
+            if (status && p.pickup_status !== status) return false;
+            if (type && p.waste_type !== type) return false;
+            if (day && String(p.scheduled_pickup_time || '').slice(0, 10) !== day) return false;
+            if (period && slotPeriod(p.scheduled_pickup_time) !== period) return false;
+            if (q) {
+                const name = String(p.receiver_name || '').toLowerCase();
+                const phone = String(p.receiver_phone || '').replace(/\D/g, '');
+                const code = String(p.verification_code || '').toLowerCase();
+                const id = ('#pk' + p.pickup_id).toLowerCase();
+                const hit = name.includes(q) || code.includes(q) || id.includes(q) ||
+                    (qDigits.length >= 3 && phone.includes(qDigits));
+                if (!hit) return false;
+            }
+            return true;
+        });
+
+        // Tanpa penapis: tunjuk beberapa terkini sahaja. Dengan penapis: tunjuk semua yang sepadan.
+        const rows = filtering ? matched : matched.slice(0, HISTORY_ROWS);
 
         const body = $('historyTable');
         body.replaceChildren();
@@ -331,15 +600,28 @@
             [
                 '#PK' + p.pickup_id,
                 `${p.item_name || '-'} (${p.claimed_quantity} ${p.unit || ''})`.replace(' )', ')'),
-                p.waste_type || '-',
-                p.receiver_name || '-',
-                formatWhen(p.scheduled_pickup_time)
+                p.waste_type || '-'
             ].forEach(v => tr.appendChild(el('td', '', v)));
+
+            const rcv = el('td', '', p.receiver_name || '-');
+            if (p.receiver_phone) {
+                const ph = el('div', '', p.receiver_phone);
+                ph.style.cssText = 'font-size:11px;color:#6f7f75;margin-top:2px;';
+                rcv.appendChild(ph);
+            }
+            tr.appendChild(rcv);
+            tr.appendChild(el('td', '', formatWhen(p.scheduled_pickup_time)));
 
             tr.appendChild(el('td', 'code', p.verification_code));
 
             const statusCell = el('td');
             statusCell.appendChild(el('span', 'status ' + (STATUS_CLASS[p.pickup_status] || 'status-yellow'), p.pickup_status));
+            if (p.pickup_status === 'MISSED' && /^auto:/i.test(String(p.remarks || ''))) {
+                const why = el('div', '', 'Not collected in time');
+                why.title = p.remarks;
+                why.style.cssText = 'font-size:11px;color:#6f7f75;margin-top:4px;';
+                statusCell.appendChild(why);
+            }
             tr.appendChild(statusCell);
 
             const actionCell = el('td');
@@ -367,12 +649,18 @@
 
     async function load() {
         try {
-            [pickups, slots] = await Promise.all([getJson(`${API}/list`), getJson(`${API}/slots?all=1`)]);
+            [pickups, slots] = await Promise.all([getJson(`${API}/list`).then(rows => rows.map(normalizeSlot)), getJson(`${API}/slots?all=1`)]);
             renderStats();
+            renderNextSlot();
+            renderAttention();
             renderCharts();
             renderHistory();
         } catch (e) {
+            $('needsAttention').hidden = true;
             showMessage('Unable to load pickup data. Check that the server and the Oracle database are running.', 'error');
+            ['cWaiting', 'cDone', 'cMissed', 'cSlots'].forEach(id => { $(id).textContent = '-'; });
+            $('nsTitle').textContent = 'Unable to load pickup slots';
+            $('nsSub').textContent = '';
             const body = $('historyTable');
             body.replaceChildren();
             const tr = el('tr'); const td = el('td', 'empty', 'Unable to load pickups.');
@@ -384,6 +672,17 @@
 
     $('statusFilter').addEventListener('change', renderHistory);
     $('typeFilter').addEventListener('change', renderHistory);
+    $('dateFilter').addEventListener('change', renderHistory);
+    $('slotFilter').addEventListener('change', renderHistory);
+    $('searchBox').addEventListener('input', renderHistory);
+    $('clearFilters').addEventListener('click', () => {
+        $('statusFilter').value = '';
+        $('typeFilter').value = '';
+        $('dateFilter').value = '';
+        $('slotFilter').value = '';
+        $('searchBox').value = '';
+        renderHistory();
+    });
 
     document.addEventListener('click', event => {
         if (!event.target.closest('#logoutBtn')) return;
@@ -392,9 +691,25 @@
         location.href = '/login.html';
     });
 
-    load();
+    // Muat semula senyap setiap 30 saat supaya kad dan banner sentiasa terkini
+    async function refreshQuiet() {
+        try {
+            [pickups, slots] = await Promise.all([getJson(`${API}/list`).then(rows => rows.map(normalizeSlot)), getJson(`${API}/slots?all=1`)]);
+            renderStats();
+            renderNextSlot();
+            renderAttention();
+            renderHistory();
+            loadTransfersToday();
+        } catch (e) { /* senyap */ }
+    }
+    setInterval(refreshQuiet, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshQuiet(); });
+
+    load().then(loadTransfersToday);
     loadTransferAnalysis();
 </script>
 <script src="/hub-staff/hub-transfer-history.js"></script>
+<script src="/hub-staff/hub-impact-tree.js"></script>
+<script src="/hub-staff/hub-charts.js"></script>
 </body>
 </html>

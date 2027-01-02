@@ -164,6 +164,23 @@ function receiverOnly(req, res, next) {
     return res.status(401).json({ success: false, message: 'Please login as a receiver.' });
 }
 
+// =====================================================
+// Staf (Hub Staff / Admin) dikenal pasti melalui sesi pelayan
+// =====================================================
+const STAFF_ROLES = ['admin', 'hubstaff', 'hub'];
+function staffOnly(req, res, next) {
+    const user = req.session && req.session.user;
+    if (!user) {
+        return res.status(401).json({ success: false, message: 'Please log in as Hub Staff.' });
+    }
+    const staffId = Number(user.staffID ?? user.StaffID ?? user.staffId);
+    const role = String(user.role || user.Role || '').replace(/[\s_-]/g, '').toLowerCase();
+    if (Number.isInteger(staffId) && staffId > 0 && (!role || STAFF_ROLES.includes(role))) {
+        return next();
+    }
+    return res.status(403).json({ success: false, message: 'Hub Staff access required.' });
+}
+
 // Booking deadline: preserve an earlier existing cutoff and cap older claims too.
 // The alias c must refer to the MariaDB Claim table.
 const claimBookingDeadlineSQL = `CASE
@@ -568,7 +585,7 @@ router.get('/slots', async (req, res) => {
 // =====================================================
 // POST /slots : Hub Staff buka slot baharu
 // =====================================================
-router.post('/slots', async (req, res) => {
+router.post('/slots', staffOnly, async (req, res) => {
     try {
         await schemaReady;
         const { branch_name, slot_start, slot_end, max_capacity, staff_id } = req.body || {};
@@ -684,7 +701,7 @@ router.post('/slots', async (req, res) => {
 // PATCH /slots/:id/close : Hub Staff tutup tetingkap yang sedang dibuka
 // Receiver tidak lagi boleh menempah dan peringatan berhenti. Rekod pickup sedia ada tidak diubah.
 // =====================================================
-router.patch('/slots/:id/close', async (req, res) => {
+router.patch('/slots/:id/close', staffOnly, async (req, res) => {
     try {
         await schemaReady;
         if (!closedColumn) {
@@ -729,7 +746,7 @@ router.patch('/slots/:id/close', async (req, res) => {
 // =====================================================
 // PATCH /slots/:id/reopen : buka semula tetingkap yang ditutup (selagi belum tamat)
 // =====================================================
-router.patch('/slots/:id/reopen', async (req, res) => {
+router.patch('/slots/:id/reopen', staffOnly, async (req, res) => {
     try {
         await schemaReady;
         if (!closedColumn) return res.status(501).json({ success: false, message: 'Reopening windows is not available yet.' });
@@ -769,7 +786,7 @@ async function detectReceiverColumns() {
     return receiverColumns;
 }
 
-router.get('/slots/:id/receivers', async (req, res) => {
+router.get('/slots/:id/receivers', staffOnly, async (req, res) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'Invalid slot.' });
@@ -836,7 +853,7 @@ router.get('/slots/:id/receivers', async (req, res) => {
 // =====================================================
 // DELETE /slots/:id : admin padam slot yang belum ditempah
 // =====================================================
-router.delete('/slots/:id', async (req, res) => {
+router.delete('/slots/:id', staffOnly, async (req, res) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id)) {
@@ -1210,7 +1227,7 @@ router.patch('/my/:id/cancel', receiverOnly, async (req, res) => {
 // =====================================================
 // GET /list : semua pickup (admin)
 // =====================================================
-router.get('/list', async (req, res) => {
+router.get('/list', staffOnly, async (req, res) => {
     try {
         const result = await execute(
             `SELECT ${PICKUP_COLUMNS}
@@ -1218,7 +1235,29 @@ router.get('/list', async (req, res) => {
              LEFT JOIN pickup_slot s ON s.slot_id = p.slot_id
              ORDER BY p.scheduled_pickup_time DESC`
         );
-        res.json({ success: true, data: result.rows.map(lower) });
+        const rows = result.rows.map(lower);
+
+        // Tambah no. telefon receiver (MariaDB) untuk carian. Jika gagal, senarai tetap keluar.
+        if (rows.length && !DEMO_MODE) {
+            try {
+                const cols = await detectReceiverColumns();
+                if (cols.phone) {
+                    const ids = [...new Set(rows.map(r => Number(r.receiver_id)).filter(Number.isFinite))];
+                    if (ids.length) {
+                        const [contacts] = await maria.query(
+                            `SELECT ReceiverID, ${cols.phone} AS Phone FROM Receiver
+                             WHERE ReceiverID IN (${ids.map(() => '?').join(',')})`, ids
+                        );
+                        const map = new Map(contacts.map(c => [Number(c.ReceiverID), c.Phone]));
+                        rows.forEach(r => { r.receiver_phone = map.get(Number(r.receiver_id)) || null; });
+                    }
+                }
+            } catch (error) {
+                console.error('List phone lookup failed:', error.message);
+            }
+        }
+
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('List error:', error);
         res.status(500).json({ success: false, message: 'Unable to retrieve pickups.' });
@@ -1229,7 +1268,7 @@ router.get('/list', async (req, res) => {
 // =====================================================
 // POST /verify : semak kod atau kandungan QR (tidak mengubah data)
 // =====================================================
-router.post('/verify', async (req, res) => {
+router.post('/verify', staffOnly, async (req, res) => {
     try {
         const raw = String(req.body?.code || '').trim().toUpperCase();
         let id = null;
@@ -1265,7 +1304,7 @@ router.post('/verify', async (req, res) => {
 // =====================================================
 // PATCH /complete/:id : complete pickup and send to Tracking
 // =====================================================
-router.patch('/complete/:id', async (req, res) => {
+router.patch('/complete/:id', staffOnly, async (req, res) => {
     try {
         const id = Number(req.params.id);
 
@@ -1440,7 +1479,7 @@ router.patch('/complete/:id', async (req, res) => {
 // =====================================================
 // PATCH /cancel/:id : admin tanda CANCELLED atau MISSED + bebaskan slot
 // =====================================================
-router.patch('/cancel/:id', async (req, res) => {
+router.patch('/cancel/:id', staffOnly, async (req, res) => {
     const { status, reason } = req.body || {};
     if (!['CANCELLED', 'MISSED'].includes(status)) {
         return res.status(400).json({ success: false, message: 'Status must be CANCELLED or MISSED.' });
@@ -1470,5 +1509,8 @@ router.patch('/cancel/:id', async (req, res) => {
 
 // Peringatan e-mel setiap jam (lihat pickup-reminders.js). Matikan dengan REMINDER_JOB=off dalam .env
 require('./pickup-reminders').start({ execute, maria, lower, currentWindow });
+
+// Tanda MISSED secara automatik selepas tetingkap tamat (lihat pickup-auto-missed.js). Matikan dengan AUTO_MISSED_JOB=off
+require('./pickup-auto-missed').start({ execute, lower, sendToTracking, NOW_LOCAL, getReleaseClaim: () => router.releaseClaimForMissed });
 
 module.exports = router;
