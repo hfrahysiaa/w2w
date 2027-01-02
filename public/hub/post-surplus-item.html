@@ -721,6 +721,8 @@ let selectedTransferGroup = null;
 let pendingPayloads = null;
 let isSubmitting = false;
 
+const DEFAULT_COFFEE_PHOTO = '/uploads/Coffee%20Ground.jpg';
+
 const BRANCHES = [
     { id: '01', name: 'Hub Durian Tunggal' },
     { id: '02', name: 'Ayer Keroh' },
@@ -1076,7 +1078,7 @@ function getEligibleItems(kind) {
         const status = String(item.QualityStatus || '').trim().toLowerCase();
         const isCoffee = isCoffeeRecord(item);
         if (isCoffeeTarget !== isCoffee) return false;
-        if (Number(item.QuantityPassed) <= 0 || status === 'rejected') return false;
+        if (Number(item.QuantityPassed) <= 0 || status === 'rejected' || status === 'wastage') return false;
 
         const qid = Number(item.QualityID);
         const bid = item.BatchID ? Number(item.BatchID) : null;
@@ -1128,7 +1130,7 @@ function enrichItem(qc, transferID, kind) {
         Unit: isCoffee ? 'kg' : (menuRef?.unit || batch.unit || batch.Unit || qc.Unit || 'PCS'),
         AutoPrepDateTime: prepDate,
         AutoExpiryDateTime: expiryDate,
-        PhotoPath: isCoffee ? '/uploads/Coffee Ground.jpg' : getAutoFoodPhoto(itemName),
+        PhotoPath: isCoffee ? DEFAULT_COFFEE_PHOTO : getAutoFoodPhoto(itemName),
         MenuWeightPerPieceKg: menuRef?.weightPerPieceKg ?? null,
         MenuAllergenInfo: menuRef?.allergenInfo ?? ''
     };
@@ -1338,7 +1340,7 @@ function openPostForm(group) {
                     `}
                 </div>
 
-     <div class="item-inputs">
+                <div class="item-inputs">
                     ${isCoffee ? `
                         <div>
                             <label>Recommended Use *</label>
@@ -1656,12 +1658,12 @@ document.getElementById('postSurplusForm').addEventListener('submit', function (
                     available_weight_kg: weight,
                     targetcategory: card.querySelector('.item-target').value,
                     notes: card.querySelector('.item-notes').value.trim() || 'Store in cool, dry container',
-                    coffeephoto: item.PhotoPath,
+                    coffeephoto: DEFAULT_COFFEE_PHOTO,
                     preparationdatetime: prep,
                     expirydatetime: expiry,
                     lastpickuptime: lastPickup,
                     postdatetime: postTimestamp,
-                    coffeestatus: 'Available',
+                    coffeestatus: 'Non-Expired',
                     qualityid: Number(item.QualityID),
                     staffid: Number(currentUser.staffID)
                 }

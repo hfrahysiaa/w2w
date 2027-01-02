@@ -110,7 +110,14 @@
     }
 }
 
-/* 3 SUMMARY CARDS ABOVE MAP (TODAY ONLY) */
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* 3 SUMMARY CARDS ABOVE MAP (TODAY) */
 .qc-stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -558,7 +565,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Kekalkan warna tulisan sahaja (tiada latar belakang / pill) */
 .qc-text-pass {
     color: #1b6e4b;
     font-weight: 700;
@@ -638,7 +644,6 @@
 .hidden {
     display: none !important;
 }
-
 
 /* OPTIONAL AI VISUAL QUALITY ASSESSMENT */
 .ai-inspection-panel {
@@ -853,7 +858,10 @@
                 <br>
                 <small>Quality Check Workspace</small>
             </div>
-            <span class="tag">LIVE DATABASE</span>
+            <div class="topbar-actions">
+                <button type="button" class="btn btn-sm btn-danger-outline" id="autoWastageBtn" onclick="runAutoWastage()">♻️ Auto-Wastage (48h)</button>
+                <span class="tag">LIVE DATABASE</span>
+            </div>
         </div>
 
         <h1>Quality Check</h1>
@@ -861,7 +869,7 @@
             Hover a branch/hub pin on the map to check unchecked transfers &amp; batches, or click a pin to inspect batches from any branch or hub.
         </p>
 
-        <!-- 3 SUMMARY CARDS ABOVE MAP (TODAY ONLY, QUANTITY-BASED) -->
+        <!-- 3 SUMMARY CARDS ABOVE MAP (TODAY ONLY) -->
         <div class="qc-stats-grid">
             <div class="card">
                 <div class="stat-title">Total Quality Check <strong>Today</strong></div>
@@ -874,9 +882,9 @@
                 <div class="stat-note">Total quantity passed <strong>today</strong></div>
             </div>
             <div class="card">
-                <div class="stat-title">Rejected Item <strong>Today</strong></div>
-                <div class="stat-number" id="qcRejectedCount">0</div>
-                <div class="stat-note">Total quantity rejected <strong>today</strong></div>
+                <div class="stat-title">Wastage Item <strong>Today</strong></div>
+                <div class="stat-number" id="qcWastageCount">0</div>
+                <div class="stat-note">Total quantity wastage <strong>today</strong></div>
             </div>
         </div>
 
@@ -1010,6 +1018,14 @@
                         <label>Quantity Received</label>
                         <div class="mini-info-box" id="formQtyReceivedDisplay">—</div>
                     </div>
+                    <div class="mini-info-item">
+                        <label>Prepared Date &amp; Time</label>
+                        <div class="mini-info-box" id="formPreparedDateTime">—</div>
+                    </div>
+                    <div class="mini-info-item">
+                        <label>Expiry Date &amp; Time</label>
+                        <div class="mini-info-box" id="formExpiryDateTime">—</div>
+                    </div>
                     <div class="mini-info-item full">
                         <label>Check Date &amp; Time</label>
                         <div class="mini-info-box" id="formCheckDateTime">Not checked yet</div>
@@ -1030,7 +1046,7 @@
                                 </div>
                                 <p class="ai-inspection-help" id="aiInspectionHelp">
                                     Upload a clear photo to receive an AI assessment of the material's visible condition.
-                                    This result is advisory only and does not change the received, passed or rejected quantities.
+                                    This result is advisory only and does not change the received, passed or wastage quantities.
                                 </p>
                                 <div class="ai-upload-row">
                                     <input type="file" id="aiImageInput" accept="image/jpeg,image/png,image/webp">
@@ -1046,8 +1062,8 @@
                             <input type="number" id="passed" min="0" step="any" placeholder="Enter quantity" required>
                         </div>
                         <div class="field">
-                            <label for="rejected">Quantity Rejected <span class="required">*</span></label>
-                            <input type="number" id="rejected" min="0" step="any" placeholder="Enter quantity" required>
+                            <label for="quantitywastage">Quantity Wastage <span class="required">*</span></label>
+                            <input type="number" id="quantitywastage" min="0" step="any" placeholder="Enter quantity" required>
                         </div>
                         <div class="field full">
                             <label for="notes">Inspection Notes</label>
@@ -1063,21 +1079,22 @@
 
         </section>
 
-        <!-- TODAY QUALITY CHECK RECORDS (GROUPED BY TRANSFER -> BATCH) -->
+        <!-- QUALITY CHECK RECORDS (DATE PICKER, EDIT ONLY FOR TODAY) -->
         <section class="panel" style="margin-top: 18px;">
             <div class="qc-log-toolbar">
                 <div>
                     <h2 style="margin:0;">🗂️ Quality Check Records</h2>
-                    <small style="color:var(--muted);"><strong>Today</strong>'s inspections grouped by Transfer &amp; Batch.</small>
+                    <small style="color:var(--muted);" id="qcRecordsSubtitle">Select date to view inspections (only today's records can be edited).</small>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <div id="qcFilterControls" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div id="qcFilterControls" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="date" id="qcDateFilter" title="Select date">
                         <input type="text" id="qcSearchInput" placeholder="Search Transfer, Batch, QC ID, Item...">
                         <select id="qcStatusFilter">
                             <option value="">All Status</option>
                             <option value="passed">Passed</option>
                             <option value="partially passed">Partially Passed</option>
-                            <option value="rejected">Rejected</option>
+                            <option value="wastage">Wastage</option>
                         </select>
                         <button type="button" class="btn btn-light btn-sm" id="qcRefreshBtn" onclick="refreshAllQcData(true)">↻ Refresh</button>
                     </div>
@@ -1088,7 +1105,7 @@
             </div>
 
             <div class="qc-groups-stack hidden" id="qcGroupsContainer">
-                <div class="empty">Loading today's QC records...</div>
+                <div class="empty">Loading QC records...</div>
             </div>
         </section>
 
@@ -1128,8 +1145,8 @@
                     <input type="number" id="editPassed" min="0" step="any" required>
                 </div>
                 <div class="field">
-                    <label for="editRejected">Rejected</label>
-                    <input type="number" id="editRejected" min="0" step="any" required>
+                    <label for="editQuantityWastage">Wastage</label>
+                    <input type="number" id="editQuantityWastage" min="0" step="any" required>
                 </div>
                 <div class="field full">
                     <label for="editNotes">Notes</label>
@@ -1163,7 +1180,8 @@ const API = {
     transfers: '/api/branch/transfer',
     batches: id => `/api/branch/transfer/${encodeURIComponent(id)}/batches`,
     quality: '/api/quality-check',
-    qualityById: id => `/api/quality-check/${encodeURIComponent(id)}`
+    qualityById: id => `/api/quality-check/${encodeURIComponent(id)}`,
+    markWastage: '/api/quality-check/mark-wastage'
 };
 
 // Independent image-processing API. This does not alter the Quality Check API.
@@ -1171,6 +1189,10 @@ const IMAGE_PROCESSING_API = 'http://127.0.0.1:8000';
 let aiSelectedFile = null;
 let aiPreviewUrl = null;
 let aiCurrentMaterial = null;
+
+function getQuantityWastage(record) {
+    return record?.QuantityWastage ?? record?.quantitywastage ?? record?.QuantityRejected ?? 0;
+}
 
 function getAiMaterialType(batch) {
     const itemType = String(batch?.itemtype || '').toLowerCase();
@@ -1180,7 +1202,6 @@ function getAiMaterialType(batch) {
     if (combined.includes('coffee')) return 'coffee';
     if (combined.includes('pastry') || combined.includes('pastries')) return 'pastry';
 
-    // In this project, the trained pastry classifier is used for the Food batches.
     if (categoryFromItemType(batch?.itemtype).toLowerCase() === 'food') return 'pastry';
     return null;
 }
@@ -1217,7 +1238,7 @@ function resetQualityImageAssessment() {
         ? `Material model: ${aiCurrentMaterial === 'coffee' ? 'Coffee Grounds' : 'Pastry'}`
         : 'Not available for this item';
     if (help) help.textContent = aiCurrentMaterial
-        ? 'Upload a clear photo to receive an AI assessment of visible condition. This optional result is advisory only and does not change the received, passed or rejected quantities.'
+        ? 'Upload a clear photo to receive an AI assessment of visible condition. This optional result is advisory only and does not change the received, passed or wastage quantities.'
         : 'AI image assessment is currently configured for coffee grounds and pastries only. Continue with the normal manual quality inspection for this item.';
 }
 
@@ -1310,7 +1331,7 @@ async function analyzeQualityImage() {
             </div>
             <div><strong>Confidence:</strong> ${escapeHTML(confidenceText)}</div>
             <div style="margin-top:5px;">${escapeHTML(recommendation)}</div>
-            <div class="ai-result-note">Decision support only. Please inspect the material and enter the actual passed/rejected quantities manually.</div>
+            <div class="ai-result-note">Decision support only. Please inspect the material and enter the actual passed/wastage quantities manually.</div>
         `;
     } catch (error) {
         showAiResult(
@@ -1322,7 +1343,6 @@ async function analyzeQualityImage() {
         button.textContent = 'Analyze Image';
     }
 }
-
 
 const BRANCHES = [
     { id: '01', name: 'Hub Durian Tunggal', lat: 2.3135, lng: 102.2830 },
@@ -1377,6 +1397,8 @@ function toggleQcRecordsPanel(forceOpen = null) {
     btn.textContent = isQcRecordsOpen ? 'Hide Records' : 'Show Records';
 
     if (isQcRecordsOpen) {
+        const dateInp = document.getElementById('qcDateFilter');
+        if (dateInp && !dateInp.value) dateInp.value = getTodayMYKey();
         renderQcRecordsGroupedByTransfer();
     }
 }
@@ -1415,7 +1437,15 @@ function getRecordDateValue(q) {
            q?.QualityCheckDateTime ?? q?.CreatedAt ?? q?.created_at ?? null;
 }
 
-// Parse sebagai wall-clock tempatan tanpa Z / offset berganda
+function getPreparedValue(b) {
+    return b?.preparationdatetime ?? b?.PreparationDateTime ?? b?.prepdatetime ?? null;
+}
+
+function getExpiryValue(b) {
+    return b?.expirydatetime ?? b?.ExpiryDateTime ?? b?.expiry_datetime ?? null;
+}
+
+// Parse apa adanya (jadual branch sudah waktu lokal / +8); Z atau offset diparse terus tanpa tambah +8 jam lagi
 function parseDateSafe(dateInput) {
     if (!dateInput) return null;
     if (dateInput instanceof Date) {
@@ -1425,8 +1455,12 @@ function parseDateSafe(dateInput) {
     const raw = String(dateInput).trim();
     if (!raw) return null;
 
-    const clean = raw.replace(/(Z|[+-]\d{2}:?\d{2})$/i, '');
-    const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?/);
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)) {
+        const d = new Date(raw);
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?/);
     if (m) {
         const secParts = (m[6] || '0').split('.');
         const sec = Number(secParts[0] || 0);
@@ -1443,25 +1477,44 @@ function parseDateSafe(dateInput) {
         return Number.isNaN(d.getTime()) ? null : d;
     }
 
-    const d = new Date(clean.replace(' ', 'T'));
+    const d = new Date(raw.replace(' ', 'T'));
     return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function formatDateTime(value) {
+    const date = parseDateSafe(value);
+    if (!date) return '-';
+    return date.toLocaleString('en-MY', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
 }
 
 function toMYDateKey(dateInput) {
     const d = parseDateSafe(dateInput);
     if (!d) return null;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+function getTodayMYKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 function isTodayMY(dateInput) {
-    const recordKey = toMYDateKey(dateInput);
-    if (!recordKey) return false;
-    const todayKey = toMYDateKey(new Date());
-    return recordKey === todayKey;
+    const k = toMYDateKey(dateInput);
+    return Boolean(k && k === getTodayMYKey());
+}
+
+function isExpiredTwoDays(batch) {
+    const exp = parseDateSafe(getExpiryValue(batch));
+    if (!exp) return false;
+    return (Date.now() - exp.getTime()) >= TWO_DAYS_MS;
 }
 
 function getTodayQualityRecords() {
@@ -1471,16 +1524,16 @@ function getTodayQualityRecords() {
 function updateQcSummaryCards() {
     const todayRows = getTodayQualityRecords();
     let totalPassedQty = 0;
-    let totalRejectedQty = 0;
+    let totalWastageQty = 0;
 
     todayRows.forEach(q => {
         totalPassedQty += Number(q.QuantityPassed ?? 0);
-        totalRejectedQty += Number(q.QuantityRejected ?? 0);
+        totalWastageQty += Number(getQuantityWastage(q));
     });
 
     document.getElementById('qcTodayCount').textContent = String(todayRows.length);
     document.getElementById('qcPassedCount').textContent = formatNumberClean(totalPassedQty);
-    document.getElementById('qcRejectedCount').textContent = formatNumberClean(totalRejectedQty);
+    document.getElementById('qcWastageCount').textContent = formatNumberClean(totalWastageQty);
 }
 
 async function apiFetch(url, options = {}) {
@@ -1540,19 +1593,6 @@ function getRecentTransfers() {
         .sort((a, b) => Number(b.transfer_id) - Number(a.transfer_id));
 }
 
-function formatDateTime(value) {
-    const date = parseDateSafe(value);
-    if (!date) return '-';
-    return date.toLocaleString('en-MY', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-    });
-}
-
 function formatBranchStaff(transfer) {
     const id = transfer.staffid ?? transfer.staff_id ?? transfer.BranchStaffID ?? transfer.branchstaffid;
     const apiName = transfer.staffname ?? transfer.staff_name ?? transfer.fullname ?? transfer.FullName ?? transfer.branchstaff_name;
@@ -1586,11 +1626,13 @@ function formatCheckedByRecord(record) {
 }
 
 function isBatchChecked(batchID) {
-    return qualityRecords.some(r => Number(r.BatchID) === Number(batchID));
+    const target = Number(batchID);
+    return qualityRecords.some(r => Number(r.BatchID ?? r.batchid ?? r.batch_id) === target);
 }
 
 function getBatchRecord(batchID) {
-    return qualityRecords.find(r => Number(r.BatchID) === Number(batchID));
+    const target = Number(batchID);
+    return qualityRecords.find(r => Number(r.BatchID ?? r.batchid ?? r.batch_id) === target);
 }
 
 async function fetchAndCacheBatches(transferID) {
@@ -1600,7 +1642,7 @@ async function fetchAndCacheBatches(transferID) {
     }
     try {
         const list = await apiFetch(API.batches(key));
-        batchCacheByTransfer[key] = Array.isArray(list) ? list : [];
+        batchCacheByTransfer[key] = Array.isArray(list) ? list : (Array.isArray(list?.data) ? list.data : []);
         return batchCacheByTransfer[key];
     } catch (_) {
         return [];
@@ -1639,8 +1681,30 @@ async function logout(event) {
     window.location.href = '/login.html';
 }
 
+// AUTO-WASTAGE (EXPIRED >= 2 DAYS)
+async function runAutoWastage() {
+    const btn = document.getElementById('autoWastageBtn');
+    if (btn) btn.disabled = true;
+    try {
+        const res = await apiFetch(API.markWastage, {
+            method: 'POST',
+            body: JSON.stringify({
+                hoursAfterExpiry: 48,
+                reason: 'Auto-moved to Wastage after expiry window (2 days)'
+            })
+        });
+        showToast(`✓ Auto-Wastage (48h) completed: ${res.affectedRows ?? 0} record(s) moved to Wastage.`);
+        await refreshAllQcData(true);
+    } catch (err) {
+        showToast(err.message || 'Unable to run Auto-Wastage.', true);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
 // MAP
 function initMap() {
+    if (typeof L === 'undefined') return;
     mapInstance = L.map('melakaMap', { center: [2.255, 102.345], zoom: 11, scrollWheelZoom: false });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors'
@@ -1803,16 +1867,21 @@ async function viewBatches(transferID) {
     batchList.innerHTML = selectedBatches.map(batch => {
         const record = getBatchRecord(batch.batchid);
         const quantity = batch.quantityreceived ?? batch.quantitysent ?? 0;
+        const expiredTwoDays = isExpiredTwoDays(batch);
 
         if (record) {
             return `
                 <div class="batch-card checked-locked" onclick="notifyAlreadyChecked(${Number(batch.batchid)})">
                     <div><strong>Batch ${escapeHTML(batch.batchid)}</strong><span class="sub">✓ Checked (Already Submitted)</span></div>
-                    <div><strong>${escapeHTML(batch.itemname)}</strong><span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span></div>
+                    <div>
+                        <strong>${escapeHTML(batch.itemname)}</strong>
+                        <span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span>
+                        <span class="sub">Prepared: ${escapeHTML(formatDateTime(getPreparedValue(batch)))} • Expiry: ${escapeHTML(formatDateTime(getExpiryValue(batch)))}</span>
+                    </div>
                     <div><strong>${escapeHTML(quantity)} ${escapeHTML(batch.unit || '')}</strong></div>
                     <div class="result-badges">
                         <span class="status status-green">Passed: ${escapeHTML(record.QuantityPassed)}</span>
-                        <span class="status status-red">Rejected: ${escapeHTML(record.QuantityRejected)}</span>
+                        <span class="status status-red">Wastage: ${escapeHTML(getQuantityWastage(record))}</span>
                     </div>
                 </div>
             `;
@@ -1821,9 +1890,13 @@ async function viewBatches(transferID) {
         return `
             <div class="batch-card" onclick="selectBatch(${Number(batch.batchid)})">
                 <div><strong>Batch ${escapeHTML(batch.batchid)}</strong><span class="sub">Click to inspect</span></div>
-                <div><strong>${escapeHTML(batch.itemname)}</strong><span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span></div>
+                <div>
+                    <strong>${escapeHTML(batch.itemname)}</strong>
+                    <span class="sub">${escapeHTML(categoryFromItemType(batch.itemtype))}</span>
+                    <span class="sub">Prepared: ${escapeHTML(formatDateTime(getPreparedValue(batch)))} • Expiry: ${escapeHTML(formatDateTime(getExpiryValue(batch)))}</span>
+                </div>
                 <div><strong>${escapeHTML(quantity)} ${escapeHTML(batch.unit || '')}</strong></div>
-                <div><span class="status status-yellow">Unchecked</span></div>
+                <div><span class="status ${expiredTwoDays ? 'status-red' : 'status-yellow'}">${expiredTwoDays ? 'Expired ≥ 2d' : 'Unchecked'}</span></div>
             </div>
         `;
     }).join('');
@@ -1847,6 +1920,7 @@ function selectBatch(batchID) {
     const category = categoryFromItemType(selectedBatch.itemtype);
     const received = Number(selectedBatch.quantityreceived ?? selectedBatch.quantitysent ?? 0);
     const unit = selectedBatch.unit || '';
+    const expiredTwoDays = isExpiredTwoDays(selectedBatch);
 
     document.getElementById('formBatch').textContent = `Batch ${selectedBatch.batchid}`;
     document.getElementById('formTransfer').textContent = `#${selectedTransfer.transfer_id}`;
@@ -1857,12 +1931,20 @@ function selectBatch(batchID) {
     document.getElementById('formCategory').textContent = category;
     document.getElementById('formItem').textContent = selectedBatch.itemname || '-';
     document.getElementById('formQtyReceivedDisplay').textContent = `${received} ${unit}`.trim();
+    document.getElementById('formPreparedDateTime').textContent = formatDateTime(getPreparedValue(selectedBatch));
+    document.getElementById('formExpiryDateTime').textContent = formatDateTime(getExpiryValue(selectedBatch));
     document.getElementById('formCheckDateTime').textContent = 'Not checked yet';
 
     document.getElementById('received').value = received;
-    document.getElementById('passed').value = '';
-    document.getElementById('rejected').value = '';
-    document.getElementById('notes').value = '';
+    if (expiredTwoDays) {
+        document.getElementById('passed').value = 0;
+        document.getElementById('quantitywastage').value = received;
+        document.getElementById('notes').value = 'Expired >= 2 days on arrival — mark as Wastage';
+    } else {
+        document.getElementById('passed').value = '';
+        document.getElementById('quantitywastage').value = '';
+        document.getElementById('notes').value = '';
+    }
     resetQualityImageAssessment();
     document.getElementById('saveBtn').disabled = false;
 }
@@ -1871,15 +1953,15 @@ document.getElementById('passed').addEventListener('input', function () {
     const received = Number(document.getElementById('received').value || 0);
     const passed = Number(this.value);
     if (!Number.isNaN(passed) && passed >= 0 && passed <= received) {
-        document.getElementById('rejected').value = +(received - passed).toFixed(2);
+        document.getElementById('quantitywastage').value = +(received - passed).toFixed(2);
     }
 });
 
-document.getElementById('rejected').addEventListener('input', function () {
+document.getElementById('quantitywastage').addEventListener('input', function () {
     const received = Number(document.getElementById('received').value || 0);
-    const rejected = Number(this.value);
-    if (!Number.isNaN(rejected) && rejected >= 0 && rejected <= received) {
-        document.getElementById('passed').value = +(received - rejected).toFixed(2);
+    const wastage = Number(this.value);
+    if (!Number.isNaN(wastage) && wastage >= 0 && wastage <= received) {
+        document.getElementById('passed').value = +(received - wastage).toFixed(2);
     }
 });
 
@@ -1911,7 +1993,7 @@ document.getElementById('proceedConfirmBtn').addEventListener('click', async () 
         await apiFetch(API.quality, { method: 'POST', body: JSON.stringify(payload) });
         delete batchCacheByTransfer[Number(currentTransferID)];
         await refreshAllQcData();
-        showToast(`✓ Submitted QC for Batch #${checkedBatchID} (Passed: ${payload.QuantityPassed}, Rejected: ${payload.QuantityRejected}).`);
+        showToast(`✓ Submitted QC for Batch #${checkedBatchID} (Passed: ${payload.QuantityPassed}, Wastage: ${payload.QuantityWastage}).`);
         if (selectedBranchID) {
             await openBranchTransfers(selectedBranchID, selectedBranchName, true);
         }
@@ -1935,13 +2017,14 @@ form.addEventListener('submit', async event => {
 
     const received = Number(document.getElementById('received').value);
     const passed = Number(document.getElementById('passed').value);
-    const rejected = Number(document.getElementById('rejected').value);
+    const wastage = Number(document.getElementById('quantitywastage').value);
 
-    if (passed < 0 || rejected < 0 || Math.abs((passed + rejected) - received) > 0.0001) {
-        showToast('Quantity Passed + Quantity Rejected must equal Quantity Received.', true);
+    if (passed < 0 || wastage < 0 || Math.abs((passed + wastage) - received) > 0.0001) {
+        showToast('Quantity Passed + Quantity Wastage must equal Quantity Received.', true);
         return;
     }
 
+    const status = passed === received ? 'Passed' : wastage === received ? 'Wastage' : 'Partially Passed';
     pendingPayload = {
         BatchID: Number(selectedBatch.batchid),
         TransferID: Number(selectedTransfer.transfer_id),
@@ -1949,7 +2032,8 @@ form.addEventListener('submit', async event => {
         Category: categoryFromItemType(selectedBatch.itemtype),
         QuantityReceived: received,
         QuantityPassed: passed,
-        QuantityRejected: rejected,
+        QuantityWastage: wastage,
+        QualityStatus: status,
         InspectionNotes: document.getElementById('notes').value.trim()
     };
 
@@ -1958,9 +2042,11 @@ form.addEventListener('submit', async event => {
         <strong>Transfer:</strong> #${escapeHTML(selectedTransfer.transfer_id)} &nbsp;|&nbsp;
         <strong>Batch:</strong> Batch ${escapeHTML(selectedBatch.batchid)}<br>
         <strong>Item:</strong> ${escapeHTML(selectedBatch.itemname)} (${escapeHTML(categoryFromItemType(selectedBatch.itemtype))})<br>
+        <strong>Prepared:</strong> ${escapeHTML(formatDateTime(getPreparedValue(selectedBatch)))} &nbsp;|&nbsp;
+        <strong>Expiry:</strong> ${escapeHTML(formatDateTime(getExpiryValue(selectedBatch)))}<br>
         <strong>Received:</strong> ${escapeHTML(received)} ${escapeHTML(unit)}<br>
         <strong>Passed:</strong> ${escapeHTML(passed)} ${escapeHTML(unit)} &nbsp;|&nbsp;
-        <strong>Rejected:</strong> ${escapeHTML(rejected)} ${escapeHTML(unit)}
+        <strong>Wastage:</strong> ${escapeHTML(wastage)} ${escapeHTML(unit)}
     `;
     document.getElementById('confirmModal').classList.remove('hidden');
 });
@@ -2009,28 +2095,38 @@ document.getElementById('doubleConfirmNextBtn').addEventListener('click', async 
     }
 });
 
-// TODAY-ONLY GROUPED ROUNDED QC RECORDS
+// GROUPED ROUNDED QC RECORDS (DATE PICKER, EDIT ONLY FOR TODAY, TRANSFER TIME ON LEFT, WASTAGE LABEL)
 function renderQcRecordsGroupedByTransfer() {
+    const selectedDate = document.getElementById('qcDateFilter')?.value || getTodayMYKey();
+    const isSelectedToday = selectedDate === getTodayMYKey();
     const keyword = (document.getElementById('qcSearchInput')?.value || '').trim().toLowerCase();
     const statusFilter = (document.getElementById('qcStatusFilter')?.value || '').trim().toLowerCase();
 
-    const todayRows = getTodayQualityRecords();
+    const subtitle = document.getElementById('qcRecordsSubtitle');
+    if (subtitle) {
+        subtitle.innerHTML = isSelectedToday
+            ? `Showing <strong>${escapeHTML(selectedDate)}</strong> (Today — Edit &amp; Delete enabled).`
+            : `Showing <strong>${escapeHTML(selectedDate)}</strong> (Past date — Read-only, cannot edit).`;
+    }
 
-    const filtered = todayRows.filter(r => {
+    const filtered = qualityRecords.filter(r => {
+        const recDate = toMYDateKey(getRecordDateValue(r));
+        if (selectedDate && recDate !== selectedDate) return false;
+
         const qid = String(r.QualityID ?? '').toLowerCase();
-        const bid = String(r.BatchID ?? '').toLowerCase();
+        const bid = String(r.BatchID ?? r.batchid ?? r.batch_id ?? '').toLowerCase();
         const tid = String(r.TransferID ?? '').toLowerCase();
         const item = String(r.ItemName ?? '').toLowerCase();
         const st = String(r.QualityStatus ?? '').toLowerCase();
 
         const matchesSearch = !keyword || qid.includes(keyword) || bid.includes(keyword) || tid.includes(keyword) || item.includes(keyword);
-        const matchesStatus = !statusFilter || st === statusFilter;
+        const matchesStatus = !statusFilter || st.includes(statusFilter) || (statusFilter === 'wastage' && st.includes('reject'));
         return matchesSearch && matchesStatus;
     });
 
     const container = document.getElementById('qcGroupsContainer');
     if (!filtered.length) {
-        container.innerHTML = '<div class="empty">No quality check records logged today.</div>';
+        container.innerHTML = `<div class="empty">No quality check records logged on ${escapeHTML(selectedDate)}.</div>`;
         return;
     }
 
@@ -2052,14 +2148,15 @@ function renderQcRecordsGroupedByTransfer() {
             return tb - ta;
         });
         const latestRec = sortedByTime[0];
-        const latestDate = latestRec ? formatDateTime(getRecordDateValue(latestRec)) : '-';
+        const latestQcDate = latestRec ? formatDateTime(getRecordDateValue(latestRec)) : '-';
+        const transferDate = transferInfo ? formatDateTime(transferInfo.sentdatetime) : latestQcDate;
 
         const checkers = Array.from(new Set(batches.map(b => formatCheckedByRecord(b))));
         const checkedByLabel = checkers.join(', ');
 
         const totalRec = batches.reduce((s, x) => s + Number(x.QuantityReceived ?? 0), 0);
         const totalPass = batches.reduce((s, x) => s + Number(x.QuantityPassed ?? 0), 0);
-        const totalRej = batches.reduce((s, x) => s + Number(x.QuantityRejected ?? 0), 0);
+        const totalWastage = batches.reduce((s, x) => s + Number(getQuantityWastage(x)), 0);
 
         return `
             <div class="qc-group-card">
@@ -2067,7 +2164,7 @@ function renderQcRecordsGroupedByTransfer() {
                     <div class="qc-group-col">
                         <h3 class="qc-group-title">Transfer #${escapeHTML(tid)}</h3>
                         <p class="qc-group-meta">
-                            📅 ${escapeHTML(latestDate)}
+                            📅 ${escapeHTML(transferDate)}
                             ${branchLabel ? ` • Branch: ${escapeHTML(branchLabel)}` : ''}
                         </p>
                         ${staffLabel ? `<p class="qc-group-meta">👤 Sent by: <strong>${escapeHTML(staffLabel)}</strong></p>` : ''}
@@ -2076,7 +2173,7 @@ function renderQcRecordsGroupedByTransfer() {
                     <div class="qc-group-col">
                         <span class="qc-group-label">Checked Batches</span>
                         <strong class="qc-group-strong">${batches.length} Batch${batches.length > 1 ? 'es' : ''}</strong>
-                        <div class="unchecked-alert done">✓ Checked: ${escapeHTML(latestDate)}</div>
+                        <div class="unchecked-alert done">✓ Checked: ${escapeHTML(latestQcDate)}</div>
                         <div class="qc-group-meta">🕵️ Checked by: <strong>${escapeHTML(checkedByLabel)}</strong></div>
                     </div>
 
@@ -2085,7 +2182,7 @@ function renderQcRecordsGroupedByTransfer() {
                         <div class="qc-group-totals">
                             <span class="qc-text-pass">Pass: ${escapeHTML(formatNumberClean(totalPass))}</span>
                             &nbsp;•&nbsp;
-                            <span class="qc-text-rej">Rej: ${escapeHTML(formatNumberClean(totalRej))}</span>
+                            <span class="qc-text-rej">Wastage: ${escapeHTML(formatNumberClean(totalWastage))}</span>
                         </div>
                         <div class="qc-group-meta">Rec: ${escapeHTML(formatNumberClean(totalRec))}</div>
                     </div>
@@ -2094,18 +2191,23 @@ function renderQcRecordsGroupedByTransfer() {
                 <div style="display:grid; gap:8px;">
                     ${batches.map(r => {
                         const qid = Number(r.QualityID);
+                        const bid = r.BatchID ?? r.batchid ?? r.batch_id ?? '-';
                         const st = String(r.QualityStatus || 'Passed');
-                        const statusClass = st.toLowerCase().includes('reject')
+                        const displaySt = st.toLowerCase().includes('reject') ? 'Wastage' : st;
+                        const statusClass = (st.toLowerCase().includes('reject') || st.toLowerCase().includes('wastage'))
                             ? 'qc-text-rej'
                             : st.toLowerCase().includes('partial') ? 'qc-text-partial' : 'qc-text-pass';
+                        const canEdit = isTodayMY(getRecordDateValue(r));
 
                         return `
                             <div class="qc-batch-subcard">
                                 <div class="qc-batch-main-row">
-                                    <div class="qc-batch-title">Batch #${escapeHTML(r.BatchID ?? '-')} — ${escapeHTML(r.ItemName || '-')}</div>
+                                    <div class="qc-batch-title">Batch #${escapeHTML(bid)} — ${escapeHTML(r.ItemName || '-')}</div>
                                     <div class="qc-batch-actions">
-                                        <button type="button" class="btn btn-light btn-sm" onclick="openEditQcModal(${qid})">Edit</button>
-                                        <button type="button" class="btn btn-sm btn-danger-outline" onclick="requestDeleteQcRecord(${qid})">Delete</button>
+                                        ${canEdit
+                                            ? `<button type="button" class="btn btn-light btn-sm" onclick="openEditQcModal(${qid})">Edit</button>
+                                               <button type="button" class="btn btn-sm btn-danger-outline" onclick="requestDeleteQcRecord(${qid})">Delete</button>`
+                                            : `<span class="qc-group-meta" style="font-style:italic;">Locked (Past date)</span>`}
                                     </div>
                                 </div>
                                 <div class="qc-batch-meta">
@@ -2115,8 +2217,8 @@ function renderQcRecordsGroupedByTransfer() {
                                 <div class="qc-batch-metrics">
                                     <span>Rec: <strong>${escapeHTML(r.QuantityReceived ?? '-')}</strong></span>
                                     <span class="qc-text-pass">Pass: ${escapeHTML(r.QuantityPassed ?? '-')}</span>
-                                    <span class="qc-text-rej">Rej: ${escapeHTML(r.QuantityRejected ?? '-')}</span>
-                                    <span class="${statusClass}">${escapeHTML(st)}</span>
+                                    <span class="qc-text-rej">Wastage: ${escapeHTML(getQuantityWastage(r))}</span>
+                                    <span class="${statusClass}">${escapeHTML(displaySt)}</span>
                                 </div>
                             </div>
                         `;
@@ -2127,17 +2229,20 @@ function renderQcRecordsGroupedByTransfer() {
     }).join('');
 }
 
-// EDIT (UPDATE WITH DOUBLE CONFIRM)
+// EDIT (UPDATE WITH DOUBLE CONFIRM — TODAY ONLY)
 function openEditQcModal(qcId) {
     const rec = qualityRecords.find(r => Number(r.QualityID) === Number(qcId));
-    if (!rec) return;
+    if (!rec || !isTodayMY(getRecordDateValue(rec))) {
+        showToast('Past date records cannot be edited.', true);
+        return;
+    }
 
     setEditQcError('');
     document.getElementById('editQcId').value = rec.QualityID;
     document.getElementById('editQcSubtitle').textContent = `Transfer #${rec.TransferID} • Batch #${rec.BatchID} • QC #${rec.QualityID}`;
     document.getElementById('editReceived').value = rec.QuantityReceived ?? 0;
     document.getElementById('editPassed').value = rec.QuantityPassed ?? 0;
-    document.getElementById('editRejected').value = rec.QuantityRejected ?? 0;
+    document.getElementById('editQuantityWastage').value = getQuantityWastage(rec);
     document.getElementById('editNotes').value = rec.InspectionNotes ?? '';
     document.getElementById('editQcModal').classList.remove('hidden');
 }
@@ -2147,36 +2252,42 @@ function closeEditQcModal() {
     document.getElementById('editQcModal').classList.add('hidden');
 }
 
-['editPassed', 'editRejected'].forEach(id => {
+['editPassed', 'editQuantityWastage'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => setEditQcError(''));
 });
 
 document.getElementById('editQcForm').addEventListener('submit', event => {
     event.preventDefault();
     const qcId = Number(document.getElementById('editQcId').value);
+    const rec = qualityRecords.find(r => Number(r.QualityID) === qcId);
+    if (!rec || !isTodayMY(getRecordDateValue(rec))) {
+        setEditQcError('Past date records cannot be edited.');
+        return;
+    }
     const received = Number(document.getElementById('editReceived').value);
     const passed = Number(document.getElementById('editPassed').value);
-    const rejected = Number(document.getElementById('editRejected').value);
+    const wastage = Number(document.getElementById('editQuantityWastage').value);
     const notes = document.getElementById('editNotes').value.trim();
 
-    if (passed < 0 || rejected < 0 || Math.abs((passed + rejected) - received) > 0.0001) {
-        setEditQcError('Passed + Rejected must equal Received.');
+    if (passed < 0 || wastage < 0 || Math.abs((passed + wastage) - received) > 0.0001) {
+        setEditQcError('Passed + Wastage must equal Received.');
         return;
     }
 
+    const status = passed === received ? 'Passed' : wastage === received ? 'Wastage' : 'Partially Passed';
     setEditQcError('');
     openDoubleConfirm({
         title: `Update QC #${qcId}`,
         summaryHtml: `
             <strong>Passed:</strong> ${escapeHTML(passed)} &nbsp;|&nbsp;
-            <strong>Rejected:</strong> ${escapeHTML(rejected)}<br>
+            <strong>Wastage:</strong> ${escapeHTML(wastage)}<br>
             <strong>Notes:</strong> ${escapeHTML(notes || '-')}
         `,
         onConfirmed: async () => {
             try {
                 await apiFetch(API.qualityById(qcId), {
                     method: 'PUT',
-                    body: JSON.stringify({ QuantityPassed: passed, QuantityRejected: rejected, InspectionNotes: notes })
+                    body: JSON.stringify({ QuantityPassed: passed, QuantityWastage: wastage, QualityStatus: status, InspectionNotes: notes })
                 });
                 closeEditQcModal();
                 await refreshAllQcData();
@@ -2192,9 +2303,13 @@ document.getElementById('editQcForm').addEventListener('submit', event => {
     });
 });
 
-// DELETE (WITH DOUBLE CONFIRM)
+// DELETE (WITH DOUBLE CONFIRM — TODAY ONLY)
 function requestDeleteQcRecord(qcId) {
     const rec = qualityRecords.find(r => Number(r.QualityID) === Number(qcId));
+    if (!rec || !isTodayMY(getRecordDateValue(rec))) {
+        showToast('Past date records cannot be deleted.', true);
+        return;
+    }
     openDoubleConfirm({
         title: `Delete QC #${qcId}`,
         isDanger: true,
@@ -2240,24 +2355,31 @@ async function loadCurrentStaff() {
 }
 
 async function loadQualityRecords() {
+    const container = document.getElementById('qcGroupsContainer');
     try {
         const result = await apiFetch(API.quality);
-        qualityRecords = Array.isArray(result.data) ? result.data : [];
+        qualityRecords = Array.isArray(result) ? result : (Array.isArray(result?.data) ? result.data : []);
         updateQcSummaryCards();
         if (isQcRecordsOpen) {
             renderQcRecordsGroupedByTransfer();
         }
     } catch (e) {
-        console.warn('Quality records load warning:', e.message);
+        console.error('Quality records load error:', e);
+        qualityRecords = [];
+        updateQcSummaryCards();
+        if (container && isQcRecordsOpen) {
+            container.innerHTML = `<div class="empty">Unable to load QC records: ${escapeHTML(e.message)}</div>`;
+        }
     }
 }
 
 async function loadTransfers() {
     try {
         const result = await apiFetch(API.transfers);
-        transfers = Array.isArray(result) ? result : [];
+        transfers = Array.isArray(result) ? result : (Array.isArray(result?.data) ? result.data : []);
     } catch (e) {
-        console.warn('Transfers load warning:', e.message);
+        console.error('Transfers load error:', e);
+        transfers = [];
     }
 }
 
@@ -2281,6 +2403,9 @@ async function refreshAllQcData(fromButton = false) {
         if (fromButton) {
             showToast('✓ Quality Check records and transfers refreshed.');
         }
+    } catch (e) {
+        console.error('Refresh error:', e);
+        showToast(e.message || 'Refresh failed.', true);
     } finally {
         if (fromButton && btn) {
             btn.disabled = false;
@@ -2315,6 +2440,11 @@ async function applyDashboardAlertJump() {
 
 async function initializePage() {
     initMap();
+    const dateInp = document.getElementById('qcDateFilter');
+    if (dateInp) {
+        dateInp.value = getTodayMYKey();
+        dateInp.addEventListener('change', renderQcRecordsGroupedByTransfer);
+    }
     document.getElementById('qcSearchInput').addEventListener('input', renderQcRecordsGroupedByTransfer);
     document.getElementById('qcStatusFilter').addEventListener('change', renderQcRecordsGroupedByTransfer);
 

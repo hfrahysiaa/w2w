@@ -12,7 +12,7 @@ const fs = require('fs');
 // IMAGE UPLOAD SETTINGS
 // ===================================
 
-const uploadFolder = path.join(__dirname, 'public', 'uploads');
+const uploadFolder = path.join(__dirname, '../../../public/uploads');
 
 if (!fs.existsSync(uploadFolder)) {
     fs.mkdirSync(uploadFolder, { recursive: true });
@@ -270,7 +270,7 @@ router.get('/tracking', async (req, res) => {
             mariaRows.map(row => [Number(row.FoodID), row.CollectDateTime || null])
         );
 
-  const data = sqlRows.map(row => ({
+        const data = sqlRows.map(row => ({
             FoodID: row.FoodID,
             FoodName: row.FoodName,
             FoodCategory: row.FoodCategory,
@@ -328,7 +328,7 @@ router.get('/', async (req, res) => {
         const [rows] = await mariaDB.query(`
             SELECT *
             FROM Surplus_Food_Listing
-            WHERE Quantity > 0 AND FoodStatus = 'Available'
+            WHERE Quantity > 0 AND FoodStatus = 'Non-Expired'
             ORDER BY FoodID DESC
         `);
 
@@ -607,6 +607,25 @@ router.post(
                 .input('WeightPerPiece', sql.Decimal(10, 3), weightPerPiece)
                 .input('QuantityUnit', sql.VarChar(10), QuantityUnit || 'PCS')
                 .query(`
+                    DECLARE @InsertedRows TABLE (
+                        FoodID INT,
+                        FoodName VARCHAR(100),
+                        FoodCategory VARCHAR(50),
+                        Quantity DECIMAL(9, 2),
+                        FoodSafetyTag VARCHAR(100),
+                        AllergenInfo VARCHAR(255),
+                        FoodPhoto VARCHAR(500),
+                        PreparationDateTime DATETIME,
+                        ExpiryDateTime DATETIME,
+                        LastPickupTime DATETIME2,
+                        FoodStatus VARCHAR(30),
+                        QualityID INT,
+                        StaffID INT,
+                        PostDateTime DATETIME,
+                        WeightPerPiece DECIMAL(9, 3),
+                        QuantityUnit VARCHAR(10)
+                    );
+
                     INSERT INTO Surplus_Food_Listing (
                         FoodName,
                         FoodCategory,
@@ -624,7 +643,24 @@ router.post(
                         WeightPerPiece,
                         QuantityUnit
                     )
-                    OUTPUT INSERTED.*
+                    OUTPUT
+                        INSERTED.FoodID,
+                        INSERTED.FoodName,
+                        INSERTED.FoodCategory,
+                        INSERTED.Quantity,
+                        INSERTED.FoodSafetyTag,
+                        INSERTED.AllergenInfo,
+                        INSERTED.FoodPhoto,
+                        INSERTED.PreparationDateTime,
+                        INSERTED.ExpiryDateTime,
+                        INSERTED.LastPickupTime,
+                        INSERTED.FoodStatus,
+                        INSERTED.QualityID,
+                        INSERTED.StaffID,
+                        INSERTED.PostDateTime,
+                        INSERTED.WeightPerPiece,
+                        INSERTED.QuantityUnit
+                    INTO @InsertedRows
                     VALUES (
                         @FoodName,
                         @FoodCategory,
@@ -635,13 +671,15 @@ router.post(
                         @PreparationDateTime,
                         @ExpiryDateTime,
                         @LastPickupTime,
-                        'Available',
+                        'Non-Expired',
                         @QualityID,
                         @StaffID,
                         DATEADD(HOUR, 8, GETUTCDATE()),
                         @WeightPerPiece,
                         @QuantityUnit
-                    )
+                    );
+
+                    SELECT * FROM @InsertedRows;
                 `);
 
             const insertedFood = result.recordset[0];
@@ -712,7 +750,7 @@ router.post('/cart/add', async (req, res) => {
         }
 
         const newStock = Number((currentStock - qty).toFixed(2));
-        const newStatus = newStock === 0 ? 'Claimed' : 'Available';
+        const newStatus = newStock === 0 ? 'Claimed' : 'Non-Expired';
 
         const updateReq = new sql.Request(transaction);
         updateReq.input('FoodID', sql.Int, foodId);
@@ -770,12 +808,16 @@ router.delete('/cart/remove', async (req, res) => {
         updateReq.input('ReleaseQty', sql.Decimal(10, 2), qty);
 
         const result = await updateReq.query(`
+            DECLARE @UpdatedRows TABLE (Quantity DECIMAL(9, 2));
+
             UPDATE Surplus_Food_Listing
             SET 
                 Quantity = Quantity + @ReleaseQty,
-                FoodStatus = 'Available'
-            OUTPUT INSERTED.Quantity
-            WHERE FoodID = @FoodID
+                FoodStatus = 'Non-Expired'
+            OUTPUT INSERTED.Quantity INTO @UpdatedRows
+            WHERE FoodID = @FoodID;
+
+            SELECT Quantity FROM @UpdatedRows;
         `);
 
         if (result.recordset.length === 0) {

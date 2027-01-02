@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -286,19 +285,27 @@ body {
     margin-top: 8px;
 }
 
-/* FILTER BUTTONS */
+/* FILTER BAR */
+
+.filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
 .filters {
-    display: flex;
-    gap: 5px;
-    padding: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
     background: #E8EEEA;
     border-radius: 12px;
     flex-wrap: wrap;
 }
 
 .filters button {
-    padding: 12px 18px;
+    padding: 11px 16px;
     border: none;
     background: transparent;
     color: #61756A;
@@ -307,12 +314,32 @@ body {
     font-weight: 700;
     font-size: 12px;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .filters button.active {
     background: white;
     color: var(--forest);
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.expiry-select {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--forest);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}
+
+.expiry-select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(7,155,112,0.12);
 }
 
 /* FOOD CARDS */
@@ -598,6 +625,10 @@ footer {
         align-items: flex-start;
     }
 
+    .filters-bar {
+        width: 100%;
+    }
+
     .filters {
         width: 100%;
     }
@@ -605,6 +636,10 @@ footer {
     .filters button {
         flex: 1;
         padding: 10px 8px;
+    }
+
+    .expiry-select {
+        width: 100%;
     }
 
     .cta {
@@ -755,23 +790,33 @@ footer {
 
         </div>
 
+        <div class="filters-bar">
 
-        <div class="filters">
+            <div class="filters" id="categoryFilters">
 
-            <button class="active"
-                onclick="filterFood('All', this)">
-                All Listings
-            </button>
+                <button type="button" class="active"
+                    onclick="filterFood('All', this)">
+                    All Listings
+                </button>
 
-            <button
-                onclick="filterFood('Food', this)">
-                Surplus Food
-            </button>
+                <button type="button"
+                    onclick="filterFood('Food', this)">
+                    Surplus Food
+                </button>
 
-            <button
-                onclick="filterFood('Coffee Waste', this)">
-                Coffee Waste
-            </button>
+                <button type="button"
+                    onclick="filterFood('Coffee Waste', this)">
+                    Coffee Waste
+                </button>
+
+            </div>
+
+            <select class="expiry-select" id="expiryFilterSelect" aria-label="Filter expiry status"
+                onchange="filterExpiry(this.value)">
+                <option value="All">All Status</option>
+                <option value="Non-Expired">Non-Expired</option>
+                <option value="Expired">Expired (24h/48h)</option>
+            </select>
 
         </div>
 
@@ -851,34 +896,83 @@ footer {
 // ===============================
 
 function goLogin() {
-
-    // Open login page
     window.location.href = "/login.html";
-
 }
-
 
 function goRegister() {
-
-    // Open Receiver / Charity registration page
     window.location.href = "/register.html";
-
 }
 
-
 // ===============================
-// ATA
+// DATA
 // ===============================
 
 let allFood = [];
 let allCoffee = [];
 let activeCategory = "All";
+let activeExpiry = "All";
 let coffeeLoadFailed = false;
 let foodLoadFailed = false;
 
+const DEFAULT_COFFEE_PHOTO = "/uploads/Coffee Ground.jpg";
 
 // ===============================
-// LOAD FOOD FROM SQL SERVER
+// LIFECYCLE: 24h / 48h -> WASTAGE
+// ===============================
+
+function getListingLifecycle(item, kind) {
+    const nowMs = Date.now();
+    const isCoffee = kind === "coffee";
+
+    const rawStatus = String(
+        isCoffee
+            ? (item.coffeestatus || item.ExpiryStatus || "")
+            : (item.FoodStatus || item.ExpiryStatus || "")
+    ).trim().toLowerCase();
+
+    const isClaimed = Boolean(
+        item.IsClaimed ||
+        item.Claimed ||
+        ["claimed", "reserved", "completed", "collected"].includes(rawStatus)
+    );
+
+    if (rawStatus === "wastage" || rawStatus === "waste") {
+        return { bucket: "Wastage", hidden: true };
+    }
+
+    const expiryRaw = isCoffee
+        ? (item.expirydatetime || item.ExpiryDateTime)
+        : (item.ExpiryDateTime || item.expirydatetime);
+    const expiryMs = expiryRaw ? new Date(expiryRaw).getTime() : NaN;
+
+    if (!Number.isFinite(expiryMs) || nowMs <= expiryMs) {
+        return { bucket: "Non-Expired", hidden: false };
+    }
+
+    if (isClaimed) {
+        return { bucket: "Expired", hidden: false };
+    }
+
+    const hoursPastExpiry = (nowMs - expiryMs) / (1000 * 60 * 60);
+    const wasExpiredAtSource =
+        Boolean(
+            item.expired_at_source ??
+            item.ExpiredAtSource ??
+            item.is_expired_from_branch ??
+            item.is_expired_from_hub
+        ) || rawStatus === "expired_at_source";
+
+    const graceHours = wasExpiredAtSource ? 24 : 48;
+
+    if (hoursPastExpiry >= graceHours) {
+        return { bucket: "Wastage", hidden: true };
+    }
+
+    return { bucket: "Expired", hidden: false };
+}
+
+// ===============================
+// LOAD FOOD & COFFEE FROM API
 // ===============================
 
 async function loadFood() {
@@ -909,39 +1003,27 @@ async function loadFood() {
     foodLoadFailed = true;
     coffeeLoadFailed = true;
 
-    // Surplus food
-
     if (
         foodResult.status === "fulfilled" &&
         foodResult.value.success &&
         Array.isArray(foodResult.value.data)
     ) {
-
         allFood = foodResult.value.data;
         foodLoadFailed = false;
-
     }
-
-    // Coffee waste
 
     if (
         coffeeResult.status === "fulfilled" &&
         coffeeResult.value.success &&
         Array.isArray(coffeeResult.value.data)
     ) {
-
         allCoffee = coffeeResult.value.data;
         coffeeLoadFailed = false;
-
     }
-
-    console.log("Surplus food:", allFood);
-    console.log("Coffee waste:", allCoffee);
 
     renderListings();
 
 }
-
 
 // ===============================
 // DISPLAY FOOD CARDS
@@ -951,48 +1033,31 @@ function displayFood(foodList) {
 
     const grid = document.getElementById("foodGrid");
 
-    grid.innerHTML = "";
-
-    if (foodList.length === 0) {
-
-        grid.innerHTML = `
-            <div class="message">
-
-                <h3>No Listings Available Yet 🌱</h3>
-
-                Check back later. Something good might be waiting!
-
-            </div>
-        `;
-
-        return;
-
-    }
-
-
     foodList.forEach(food => {
 
         const card = document.createElement("div");
-
         card.className = "food-card";
 
+        const lifecycle = getListingLifecycle(food, "food");
+        const isExpired = lifecycle.bucket === "Expired";
 
         const image = food.FoodPhoto
-            ? `<img src="${escapeHTML(food.FoodPhoto)}"
+            ? `<img src="${escapeHTML(encodeURI(food.FoodPhoto))}"
                 alt="${escapeHTML(food.FoodName)}"
-                onerror="this.parentElement.innerHTML='<span class=placeholder>🍱</span>'">`
+                onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline';">
+               <span class="placeholder" style="display:none;">🍱</span>`
             : `<span class="placeholder">🍱</span>`;
-
 
         const expiry = food.ExpiryDateTime
             ? new Date(food.ExpiryDateTime).toLocaleString("en-MY")
             : "Not specified";
 
-
         const pickup = food.LastPickupTime
             ? new Date(food.LastPickupTime).toLocaleString("en-MY")
             : "Not specified";
 
+        const badgeColor = isExpired ? "#B7791F" : "#00A879";
+        const badgeText = isExpired ? "Expired" : "✓ QA Verified";
 
         card.innerHTML = `
 
@@ -1000,8 +1065,8 @@ function displayFood(foodList) {
 
                 ${image}
 
-                <span class="verified">
-                    ✓ QA Verified
+                <span class="verified" style="background:${badgeColor}">
+                    ${badgeText}
                 </span>
 
                 <span class="category">
@@ -1077,12 +1142,15 @@ function displayFood(foodList) {
 
         `;
 
-
         grid.appendChild(card);
 
     });
 
 }
+
+// ===============================
+// DISPLAY COFFEE CARDS
+// ===============================
 
 function displayCoffee(coffeeList, append = false) {
 
@@ -1095,11 +1163,10 @@ function displayCoffee(coffeeList, append = false) {
     coffeeList.forEach(coffee => {
 
         const card = document.createElement("div");
-
         card.className = "food-card";
 
-        const isExpired =
-            coffee.ExpiryStatus === "Expired";
+        const lifecycle = getListingLifecycle(coffee, "coffee");
+        const isExpired = lifecycle.bucket === "Expired";
 
         const expiry = coffee.expirydatetime
             ? new Date(coffee.expirydatetime)
@@ -1108,19 +1175,34 @@ function displayCoffee(coffeeList, append = false) {
                 })
             : "Not specified";
 
-        const statusColor = isExpired
-            ? "#B7791F"
-            : "#079B70";
+        const statusColor = isExpired ? "#B7791F" : "#079B70";
 
         const purposes = isExpired
             ? "Composting, Organic Gardening, Other"
             : "Mushroom Cultivation, Skincare Production, Composting, Organic Gardening, Other";
 
+        const rawPhoto =
+            coffee.coffeephoto ||
+            coffee.CoffeePhoto ||
+            DEFAULT_COFFEE_PHOTO;
+
+        const safePhotoUrl =
+            rawPhoto.startsWith("http") || rawPhoto.startsWith("data:")
+                ? rawPhoto
+                : encodeURI(rawPhoto);
+
+        const image = `
+            <img src="${escapeHTML(safePhotoUrl)}"
+                alt="Used Coffee Grounds"
+                onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span class="placeholder" style="display:none;">☕</span>
+        `;
+
         card.innerHTML = `
 
             <div class="food-image">
 
-                <span class="placeholder">☕</span>
+                ${image}
 
                 <span class="verified"
                     style="background:${statusColor}">
@@ -1204,28 +1286,40 @@ function displayCoffee(coffeeList, append = false) {
     });
 
 }
+
 // ===============================
 // FILTER LISTINGS
 // ===============================
 
 function filterFood(category, button) {
 
-    document.querySelectorAll(".filters button")
+    document.querySelectorAll("#categoryFilters button")
         .forEach(btn => btn.classList.remove("active"));
 
     button.classList.add("active");
 
     activeCategory = category;
-
     renderListings();
 
 }
 
+function filterExpiry(expiryStatus) {
+
+    activeExpiry = expiryStatus;
+    renderListings();
+
+}
+
+function matchesExpiryFilter(item, kind) {
+    const lifecycle = getListingLifecycle(item, kind);
+    if (lifecycle.hidden) return false;
+    if (activeExpiry === "All") return true;
+    return lifecycle.bucket === activeExpiry;
+}
 
 function renderListings() {
 
     const grid = document.getElementById("foodGrid");
-
     grid.innerHTML = "";
 
     const showFood =
@@ -1236,82 +1330,70 @@ function renderListings() {
         activeCategory === "All" ||
         activeCategory === "Coffee Waste";
 
-    if (showFood && allFood.length > 0) {
+    const visibleFood = showFood
+        ? allFood.filter(item => matchesExpiryFilter(item, "food"))
+        : [];
 
-        displayFood(allFood);
+    const visibleCoffee = showCoffee
+        ? allCoffee.filter(item => matchesExpiryFilter(item, "coffee"))
+        : [];
 
+    if (visibleFood.length > 0) {
+        displayFood(visibleFood);
     }
 
-    if (showCoffee && allCoffee.length > 0) {
-
-        displayCoffee(allCoffee, true);
-
+    if (visibleCoffee.length > 0) {
+        displayCoffee(visibleCoffee, true);
     }
 
     if (showFood && foodLoadFailed) {
-
         grid.insertAdjacentHTML("beforeend", `
             <div class="message">
                 Surplus food is temporarily unavailable.
             </div>
         `);
-
     }
 
     if (showCoffee && coffeeLoadFailed) {
-
         grid.insertAdjacentHTML("beforeend", `
             <div class="message">
                 Coffee waste is temporarily unavailable.
             </div>
         `);
-
     }
 
     if (grid.children.length === 0) {
-
         grid.innerHTML = `
             <div class="message">
                 <h3>No Listings Available Yet 🌱</h3>
                 Please check back later.
             </div>
         `;
-
     }
 
 }
 
 function claimCoffee() {
-
-    window.location.href =
-        "/receiver/receiver-dashboard.html";
-
+    window.location.href = "/receiver/receiver-dashboard.html";
 }
 
 // ===============================
-// CLAIM ITEM
-// LOGIN REQUIRED
+// CLAIM ITEM (LOGIN REQUIRED)
 // ===============================
 
 function claimFood(foodID) {
 
     const user = sessionStorage.getItem("w2wUser");
 
-    // If user has not logged in, redirect to login page
     if (!user) {
-
         window.location.href =
             "/login.html?foodID=" + encodeURIComponent(foodID);
-
         return;
-
     }
 
-    // Claim API will be connected when Receiver module is ready
     alert("You are logged in. Claim functionality will be available soon.");
 
 }
-
 
 // ===============================
 // HTML ESCAPING
@@ -1320,17 +1402,14 @@ function claimFood(foodID) {
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
-
     })[char]);
 
 }
-
 
 // ===============================
 // INITIALIZE WEBSITE

@@ -35,9 +35,9 @@ function requireStaff(req, res, next) {
     next();
 }
 
-function computeQualityStatus(received, passed, rejected) {
+function computeQualityStatus(received, passed, wastage) {
     if (passed === received) return 'Passed';
-    if (rejected === received) return 'Rejected';
+    if (wastage === received) return 'Wastage';
     return 'Partially Passed';
 }
 
@@ -118,6 +118,39 @@ router.get('/:id', requireStaff, async (req, res) => {
 });
 
 // ==========================================
+// RUN AUTO-WASTAGE STORED PROCEDURE (24h / 48h)
+// POST /api/quality-check/mark-wastage
+// ==========================================
+router.post('/mark-wastage', requireStaff, async (req, res) => {
+    try {
+        const hoursRaw = Number(req.body?.hoursAfterExpiry ?? 48);
+        const hoursAfterExpiry = Number.isFinite(hoursRaw) && hoursRaw > 0 ? Math.floor(hoursRaw) : 48;
+        const reason = String(req.body?.reason || 'Auto-moved to Wastage after expiry window').trim().slice(0, 200);
+
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('HoursAfterExpiry', sql.Int, hoursAfterExpiry)
+            .input('Reason', sql.VarChar(200), reason)
+            .execute('dbo.usp_MarkExpiredSurplusAsWastage');
+
+        const affectedRows = Number(result.recordset?.[0]?.AffectedRows ?? 0);
+
+        res.json({
+            success: true,
+            message: 'Expired surplus checked and moved to Wastage.',
+            affectedRows
+        });
+    } catch (error) {
+        console.error('Mark Wastage Procedure Error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to execute wastage procedure.',
+            error: error.message
+        });
+    }
+});
+
+// ==========================================
 // POST NEW QUALITY CHECK (PREVENT DUPLICATE)
 // POST /api/quality-check
 // ==========================================
@@ -130,11 +163,13 @@ router.post('/', requireStaff, async (req, res) => {
             Category,
             QuantityReceived,
             QuantityPassed,
+            QuantityWastage,
             QuantityRejected,
             InspectionNotes
         } = req.body;
 
         const StaffID = req.session.user.staffID;
+        const rawWastage = QuantityWastage !== undefined ? QuantityWastage : QuantityRejected;
 
         if (
             BatchID === undefined ||
@@ -143,7 +178,7 @@ router.post('/', requireStaff, async (req, res) => {
             !Category ||
             QuantityReceived === undefined ||
             QuantityPassed === undefined ||
-            QuantityRejected === undefined
+            rawWastage === undefined
         ) {
             return res.status(400).json({
                 success: false,
@@ -155,7 +190,7 @@ router.post('/', requireStaff, async (req, res) => {
         const transferID = Number(TransferID);
         const received = Number(QuantityReceived);
         const passed = Number(QuantityPassed);
-        const rejected = Number(QuantityRejected);
+        const wastage = Number(rawWastage);
         const staffID = Number(StaffID);
 
         if (
@@ -172,10 +207,10 @@ router.post('/', requireStaff, async (req, res) => {
         if (
             !Number.isFinite(received) ||
             !Number.isFinite(passed) ||
-            !Number.isFinite(rejected) ||
+            !Number.isFinite(wastage) ||
             received <= 0 ||
             passed < 0 ||
-            rejected < 0
+            wastage < 0
         ) {
             return res.status(400).json({
                 success: false,
@@ -183,14 +218,14 @@ router.post('/', requireStaff, async (req, res) => {
             });
         }
 
-        if (Math.abs((passed + rejected) - received) > 0.0001) {
+        if (Math.abs((passed + wastage) - received) > 0.0001) {
             return res.status(400).json({
                 success: false,
-                message: 'Quantity Passed and Quantity Rejected must equal Quantity Received.'
+                message: 'Quantity Passed and Quantity Wastage must equal Quantity Received.'
             });
         }
 
-        const QualityStatus = computeQualityStatus(received, passed, rejected);
+        const QualityStatus = computeQualityStatus(received, passed, wastage);
         const pool = await poolPromise;
 
         // ----------------------------------
@@ -219,9 +254,9 @@ router.post('/', requireStaff, async (req, res) => {
             .input('TransferID', sql.Int, transferID)
             .input('ItemName', sql.VarChar(100), ItemName.trim())
             .input('Category', sql.VarChar(50), Category.trim())
-            .input('QuantityReceived', sql.Decimal(10, 2), received)
-            .input('QuantityPassed', sql.Decimal(10, 2), passed)
-            .input('QuantityRejected', sql.Decimal(10, 2), rejected)
+            .input('QuantityReceived', sql.Decimal(9, 2), received)
+            .input('QuantityPassed', sql.Decimal(9, 2), passed)
+            .input('QuantityWastage', sql.Decimal(9, 2), wastage)
             .input('QualityStatus', sql.VarChar(30), QualityStatus)
             .input(
                 'InspectionNotes',
@@ -236,7 +271,7 @@ router.post('/', requireStaff, async (req, res) => {
                     CheckDateTime,
                     QuantityReceived,
                     QuantityPassed,
-                    QuantityRejected,
+                    QuantityWastage,
                     QualityStatus,
                     InspectionNotes,
                     StaffID,
@@ -250,7 +285,7 @@ router.post('/', requireStaff, async (req, res) => {
                     GETDATE(),
                     @QuantityReceived,
                     @QuantityPassed,
-                    @QuantityRejected,
+                    @QuantityWastage,
                     @QualityStatus,
                     @InspectionNotes,
                     @StaffID,
@@ -291,14 +326,15 @@ router.put('/:id', requireStaff, async (req, res) => {
             });
         }
 
-        const { QuantityPassed, QuantityRejected, InspectionNotes } = req.body;
+        const { QuantityPassed, QuantityWastage, QuantityRejected, InspectionNotes } = req.body;
+        const rawWastage = QuantityWastage !== undefined ? QuantityWastage : QuantityRejected;
         const passed = Number(QuantityPassed);
-        const rejected = Number(QuantityRejected);
+        const wastage = Number(rawWastage);
 
-        if (!Number.isFinite(passed) || !Number.isFinite(rejected) || passed < 0 || rejected < 0) {
+        if (!Number.isFinite(passed) || !Number.isFinite(wastage) || passed < 0 || wastage < 0) {
             return res.status(400).json({
                 success: false,
-                message: 'Invalid QuantityPassed or QuantityRejected.'
+                message: 'Invalid QuantityPassed or QuantityWastage.'
             });
         }
 
@@ -322,19 +358,19 @@ router.put('/:id', requireStaff, async (req, res) => {
         const current = existingRes.recordset[0];
         const received = Number(current.QuantityReceived);
 
-        if (Math.abs((passed + rejected) - received) > 0.0001) {
+        if (Math.abs((passed + wastage) - received) > 0.0001) {
             return res.status(400).json({
                 success: false,
-                message: 'Quantity Passed and Quantity Rejected must equal Quantity Received.'
+                message: 'Quantity Passed and Quantity Wastage must equal Quantity Received.'
             });
         }
 
-        const QualityStatus = computeQualityStatus(received, passed, rejected);
+        const QualityStatus = computeQualityStatus(received, passed, wastage);
 
         const result = await pool.request()
             .input('QualityID', sql.Int, qualityID)
-            .input('QuantityPassed', sql.Decimal(10, 2), passed)
-            .input('QuantityRejected', sql.Decimal(10, 2), rejected)
+            .input('QuantityPassed', sql.Decimal(9, 2), passed)
+            .input('QuantityWastage', sql.Decimal(9, 2), wastage)
             .input('QualityStatus', sql.VarChar(30), QualityStatus)
             .input(
                 'InspectionNotes',
@@ -347,7 +383,7 @@ router.put('/:id', requireStaff, async (req, res) => {
                 UPDATE dbo.Quality_Check
                 SET
                     QuantityPassed = @QuantityPassed,
-                    QuantityRejected = @QuantityRejected,
+                    QuantityWastage = @QuantityWastage,
                     QualityStatus = @QualityStatus,
                     InspectionNotes = @InspectionNotes
                 OUTPUT INSERTED.*
@@ -394,7 +430,7 @@ router.delete('/:id', requireStaff, async (req, res) => {
                 .input('QualityID', sql.Int, qualityID)
                 .query(`
                     SELECT TOP 1 FoodID
-                    FROM dbo.Surplus_Food
+                    FROM dbo.Surplus_Food_Listing
                     WHERE QualityID = @QualityID
                 `);
 

@@ -5,6 +5,7 @@ const coffeePool = require('../../../coffeeDB');
 const { sql, poolPromise } = require('../../../db');
 
 const DEFAULT_COFFEE_PHOTO = '/uploads/Coffee Ground.jpg';
+const ACTIVE_COFFEE_STATUS = 'Non-Expired';
 
 // ======================================
 // HELPER FUNCTIONS
@@ -130,18 +131,12 @@ function getEffectiveReceived(batch, quality) {
 }
 
 function quantitiesMatch(batch, quality) {
-    if (
-        !validQuantity(quality.QuantityPassed) ||
-        !validQuantity(quality.QuantityRejected)
-    ) {
+    if (!validQuantity(quality.QuantityPassed)) {
         return false;
     }
 
     const passed = Number(quality.QuantityPassed);
-    const rejected = Number(quality.QuantityRejected);
-    const totalChecked = passed + rejected;
-
-    if (passed <= 0 || totalChecked <= 0) {
+    if (passed <= 0) {
         return false;
     }
 
@@ -151,14 +146,41 @@ function quantitiesMatch(batch, quality) {
     }
 
     if (
-        validQuantity(quality.QuantityReceived) &&
-        Number(quality.QuantityReceived) > 0 &&
-        Math.abs(Number(quality.QuantityReceived) - totalChecked) >= 0.000001
+        Object.prototype.hasOwnProperty.call(quality, 'QuantityRejected') &&
+        validQuantity(quality.QuantityRejected)
     ) {
-        return false;
+        const rejected = Number(quality.QuantityRejected);
+        const totalChecked = passed + rejected;
+        if (totalChecked <= 0) {
+            return false;
+        }
+        if (
+            validQuantity(quality.QuantityReceived) &&
+            Number(quality.QuantityReceived) > 0 &&
+            Math.abs(Number(quality.QuantityReceived) - totalChecked) >= 0.000001
+        ) {
+            return false;
+        }
     }
 
     return true;
+}
+
+async function syncCoffeeLifecycleStatuses() {
+    await coffeePool.query(`
+        UPDATE public.coffee_waste_listing
+        SET coffeestatus = 'Expired'
+        WHERE expirydatetime <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')
+          AND (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur') < (expirydatetime + INTERVAL '48 hours')
+          AND LOWER(TRIM(coffeestatus)) = 'non-expired'
+    `);
+
+    await coffeePool.query(`
+        UPDATE public.coffee_waste_listing
+        SET coffeestatus = 'Wastage'
+        WHERE (expirydatetime + INTERVAL '48 hours') <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur')
+          AND LOWER(TRIM(coffeestatus)) IN ('non-expired', 'expired')
+    `);
 }
 
 
@@ -168,14 +190,7 @@ function quantitiesMatch(batch, quality) {
 
 router.get('/', async (req, res) => {
     try {
-        await coffeePool.query(`
-            UPDATE public.coffee_waste_listing
-            SET coffeestatus = 'Expired'
-            WHERE expirydatetime <=
-                (CURRENT_TIMESTAMP AT TIME ZONE
-                'Asia/Kuala_Lumpur')
-            AND LOWER(coffeestatus) = 'available'
-        `);
+        await syncCoffeeLifecycleStatuses();
 
         const result = await coffeePool.query(`
             SELECT
@@ -296,7 +311,6 @@ router.get('/eligible-batches', async (req, res) => {
                         Category,
                         QuantityReceived,
                         QuantityPassed,
-                        QuantityRejected,
                         QualityStatus,
 
                         ROW_NUMBER() OVER (
@@ -356,7 +370,7 @@ router.get('/eligible-batches', async (req, res) => {
                 quantitysent: Number(batch.quantitysent ?? effectiveReceived),
                 quantityreceived: effectiveReceived,
                 quantitypassed: Number(quality.QuantityPassed),
-                quantityrejected: Number(quality.QuantityRejected),
+                quantityrejected: Number(quality.QuantityRejected ?? 0),
                 qualitystatus: quality.QualityStatus,
                 unit: batch.unit,
                 preparationdatetime: batch.preparationdatetime,
@@ -391,6 +405,8 @@ router.get('/:id', async (req, res) => {
                 message: 'Invalid Coffee ID.'
             });
         }
+
+        await syncCoffeeLifecycleStatuses();
 
         const result = await coffeePool.query(`
             SELECT
@@ -592,7 +608,6 @@ router.post('/', async (req, res) => {
                     BatchID,
                     QuantityReceived,
                     QuantityPassed,
-                    QuantityRejected,
                     QualityStatus
 
                 FROM dbo.Quality_Check
@@ -678,7 +693,7 @@ router.post('/', async (req, res) => {
                 b.expirydatetime,
                 COALESCE($5::timestamp, b.expirydatetime),
                 (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kuala_Lumpur'),
-                'Available',
+                $7,
                 $3,
                 $4,
                 $6
@@ -706,7 +721,8 @@ router.post('/', async (req, res) => {
             qualityID,
             staffID,
             parsedLastPickup ? parsedLastPickup.pgTimestamp : null,
-            photoPath
+            photoPath,
+            ACTIVE_COFFEE_STATUS
         ]);
 
         if (result.rows.length === 0) {
@@ -741,7 +757,6 @@ router.post('/', async (req, res) => {
         }
     }
 });
-
 
 // ======================================
 // EXPORT ROUTER
