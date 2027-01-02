@@ -632,17 +632,32 @@
         let loadingClaims = false;
         let serverOffset = 0;
 
+        function isReceiverReadOnlyHours() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(new Date());
+
+    const hour = Number(parts.find(p => p.type === 'hour').value);
+    const minute = Number(parts.find(p => p.type === 'minute').value);
+
+    return (hour * 60 + minute) < (7 * 60 + 30);
+}
+
         function remainingMs(claim) {
             if (claim.BookingDeadlineMs == null) return NaN;
             return Number(claim.BookingDeadlineMs) - (Date.now() + serverOffset);
         }
 
-        function isBookingOpen(claim) {
-            return claim.ClaimStatus === 'Reserved' &&
-                claim.PickupState === 'UNBOOKED' &&
-                Number(claim.CancellationProcessing) === 0 &&
-                remainingMs(claim) > 0;
-        }
+function isBookingOpen(claim) {
+    return !isReceiverReadOnlyHours() &&
+        claim.ClaimStatus === 'Reserved' &&
+        claim.PickupState === 'UNBOOKED' &&
+        Number(claim.CancellationProcessing) === 0 &&
+        remainingMs(claim) > 0;
+}
 
         function isPickupBooked(claim) {
             return claim.ClaimStatus === 'Reserved' &&
@@ -1007,7 +1022,7 @@
                     const ms = remainingMs(claim);
                     if (!canSchedulePickup) timer.classList.add('overdue');
                     timer.append(
-                        node('p', 'Remaining time to book pickup'),
+                        node('p', 'Remaining time to book pickup (15 minutes limit)'),
                         node('strong', Number.isFinite(ms) ? formatCountdown(ms) : 'Unavailable'),
                         node('p', canSchedulePickup
                             ? 'Book pickup before the timer ends.'
@@ -1435,6 +1450,10 @@ qrButton.addEventListener('click', () => {
         // ======================================
 
         function openCancelModal(claim) {
+            if (isReceiverReadOnlyHours()) {
+    alert('Claim cancellation is unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.');
+    return;
+}
 
             if (
                 cancellationInProgress ||
@@ -1493,6 +1512,12 @@ qrButton.addEventListener('click', () => {
         // ======================================
 
         async function cancelClaim() {
+
+            if (isReceiverReadOnlyHours()) {
+    $('cancelError').textContent =
+        'Claim cancellation is unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.';
+    return;
+}
 
             if (
                 !selectedClaim ||

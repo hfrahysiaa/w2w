@@ -43,6 +43,28 @@ async function safeRollback(action) {
     }
 }
 
+// Receiver operating hours: 7:30 AM to 11:59 PM Malaysia time
+function isReceiverReadOnlyHours() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(new Date());
+
+    const hour = Number(parts.find(p => p.type === 'hour').value);
+    const minute = Number(parts.find(p => p.type === 'minute').value);
+
+    return (hour * 60 + minute) < (7 * 60 + 30);
+}
+
+function receiverReadOnlyResponse(res) {
+    return res.status(403).json({
+        success: false,
+        readOnly: true,
+        message: 'Receiver functions are unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.'
+    });
+}
 
 // ======================================
 // GET CLAIM LIFECYCLE DATA (FOR HUB STAFF)
@@ -409,6 +431,9 @@ ORDER BY c.ClaimID DESC
 // ======================================
 
 router.post('/', async (req, res) => {
+        if (isReceiverReadOnlyHours()) {
+        return receiverReadOnlyResponse(res);
+    }
 
     console.log('Claim request:', req.body);
 
@@ -443,7 +468,8 @@ async function createSurplusFoodClaim(req, res) {
         FoodID,
         ClaimedQuantity,
         ClaimPurpose,
-        RecoveryAcknowledged
+        RecoveryAcknowledged,
+        ClaimBookingAcknowledged
     } = req.body;
 
     const foodID = Number(FoodID);
@@ -619,7 +645,17 @@ console.log('PURPOSE DEBUG:', {
             );
         }
 
-        // 8. Check collection deadline
+        //8. Require acknowledgement for 15-minute booking deadline
+// Non-expired surplus food only
+
+if (!isExpired && ClaimBookingAcknowledged !== true) {
+    fail(
+        'Please acknowledge that you must schedule pickup within 15 minutes.',
+        400
+    );
+}
+
+        // 9. Check collection deadline
         // Non-expired food only
 
         if (
@@ -633,9 +669,8 @@ console.log('PURPOSE DEBUG:', {
                 'The collection deadline has passed or is not configured.',
                 409
             );
-        }
-
-        // 9. Check daily claim limit
+        }     
+        // 10. Check daily claim limit
         // Non-expired food only
 
         let remainingClaimLimit = null;
@@ -707,7 +742,7 @@ console.log('PURPOSE DEBUG:', {
 
         }
 
-        // 10. Deduct food stock in SQL Server
+        // 11. Deduct food stock in SQL Server
 
         const updateResult =
             await new sql.Request(sqlTransaction)
@@ -740,7 +775,7 @@ console.log('PURPOSE DEBUG:', {
             updateResult.recordset[0].Quantity
         );
 
-// 11. Insert claim into MariaDB
+// 12. Insert claim into MariaDB
 
 const expiryStatus = isExpired
     ? 'Expired'
@@ -752,7 +787,7 @@ if (!isExpired) {
 
     claimDeadline = new Date(
         Math.min(
-            Date.now() + 8 * 60 * 60 * 1000,
+            Date.now() + 15 * 60 * 1000,
             new Date(item.ExpiryDateTime).getTime(),
             new Date(item.LastPickupTime).getTime()
         )
@@ -1802,6 +1837,10 @@ if (cancellationLocked && !commitAttempted) {
 
 router.patch('/:claimID/cancel', async (req, res) => {
 
+        if (isReceiverReadOnlyHours()) {
+        return receiverReadOnlyResponse(res);
+    }
+    
     if (
         !req.session?.user ||
         req.session.user.role !== 'receiver'

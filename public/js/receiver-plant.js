@@ -1,3 +1,4 @@
+
 (function () {
 
     'use strict';
@@ -158,14 +159,17 @@
 
     window.updatePlantGrowth = function (data) {
 
-        const count = Number(data.completedClaims);
+        const count = Number(data.currentTreeClaims);
         const streak = Number(data.currentStreak);
+        const totalTrees = Number(data.totalTreesEarned);
 
         if (
-            data.completedClaims == null ||
+            data.currentTreeClaims == null ||
             data.currentStreak == null ||
+            data.totalTreesEarned == null ||
             !Number.isFinite(count) ||
-            !Number.isFinite(streak)
+            !Number.isFinite(streak) ||
+            !Number.isFinite(totalTrees)
         ) {
 
             document.getElementById(
@@ -209,27 +213,88 @@
         ).textContent = streak;
 
         document.getElementById(
+    'totalTreesEarned'
+).textContent = totalTrees;
+
+        document.getElementById(
             'plantMessage'
         ).textContent =
-            `${count} completed claim(s)`;
+            `${count} / 30 completed claims for this tree`;
 
         const progress = stage.next === null
             ? 100
-            : Math.min(100,
-                count / stage.next * 100
-            );
+            : Math.min(100, count / 30 * 100);
 
         document.getElementById(
             'plantProgress'
         ).style.width = `${progress}%`;
 
-        document.getElementById(
+                document.getElementById(
             'nextPlantGoal'
         ).textContent = stage.next === null
 
-            ? 'Congratulations! Your tree is fully grown.'
+            ? 'Congratulations! You have grown a tree. Your next tree starts with your next completed claim.'
 
-            : `${stage.next - count} more completed claim(s) to reach the next level.`;
+            : `${30 - count} more completed claim(s) to grow your tree.`;
+
+        // PASTE TREE HISTORY CODE HERE
+
+        // Display tree completion history
+        const historyContainer = document.getElementById(
+            'treeHistoryList'
+        );
+
+        if (historyContainer) {
+
+            const history = Array.isArray(data.treeHistory)
+                ? data.treeHistory
+                : [];
+
+            if (history.length === 0) {
+
+                historyContainer.innerHTML = `
+                    <div class="tree-history-empty">
+                        🌱 You have not earned a fully grown tree yet.
+                        Keep completing claims to grow your first tree!
+                    </div>
+                `;
+
+            } else {
+
+                historyContainer.innerHTML = history.map(tree => {
+
+                    const completedDate = new Date(
+                        tree.treeCompletedAt
+                    ).toLocaleDateString('en-MY', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        timeZone: 'Asia/Kuala_Lumpur'
+                    });
+
+                    return `
+                        <div class="tree-history-item">
+
+                            <div>
+                                <strong>
+                                    🌳 Tree ${Math.floor(Number(tree.treeNumber) / 30)}
+                                </strong>
+
+                                <small>
+                                    Completed on ${completedDate}
+                                </small>
+                            </div>
+
+                            <span>🏆</span>
+
+                        </div>
+                    `;
+
+                }).join('');
+
+            }
+
+        }
 
     };
 

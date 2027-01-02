@@ -828,6 +828,501 @@ dialog .secondary:hover:not(:disabled) {
     }
 
 }
+
+
+/* TREE HISTORY */
+
+.tree-history-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f7faf5;
+    border: 1px solid #e1eadc;
+    border-radius: 12px;
+}
+
+.tree-history-section h3 {
+    margin: 0 0 8px;
+    color: #315b40;
+}
+
+.tree-history-section > p {
+    color: #718071;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.tree-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: #ffffff;
+    border: 1px solid #e4ebdf;
+    border-radius: 10px;
+}
+
+.tree-history-item:last-child {
+    margin-bottom: 0;
+}
+
+.tree-history-item strong {
+    display: block;
+    color: #315b40;
+}
+
+.tree-history-item small {
+    color: #718071;
+    font-size: 12px;
+}
+
+.tree-history-empty {
+    padding: 15px;
+    text-align: center;
+    color: #718071;
+    background: #ffffff;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+
+    .tree-history-section {
+        padding: 15px;
+    }
+
+    .tree-history-item {
+        align-items: flex-start;
+    }
+
+}
+
+
+/* =====================================
+   GREEN JOURNEY - MODERN DESIGN
+===================================== */
+
+.green-journey {
+    background: #fffefa;
+    border: 1px solid #e8eadf;
+    border-radius: 22px;
+    padding: 26px;
+    box-shadow: 0 8px 25px rgba(65, 91, 54, 0.06);
+}
+
+/* Header */
+
+.green-journey .journey-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.green-journey .journey-header h2 {
+    color: #294d37;
+    font-size: 23px;
+    font-weight: 750;
+    margin-bottom: 7px;
+}
+
+.green-journey .journey-header p {
+    color: #849080;
+    font-size: 13px;
+}
+
+.journey-month {
+    background: #edf4e9;
+    color: #55764c;
+    padding: 11px 17px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* Plant growth panel */
+
+.plant-layout {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 26px;
+    background: linear-gradient(
+        120deg,
+        #edf5e8,
+        #f5f7ed,
+        #f1f4e9
+    );
+    border: 1px solid #e3ebdc;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+
+.plant-display {
+    width: 150px;
+    height: 150px;
+    min-width: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+        circle,
+        #dcebd0 0%,
+        #e7f0df 65%,
+        #eef4e9 100%
+    );
+    border-radius: 50%;
+    box-shadow: inset 0 3px 12px rgba(75, 110, 60, 0.05);
+}
+
+.plant-display svg {
+    width: 125px;
+    height: 135px;
+}
+
+.plant-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.plant-info h2 {
+    color: #31583d;
+    font-size: 25px;
+    font-weight: 750;
+    margin: 9px 0 14px;
+}
+
+.level-badge {
+    display: inline-block;
+    background: #dcebd3;
+    color: #547849;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+.plant-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    color: #52664b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.plant-progress-label p {
+    margin: 0;
+}
+
+#plantProgressPercent {
+    font-weight: 750;
+    color: #527b45;
+}
+
+.plant-track {
+    height: 11px;
+    background: #dce5d5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#plantProgress {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #83a96c,
+        #527f50
+    );
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+#nextPlantGoal {
+    display: block;
+    color: #7b8974;
+    font-size: 12px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+/* Journey statistics */
+
+.plant-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin: 20px 0 25px;
+}
+
+.plant-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 145px;
+    padding: 20px 12px;
+    border: 1px solid #eceee4;
+    border-radius: 17px;
+    background: #f8f7ef;
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.plant-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(65, 91, 54, 0.09);
+}
+
+.streak-stat {
+    background: #fbf1e5;
+}
+
+.monthly-stat {
+    background: #eef4e9;
+}
+
+.lifetime-stat {
+    background: #f4eee8;
+}
+
+.plant-stat .journey-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.75);
+    border-radius: 50%;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.plant-stat strong {
+    color: #36583c;
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.plant-stat small {
+    color: #818477;
+    font-size: 12px;
+    margin-top: 7px;
+    text-align: center;
+}
+
+/* Tree history */
+
+.tree-history-section {
+    margin-top: 26px;
+    padding: 22px;
+    background: linear-gradient(
+        135deg,
+        #f5faf2,
+        #fbfcf8
+    );
+    border: 1px solid #e0eadb;
+    border-radius: 18px;
+}
+
+.tree-history-section h3 {
+    color: #31583d;
+    font-size: 18px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.tree-history-section > p {
+    color: #849080;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.tree-history-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 18px;
+    margin-bottom: 11px;
+    background: #ffffff;
+    border: 1px solid #e5eddf;
+    border-radius: 13px;
+    transition: all 0.2s ease;
+}
+
+.tree-history-item:hover {
+    border-color: #a9c49d;
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(65, 91, 54, 0.06);
+}
+
+.tree-history-item strong {
+    display: block;
+    color: #365d40;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.tree-history-item small {
+    color: #899486;
+    font-size: 12px;
+}
+
+.tree-history-item > span {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf5e8;
+    border-radius: 50%;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.tree-history-empty {
+    padding: 22px;
+    text-align: center;
+    color: #788774;
+    background: #ffffff;
+    border: 1px dashed #cbdcc3;
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Footer */
+
+.journey-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 17px;
+    margin-top: 20px;
+    background: #f1f5eb;
+    border-radius: 12px;
+    color: #657c5d;
+}
+
+.journey-footer small {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Responsive design */
+
+@media (max-width: 900px) {
+
+    .plant-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .green-journey {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .green-journey .journey-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .green-journey .journey-header h2 {
+        font-size: 20px;
+    }
+
+    .plant-layout {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 15px;
+        gap: 15px;
+    }
+
+    .plant-display {
+        width: 125px;
+        height: 125px;
+        min-width: 125px;
+    }
+
+    .plant-info {
+        width: 100%;
+    }
+
+    .plant-progress-label {
+        text-align: left;
+    }
+
+    .plant-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .plant-stat {
+        min-height: 125px;
+        padding: 14px 8px;
+    }
+
+    .tree-history-section {
+        padding: 15px;
+    }
+
+}
+
+/* FINAL GREEN JOURNEY LAYOUT FIX */
+
+/* Force all 4 statistics cards into one row */
+.green-journey .plant-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 13px !important;
+    width: 100%;
+}
+
+.green-journey .plant-stat {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 145px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+
+    .green-journey .plant-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+
+    .green-journey .plant-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+    }
+
+    .green-journey .plant-stat {
+        min-height: 120px;
+        padding: 12px 6px;
+    }
+
+}
+
+
 </style>
 
 <link rel="stylesheet"
@@ -933,6 +1428,7 @@ dialog .secondary:hover:not(:disabled) {
         </section>
 
 
+
 <!-- MY GREEN JOURNEY -->
 
 <section class="panel green-journey">
@@ -947,7 +1443,7 @@ dialog .secondary:hover:not(:disabled) {
         </div>
 
         <div class="journey-month">
-            📅 <span id="journeyMonth">Loading...</span>
+            🌳 <span>Lifetime Tree Growth</span>
         </div>
 
     </div>
@@ -1022,17 +1518,50 @@ dialog .secondary:hover:not(:disabled) {
 
         </div>
 
+        <div class="plant-stat">
+
+            <div class="journey-icon">🌳</div>
+
+            <strong id="totalTreesEarned">0</strong>
+
+            <small>Trees earned</small>
+
+        </div>
+
+    </div>
+
+    <!-- Tree History -->
+
+    <div class="tree-history-section">
+
+        <h3>🌳 My Tree History</h3>
+
+        <p>
+            Every fully grown tree represents your contribution
+            towards reducing waste.
+        </p>
+
+        <div id="treeHistoryList">
+
+            <p>Loading your tree history...</p>
+
+        </div>
+
     </div>
 
     <div class="journey-footer">
-        <span>🔄</span>
+
+        <span>🌱</span>
+
         <small>
-            Your plant growth resets on the first day
-            of every month.
+            Your tree grows continuously. Every 30 completed
+            claims earns you one fully grown tree.
         </small>
+
     </div>
 
 </section>
+
         <!-- AVAILABLE ITEMS -->
 
         <h2>Available Items</h2>
@@ -1121,6 +1650,26 @@ dialog .secondary:hover:not(:disabled) {
                class="notice"
                hidden>
             </p>
+
+            <div id="bookingAcknowledgement" style="display:none; margin-top:15px; padding:12px; background:#fff7e6; border-radius:8px;">
+
+    <p>
+        <strong>Important: 15-minute reservation limit</strong>
+    </p>
+
+    <p>
+        Your food claim will be reserved for 15 minutes.
+        You must schedule your pickup within this time.
+        Otherwise, your claim will automatically be cancelled
+        and the food quantity will be returned for other receivers.
+    </p>
+
+    <label>
+        <input type="checkbox" id="bookingAck">
+        I understand and agree to schedule my pickup within 15 minutes.
+    </label>
+
+</div>
 
 
             <label for="quantity">
@@ -1339,22 +1888,42 @@ dialog .secondary:hover:not(:disabled) {
     return [];
 }
 
+function isReceiverReadOnlyHours() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(new Date());
 
+    const hour = Number(parts.find(p => p.type === 'hour').value);
+    const minute = Number(parts.find(p => p.type === 'minute').value);
+
+    return (hour * 60 + minute) < (7 * 60 + 30);
+}
         // ======================================
         // CREATE CLAIM BUTTON
         // ======================================
 
-        function addClaim(parent, item, label) {
+function addClaim(parent, item, label) {
 
-            const button = node('button', label);
+    const button = node('button', label);
 
-            button.disabled = maxQuantity(item) <= 0;
+    button.disabled =
+        maxQuantity(item) <= 0 ||
+        isReceiverReadOnlyHours();
 
-            button.onclick = () => openClaim(item);
-
-            parent.append(button);
-
+    button.onclick = () => {
+        if (isReceiverReadOnlyHours()) {
+            alert('Claiming is unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.');
+            return;
         }
+
+        openClaim(item);
+    };
+
+    parent.append(button);
+}
 
 
         // ======================================
@@ -1740,6 +2309,10 @@ dialog .secondary:hover:not(:disabled) {
         // ======================================
 
         function openClaim(item) {
+            if (isReceiverReadOnlyHours()) {
+    alert('Claiming is unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.');
+    return;
+}
 
             selected = item;
 
@@ -1880,6 +2453,22 @@ if (coffee) {
             }
 
 
+            const acknowledgement = document.getElementById(
+    'bookingAcknowledgement'
+);
+
+const acknowledgementCheckbox = document.getElementById('bookingAck');
+
+const isNonExpiredFood =
+    !coffee && !expired;
+
+acknowledgement.style.display =
+    isNonExpiredFood ? 'block' : 'none';
+
+acknowledgementCheckbox.checked = false;
+
+acknowledgementCheckbox.required = isNonExpiredFood;
+
             // Expired food acknowledgement
 
             $('ackLabel').hidden = !expired;
@@ -1924,6 +2513,13 @@ $('claimForm').addEventListener(
     async function (event) {
 
         event.preventDefault();
+
+        if (isReceiverReadOnlyHours()) {
+    $('claimMessage').textContent =
+        'Claiming is unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.';
+    return;
+}
+
 
         if (!selected) {
             return;
@@ -1998,10 +2594,15 @@ $('claimForm').addEventListener(
 
             ClaimedQuantity: quantity,
 
-            ClaimPurpose: purpose,
+  ClaimPurpose: purpose,
 
-            RecoveryAcknowledged:
-                $('ack').checked
+RecoveryAcknowledged:
+    $('ack').checked,
+
+ClaimBookingAcknowledged:
+    !isCoffee &&
+    !isExpired &&
+    $('bookingAck').checked
 
         };
 
@@ -2270,9 +2871,6 @@ const progressPercent = parseFloat(
 $('plantProgressPercent').textContent =
     Math.round(progressPercent) + '%';
 
-$('journeyMonth').textContent =
-    data.journeyMonthLabel;
-
 $('lifetimeCompletedClaims').textContent =
     data.lifetimeCompletedClaims ?? 0;
 
@@ -2373,6 +2971,7 @@ $('lifetimeCompletedClaims').textContent =
 
                     error
 
+                    
                 );
 
             }

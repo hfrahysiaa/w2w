@@ -31,6 +31,7 @@ const branchProfileRoutes = require('./pages/api/branch/Branch_Profile');
 // Quality Check and Surplus Food
 const qualityCheckRoutes = require('./pages/api/hub/Quality_Check');
 const foodListingRoutes = require('./pages/api/hub/Food_Listing');
+const {checkExpiredListings} = require('./expiryScheduler');
 
 // Module 3 - Receiver Module
 const receiverDashboardRoutes = require('./pages/api/receiver/Receiver_Dashboard');
@@ -248,4 +249,18 @@ app.listen(PORT, (err) => {
     setInterval(() => {
         void checkExpiredClaims();
     }, 60 * 1000);
+
+     // ======================================
+    // AUTOMATIC FOOD AND COFFEE WASTAGE
+    // ======================================
+
+    void checkExpiredListings();
+
+    setInterval(() => {
+
+        void checkExpiredListings();
+
+    }, 60 * 1000);
+
+    
 });

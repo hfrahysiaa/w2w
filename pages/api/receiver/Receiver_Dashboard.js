@@ -119,6 +119,62 @@ const [usedResult] = await mariaPool.query(`
 
         }
 
+        // ======================================
+// RECEIVER CLAIM SUMMARY
+// STORED PROCEDURE
+// ======================================
+
+let receiverClaimSummary = {
+    TotalCompletedClaims: 0,
+    TotalCancelledClaims: 0,
+    TotalFoodCollected: 0,
+    TotalCoffeeCollected: 0
+};
+
+try {
+
+    const [procedureResults] = await mariaPool.query(
+        'CALL sp_GetReceiverClaimSummary(?)',
+        [receiverID]
+    );
+
+    if (
+        procedureResults &&
+        procedureResults[0] &&
+        procedureResults[0].length > 0
+    ) {
+
+        const summary = procedureResults[0][0];
+
+        receiverClaimSummary = {
+            TotalCompletedClaims:
+                Number(summary.TotalCompletedClaims || 0),
+
+            TotalCancelledClaims:
+                Number(summary.TotalCancelledClaims || 0),
+
+            TotalFoodCollected:
+                Number(summary.TotalFoodCollected || 0),
+
+            TotalCoffeeCollected:
+                Number(summary.TotalCoffeeCollected || 0)
+        };
+
+    }
+
+    console.log(
+        'Receiver claim summary retrieved successfully.'
+    );
+
+} catch (summaryError) {
+
+    console.error(
+        'Receiver claim summary error:',
+        summaryError.message
+    );
+
+}
+
 const usedClaimLimit = Number(
     usedResult[0].UsedQuantity
 );
@@ -354,6 +410,49 @@ const completedClaims = Number(
 const lifetimeCompletedClaims = Number(
     growthResult[0].lifetimeCompletedClaims
 );
+// ======================================
+// GREEN JOURNEY - TREE PROGRESS & HISTORY
+// ======================================
+
+const totalTreesEarned = Math.floor(
+    lifetimeCompletedClaims / 30
+);
+
+// Keep the tree at Mature Tree when it reaches 30.
+// The next claim will start a new tree.
+const currentTreeClaims = lifetimeCompletedClaims === 0
+    ? 0
+    : ((lifetimeCompletedClaims - 1) % 30) + 1;
+
+// Get the completion date of every fully grown tree
+const [treeHistoryResult] = await mariaPool.query(`
+
+    SELECT
+        completedNumber AS treeNumber,
+        StatusUpdatedAt AS treeCompletedAt
+
+    FROM (
+        SELECT
+            ClaimID,
+            StatusUpdatedAt,
+
+            ROW_NUMBER() OVER (
+                ORDER BY StatusUpdatedAt ASC, ClaimID ASC
+            ) AS completedNumber
+
+        FROM Claim
+
+        WHERE ReceiverID = ?
+        AND ClaimStatus = 'Completed'
+        AND StatusUpdatedAt IS NOT NULL
+
+    ) AS completedClaims
+
+    WHERE MOD(completedNumber, 30) = 0
+
+    ORDER BY completedNumber DESC
+
+`, [receiverID]);
 
 // Get distinct pickup completion dates
 const [streakDays] = await mariaPool.query(`
@@ -447,12 +546,19 @@ const journeyMonthLabel = new Intl.DateTimeFormat(
     // Receiver claims
     totalClaims: claimResult[0].total,
 
-    reservedClaims: reservedResult[0].total,
+    reservedClaims: reservedResult[0].total, 
+    // Stored Procedure - Receiver Claim Summary
+claimSummary: receiverClaimSummary,
 
 // Monthly plant growth and streak
 completedClaims: completedClaims,
 currentStreak: currentStreak,
 lifetimeCompletedClaims: lifetimeCompletedClaims,
+
+// Tree progress and history
+totalTreesEarned: totalTreesEarned,
+currentTreeClaims: currentTreeClaims,
+treeHistory: treeHistoryResult,
 journeyMonthLabel: journeyMonthLabel,
 journeyDate: malaysiaToday,
 

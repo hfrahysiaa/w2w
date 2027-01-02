@@ -8,6 +8,29 @@ const maria = require('../../../mariaDB'); // database claim milik modul receive
 
 const FMT = `'YYYY-MM-DD"T"HH24:MI:SS'`;
 
+// Receiver operating hours: 7:30 AM until midnight (Malaysia time)
+function isReceiverReadOnlyHours() {
+    const malaysiaTime = new Date().toLocaleString('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+
+    const [hour, minute] = malaysiaTime.split(':').map(Number);
+    const currentMinutes = hour * 60 + minute;
+
+    return currentMinutes < (7 * 60 + 30);
+}
+
+function receiverReadOnlyResponse(res) {
+    return res.status(403).json({
+        success: false,
+        readOnly: true,
+        message: 'Receiver functions are unavailable from 12:00 AM to 7:29 AM. Please try again after 7:30 AM.'
+    });
+}
+
 // Server modul 5 (Tracking), contoh: http://10.95.40.43:3000
 const TRACKING_URL = process.env.TRACKING_API_URL || '';
 
@@ -188,12 +211,12 @@ const claimBookingDeadlineSQL = `CASE
     WHEN c.ClaimDeadline IS NULL THEN
         CASE WHEN c.WasteType = 'Surplus_Food'
                   AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
-             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 15 MINUTE)
              ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END
     ELSE LEAST(c.ClaimDeadline,
         CASE WHEN c.WasteType = 'Surplus_Food'
                   AND c.FoodExpiryStatusAtClaim = 'Non_Expired'
-             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 8 HOUR)
+             THEN DATE_ADD(c.ClaimTimestamp, INTERVAL 15 MINUTE)
              ELSE DATE_ADD(c.ClaimTimestamp, INTERVAL 24 HOUR) END)
 END`;
 router.claimBookingDeadlineSQL = claimBookingDeadlineSQL;
@@ -882,6 +905,11 @@ router.delete('/slots/:id', staffOnly, async (req, res) => {
 // pickup dan kod pengesahan sendiri. Butiran claim diambil daripada database claim.
 // =====================================================
 router.post('/book', receiverOnly, async (req, res) => {
+
+    if (isReceiverReadOnlyHours()) {
+        return receiverReadOnlyResponse(res);
+    }
+
     await schemaReady;
     await ensureDailySlots();
     let slotId = Number(req.body?.slot_id);
@@ -1207,6 +1235,11 @@ router.get('/my', receiverOnly, async (req, res) => {
 // (claim kekal Reserved, jadi boleh ditempah semula)
 // =====================================================
 router.patch('/my/:id/cancel', receiverOnly, async (req, res) => {
+
+    if (isReceiverReadOnlyHours()) {
+        return receiverReadOnlyResponse(res);
+    }
+
     try {
         const result = await cancelPickup(
             { pickupId: Number(req.params.id), receiverId: req.receiverId },
